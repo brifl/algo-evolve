@@ -4,7 +4,7 @@ Could a population of small programs discover a perceptron if its world supplied
 
 An experiment can supply an initial instruction library, start with primitives and let a vocabulary evolve, or even let execution order emerge from local updates. Seed instructions can change or disappear in descendants. We want to see which small operations arise independently and whether giving them to a fresh population helps it solve a new task sooner.
 
-Checkpoint 2 adds bounded CUDA execution for both profiles. The headless conformance suite compares GPU frontiers with the accepted scalar VM and synchronous ring. [RTX 4090 results and review handoff](docs/checkpoint-2-review.md) · [Reference review](docs/checkpoint-1-review.md) · [Research design](DESIGN.md) · [Platform contract](docs/platform-v1.md)
+Checkpoint 2 adds bounded CUDA execution for both profiles. The headless conformance suite compares GPU frontiers with the accepted scalar VM and synchronous ring. [Next Codex checkpoint and Docker commands](docs/checkpoint-3-handoff.md) · [RTX 4090 results](docs/checkpoint-2-review.md) · [Reference review](docs/checkpoint-1-review.md) · [Research design](DESIGN.md) · [Platform contract](docs/platform-v1.md)
 
 ## Run the reference checks
 
@@ -53,7 +53,9 @@ The hidden-boundary experiment draws a different line for each lifetime. A progr
 
 A hand-written perceptron gives us a reference for accuracy, examples consumed, memory, and execution cost. An evolved program that performs well could have rediscovered a perceptron or found another way to solve the task. Replaying the program and changing its learned state lets us investigate which happened.
 
-## Target workstation
+## Development and target machines
+
+Use the same Linux CUDA development image on the RTX 4060 Laptop GPU (32 GB system RAM) and the RTX 4090 workstation. The laptop example starts at a 4 GiB VRAM ceiling with 1 GiB of external headroom. It runs the same four founders and seed as the desktop example. Scale independent replicates on the desktop once the small run agrees. [Laptop manifest](configs/recall-laptop.json) · [Docker workflow](docs/checkpoint-3-handoff.md#one-docker-toolchain-two-run-sizes)
 
 The NVIDIA RTX 4090 will run the simulation with a configurable budget inside its 24 GB of VRAM. The Intel Core i7-13700 will manage experiments, logging, and visualization. The 64 GB of system RAM will support analysis and checkpoint staging, and the 4 TB SSD will store snapshots and discoveries.
 

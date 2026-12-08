@@ -27,6 +27,8 @@ For a failure, test one concrete explanation and use the result to choose the ne
 
 The target is an RTX 4090 with 24 GB of VRAM and the latest stable CUDA Toolkit it supports. Keep active simulation work and state on the GPU. The i7-13700 handles orchestration, logging, and visualization, with bounded staging in 64 GB of RAM and snapshot retention on the 4 TB SSD.
 
+Use the existing Docker CUDA image for GPU development on the RTX 4060 laptop (32 GB system RAM) and for larger runs on the 4090. Start with the laptop preset and compare the same logical run before scaling. Capture the image ID, source revision and device-specific plan alongside results. [Docker workflow and machine settings](docs/checkpoint-3-handoff.md#one-docker-toolchain-two-run-sizes)
+
 For a resource or throughput claim, identify the commit, workload, run configuration, GPU, exact build toolkit and driver, and measurement interval. Report useful work per unit time. Measure steady-state VRAM against the configured full-load target and report live bytes, reserved bytes, and peak usage against the ceiling. Include temporary, offspring, and checkpoint buffers in that peak. When the 4090 is unavailable, report the reference checks actually run and leave the exact target-machine command and expected signal for the remaining measurement.
 
 ## Evaluate scientific claims

@@ -75,10 +75,10 @@ On the target, benchmark the branch-light VM, a bounded divergent VM workload, a
 
 ## Operator interface and implementation order
 
-The commands below name the intended interface for the build. Checkpoint 1 implements reference `conform` and `plan`. The manifest's founder catalog path is relative to the manifest. Catalog names select entries only from `genomes` for the VM or `rings` for the local profile. The evaluator control has a separate namespace. An explicitly selected backend or output directory on the command line overrides the physical or observation setting in the saved manifest. These overrides affect only physical execution and observation. An existing run directory requires an explicit resume or a fresh output path. [Reviewed results and Checkpoint 2 handoff](checkpoint-1-review.md)
+The commands below name the intended interface for the build. Checkpoint 2 implements `conform` and `plan` for reference and CUDA plus `smoke` for GPU founder evaluation. The manifest's founder catalog path is relative to the manifest. Catalog names select entries only from `genomes` for the VM or `rings` for the local profile. The evaluator control has a separate namespace. An explicitly selected backend or output directory on the command line overrides the physical or observation setting in the saved manifest. These overrides affect only physical execution and observation. An existing run directory requires an explicit resume or a fresh output path. [Reviewed device results](checkpoint-2-review.md) · [Checkpoint 3 acceptance checks](checkpoint-3-handoff.md)
 
 ```sh
-cmake -S . -B build
+cmake -S . -B build -DALGO_EVOLVE_CUDA=ON
 cmake --build build
 build/algo-evolve conform --vectors docs/fixtures/platform-v1.json --backend reference
 build/algo-evolve conform --vectors docs/fixtures/platform-v1.json --backend cuda
@@ -98,4 +98,4 @@ build/algo-evolve resume --checkpoint runs/recall/checkpoints/latest --backend c
 | 4. Save, restore, inspect | Durable frontier publication, restart, quota/backpressure, version checks, CPU progress/sample display | Resume a nested call, a live ring, and a generation boundary. Compare with uninterrupted runs. Interrupt a write, exhaust disk quota, and alter a checksum. Keep the previous usable frontier and report the precise failure. |
 | 5. Target characterization and pilot | Memory/throughput report on the 4090 and evaluator-only hidden-boundary control | Include resource peaks with snapshots, five-repetition timing distributions, integer reference agreement, and the exact toolkit/driver. Freeze the first discovery protocol after development calibration. |
 
-User-facing recall, runtime measurement, and scientific discovery have different acceptance criteria. The first two checkpoints can begin from these documents and vectors. A successful hardware run and an evolved perceptron are future results to be measured.
+The scalar and RTX 4090 recall checks have passed. Population replay is the next engineering gate. Full-load throughput and discovery have separate acceptance criteria.

@@ -1,6 +1,6 @@
 # Checkpoint 2 review handoff
 
-The RTX 4090 on robot1-x matched the scalar oracle at every sampled boundary. The device planner admitted complete replicates for both profiles, and the target built and ran the bounded smoke workload from the verified source. Checkpoint 3 awaits review. [Implementation commit](https://github.com/brifl/algo-evolve/commit/0e339043584f498c98cad04c8180e7c9956c1ad3)
+The RTX 4090 on robot1-x matched the scalar oracle at every sampled boundary. The device planner admitted complete replicates for both profiles, and the target built and ran the bounded smoke workload from the verified source. The review accepted this checkpoint for bounded execution. [Next Codex handoff](checkpoint-3-handoff.md) [Implementation commit](https://github.com/brifl/algo-evolve/commit/0e339043584f498c98cad04c8180e7c9956c1ad3)
 
 ## Execution evidence
 

@@ -1,0 +1,33 @@
+{
+  "schema": "algo-evolve.run/1",
+  "logical": {
+    "profile": "vm32-v1",
+    "task": "recall-v1",
+    "evolution": "lab-v1",
+    "master_seed": "0000000000000001",
+    "replicate_ids": [0],
+    "population": 4,
+    "evaluated_generations": 2,
+    "founders": {
+      "catalog": "../docs/fixtures/platform-v1.json",
+      "names": ["always0", "recall", "always1", "bad_address"]
+    }
+  },
+  "physical": {
+    "backend": "cuda",
+    "slice_work": 64,
+    "batch_cap": 1,
+    "vram_ceiling_bytes": 4294967296,
+    "external_headroom_bytes": 1073741824,
+    "host_ceiling_bytes": 4294967296,
+    "pinned_staging_bytes": 134217728,
+    "disk_quota_bytes": 8589934592
+  },
+  "observation": {
+    "output_dir": "runs/laptop-recall",
+    "progress_every_generations": 1,
+    "checkpoint_every_generations": 0,
+    "keep_last": 1,
+    "trace_episode_ids": []
+  }
+}

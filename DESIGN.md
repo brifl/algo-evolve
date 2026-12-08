@@ -118,7 +118,7 @@ For an extracted discovery, save the genome or local pattern, its required defin
 
 ## Design review order
 
-Checkpoint 1 passed the scalar review. Checkpoint 2 is bounded CUDA execution for both v1 profiles. After the baseline generation works, run the dictionary and mutation experiments first. They measure whether useful behavior can arise and what it costs before coupling selection to a competitive habitat. The hidden-boundary control remains part of target characterization. The later reproduction experiment requires paid construction, a balanced world ledger and independently reproducing descendants. [Review and immediate handoff](docs/checkpoint-1-review.md) · [Research gates](docs/evolution-experiments.md#implementation-and-review-boundaries)
+Checkpoints 1 and 2 passed reference and bounded CUDA review. Checkpoint 3 is deterministic population evolution on both profiles. Develop in Docker on the 4060 laptop, then reproduce the same lineage and run a wider batch on the 4090. After the baseline generation works, run the dictionary and mutation experiments first. They measure whether useful behavior can arise and what it costs before coupling selection to a competitive habitat. The hidden-boundary control remains part of target characterization. The later reproduction experiment requires paid construction, a balanced world ledger and independently reproducing descendants. [Current implementation handoff](docs/checkpoint-3-handoff.md) · [Research gates](docs/evolution-experiments.md#implementation-and-review-boundaries)
 
 ## Research precedents
 
