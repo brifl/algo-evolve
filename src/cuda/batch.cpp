@@ -1,0 +1,381 @@
+#include "batch.hpp"
+#include <algorithm>
+#include <cstring>
+#include <cuda_runtime_api.h>
+
+namespace ae {
+namespace {
+constexpr Count mib = 1ull << 20;
+constexpr Count counter_bytes = 256;
+
+void cuda_check(cudaError_t e, const char* operation) {
+    if (e != cudaSuccess) {
+        throw std::runtime_error(std::string(operation) + ": " + cudaGetErrorString(e));
+    }
+}
+
+Count free_memory() {
+    size_t free, total;
+    cuda_check(cudaMemGetInfo(&free, &total), "cudaMemGetInfo");
+    return free;
+}
+
+cudaError_t bounded_pool(cudaMemPool_t* pool, Count max_bytes) {
+    cudaMemPoolProps props{};
+    props.allocType = cudaMemAllocationTypePinned;
+    props.location.type = cudaMemLocationTypeDevice;
+    props.location.id = 0;
+    props.maxSize = max_bytes;
+    return cudaMemPoolCreate(pool, &props);
+}
+
+struct Device {
+    cudaDeviceProp props{};
+    int driver{}, runtime{}, pool_supported{};
+    Count warm_delta{}, overhead{}, quantum{};
+
+    Device() {
+        cuda_check(cudaSetDevice(0), "open CUDA device 0");
+        cuda_check(cudaGetDeviceProperties(&props, 0), "device properties");
+        cuda_check(cudaDriverGetVersion(&driver), "driver API version");
+        cuda_check(cudaRuntimeGetVersion(&runtime), "runtime version");
+        cuda_check(cudaDeviceGetAttribute(&pool_supported, cudaDevAttrMemoryPoolsSupported, 0),
+                   "pool support");
+        require(pool_supported, "bounded CUDA execution requires device memory pools");
+        auto before = free_memory();
+        gpu::warm_kernels();
+        cuda_check(cudaDeviceSynchronize(), "warm VM, ring, reset, frame and summary kernels");
+        // Query the rounded maximum of an empty one-byte pool before reserving payload.
+        cudaMemPool_t probe{};
+        cuda_check(bounded_pool(&probe, 1), "create sizing probe");
+        auto result = cudaMemPoolGetAttribute(probe, cudaMemPoolAttrMaxPoolSize, &quantum);
+        cuda_check(cudaMemPoolDestroy(probe), "destroy sizing probe");
+        cuda_check(result, "pool allocation granularity");
+        require(quantum > 0, "driver did not expose a bounded pool maximum");
+        warm_delta = before - std::min(before, free_memory());
+        // The first cudaMemGetInfo already owns a primary context. Its size is
+        // unattributed on WSL. Reserve a context allowance in addition to warmup.
+        overhead = sum(512 * mib, warm_delta);
+    }
+};
+
+const Device& device() {
+    static const Device d;
+    return d;
+}
+
+void read_device(void* dest, const void* source, Count bytes) {
+    cuda_check(cudaMemcpy(dest, source, bytes, cudaMemcpyDeviceToHost), "read CUDA sample");
+}
+
+void write_device(void* dest, const void* source, Count bytes) {
+    cuda_check(cudaMemcpy(dest, source, bytes, cudaMemcpyHostToDevice), "upload founder");
+}
+
+Frame unpack(const gpu::Lane& s, Limits limits) {
+    Frame f(limits);
+    f.lifetime_left = s.lifetime_left;
+    f.frame_left = s.frame_left;
+    f.minimum = s.minimum;
+    f.work = s.work;
+    f.status = s.stop;
+    std::copy_n(s.ports, 4, f.ports.begin());
+    if (s.valid) {
+        f.staged = s.staged;
+    }
+    if (s.delivered_valid) {
+        f.delivered = s.delivered;
+    }
+    return f;
+}
+
+Capacity capacity(const gpu::Layout& l) {
+    return {device().overhead, counter_bytes, l.world_bytes, 0, 0, device().quantum};
+}
+} // namespace
+
+gpu::Layout device_layout(Word population, Word episodes, Word words, Word sites, Word site_capacity) {
+    require(population && episodes, "empty population or episode schedule");
+    require((words > 0 && words <= 65535 && sites == 0) ||
+                (!words && sites >= 3 && site_capacity >= sites),
+            "invalid device profile dimensions");
+    gpu::Layout l{};
+    l.population = population;
+    l.episodes = episodes;
+    l.words = words;
+    l.sites = sites;
+    l.site_capacity = site_capacity;
+    l.vm = words != 0;
+    auto lanes = product(population, episodes);
+    l.genome_stride = l.vm ? sizeof(gpu::Program) : product(site_capacity, 2);
+    l.offspring = aligned(product(population, l.genome_stride), 256);
+    l.states = product(l.offspring, 2);
+    l.memory = aligned(sum(l.states, product(lanes, sizeof(gpu::Lane))), 256);
+    l.touched = sum(l.memory, product(product(lanes, words), sizeof(Word)));
+    l.signals = sum(l.touched, product(product(lanes, (words + 31) / 32), sizeof(Word)));
+    l.world_bytes = aligned(sum(l.signals, product(lanes, product(2, site_capacity))), 256);
+    return l;
+}
+
+gpu::Wiring device_wiring(const Wiring& wiring) {
+    gpu::Wiring w{{UINT32_MAX, UINT32_MAX, UINT32_MAX, UINT32_MAX}, wiring.output_site};
+    for (auto [port, site] : wiring.input_sites) {
+        w.input[port] = site;
+    }
+    return w;
+}
+
+struct DeviceBatch::Arena {
+    void* base{};
+    cudaMemPool_t pool{};
+    Count requested{}, reserved{}, peak{};
+
+    ~Arena() {
+        if (base) {
+            cudaFree(base);
+        }
+        if (pool) {
+            cudaMemPoolDestroy(pool);
+        }
+    }
+
+    bool allocate(Count bytes, Count allowance, Count headroom) {
+        requested = bytes;
+        auto result = bounded_pool(&pool, bytes);
+        if (result == cudaErrorMemoryAllocation) {
+            cudaGetLastError();
+            return false;
+        }
+        cuda_check(result, "create capped device pool");
+        Count maximum{};
+        cuda_check(cudaMemPoolGetAttribute(pool, cudaMemPoolAttrMaxPoolSize, &maximum),
+                   "actual pool maximum");
+        auto free = free_memory();
+        if (maximum < bytes || maximum > allowance || maximum > free - std::min(free, headroom)) {
+            return false;
+        }
+        result = cudaMallocFromPoolAsync(&base, bytes, pool, nullptr);
+        if (result == cudaErrorMemoryAllocation) {
+            cudaGetLastError();
+            return false;
+        }
+        cuda_check(result, "reserve complete CUDA worlds");
+        cuda_check(cudaDeviceSynchronize(), "commit arena allocation");
+        cuda_check(cudaMemPoolGetAttribute(pool, cudaMemPoolAttrReservedMemCurrent, &reserved),
+                   "pool reserved");
+        cuda_check(cudaMemPoolGetAttribute(pool, cudaMemPoolAttrReservedMemHigh, &peak), "pool peak");
+        return true;
+    }
+};
+
+DeviceBatch::~DeviceBatch() = default;
+
+DeviceBatch::DeviceBatch(gpu::Layout layout, Count requested, Count cap, Count ceiling, Count headroom)
+    : requested(requested), cap(cap), ceiling(ceiling), headroom(headroom) {
+    auto costs = capacity(layout);
+    auto retry_cap = cap;
+    while (retry_cap) {
+        free_before = free_memory();
+        if (!allocation_retries) {
+            initial_free = free_before;
+        }
+        auto available = free_before - std::min(free_before, headroom);
+        auto n = costs.admit(requested, retry_cap, ceiling, available);
+        if (!n) {
+            break;
+        }
+        arena = std::make_unique<Arena>();
+        if (arena->allocate(sum(counter_bytes, product(n, layout.world_bytes)), costs.reservation(n),
+                            headroom)) {
+            free_after = free_memory();
+            if (arena->peak <= ceiling - device().overhead && free_after >= headroom) {
+                world_count = n;
+                batch = {static_cast<Byte*>(arena->base) + counter_bytes,
+                         static_cast<gpu::Counters*>(arena->base), layout,
+                         product(n, product(layout.population, layout.episodes))};
+                break;
+            }
+        }
+        arena.reset(); // no simulation has run; no partially advanced lanes to replay
+        retry_cap = n / 2;
+        ++allocation_retries;
+    }
+    require(world_count != 0,
+            "CUDA capacity refusal: one_world_minimum_bytes=" + std::to_string(costs.peak(1)) +
+                " ceiling_bytes=" + std::to_string(ceiling) + " free_bytes=" +
+                std::to_string(free_before) + " external_headroom_bytes=" + std::to_string(headroom));
+}
+
+DeviceBatch::DeviceBatch(const DeviceBatch& o)
+    : DeviceBatch(o.batch.layout, o.world_count, o.world_count, o.ceiling, o.headroom) {
+    require(world_count == o.world_count, "cannot fork partial CUDA batch");
+    auto bytes = sum(counter_bytes, product(world_count, batch.layout.world_bytes));
+    cuda_check(cudaMemcpy(arena->base, o.arena->base, bytes, cudaMemcpyDeviceToDevice),
+               "fork device frontier");
+    live_genomes = o.live_genomes;
+}
+
+Byte* DeviceBatch::slot_at(Count world, Word slot) {
+    require(world < world_count && slot < batch.layout.population, "founder slot out of range");
+    return batch.worlds + world * batch.layout.world_bytes + slot * batch.layout.genome_stride;
+}
+
+void DeviceBatch::upload(Count world, Word slot, const Genome& g, const Pricing& price) {
+    gpu::Program p{};
+    p.main_length = g.main.size();
+    p.carry = carry_charge(g, price);
+    std::copy(g.main.begin(), g.main.end(), p.main);
+    Count used = sizeof(p) - sizeof(p.main) - sizeof(p.defs) + g.main.size() * sizeof(Row);
+    for (const auto& [id, d] : g.definitions) {
+        p.lengths[id] = d.rows.size();
+        std::copy(d.rows.begin(), d.rows.end(), p.defs[id]);
+        if (price.mode == PriceMode::Invoke) {
+            p.invocation[id] = price.price(d);
+        }
+        used += d.rows.size() * sizeof(Row);
+    }
+    write_device(slot_at(world, slot), &p, sizeof(p));
+    live_genomes = sum(live_genomes, used);
+}
+
+void DeviceBatch::upload(Count world, Word slot, const Ring& r) {
+    require(r.tables.size() == batch.layout.sites, "ring length differs from task wiring");
+    auto dst = slot_at(world, slot);
+    write_device(dst, r.tables.data(), r.tables.size());
+    write_device(dst + batch.layout.site_capacity, r.initial.data(), r.initial.size());
+    live_genomes = sum(live_genomes, product(r.tables.size(), 2));
+}
+
+void DeviceBatch::reset(Count lifetime) {
+    cuda_check(cudaMemsetAsync(batch.counters, 0, sizeof(gpu::Counters)), "initialize counters");
+    gpu::reset(batch, lifetime);
+    cuda_check(cudaDeviceSynchronize(), "initialize admitted episode state");
+}
+
+void DeviceBatch::begin(Count fuel, Ports ports, int recall_frame) {
+    gpu::begin(batch, fuel, {{ports[0], ports[1], ports[2], ports[3]}}, recall_frame);
+    cuda_check(cudaGetLastError(), "begin frame kernel");
+}
+
+bool DeviceBatch::advance(Count slice, gpu::Wiring wiring) {
+    cuda_check(cudaMemsetAsync(&batch.counters->yielded, 0, sizeof(Word)), "clear yield flag");
+    gpu::advance(batch, slice, wiring);
+    cuda_check(cudaGetLastError(), "advance kernel");
+    Word yielded;
+    read_device(&yielded, &batch.counters->yielded, sizeof(yielded));
+    return yielded != 0;
+}
+
+gpu::Summary DeviceBatch::summarize() {
+    cuda_check(cudaMemsetAsync(&batch.counters->total, 0, sizeof(gpu::Summary)), "clear summary");
+    gpu::summarize(batch);
+    cuda_check(cudaGetLastError(), "summarize kernel");
+    gpu::Summary total;
+    read_device(&total, &batch.counters->total, sizeof(total));
+    return total;
+}
+
+const Byte* DeviceBatch::world_of(Count lane) const {
+    require(lane < batch.count, "CUDA sample out of range");
+    return batch.worlds +
+           (lane / (Count(batch.layout.population) * batch.layout.episodes)) * batch.layout.world_bytes;
+}
+
+gpu::Lane DeviceBatch::sample_lane(Count lane) const {
+    const auto& l = batch.layout;
+    gpu::Lane s;
+    auto local = lane % (Count(l.population) * l.episodes);
+    read_device(&s, world_of(lane) + l.states + local * sizeof(s), sizeof(s));
+    return s;
+}
+
+VmState DeviceBatch::sample_vm(Count lane, Limits limits) const {
+    auto s = sample_lane(lane);
+    VmState v(limits);
+    v.frame = unpack(s, limits);
+    std::copy_n(s.regs, 8, v.regs.begin());
+    v.root_next = s.root;
+    v.invoke_price = s.invoke_price;
+    require(s.depth <= 3, "invalid device stack depth");
+    for (unsigned i = 0; i < s.depth; ++i) {
+        const auto& b = s.stack[i];
+        v.stack.push_back({b.id, b.next, {b.regs[0], b.regs[1], b.regs[2], b.regs[3]}});
+    }
+    auto& l = batch.layout;
+    auto local = lane % (Count(l.population) * l.episodes);
+    v.memory.resize(l.words);
+    read_device(v.memory.data(), world_of(lane) + l.memory + local * l.words * sizeof(Word),
+                l.words * sizeof(Word));
+    std::vector<Word> bits((l.words + 31) / 32);
+    read_device(bits.data(), world_of(lane) + l.touched + local * bits.size() * sizeof(Word),
+                bits.size() * sizeof(Word));
+    for (Word i = 0; i < l.words; ++i) {
+        v.touched.push_back((bits[i / 32] >> (i % 32)) & 1);
+    }
+    return v;
+}
+
+std::pair<Frame, Bytes> DeviceBatch::sample_ring(Count lane, Limits limits) const {
+    auto s = sample_lane(lane);
+    auto& l = batch.layout;
+    auto local = lane % (Count(l.population) * l.episodes);
+    Bytes signals(l.sites);
+    read_device(signals.data(), world_of(lane) + l.signals + (local * 2 + s.bank) * l.site_capacity,
+                l.sites);
+    return {unpack(s, limits), std::move(signals)};
+}
+
+Count DeviceBatch::sample_carry() const {
+    gpu::u64 charge;
+    read_device(&charge, batch.worlds + offsetof(gpu::Program, carry), sizeof(charge));
+    return charge;
+}
+
+Json DeviceBatch::plan() const {
+    const auto& d = device();
+    const auto& l = batch.layout;
+    Count lanes = batch.count, live = sum(sizeof(gpu::Counters), live_genomes);
+    live = sum(live, product(lanes, sizeof(gpu::Lane) + Count(l.words) * 4 +
+                                        Count((l.words + 31) / 32) * 4 + Count(l.sites) * 2));
+    const auto costs = capacity(l);
+    return {{"gpu", d.props.name},
+            {"cuda_driver_api", d.driver},
+            {"cuda_runtime", d.runtime},
+            {"build_nvcc", AE_NVCC_VERSION},
+            {"compute_capability", {d.props.major, d.props.minor}},
+            {"batch", world_count},
+            {"requested_replicates", requested},
+            {"batch_cap", cap},
+            {"limiting_factor", world_count == requested ? "workload"
+                                : world_count == cap     ? "batch_cap"
+                                                         : "device_capacity"},
+            {"ceiling_bytes", ceiling},
+            {"external_headroom_bytes", headroom},
+            {"first_free_bytes", initial_free},
+            {"free_before_allocation_bytes", free_before},
+            {"free_after_allocation_bytes", free_after},
+            {"context_allowance_bytes", d.overhead},
+            {"warmup_free_delta_bytes", d.warm_delta},
+            {"allocator", "capped_private_pool"},
+            {"allocation_retries", allocation_retries},
+            {"one_world_minimum_bytes", costs.peak(1)},
+            {"active_episode_lanes", lanes},
+            {"live_payload_bytes", live},
+            {"arena_request_bytes", arena->requested},
+            {"reserved_bytes", arena->reserved},
+            {"peak_reserved_bytes", arena->peak},
+            {"estimated_attributable_peak_bytes", sum(d.overhead, arena->peak)},
+            {"layout_bytes",
+             {{"fixed_counters_aligned", counter_bytes},
+              {"per_world", l.world_bytes},
+              {"parent_bank", l.offspring},
+              {"offspring_bank", l.offspring},
+              {"lane_headers_aligned", l.memory - l.states},
+              {"private_words", l.touched - l.memory},
+              {"touch_bitmap", l.signals - l.touched},
+              {"signal_banks_and_end_padding", l.world_bytes - l.signals},
+              {"extra_device_scratch", 0},
+              {"checkpoint_staging", 0},
+              {"pool_granularity", costs.quantum}}}};
+}
+} // namespace ae

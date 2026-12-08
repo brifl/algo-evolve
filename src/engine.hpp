@@ -6,7 +6,6 @@ namespace ae {
 struct Limits {
     Count frame = 256, lifetime = 4096;
 };
-enum class Status { Pending, Active, Yield, Complete, LifetimeLimit, FrameLimit, Fault };
 std::string_view label(Status status);
 
 struct Frame {

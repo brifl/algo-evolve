@@ -4,7 +4,7 @@ Could a population of small programs discover a perceptron if its world supplied
 
 An experiment can supply an initial instruction library, start with primitives and let a vocabulary evolve, or even let execution order emerge from local updates. Seed instructions can change or disappear in descendants. We want to see which small operations arise independently and whether giving them to a fresh population helps it solve a new task sooner.
 
-Checkpoint 1 implements the scalar reference for both execution profiles. Both passed the eight recall cases. The next checkpoint compares CUDA execution against this reference on the RTX 4090. [Checkpoint review and Codex handoff](docs/checkpoint-1-review.md) · [Research design](DESIGN.md) · [Platform contract](docs/platform-v1.md)
+Checkpoint 2 adds bounded CUDA execution for both profiles. The headless conformance suite compares GPU frontiers with the accepted scalar VM and synchronous ring. [Reference review](docs/checkpoint-1-review.md) · [Research design](DESIGN.md) · [Platform contract](docs/platform-v1.md)
 
 ## Run the reference checks
 
@@ -18,9 +18,25 @@ ctest --test-dir build --output-on-failure
 build/algo-evolve plan --config docs/fixtures/recall-run-v1.json --backend reference
 ```
 
-`conform` reports the first differing case and field and exits nonzero. It exercises the supplied programs and rings, including the evaluator-only scalar trace. Population breeding and device admission have later checkpoints.
+`conform` reports the first differing case and field and exits nonzero. It exercises the supplied programs and rings, the evaluator-only perceptron trace, and the synthetic capacity vector. Population breeding belongs to Checkpoint 3.
 
 `plan` prints the resolved reference manifest and logical SHA-256. Redirect stdout to save it. This checkpoint accepts explicit catalog founders in slot order, resolves their paths relative to the manifest and hashes the canonical bytes of each founder. For VM tier pricing, `a` and `k` are parallel arrays beginning at tier 1. Omitted trailing tiers have zero scale and preferred size. For the five-site recall ring, `max_ring_length` defaults to five.
+
+## Run the bounded CUDA workload
+
+The CUDA build targets compute capability 8.9 by default. It uses CUDA 13.2 or newer for the driver-reported memory pool limit. The container recipe supplies the CUDA 13.5.1 compiler and build dependencies. [Dockerfile](docker/cuda.Dockerfile)
+
+```sh
+cmake -S . -B build-cuda -DALGO_EVOLVE_CUDA=ON
+cmake --build build-cuda --parallel
+build-cuda/algo-evolve conform --vectors docs/fixtures/platform-v1.json --backend cuda
+build-cuda/algo-evolve plan --config docs/fixtures/recall-run-v1.json --backend cuda
+build-cuda/algo-evolve smoke --config docs/fixtures/recall-run-v1.json --backend cuda --out runs/cp2-vm
+```
+
+`plan` warms the kernels, admits complete replicates, reserves their arena, initializes the episode lanes, and releases the reservation on exit. Its JSON gives the live payload, arena request, measured current and peak pool backing, and estimated attributable peak including the context allowance. The estimate uses 512 MiB for the primary context plus any free-memory decrease during kernel warmup. A separate free-memory check protects external headroom.
+
+`smoke` evaluates the explicit founders on the eight recall episodes in every requested replicate. It saves the resolved manifest in a fresh output directory before stepping. Genomes, episode state, inputs and scoring stay on the GPU across slices. The host reads a continuation flag and the completed batch counters. The CUDA conformance path additionally copies individual logical frontiers for comparison.
 
 ## Research goals
 

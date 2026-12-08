@@ -91,7 +91,11 @@ void resolve_physical(Json& p, const std::string& backend) {
     if (!backend.empty()) {
         p["backend"] = backend;
     }
+#ifdef AE_CUDA
+    require(p.at("backend") == "reference" || p.at("backend") == "cuda", "unknown backend");
+#else
     require(p.at("backend") == "reference", "this build supports backend reference");
+#endif
     number(p, "slice_work");
     number(p, "batch_cap", 1, UINT32_MAX);
     number(p, "vram_ceiling_bytes");
@@ -119,7 +123,7 @@ void resolve_observation(Json& o, const std::string& output) {
 } // namespace
 
 Json resolve_manifest(const Path& path, const std::string& backend_override,
-                      const std::string& output_override) {
+                      const std::string& output_override, FounderSet* material) {
     Json run = read_json(path);
     fields(run, {"schema", "logical", "physical", "observation", "logical_sha256", "provenance"});
     require(run.at("schema") == "algo-evolve.run/1", "unknown manifest schema");
@@ -166,6 +170,10 @@ Json resolve_manifest(const Path& path, const std::string& backend_override,
     product(carriers, episodes);
     product(carriers, evaluation_work);
     auto price = resolve_price(l.at("tier_price"));
+    if (material) {
+        material->pricing = price;
+        material->slots.clear();
+    }
     Word ring_limit = 0;
     if (vm) {
         require(!l.contains("max_ring_length"), "max_ring_length requires a ring");
@@ -202,17 +210,23 @@ Json resolve_manifest(const Path& path, const std::string& backend_override,
     for (const auto& name : names) {
         auto id = name.get<std::string>();
         require(ascii_id(id), "founder name must be ASCII");
-        const auto& material = materials.at(id);
+        const auto& entry = materials.at(id);
         Bytes bytes;
         if (vm) {
-            auto genome = assemble(material);
+            auto genome = assemble(entry);
             bytes = encode(genome);
             sum(bytes.size(), carry_charge(genome, price));
             sum(evaluation_work, invocation_bound(genome, price, evaluation_work));
+            if (material) {
+                material->slots.emplace_back(std::move(genome));
+            }
         } else {
-            auto ring = read_ring(material, ring_limit, recall_wiring);
+            auto ring = read_ring(entry, ring_limit, recall_wiring);
             require(ring.tables.size() == 5, "recall-v1 requires five sites");
             bytes = encode(ring);
+            if (material) {
+                material->slots.emplace_back(std::move(ring));
+            }
         }
         founders.push_back({{"name", id}, {"sha256", sha256(bytes)}});
     }

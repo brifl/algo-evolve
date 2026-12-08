@@ -2,7 +2,11 @@ cmake_minimum_required(VERSION 3.24)
 project(algo-evolve LANGUAGES CXX)
 option(ALGO_EVOLVE_CUDA "Build the CUDA backend" OFF)
 if(ALGO_EVOLVE_CUDA)
-  message(FATAL_ERROR "Checkpoint 1 provides the reference backend only")
+  if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+    set(CMAKE_CUDA_ARCHITECTURES 89)
+  endif()
+  enable_language(CUDA)
+  find_package(CUDAToolkit 13.2 REQUIRED)
 endif()
 
 find_package(OpenSSL REQUIRED COMPONENTS Crypto)
@@ -17,7 +21,15 @@ if(NOT nlohmann_json_FOUND)
 endif()
 
 add_executable(algo-evolve
-  src/main.cpp src/data.cpp src/genome.cpp src/engine.cpp src/manifest.cpp src/conform.cpp)
+  src/main.cpp src/data.cpp src/genome.cpp src/engine.cpp src/manifest.cpp src/conform.cpp src/admission.cpp)
+if(ALGO_EVOLVE_CUDA)
+  target_sources(algo-evolve PRIVATE src/cuda/kernels.cu src/cuda/batch.cpp src/cuda/checked.cpp
+    src/cuda/workload.cpp)
+  set_target_properties(algo-evolve PROPERTIES CUDA_STANDARD 17 CUDA_STANDARD_REQUIRED ON
+    CUDA_RUNTIME_LIBRARY Static)
+  target_compile_definitions(algo-evolve PRIVATE AE_CUDA=1 AE_NVCC_VERSION="${CMAKE_CUDA_COMPILER_VERSION}")
+  target_link_libraries(algo-evolve PRIVATE CUDA::cudart_static)
+endif()
 target_compile_features(algo-evolve PRIVATE cxx_std_20)
 set_target_properties(algo-evolve PROPERTIES CXX_EXTENSIONS OFF)
 target_link_libraries(algo-evolve PRIVATE OpenSSL::Crypto nlohmann_json::nlohmann_json)
@@ -42,10 +54,18 @@ set_property(SOURCE src/manifest.cpp APPEND PROPERTY COMPILE_DEFINITIONS
 
 include(CTest)
 if(BUILD_TESTING)
+  if(ALGO_EVOLVE_CUDA)
+    add_test(NAME cuda_parity COMMAND algo-evolve conform --backend cuda
+      --vectors "${CMAKE_CURRENT_SOURCE_DIR}/docs/fixtures/platform-v1.json")
+  endif()
   add_test(NAME reference COMMAND algo-evolve conform --backend reference
     --vectors "${CMAKE_CURRENT_SOURCE_DIR}/docs/fixtures/platform-v1.json")
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    if(ALGO_EVOLVE_CUDA)
+      add_test(NAME cuda_cli COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_cuda_cli.py"
+        "$<TARGET_FILE:algo-evolve>" "${CMAKE_CURRENT_SOURCE_DIR}/docs/fixtures")
+    endif()
     add_test(NAME cli_contracts COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_cli.py"
       "$<TARGET_FILE:algo-evolve>" "${CMAKE_CURRENT_SOURCE_DIR}/docs/fixtures")
   endif()

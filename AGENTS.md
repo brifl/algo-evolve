@@ -36,5 +36,5 @@ For a resource or throughput claim, identify the commit, workload, run configura
 
 ## Git and handoff
 
-- Work on the current branch and preserve unrelated edits. Stage only the files or hunks that belong to the checkpoint. Commit each verified unit with an imperative subject and its checkpoint ID when one is assigned. Use the user's explicit authorization for branch changes, pushes, pull requests, remote changes, or history rewrites. After a requested push, verify the remote commit.
+- Work on the current branch and preserve unrelated edits. Stage only the files or hunks that belong to the checkpoint. Commit each verified unit with an imperative subject and its checkpoint ID when one is assigned. Push verified checkpoints on `main` to `origin/main` and verify the remote SHA. Other pushes, branch changes, pull requests, remote changes and history rewrites require explicit authorization.
 - At an interruption, leave the owned files or commit, last verified result, running job or snapshot identifier if applicable, and next action in the existing handoff. At completion, link the relevant commit or result, give the command and observed outcome for checks you ran, and identify any uncertainty the next collaborator needs to resolve.

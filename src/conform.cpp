@@ -1,4 +1,8 @@
 #include "engine.hpp"
+#include "admission.hpp"
+#ifdef AE_CUDA
+#include "cuda/checked.hpp"
+#endif
 
 #include <algorithm>
 #include <bit>
@@ -32,6 +36,7 @@ Json output(const Frame& frame) {
     return nullptr;
 }
 
+template <class Vm>
 void finish(Vm& vm, Count slice) {
     require(slice > 0, "automatic VM slice must be positive");
     while (vm.advance(slice) == Status::Yield) {
@@ -62,6 +67,7 @@ void canonical(const Json& vectors, const Genome& witness) {
               << '\n';
 }
 
+template <class Vm>
 Vm vm_prefix(const Genome& genome, const RecallCase& task, unsigned slice, const Json& before) {
     Vm vm(genome);
     const auto& s = vm.state();
@@ -85,6 +91,7 @@ Vm vm_prefix(const Genome& genome, const RecallCase& task, unsigned slice, const
     return vm;
 }
 
+template <class RingEngine>
 RingEngine ring_prefix(const Ring& ring, const RecallCase& task, const Json& before) {
     RingEngine engine(ring, recall_wiring);
     for (unsigned f = 0; f < task.scoring_frame; ++f) {
@@ -125,6 +132,7 @@ void check_schedule(const RecallCase& task, const Json& frames) {
     }
 }
 
+template <class Vm, class RingEngine>
 void recall(const Json& v, const Genome& genome, const Ring& ring) {
     const auto& rows = v.at("cases");
     check("recall", "columns", v.at("columns"), {"a", "b", "q", "answer", "vm_work", "ring_work"});
@@ -144,7 +152,7 @@ void recall(const Json& v, const Genome& genome, const Ring& ring) {
     }
     for (Word a : {0u, 1u}) {
         for (Word b : {0u, 1u}) {
-            auto prefix_ring = ring_prefix(ring, {a, b, 0}, fork.at("before_query"));
+            auto prefix_ring = ring_prefix<RingEngine>(ring, {a, b, 0}, fork.at("before_query"));
             for (Word q : {0u, 1u}) {
                 RecallCase task{a, b, q};
                 const auto& row = *cases.at({a, b, q});
@@ -166,7 +174,7 @@ void recall(const Json& v, const Genome& genome, const Ring& ring) {
             }
             std::array<std::optional<VmState>, 2> single_step;
             for (auto slice : slices) {
-                auto prefix = vm_prefix(genome, {a, b, 0}, slice, fork.at("before_query"));
+                auto prefix = vm_prefix<Vm>(genome, {a, b, 0}, slice, fork.at("before_query"));
                 for (Word q : {0u, 1u}) {
                     RecallCase task{a, b, q};
                     const auto& row = *cases.at({a, b, q});
@@ -195,6 +203,7 @@ void recall(const Json& v, const Genome& genome, const Ring& ring) {
               << " ring updates/case=" << Json(ring_charges) << '\n';
 }
 
+template <class Vm>
 void call_trace(const std::string& name, const Genome& genome, const Json& expected) {
     std::string id = "calls." + name;
     Vm paused(genome);
@@ -230,6 +239,7 @@ void call_trace(const std::string& name, const Genome& genome, const Json& expec
               << " -> output=" << output(end.frame) << " work=" << end.frame.work << '\n';
 }
 
+template <class Vm>
 void fuel(const Genome& genome, const Json& calls) {
     for (bool lifetime : {true, false}) {
         std::string name = lifetime ? "lifetime4" : "frame4";
@@ -249,6 +259,7 @@ void fuel(const Genome& genome, const Json& calls) {
     std::cout << "PASS calls.lifetime4 and calls.frame4\n";
 }
 
+template <class Vm>
 void vm_edges(const Json& genomes, const Json& edges) {
     for (std::string name : {"bad_address", "wrap", "alias"}) {
         auto genome = assemble(genomes.at(name));
@@ -277,6 +288,7 @@ void vm_edges(const Json& genomes, const Json& edges) {
     std::cout << "PASS edges.bad_address, edges.wrap, edges.alias\n";
 }
 
+template <class RingEngine>
 void ring_edges(const Ring& shift, const Json& edges) {
     RingEngine engine(shift, Wiring{{}, 0});
     engine.begin({});
@@ -296,6 +308,7 @@ void ring_edges(const Ring& shift, const Json& edges) {
 }
 
 // Prose-contract boundaries that have no independent row in the JSON catalog.
+template <class Vm, class RingEngine>
 void boundaries(const Genome& witness, const Ring& shift) {
     Vm last(witness, 16, {7, 7});
     last.begin({});
@@ -366,6 +379,7 @@ void boundaries(const Genome& witness, const Ring& shift) {
         << "PASS contract boundaries: exact fuel, staged-output discard, main exit, nested aliases\n";
 }
 
+template <class Vm>
 void pricing(const Genome& nested, const Json& edges) {
     const auto& curve = edges.at("price");
     Json charges = Json::array();
@@ -447,9 +461,10 @@ void rng(const Json& v) {
         actual.push_back(hex_word(word));
     }
     check("rng", "output_hex", actual, v.at("output_hex"));
-    std::cout << "PASS rng Philox4x32-10 " << actual.dump() << '\n';
+    std::cout << "PASS host rng Philox4x32-10 " << actual.dump() << '\n';
 }
 
+template <class Vm>
 void evaluator_trace(const Json& v) {
     // Ordinary VM execution. This namespace is never searched by the manifest resolver.
     auto genome = assemble(v.at("perceptron"));
@@ -472,32 +487,45 @@ void evaluator_trace(const Json& v) {
     check("evaluator_only", "outputs", outputs, e.at("outputs"));
     check("evaluator_only", "work", work, e.at("work"));
     check("evaluator_only", "final_signed_weights", weights, e.at("final_signed_weights"));
-    std::cout << "PASS evaluator_only.perceptron scalar trace\n";
+    std::cout << "PASS evaluator_only.perceptron four-frame trace\n";
 }
 } // namespace
 
-void conform(const std::filesystem::path& path) {
-    auto v = read_json(path);
-    check("vectors", "schema", v.at("schema"), "algo-evolve.conformance/1");
+template <class Vm, class RingEngine> static void execution_vectors(const Json& v) {
     const auto& genomes = v.at("genomes");
     auto witness = assemble(genomes.at("recall"));
     canonical(v, witness);
     auto circuit = read_ring(v.at("rings").at("recall"), 5, recall_wiring);
-    recall(v.at("recall"), witness, circuit);
+    recall<Vm, RingEngine>(v.at("recall"), witness, circuit);
     auto nested = assemble(genomes.at("nested"));
     auto multiply_add = assemble(genomes.at("multiply_add"));
-    call_trace("multiply_add", multiply_add, v.at("calls").at("multiply_add"));
-    call_trace("nested", nested, v.at("calls").at("nested"));
-    fuel(nested, v.at("calls"));
-    vm_edges(genomes, v.at("edges"));
+    call_trace<Vm>("multiply_add", multiply_add, v.at("calls").at("multiply_add"));
+    call_trace<Vm>("nested", nested, v.at("calls").at("nested"));
+    fuel<Vm>(nested, v.at("calls"));
+    vm_edges<Vm>(genomes, v.at("edges"));
     auto shift = read_ring(v.at("rings").at("shift"), 5, Wiring{{}, 0});
-    ring_edges(shift, v.at("edges"));
-    boundaries(multiply_add, shift);
-    pricing(nested, v.at("edges"));
+    ring_edges<RingEngine>(shift, v.at("edges"));
+    boundaries<Vm, RingEngine>(multiply_add, shift);
+    pricing<Vm>(nested, v.at("edges"));
     invalid_founders(v.at("invalid_founders"));
     rng(v.at("rng"));
-    evaluator_trace(v.at("evaluator_only"));
-    std::cout
-        << "SKIP generation (population evaluation and breeding), capacity_mib (device planning)\n";
+    evaluator_trace<Vm>(v.at("evaluator_only"));
+}
+
+void conform(const std::filesystem::path& path, bool cuda) {
+    auto v = read_json(path);
+    check("vectors", "schema", v.at("schema"), "algo-evolve.conformance/1");
+    capacity_conformance(v.at("capacity_mib"));
+    if (cuda) {
+#ifdef AE_CUDA
+        execution_vectors<CheckedVm, CheckedRing>(v);
+        cuda_batch_conformance(v);
+#else
+        throw std::runtime_error("this build supports backend reference");
+#endif
+    } else {
+        execution_vectors<Vm, RingEngine>(v);
+    }
+    std::cout << "SKIP generation (population selection and breeding)\n";
 }
 } // namespace ae

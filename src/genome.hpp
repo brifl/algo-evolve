@@ -1,22 +1,11 @@
 #pragma once
 
 #include "data.hpp"
+#include "machine.hpp"
 #include <map>
 #include <optional>
 
 namespace ae {
-enum class Op : Byte { Imm, Add, Mul, Slt, Ld, St, In, Out, Jnz, End, Call };
-
-struct Row {
-    Op op{};
-    Byte x{}, y{}, z{};
-    Word k{};
-
-    Byte callee() const { return Byte(k >> 8); }
-
-    Byte fourth() const { return Byte(k); }
-};
-
 using Body = std::vector<Row>;
 
 struct Definition {
