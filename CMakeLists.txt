@@ -1,0 +1,52 @@
+cmake_minimum_required(VERSION 3.24)
+project(algo-evolve LANGUAGES CXX)
+option(ALGO_EVOLVE_CUDA "Build the CUDA backend" OFF)
+if(ALGO_EVOLVE_CUDA)
+  message(FATAL_ERROR "Checkpoint 1 provides the reference backend only")
+endif()
+
+find_package(OpenSSL REQUIRED COMPONENTS Crypto)
+find_package(nlohmann_json 3.11 QUIET)
+if(NOT nlohmann_json_FOUND)
+  include(FetchContent)
+  FetchContent_Declare(nlohmann_json
+    URL https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/v3.11.3
+    URL_HASH SHA256=0d8ef5af7f9794e3263480193c491549b2ba6cc74bb018906202ada498a79406
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+  FetchContent_MakeAvailable(nlohmann_json)
+endif()
+
+add_executable(algo-evolve
+  src/main.cpp src/data.cpp src/genome.cpp src/engine.cpp src/manifest.cpp src/conform.cpp)
+target_compile_features(algo-evolve PRIVATE cxx_std_20)
+set_target_properties(algo-evolve PROPERTIES CXX_EXTENSIONS OFF)
+target_link_libraries(algo-evolve PRIVATE OpenSSL::Crypto nlohmann_json::nlohmann_json)
+execute_process(COMMAND git rev-parse HEAD WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+  OUTPUT_VARIABLE revision OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+if(revision)
+  execute_process(COMMAND git symbolic-ref -q HEAD WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    OUTPUT_VARIABLE branch_ref OUTPUT_STRIP_TRAILING_WHITESPACE)
+  foreach(ref IN ITEMS HEAD packed-refs ${branch_ref})
+    execute_process(COMMAND git rev-parse --git-path "${ref}" WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+      OUTPUT_VARIABLE git_path OUTPUT_STRIP_TRAILING_WHITESPACE)
+    cmake_path(ABSOLUTE_PATH git_path BASE_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    if(EXISTS "${git_path}")
+      set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${git_path}")
+    endif()
+  endforeach()
+else()
+  set(revision "unknown")
+endif()
+set_property(SOURCE src/manifest.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+  AE_BUILD_REVISION="${revision}" AE_BUILD_PLATFORM="${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}")
+
+include(CTest)
+if(BUILD_TESTING)
+  add_test(NAME reference COMMAND algo-evolve conform --backend reference
+    --vectors "${CMAKE_CURRENT_SOURCE_DIR}/docs/fixtures/platform-v1.json")
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME cli_contracts COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_cli.py"
+      "$<TARGET_FILE:algo-evolve>" "${CMAKE_CURRENT_SOURCE_DIR}/docs/fixtures")
+  endif()
+endif()

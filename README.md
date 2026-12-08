@@ -4,7 +4,23 @@ Could a population of small programs discover a perceptron if its world supplied
 
 An experiment can supply an initial instruction library, start with primitives and let a vocabulary evolve, or even let execution order emerge from local updates. Seed instructions can change or disappear in descendants. We want to see which small operations arise independently and whether giving them to a fresh population helps it solve a new task sooner.
 
-The first platform version is specified and ready for implementation. Start with the [research design](DESIGN.md), [platform contract](docs/platform-v1.md), and [worked examples and build checkpoints](docs/conformance-v1.md).
+Checkpoint 1 implements the scalar reference for both execution profiles. The [research design](DESIGN.md), [platform contract](docs/platform-v1.md), and [worked examples](docs/conformance-v1.md) define its rules.
+
+## Run the reference checks
+
+From the repository root on Linux or Ubuntu under WSL2, use a C++20 compiler, CMake 3.24 or newer, and the OpenSSL development package. CMake uses an installed nlohmann_json 3.11 package or fetches a hash-pinned release. Python 3 enables additional CLI regression checks in CTest.
+
+```sh
+cmake -S . -B build -DALGO_EVOLVE_CUDA=OFF
+cmake --build build
+build/algo-evolve conform --vectors docs/fixtures/platform-v1.json --backend reference
+ctest --test-dir build --output-on-failure
+build/algo-evolve plan --config docs/fixtures/recall-run-v1.json --backend reference
+```
+
+`conform` reports the first differing case and field and exits nonzero. It exercises the supplied programs and rings, including the evaluator-only scalar trace. Population breeding and device admission have later checkpoints.
+
+`plan` prints the resolved reference manifest and logical SHA-256. Redirect stdout to save it. This checkpoint accepts explicit catalog founders in slot order, resolves their paths relative to the manifest and hashes the canonical bytes of each founder. For VM tier pricing, `a` and `k` are parallel arrays beginning at tier 1. Omitted trailing tiers have zero scale and preferred size. For the five-site recall ring, `max_ring_length` defaults to five.
 
 ## Research goals
 
