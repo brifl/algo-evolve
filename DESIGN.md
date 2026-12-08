@@ -37,6 +37,15 @@ In a pure local-update world, charge cell updates and occupied state directly. A
 2. **Decide what counts as the same instruction.** Normalize private names while preserving argument positions and aliasing, then compare bodies. For different bodies, probe outputs, memory and control changes, actions, and termination from varied initial states. Keep their cost measurements even when their results agree. Sampled matches suggest equivalence. Exhaustively checking all observable effects can establish it on a small finite domain.
 3. **Test the head start.** On fresh tasks, compare founders with an empty library, the recurrent instruction, or a usable, unrelated seed matched for size, tier, and operand count. Keep the primitive rules, cost policy, and search budget fixed. Measure the fraction reaching a predeclared quality target, work to reach it, and the cost of the resulting solutions. Record the source run and dependencies when a discovery becomes a seed. Its adoption by seeded descendants belongs to the transfer result. Recurrence measures how readily an operation arises under a particular set of rules. Transfer measures its value to subsequent search.
 
+## Primitive updates for review
+
+The next design deliverable is a worked example of one update in each execution model. Given the starting state, external inputs, and remaining work budget, a reader should be able to derive what changed, when it became visible, and what it cost. These are proposed starting profiles.
+
+- **Sequenced learner.** Give the first hidden-boundary experiment a program counter, private indexed memory, and 32-bit words. Provide scalar add, multiply, signed comparison, conditional branch, load, and store. Arithmetic wraps modulo $2^{32}$. Read observations through input ports and emit responses through write-only output ports. One primitive takes effect before the next one reads state, including inside a composite. For this experiment, let evolution edit the genome and callable definitions at reproduction. Each newborn starts with fresh working memory, which it can change throughout teaching and evaluation.
+- **Local-rule world.** Start with a one-dimensional ring. Each cell reads its own state and its two neighbors from the previous tick and writes only its own next state. All new values become visible together. A tick on a ring of $N$ cells consumes $N$ cell updates. Admit a tick only when its full cost fits the remaining budget. A seed occupies ordinary cells and obeys the same update rule as its surroundings.
+
+**First check by hand.** Present two independent bits in sequence, clear the external input and output ports, wait, then ask for one bit by index. For the pair (1, 0), fork the state immediately before the query. Index 0 must produce 1 and index 1 must produce 0. Cover all four bit pairs this way. For each profile, trace where the information persists, when the response becomes visible, and the work consumed. For the local world this requires choosing a concrete cell alphabet, transition rule, and input/output sites. This checks the rules before the perceptron discovery run.
+
 ## Organisms, worlds, and inheritance
 
 With supplied sequencing, an organism has a heritable program and instruction definitions, an instruction pointer, bounded writable memory, and resource counters. Its memory persists between observations within a lifetime. For local updates, the world specification describes which region can interact, what gets copied, and how observers identify a lineage. The world owns inputs, permitted actions, resource supplies, and feedback timing. Each run specifies the initial population, what a newborn inherits, and which state resets. Sequenced genomes can undergo instruction edits and duplications within their size limits. Local worlds instead specify heritable changes to cell state.
@@ -77,6 +86,8 @@ Retain successful lineages with different behaviors or cost profiles. A fast sol
 Before a discovery run, use development trials to set the success threshold, the limits per lifetime, and the search budget. Report how often independent runs meet that threshold and how many GPU-hours they consume. A claim of novelty also needs a comparison of the extracted mechanism with known methods.
 
 ## Execution and hardware budgets
+
+Target the latest stable CUDA Toolkit available for the RTX 4090 when building and running the simulator. Record the exact build toolkit and NVIDIA driver versions with each benchmark and replay record. [NVIDIA CUDA Toolkit](https://developer.nvidia.com/cuda-downloads)
 
 | Resource | Planned responsibility | Measurement |
 | --- | --- | --- |
