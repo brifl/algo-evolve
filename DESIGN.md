@@ -1,18 +1,47 @@
 # algo-evolve design
 
-This working draft covers the research goals, the proposed simulation, and the evidence a run should produce. The target workstation, configurable resource budgets, GPU-resident simulation, and CPU-managed reporting are project requirements. The substrate, experimental protocols, and numerical targets below are proposals. Record each adopted decision here with its rationale and a way to test it. The implementation plan follows the design review.
+This working draft covers the research goals, the proposed simulation, and the evidence a run should produce. The target workstation, configurable resource budgets, GPU-resident simulation, and CPU-managed reporting are project requirements. Each experiment can choose how execution is sequenced and which instructions, if any, to supply as seeds. Evolving a vocabulary from primitives and revising seeded instructions are design requirements. The specific primitives, cost functions, and experimental protocols below are proposals. Record each adopted decision here with its rationale and a way to test it. The implementation plan follows the design review.
 
-## The first design decision
+## Starting conditions
 
-**What does an organism get for free?** The proposed starting point is a small, fixed instruction set with scalar arithmetic, comparison, branching, and indexed memory reads and writes. A candidate could build a weighted sum or maintain a table from those operations. We could inspect the program and count what it spends to do either.
+A run declares its primitive rules, how control advances, and the material given to its founders. The primitive rules and their costs have fixed meanings during that run. Seeds are ordinary, heritable material that a lineage may use, change, or lose. The two settings below can vary independently.
 
-The alternative is to define local update rules over memory cells and let instruction sequencing itself evolve. That makes the origin of execution an experimental question. It also changes how we identify an organism, a generation, and an executable discovery. The choice is open. The program model below describes the fixed-instruction proposal.
+| How execution proceeds | Empty instruction library | Seeded start |
+| --- | --- | --- |
+| Supplied sequencer | A small machine orders primitive operations. The population can evolve its first callable composites. | Founders receive named compositions of those primitives. Descendants can edit them and invent others. |
+| Local updates | Cells follow the specified neighborhood and update rules. Any ordering of operations must arise through their interactions. | Founders receive patterns encoded in the same cells, possibly including a sequencer. A pattern takes effect through ordinary local updates. |
+
+In a sequenced experiment, a fixed-vocabulary control can freeze changes to instruction definitions while the rest of the genome evolves. Record the founder material separately from the random-number seed so we can reproduce exactly what was supplied.
+
+## Small instructions and tiers of composition
+
+In a sequenced world, a composite instruction has operands, a body, and observable effects on outputs and memory. Mutations can factor a fragment into a callable definition, invoke it from a new site, copy and edit it, or inline it again. A post-run analysis can suggest a useful fragment for a future seed. To count it as an instruction the population evolved, look for the lineage that actually built and invoked it.
+
+**Proposed tier rule.** Primitives occupy tier 0. A definition sits one tier above its highest-tier constituent and may invoke only lower tiers. Collapse simple forwarding aliases when assigning tiers. An experiment can impose a maximum number of direct constituents per tier, a size-dependent price, or both. A bound on depth, stored definitions, and primitive work per execution interval keeps the GPU workload bounded. The program can still repeat a small instruction many times.
+
+| What incurs a cost | Proposed accounting |
+| --- | --- |
+| Carrying code | Count the encoded program, each retained definition and dependency once per genome, and the references at its call sites. Founders and descendants use the same prices. |
+| Running code | Charge every primitive actually executed, including work inside nested calls. Check the remaining execution budget inside a composite. A fused GPU implementation must preserve the observable effects and logical charges. |
+| Using a large definition | An optional tier-specific surcharge can be assessed when a genome acquires the definition (including inheritance) or on every invocation. The run configuration specifies the timing and the curve. |
+
+One candidate surcharge for tier $t$ is $P_t(n) = a_t(2^{\max(0,n-k_t)}-1)$. Here $n$ counts primitive occurrences in the definition after substituting lower-tier bodies, $k_t$ is the preferred size, and $a_t$ sets the price. With $k_t=4$ and $a_t=1$, sizes 4, 5, 6, and 7 add 0, 1, 3, and 7 units. Repeated loop iterations consume primitive work each time. For the first comparison, use size limits and ordinary storage and execution charges as the baseline, then vary the surcharge independently.
+
+For example, in a world with scalar multiply and add, an evolved multiply–add body has two operations. Eight uses execute sixteen primitives. Under a one-token-per-operation-or-reference encoding, the shared version occupies ten tokens (two for the body and eight calls) before operands and metadata. Reuse can save heritable space and let a single mutation introduce the whole operation at a new site.
+
+In a pure local-update world, charge cell updates and occupied state directly. An observer may identify repeated effects after the run. A claim of an emergent instruction requires showing how the system itself triggers and reuses the transformation. Attaching a name during analysis has no effect on world dynamics.
+
+## Independent rediscovery and seed utility
+
+1. **Count independent origins.** Run isolated populations from primitives with fresh random seeds, the same primitive and cost profiles, and no imported definitions or migration. Trace each candidate back to its first appearance and check whether it was already available as a primitive or seed. Count the fraction of independent runs that evolved it. A neutral-selection control with the same mutations, resource limits, and search budget estimates how often it appears without the task reward.
+2. **Decide what counts as the same instruction.** Normalize private names while preserving argument positions and aliasing, then compare bodies. For different bodies, probe outputs, memory and control changes, actions, and termination from varied initial states. Keep their cost measurements even when their results agree. Sampled matches suggest equivalence. Exhaustively checking all observable effects can establish it on a small finite domain.
+3. **Test the head start.** On fresh tasks, compare founders with an empty library, the recurrent instruction, or a usable, unrelated seed matched for size, tier, and operand count. Keep the primitive rules, cost policy, and search budget fixed. Measure the fraction reaching a predeclared quality target, work to reach it, and the cost of the resulting solutions. Record the source run and dependencies when a discovery becomes a seed. Its adoption by seeded descendants belongs to the transfer result. Recurrence measures how readily an operation arises under a particular set of rules. Transfer measures its value to subsequent search.
 
 ## Organisms, worlds, and inheritance
 
-An organism has an inherited instruction sequence, an instruction pointer, bounded writable memory, and counters for execution and resource use. Its memory persists between observations within a lifetime. The world owns inputs, permitted actions, resource supplies, and feedback timing. Each run specifies the initial population, what a newborn inherits, and which state resets. Mutation can replace, insert, delete, or duplicate instruction sequences within a configured size limit.
+With supplied sequencing, an organism has a heritable program and instruction definitions, an instruction pointer, bounded writable memory, and resource counters. Its memory persists between observations within a lifetime. For local updates, the world specification describes which region can interact, what gets copied, and how observers identify a lineage. The world owns inputs, permitted actions, resource supplies, and feedback timing. Each run specifies the initial population, what a newborn inherits, and which state resets. Sequenced genomes can undergo instruction edits and duplications within their size limits. Local worlds instead specify heritable changes to cell state.
 
-Two experimental modes would share execution and accounting rules.
+Laboratory and ecology describe how selection works. Either can use the declared sequencing and seeding settings.
 
 | Mode | Source of selection | What we can learn |
 | --- | --- | --- |
@@ -42,7 +71,7 @@ Retain successful lineages with different behaviors or cost profiles. A fast sol
 
 1. **Start a lifetime.** Reset working memory, sample a new line in two dimensions, and randomly assign the two class labels to its sides. Keep the line and random-generator state private to the world.
 2. **Teach and evaluate.** During teaching, reveal a point's label after the program predicts. Then score predictions on fresh points with balanced classes and withhold their labels. Evaluate the same genome over many lines. Reserve separate seeds for final evaluation of extracted programs.
-3. **Measure the controls.** Run a hand-written online perceptron built from the candidate primitives through the same interface and budgets. Keep its code in the evaluator's reference suite. Repeat candidate trials with teaching labels withheld to measure dependence on feedback. Compare evolutionary search with random program search at the same search budget. Record held-out accuracy, labels consumed, peak working bytes, and executed instructions.
+3. **Measure the controls.** Run a hand-written online perceptron built from the candidate primitives through the same interface and budgets. Keep its code in the evaluator's reference suite. Repeat candidate trials with teaching labels withheld to measure dependence on feedback. Compare evolutionary search with random program search at the same search budget. Record held-out accuracy, labels consumed, peak working bytes, and executed primitive work. Record all founder instructions when assessing independent rediscovery.
 4. **Test the mechanism.** Inspect high-performing programs for learned coefficients, a bias, and a thresholded weighted sum. Perturb a coefficient or disable the suspected update and replay the same inputs. A claim about rediscovering the classic perceptron learning rule also requires identifying its mistake-driven update. Preserve other mechanisms that generalize and compare their costs at matched accuracy.
 
 Before a discovery run, use development trials to set the success threshold, the limits per lifetime, and the search budget. Report how often independent runs meet that threshold and how many GPU-hours they consume. A claim of novelty also needs a comparison of the extracted mechanism with known methods.
@@ -51,30 +80,32 @@ Before a discovery run, use development trials to set the success threshold, the
 
 | Resource | Planned responsibility | Measurement |
 | --- | --- | --- |
-| NVIDIA RTX 4090 | Execute organisms, advance worlds, score trials, and apply selection and variation in batches on the GPU. | Completed trials per second for a stated workload and instruction limit. |
-| 24 GB VRAM | Keep active worlds, genomes, working memory, random state, offspring, and temporary buffers on the device. | Live simulation bytes, total reserved bytes, and peak usage against the configured ceiling. |
+| NVIDIA RTX 4090 | Execute organisms, advance worlds, score trials, and apply selection and variation in batches on the GPU. | Completed trials per second for a stated workload and primitive-work limit. |
+| 24 GB VRAM | Keep active worlds, genomes, reachable instruction definitions, working memory, random state, offspring, and temporary buffers on the device. | Live simulation bytes, total reserved bytes, and peak usage against the configured ceiling. |
 | Intel Core i7-13700 | Configure runs, launch batches, log sampled results, and prepare visualizations. | Host work and transfer time per reporting interval. |
 | 64 GB RAM | Hold bounded queues for metrics, analysis, and checkpoint staging. | Peak host memory and staging backlog. |
 | 4 TB SSD | Store versioned checkpoints, lineage records, and extracted programs. | Checkpoint size, write time, and usage against a configurable retention quota. |
 
 The proposed interpretation of the VRAM goal is **90–100% of the configured ceiling at full load**. A 20 GiB ceiling would target 18–20 GiB. Choose the ceiling from available memory after reserving headroom for other device users. Include runtime overhead attributable to the simulation, temporary workspaces, and checkpoint peaks in the ceiling. Scale the number of independent trials to fit. If a single specified world exceeds the ceiling, report the required memory before starting. Report useful live state separately from reserved capacity. A candidate's virtual memory and instruction costs are independent of how much space the GPU allocator reserves.
 
-For laboratory trials, batch independent lifetimes of the same genome so adjacent GPU threads often encounter the same instructions. Bound the work in each execution interval so one looping organism cannot stall the population. Profile both uniform and branch-heavy workloads before choosing a population size or a scheduling scheme. The CPU can consume summaries between batches while the active worlds stay in VRAM.
+For sequenced laboratory trials, batch independent lifetimes of the same genome so adjacent GPU threads often encounter the same instructions. For local updates, batch worlds with the same neighborhood rules. Measure primitive operations or cell updates within each profile and use GPU time to compare the cost of reaching the same outcome across profiles. Profile both uniform and branch-heavy workloads before choosing a population size or a scheduling scheme. The CPU can consume summaries between batches while the active worlds stay in VRAM.
 
 ## Run controls, snapshots, and replay
 
-A run configuration records the substrate and world versions, seed, evolutionary settings, and resource budgets. A checkpoint at a defined simulation boundary captures the live population, world and organism state, pending events, counters, random-generator positions, and any archive that influences selection. Verify restore by comparing a resumed run with an uninterrupted run on the same recorded configuration and backend. Visualization should consume sampled data on the CPU with its own sampling state.
+A run configuration records the primitive and world versions, sequencing model, founder material and its provenance, random seed, evolutionary settings, tier limits, cost schedule, and resource budgets. A checkpoint at a defined simulation boundary captures the live population and its exact instruction definitions and dependencies, world and organism state, pending events, counters, random-generator positions, and any archive that influences selection. Verify restore by comparing a resumed run with an uninterrupted run on the same recorded configuration and backend. Visualization should consume sampled data on the CPU with its own sampling state.
 
-For an extracted discovery, save the genome, ancestry, execution rules, evaluation seeds, and resource measurements together. That record should let a later investigator replay the behavior, change one instruction, and measure the effect without rerunning the evolutionary search.
+For an extracted discovery, save the genome or local pattern, its required definitions or initial surroundings, ancestry, execution rules, evaluation seeds, and resource measurements together. That record should let a later investigator replay the behavior, change one instruction, and measure the effect without rerunning the evolutionary search.
 
 ## Design review order
 
-1. Settle the execution substrate, organism boundary, and inheritance rules.
+1. Specify the first primitive profiles, including what one update reads, writes, and costs. Define the organism boundary, inheritance, and the first tier limits for each profile.
 2. Specify world interactions, selection and mutation, and the controls for the first experiment.
 3. Settle GPU scheduling, memory accounting, and the throughput benchmarks for the target workstation.
 4. Specify settings, observation, and checkpoint contents, then turn the reviewed decisions into an implementation plan.
 
 ## Research precedents
 
-- Real et al. evolved a two-layer network and its backpropagation training procedure from mathematical operations. Their choice of primitives is a reference point for our substrate decision. [AutoML-Zero, ICML 2020](https://proceedings.mlr.press/v119/real20a.html)
+- Real et al. evolved a two-layer network and its backpropagation training procedure from mathematical operations. Their choice of primitives is a reference point for our first sequenced profile. [AutoML-Zero, ICML 2020](https://proceedings.mlr.press/v119/real20a.html)
 - Agüera y Arcas et al. observed self-replicators emerge in several computational substrates. In one tested language, a replicator could be written but none emerged in the reported runs. This motivates measuring the frequency of discovery under a fixed budget. [Computational Life, 2024](https://arxiv.org/abs/2406.19108)
+- Koza evolved reusable subroutines that could call lower-level evolved subroutines. This gives us a precedent for the sequenced, tiered experiment. [Hierarchical Automatic Function Definition in Genetic Programming](https://www.genetic-programming.com/jkpdf/foga1992.pdf)
+- Ellis et al. extracted libraries of reusable fragments from solved programs and used those libraries to guide later searches. This is a reference for the seed-transfer experiment. [DreamCoder, PLDI 2021](https://doi.org/10.1145/3453483.3454080)
