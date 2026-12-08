@@ -4,7 +4,7 @@ Could a population of small programs discover a perceptron if its world supplied
 
 An experiment can supply an initial instruction library, start with primitives and let a vocabulary evolve, or even let execution order emerge from local updates. Seed instructions can change or disappear in descendants. We want to see which small operations arise independently and whether giving them to a fresh population helps it solve a new task sooner.
 
-Checkpoint 2 adds bounded CUDA execution for both profiles. The headless conformance suite compares GPU frontiers with the accepted scalar VM and synchronous ring. [Reference review](docs/checkpoint-1-review.md) · [Research design](DESIGN.md) · [Platform contract](docs/platform-v1.md)
+Checkpoint 2 adds bounded CUDA execution for both profiles. The headless conformance suite compares GPU frontiers with the accepted scalar VM and synchronous ring. [RTX 4090 results and review handoff](docs/checkpoint-2-review.md) · [Reference review](docs/checkpoint-1-review.md) · [Research design](DESIGN.md) · [Platform contract](docs/platform-v1.md)
 
 ## Run the reference checks
 
