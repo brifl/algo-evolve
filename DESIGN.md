@@ -6,6 +6,7 @@ The first platform version is specified for implementation. Supplied sequencing 
 | --- | --- |
 | What state changes, what is charged, what fits on the device, and how does a run resume? | [Platform contract v1](docs/platform-v1.md) |
 | How do founders, mutation, selection, seed transfer, and the first research protocol work? | [Laboratory and evolutionary experiments v1](docs/laboratory-v1.md) |
+| How will we measure resourcefulness, useful mutations, constructed memory and autonomous reproduction? | [Experiments after the scalar checkpoint](docs/evolution-experiments.md) |
 | What exact outputs should Codex reproduce, and in what build order? | [Conformance and implementation handoff](docs/conformance-v1.md) · [Test vectors](docs/fixtures/platform-v1.json) · [Example run configuration](docs/fixtures/recall-run-v1.json) |
 
 The versioned contracts govern the first build. The sections below explain the research intent and the larger set of experiments. The selected defaults are specific to v1 and can be varied in a separately identified treatment.
@@ -117,7 +118,7 @@ For an extracted discovery, save the genome or local pattern, its required defin
 
 ## Design review order
 
-The pre-implementation review settled the first profiles, state ownership, one full laboratory generation, admission and replay. Codex can start with the scalar reference and both execution traces, follow with bounded CUDA execution, and then exercise evolution, persistence, and target measurements. The competitive ecology and scientific success thresholds have explicit follow-up criteria in the laboratory contract. [Implementation checkpoints](docs/conformance-v1.md#operator-interface-and-implementation-order)
+Checkpoint 1 passed the scalar review. Checkpoint 2 is bounded CUDA execution for both v1 profiles. After the baseline generation works, run the dictionary and mutation experiments first. They measure whether useful behavior can arise and what it costs before coupling selection to a competitive habitat. The hidden-boundary control remains part of target characterization. The later reproduction experiment requires paid construction, a balanced world ledger and independently reproducing descendants. [Review and immediate handoff](docs/checkpoint-1-review.md) · [Research gates](docs/evolution-experiments.md#implementation-and-review-boundaries)
 
 ## Research precedents
 

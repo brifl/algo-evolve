@@ -75,7 +75,7 @@ On the target, benchmark the branch-light VM, a bounded divergent VM workload, a
 
 ## Operator interface and implementation order
 
-The commands below name the intended interface for the build. The repository currently contains the design and fixtures. The manifest's founder catalog path is relative to the manifest. Catalog names select entries only from `genomes` for the VM or `rings` for the local profile. The evaluator control has a separate namespace. An explicitly selected backend or output directory on the command line overrides the physical or observation setting in the saved manifest. These overrides affect only physical execution and observation. An existing run directory requires an explicit resume or a fresh output path.
+The commands below name the intended interface for the build. Checkpoint 1 implements reference `conform` and `plan`. The manifest's founder catalog path is relative to the manifest. Catalog names select entries only from `genomes` for the VM or `rings` for the local profile. The evaluator control has a separate namespace. An explicitly selected backend or output directory on the command line overrides the physical or observation setting in the saved manifest. These overrides affect only physical execution and observation. An existing run directory requires an explicit resume or a fresh output path. [Reviewed results and Checkpoint 2 handoff](checkpoint-1-review.md)
 
 ```sh
 cmake -S . -B build

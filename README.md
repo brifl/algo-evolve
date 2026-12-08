@@ -4,7 +4,7 @@ Could a population of small programs discover a perceptron if its world supplied
 
 An experiment can supply an initial instruction library, start with primitives and let a vocabulary evolve, or even let execution order emerge from local updates. Seed instructions can change or disappear in descendants. We want to see which small operations arise independently and whether giving them to a fresh population helps it solve a new task sooner.
 
-Checkpoint 1 implements the scalar reference for both execution profiles. The [research design](DESIGN.md), [platform contract](docs/platform-v1.md), and [worked examples](docs/conformance-v1.md) define its rules.
+Checkpoint 1 implements the scalar reference for both execution profiles. Both passed the eight recall cases. The next checkpoint compares CUDA execution against this reference on the RTX 4090. [Checkpoint review and Codex handoff](docs/checkpoint-1-review.md) · [Research design](DESIGN.md) · [Platform contract](docs/platform-v1.md)
 
 ## Run the reference checks
 
@@ -29,9 +29,11 @@ build/algo-evolve plan --config docs/fixtures/recall-run-v1.json --backend refer
 - **Strategic learning.** Discover when to request information, update a belief, or act using what has already been learned.
 - **Reproduction, resource use, and competition.** Study digital organisms that construct viable descendants and compete for the resources needed to keep a lineage alive.
 
-## First proposed experiment
+## Discovery experiments
 
-Draw a different hidden line for each lifetime. A program sees points on a plane, guesses which side they fall on, and receives the correct answers during teaching. It then classifies fresh points without feedback. Evolution can pass a learning procedure to the next generation. Each newborn must learn its own line.
+The first search will ask programs to build a dictionary in blank memory. On a fixed workload, a supplied program with a one-entry cache saved 55 primitives and touched two additional words. Changing the price of memory reverses which program is cheaper. Evolution will face the same choice with fresh keys, empty-library and seeded founders, and a fixed search budget. A later habitat tests whether a digital organism can pay to construct descendants that go on to reproduce. [Experiment designs and controls](docs/evolution-experiments.md)
+
+The hidden-boundary experiment draws a different line for each lifetime. A program sees points on a plane, guesses which side they fall on, and receives the correct answers during teaching. It then classifies fresh points without feedback. Evolution can pass a learning procedure to the next generation. Each newborn must learn its own line.
 
 A hand-written perceptron gives us a reference for accuracy, examples consumed, memory, and execution cost. An evolved program that performs well could have rediscovered a perceptron or found another way to solve the task. Replaying the program and changing its learned state lets us investigate which happened.
 
