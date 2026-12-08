@@ -1,6 +1,14 @@
 # algo-evolve design
 
-This working draft covers the research goals, the proposed simulation, and the evidence a run should produce. The target workstation, configurable resource budgets, GPU-resident simulation, and CPU-managed reporting are project requirements. Each experiment can choose how execution is sequenced and which instructions, if any, to supply as seeds. Evolving a vocabulary from primitives and revising seeded instructions are design requirements. The specific primitives, cost functions, and experimental protocols below are proposals. Record each adopted decision here with its rationale and a way to test it. The implementation plan follows the design review.
+The first platform version is specified for implementation. Supplied sequencing and an initial instruction library are independent choices. Both supplied sequencing and local updates have a concrete execution profile, with bounded state and GPU work. A proposed future world becomes a requirement only when selected for a versioned experiment.
+
+| Implementation question | Governing document |
+| --- | --- |
+| What state changes, what is charged, what fits on the device, and how does a run resume? | [Platform contract v1](docs/platform-v1.md) |
+| How do founders, mutation, selection, seed transfer, and the first research protocol work? | [Laboratory and evolutionary experiments v1](docs/laboratory-v1.md) |
+| What exact outputs should Codex reproduce, and in what build order? | [Conformance and implementation handoff](docs/conformance-v1.md) · [Test vectors](docs/fixtures/platform-v1.json) · [Example run configuration](docs/fixtures/recall-run-v1.json) |
+
+The versioned contracts govern the first build. The sections below explain the research intent and the larger set of experiments. The selected defaults are specific to v1 and can be varied in a separately identified treatment.
 
 ## Starting conditions
 
@@ -17,7 +25,7 @@ In a sequenced experiment, a fixed-vocabulary control can freeze changes to inst
 
 In a sequenced world, a composite instruction has operands, a body, and observable effects on outputs and memory. Mutations can factor a fragment into a callable definition, invoke it from a new site, copy and edit it, or inline it again. A post-run analysis can suggest a useful fragment for a future seed. To count it as an instruction the population evolved, look for the lineage that actually built and invoked it.
 
-**Proposed tier rule.** Primitives occupy tier 0. A definition sits one tier above its highest-tier constituent and may invoke only lower tiers. Collapse simple forwarding aliases when assigning tiers. An experiment can impose a maximum number of direct constituents per tier, a size-dependent price, or both. A bound on depth, stored definitions, and primitive work per execution interval keeps the GPU workload bounded. The program can still repeat a small instruction many times.
+**First sequenced profile.** Primitives occupy tier 0. A definition sits one tier above its highest-tier constituent and may invoke only lower tiers. Its minimum two-constituent body excludes single-call forwarding aliases. An experiment can impose a maximum number of direct constituents per tier, a size-dependent price, or both. A bound on depth, stored definitions, and primitive work per execution interval keeps the GPU workload bounded. The program can still repeat a small instruction many times.
 
 | What incurs a cost | Proposed accounting |
 | --- | --- |
@@ -25,7 +33,7 @@ In a sequenced world, a composite instruction has operands, a body, and observab
 | Running code | Charge every primitive actually executed, including work inside nested calls. Check the remaining execution budget inside a composite. A fused GPU implementation must preserve the observable effects and logical charges. |
 | Using a large definition | An optional tier-specific surcharge can be assessed when a genome acquires the definition (including inheritance) or on every invocation. The run configuration specifies the timing and the curve. |
 
-One candidate surcharge for tier $t$ is $P_t(n) = a_t(2^{\max(0,n-k_t)}-1)$. Here $n$ counts primitive occurrences in the definition after substituting lower-tier bodies, $k_t$ is the preferred size, and $a_t$ sets the price. With $k_t=4$ and $a_t=1$, sizes 4, 5, 6, and 7 add 0, 1, 3, and 7 units. Repeated loop iterations consume primitive work each time. For the first comparison, use size limits and ordinary storage and execution charges as the baseline, then vary the surcharge independently.
+The configurable v1 surcharge for tier $t$ is $P_t(n) = a_t(2^{\max(0,n-k_t)}-1)$. Here $n$ counts primitive occurrences in the definition after substituting lower-tier bodies, $k_t$ is the preferred size, and $a_t$ sets the price. With $k_t=4$ and $a_t=1$, sizes 4, 5, 6, and 7 add 0, 1, 3, and 7 units. Repeated loop iterations consume primitive work each time. For the first comparison, use size limits and ordinary storage and execution charges as the baseline, then vary the surcharge independently.
 
 For example, in a world with scalar multiply and add, an evolved multiply–add body has two operations. Eight uses execute sixteen primitives. Under a one-token-per-operation-or-reference encoding, the shared version occupies ten tokens (two for the body and eight calls) before operands and metadata. Reuse can save heritable space and let a single mutation introduce the whole operation at a new site.
 
@@ -37,14 +45,14 @@ In a pure local-update world, charge cell updates and occupied state directly. A
 2. **Decide what counts as the same instruction.** Normalize private names while preserving argument positions and aliasing, then compare bodies. For different bodies, probe outputs, memory and control changes, actions, and termination from varied initial states. Keep their cost measurements even when their results agree. Sampled matches suggest equivalence. Exhaustively checking all observable effects can establish it on a small finite domain.
 3. **Test the head start.** On fresh tasks, compare founders with an empty library, the recurrent instruction, or a usable, unrelated seed matched for size, tier, and operand count. Keep the primitive rules, cost policy, and search budget fixed. Measure the fraction reaching a predeclared quality target, work to reach it, and the cost of the resulting solutions. Record the source run and dependencies when a discovery becomes a seed. Its adoption by seeded descendants belongs to the transfer result. Recurrence measures how readily an operation arises under a particular set of rules. Transfer measures its value to subsequent search.
 
-## Primitive updates for review
+## First primitive profiles
 
-The next design deliverable is a worked example of one update in each execution model. Given the starting state, external inputs, and remaining work budget, a reader should be able to derive what changed, when it became visible, and what it cost. These are proposed starting profiles.
+The first build supplies two independently testable profiles. Their operand rules, visibility, budget boundaries, and stop conditions are defined in the [platform contract](docs/platform-v1.md).
 
 - **Sequenced learner.** Give the first hidden-boundary experiment a program counter, private indexed memory, and 32-bit words. Provide scalar add, multiply, signed comparison, conditional branch, load, and store. Arithmetic wraps modulo $2^{32}$. Read observations through input ports and emit responses through write-only output ports. One primitive takes effect before the next one reads state, including inside a composite. For this experiment, let evolution edit the genome and callable definitions at reproduction. Each newborn starts with fresh working memory, which it can change throughout teaching and evaluation.
 - **Local-rule world.** Start with a one-dimensional ring. Each cell reads its own state and its two neighbors from the previous tick and writes only its own next state. All new values become visible together. A tick on a ring of $N$ cells consumes $N$ cell updates. Admit a tick only when its full cost fits the remaining budget. A seed occupies ordinary cells and obeys the same update rule as its surroundings.
 
-**First check by hand.** Present two independent bits in sequence, clear the external input and output ports, wait, then ask for one bit by index. For the pair (1, 0), fork the state immediately before the query. Index 0 must produce 1 and index 1 must produce 0. Cover all four bit pairs this way. For each profile, trace where the information persists, when the response becomes visible, and the work consumed. For the local world this requires choosing a concrete cell alphabet, transition rule, and input/output sites. This checks the rules before the perceptron discovery run.
+**First check by hand.** Present two independent bits in sequence, clear the external input and output ports, wait, then ask for one bit by index. For the pair (1, 0), fork the state immediately before the query. Index 0 must produce 1 and index 1 must produce 0. Cover all four bit pairs this way. For each profile, trace where the information persists, when the response becomes visible, and the work consumed. The five-site bit ring, its input wiring, and the expected intermediate states are specified alongside the VM trace. [Two-bit recall fixtures](docs/conformance-v1.md#two-bit-recall)
 
 ## Organisms, worlds, and inheritance
 
@@ -97,7 +105,7 @@ Target the latest stable CUDA Toolkit available for the RTX 4090 when building a
 | 64 GB RAM | Hold bounded queues for metrics, analysis, and checkpoint staging. | Peak host memory and staging backlog. |
 | 4 TB SSD | Store versioned checkpoints, lineage records, and extracted programs. | Checkpoint size, write time, and usage against a configurable retention quota. |
 
-The proposed interpretation of the VRAM goal is **90–100% of the configured ceiling at full load**. A 20 GiB ceiling would target 18–20 GiB. Choose the ceiling from available memory after reserving headroom for other device users. Include runtime overhead attributable to the simulation, temporary workspaces, and checkpoint peaks in the ceiling. Scale the number of independent trials to fit. If a single specified world exceeds the ceiling, report the required memory before starting. Report useful live state separately from reserved capacity. A candidate's virtual memory and instruction costs are independent of how much space the GPU allocator reserves.
+The v1 interpretation of the VRAM goal is **90–100% of the configured ceiling at full load**. A 20 GiB ceiling would target 18–20 GiB. Choose the ceiling from available memory after reserving headroom for other device users. Include runtime overhead attributable to the simulation, temporary workspaces, and checkpoint peaks in the ceiling. Scale the number of independent trials to fit. If a single specified world exceeds the ceiling, report the required memory before starting. Report useful live state separately from reserved capacity. A candidate's virtual memory and instruction costs are independent of how much space the GPU allocator reserves.
 
 For sequenced laboratory trials, batch independent lifetimes of the same genome so adjacent GPU threads often encounter the same instructions. For local updates, batch worlds with the same neighborhood rules. Measure primitive operations or cell updates within each profile and use GPU time to compare the cost of reaching the same outcome across profiles. Profile both uniform and branch-heavy workloads before choosing a population size or a scheduling scheme. The CPU can consume summaries between batches while the active worlds stay in VRAM.
 
@@ -109,10 +117,7 @@ For an extracted discovery, save the genome or local pattern, its required defin
 
 ## Design review order
 
-1. Specify the first primitive profiles, including what one update reads, writes, and costs. Define the organism boundary, inheritance, and the first tier limits for each profile.
-2. Specify world interactions, selection and mutation, and the controls for the first experiment.
-3. Settle GPU scheduling, memory accounting, and the throughput benchmarks for the target workstation.
-4. Specify settings, observation, and checkpoint contents, then turn the reviewed decisions into an implementation plan.
+The pre-implementation review settled the first profiles, state ownership, one full laboratory generation, admission and replay. Codex can start with the scalar reference and both execution traces, follow with bounded CUDA execution, and then exercise evolution, persistence, and target measurements. The competitive ecology and scientific success thresholds have explicit follow-up criteria in the laboratory contract. [Implementation checkpoints](docs/conformance-v1.md#operator-interface-and-implementation-order)
 
 ## Research precedents
 

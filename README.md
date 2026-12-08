@@ -4,7 +4,7 @@ Could a population of small programs discover a perceptron if its world supplied
 
 An experiment can supply an initial instruction library, start with primitives and let a vocabulary evolve, or even let execution order emerge from local updates. Seed instructions can change or disappear in descendants. We want to see which small operations arise independently and whether giving them to a fresh population helps it solve a new task sooner.
 
-The project is in the design stage. The proposed experiments, hardware budgets, and open decisions are in the [working design](DESIGN.md).
+The first platform version is specified and ready for implementation. Start with the [research design](DESIGN.md), [platform contract](docs/platform-v1.md), and [worked examples and build checkpoints](docs/conformance-v1.md).
 
 ## Research goals
 

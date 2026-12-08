@@ -1,0 +1,39 @@
+{
+  "schema": "algo-evolve.run/1",
+  "logical": {
+    "profile": "vm32-v1",
+    "task": "recall-v1",
+    "evolution": "lab-v1",
+    "master_seed": "0000000000000001",
+    "replicate_ids": [0],
+    "population": 4,
+    "evaluated_generations": 2,
+    "founders": {
+      "catalog": "platform-v1.json",
+      "names": ["always0","recall","always1","bad_address"]
+    },
+    "private_words": 16,
+    "frame_work": 256,
+    "lifetime_work": 4096,
+    "tier_price": {
+      "mode": "off"
+    }
+  },
+  "physical": {
+    "backend": "reference",
+    "slice_work": 64,
+    "batch_cap": 1,
+    "vram_ceiling_bytes": 21474836480,
+    "external_headroom_bytes": 1073741824,
+    "host_ceiling_bytes": 8589934592,
+    "pinned_staging_bytes": 268435456,
+    "disk_quota_bytes": 137438953472
+  },
+  "observation": {
+    "output_dir": "runs/recall-smoke",
+    "progress_every_generations": 1,
+    "checkpoint_every_generations": 1,
+    "keep_last": 2,
+    "trace_episode_ids": []
+  }
+}
