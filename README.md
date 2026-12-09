@@ -4,7 +4,7 @@ Could a population of small programs discover a perceptron if its world supplied
 
 An experiment can supply an initial instruction library, start with primitives and let a vocabulary evolve, or even let execution order emerge from local updates. Seed instructions can change or disappear in descendants. We want to see which small operations arise independently and whether giving them to a fresh population helps it solve a new task sooner.
 
-Checkpoint 3 runs complete laboratory generations on the scalar and CUDA backends for both profiles. The same replicate produced identical offspring, scores and parentage on the RTX 4060 Laptop and RTX 4090. [Generation results, extracted child and replay](docs/checkpoint-3-review.md) · [RTX 4090 results](docs/checkpoint-2-review.md) · [Reference review](docs/checkpoint-1-review.md) · [Research design](DESIGN.md) · [Platform contract](docs/platform-v1.md)
+Checkpoint 3 runs complete laboratory generations on the scalar and CUDA backends for both profiles. The same replicate produced identical offspring, scores and parentage on the RTX 4060 Laptop and RTX 4090. [Next Codex handoff](docs/checkpoint-4-handoff.md) · [Generation results, extracted child and replay](docs/checkpoint-3-review.md) · [RTX 4090 results](docs/checkpoint-2-review.md) · [Reference review](docs/checkpoint-1-review.md) · [Research design](DESIGN.md) · [Platform contract](docs/platform-v1.md)
 
 ## Run the reference checks
 
@@ -52,6 +52,7 @@ Use a fresh output path. Each replicate directory holds one versioned JSON recor
 
 - **Storage and knowledge encoding.** Evolve ways to retain observations, retrieve them later, and represent relationships in limited memory. An embedding is one possible outcome.
 - **Computation and algorithm execution.** Evolve procedures that apply stored knowledge to new inputs, or that interpret and execute another procedure supplied as data.
+- **Knowledge transformation (long term).** Study whether lineages or individual programs reorganize existing knowledge to make later computation cheaper or more adaptable. A further question is whether they can evolve reusable ways of discovering better representations. [Future experiment](docs/knowledge-transformation.md)
 - **Strategic learning.** Discover when to request information, update a belief, or act using what has already been learned.
 - **Reproduction, resource use, and competition.** Study digital organisms that construct viable descendants and compete for the resources needed to keep a lineage alive.
 

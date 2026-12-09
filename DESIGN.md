@@ -85,6 +85,12 @@ These are candidate task families. Each rewards an observable outcome and leaves
 
 Retain successful lineages with different behaviors or cost profiles. A fast solution and a memory-efficient solution can both be worth preserving. A lineage archive also lets us replay intermediates that later acquired a more complex behavior.
 
+## Long-term objective — knowledge transformation
+
+Can a population discover ways of changing how existing knowledge is represented so that later computation becomes cheaper, more adaptable or more expressive? A lineage may evolve a different organization across generations. An individual with a fixed genome may reorganize its knowledge during its lifetime. A further question is whether evolution can produce a reusable procedure for discovering advantageous representations in unfamiliar tasks.
+
+Treat representational adaptability as a future experiment. Ordinary resource scarcity, changing demand and opportunities for reuse can make an investment worthwhile. Keep the candidate's primitives and rewards independent of our ideas about how it might transform knowledge. Attribute a mechanism through lineage reconstruction, matched lifetime replays and interventions, including the cost of making the change. [Research questions and causal tests](docs/knowledge-transformation.md)
+
 ## Calibration experiment — learning a hidden boundary
 
 1. **Start a lifetime.** Reset working memory, sample a new line in two dimensions, and randomly assign the two class labels to its sides. Keep the line and random-generator state private to the world.
@@ -118,7 +124,7 @@ For an extracted discovery, save the genome or local pattern, its required defin
 
 ## Design review order
 
-Checkpoints 1 and 2 passed reference and bounded CUDA review. Checkpoint 3 is deterministic population evolution on both profiles. Develop in Docker on the 4060 laptop, then reproduce the same lineage and run a wider batch on the 4090. After the baseline generation works, run the dictionary and mutation experiments first. They measure whether useful behavior can arise and what it costs before coupling selection to a competitive habitat. The hidden-boundary control remains part of target characterization. The later reproduction experiment requires paid construction, a balanced world ledger and independently reproducing descendants. [Current implementation handoff](docs/checkpoint-3-handoff.md) · [Research gates](docs/evolution-experiments.md#implementation-and-review-boundaries)
+Checkpoints 1–3 passed reference, bounded CUDA and population replay review. Checkpoint 4 covers durable save, fresh-process recovery and CPU inspection. Use the two Docker hosts to compare resumed runs with uninterrupted controls. The dictionary and mutation experiments remain the first discovery studies. They measure whether useful behavior can arise and what it costs before coupling selection to a competitive habitat. The hidden-boundary control remains part of target characterization. The later reproduction experiment requires paid construction, a balanced world ledger and independently reproducing descendants. [Current implementation handoff](docs/checkpoint-4-handoff.md) · [Research gates](docs/evolution-experiments.md#implementation-and-review-boundaries)
 
 ## Research precedents
 

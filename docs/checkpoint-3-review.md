@@ -85,3 +85,35 @@ build-cuda/algo-evolve replay --candidate runs/factored/child.json
 ```
 
 The founder generator uses the host's logical domain-1 stream before upload. During simulation, CUDA owns episode state, per-parent scores, parent selection, edits and both material banks. Host observation drains one world at a time and computes canonical hashes for the exported receipts. Normal runs export the first non-elite child and its parent when the population has multiple slots. Conformance exports the specified factored child. The examples disable periodic snapshots. Checkpoint 4 remains the review boundary for resumable state and visualization.
+
+## What the empty-library programs did
+
+**Review decision.** Checkpoint 3 passed the engineering criteria. A fresh reference build at `3eea4c3` passed 3/3 CTest entries, regenerated the eight laptop and 32 desktop generation records exactly, and reproduced the archived factored-child replay. The GPU results come from the two recorded Docker runs above. [Checkpoint 4 handoff](checkpoint-4-handoff.md)
+
+An offline audit reevaluated all 1,024 program instances in the four desktop replicates, including repeated genomes. It verified each birth's material hash and score against the archive. **All 32 generation winners returned zero for all eight queries.** The four final winners each executed OUT on a zero-initialized register followed by END. Two primitives per frame × four frames × eight episodes explains the 64-unit cost. The winner in replicate 0 went from 160 to 64 primitives while retaining 4/8 accuracy. The task is balanced, so a constant response can reach that score.
+
+To test sensitivity to the information requested, pair cases with the same query and the same unrequested bit, changing just the earlier bit that should determine the answer. The two correct answers must differ. Four comparisons per program gave 4,096 pairs. Both responses were complete and binary in 3,427 pairs. **Zero of those pairs changed their answer.** The other 669 had at least one invalid or incomplete response. The supplied recall witness would pass all four comparisons. This checks observable retrieval on the tested schedule. A program may still write private state it never uses to answer.
+
+| Parent-relative observation | Count | Interpretation |
+| --- | ---: | --- |
+| Non-elite opportunities | 868 | 896 births less 28 elites. Of these, 125 were intentional copies, 348 were rejected and 395 were applied. |
+| Two common rejection reasons | 231 | 131 selected a non-call for INLINE and 100 requested DROP_DEF on an empty library. These give the planned eligibility comparison a measured baseline. |
+| Applied edits | 395 | 394 changed the bytes. None improved the parent's number correct, 348 tied and 47 reduced it. |
+| Same eight output/status pairs as parent | 345 | Compare actual responses as well as scores. Three of the 348 accuracy ties changed behavior on this panel. |
+| Higher rank before slot tie-break | 112 | At unchanged responses, 43 used less work and 69 used equal work with fewer bytes. DELETE accounted for 110 of the 112. |
+| Applied FACTOR edits | 27 | All 27 preserved the tested responses and work and added 12 bytes each. The laboratory supplied the edit. Future utility requires evidence that descendants reuse the definition. |
+
+These are correlated observations from four short trajectories with one master seed. The population can spread an existing answer and remove expense without discovering recall. Keep the baseline. For the already planned mutation comparison, report rejected attempts, score improvements, paired response sensitivity and equal-service cost reductions separately. For dictionary results, compare the same query after two histories that require different answers. Compute these diagnostics offline. The original fitness and held-out gates stand.
+
+### Reproduce the behavioral audit
+
+From the repository root in Bash, use the reference build above with CMake's Makefiles or Ninja object layout. The review utility links the reference objects and reads the original archived records in replicate and generation order. It uses fresh scalar evaluations and writes only an aggregate report to stdout. [Audit source](../tools/checkpoint3_audit.cpp)
+
+```bash
+review_build=build/cp3-reference
+c++ -std=c++20 -O2 -Isrc -I"$review_build/_deps/nlohmann_json-src/include" \
+  tools/checkpoint3_audit.cpp \
+  "$review_build"/CMakeFiles/algo-evolve.dir/src/{laboratory,lab_output,manifest,data,engine,genome}.cpp.o \
+  -lcrypto -o "$review_build/checkpoint3-audit"
+gzip -dc docs/results/checkpoint-3/empty-library-lineages.jsonl.gz | "$review_build/checkpoint3-audit"
+```
