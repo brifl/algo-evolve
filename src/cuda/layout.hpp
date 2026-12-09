@@ -37,6 +37,7 @@ struct Wiring {
 
 struct Layout {
     u64 world_bytes, genome_stride, offspring, states, memory, touched, signals;
+    u64 scores, receipts, scratch, scripts, replicate;
     u32 population, episodes, words, sites, site_capacity;
     bool vm;
 };
@@ -46,7 +47,7 @@ struct Summary {
 };
 
 struct Counters {
-    u32 yielded;
+    u32 yielded, breed_error;
     Summary total;
 };
 
@@ -54,6 +55,7 @@ struct Batch {
     unsigned char* worlds;
     Counters* counters;
     Layout layout;
+    u64 active_bank{};
     u64 count; // number of live episode lanes
 };
 

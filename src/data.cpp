@@ -1,4 +1,5 @@
 #include "data.hpp"
+#include "philox.hpp"
 
 #include <fstream>
 #include <iomanip>
@@ -77,14 +78,7 @@ std::string hex_word(Word word) {
 }
 
 Ports philox(Ports counter, std::array<Word, 2> key) {
-    for (int round = 0; round < 10; ++round) {
-        Count left = Count{0xd2511f53} * counter[0];
-        Count right = Count{0xcd9e8d57} * counter[2];
-        counter = {Word(right >> 32) ^ counter[1] ^ key[0], Word(right),
-                   Word(left >> 32) ^ counter[3] ^ key[1], Word(left)};
-        key[0] += 0x9e3779b9u;
-        key[1] += 0xbb67ae85u;
-    }
+    philox_block(counter.data(), key[0], key[1]);
     return counter;
 }
 } // namespace ae

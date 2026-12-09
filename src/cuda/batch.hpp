@@ -2,6 +2,7 @@
 
 #include "../admission.hpp"
 #include "../engine.hpp"
+#include "../laboratory.hpp"
 #include "../manifest.hpp"
 #include "layout.hpp"
 #include <memory>
@@ -29,6 +30,10 @@ class DeviceBatch {
     std::pair<Frame, Bytes> sample_ring(Count lane, Limits limits) const;
     Count sample_carry() const;
     Json plan() const;
+    void identify(Count world, Word replicate, const std::vector<lab::Script>& script);
+    void score_slots();
+    void breed(const Lab& lab, Word generation, bool scripted);
+    Generation collect(Count world, bool newborn) const;
 
   private:
     struct Arena;

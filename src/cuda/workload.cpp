@@ -24,6 +24,10 @@ Json cuda_workload(Json run, const FounderSet& founders, const std::filesystem::
         for (const auto& slot : founders.slots) {
             bound = sum(bound, invocation_bound(std::get<Genome>(slot), founders.pricing, episode_work));
         }
+        if (founders.slots.empty()) {
+            bound = product(layout.population,
+                            invocation_bound(founders.library, founders.pricing, episode_work));
+        }
         product(product(bound, layout.episodes), replicates);
     }
     if (execute && founders.pricing.mode == PriceMode::Carry) {
@@ -31,17 +35,28 @@ Json cuda_workload(Json run, const FounderSet& founders, const std::filesystem::
         for (const auto& slot : founders.slots) {
             per_world = sum(per_world, carry_charge(std::get<Genome>(slot), founders.pricing));
         }
+        if (founders.slots.empty()) {
+            per_world = product(layout.population, carry_charge(founders.library, founders.pricing));
+        }
         product(per_world, replicates);
+    }
+    std::optional<Lab> generated;
+    if (founders.slots.empty()) {
+        generated = laboratory(run, founders);
     }
     while (first < replicates) {
         DeviceBatch b(layout, replicates - first, p.at("batch_cap"), p.at("vram_ceiling_bytes"),
                       p.at("external_headroom_bytes"));
         for (Count w = 0; w < b.worlds(); ++w) {
             for (Word slot = 0; slot < layout.population; ++slot) {
+                auto material =
+                    founders.slots.empty()
+                        ? founder(*generated, founders, l.at("replicate_ids").at(first + w), slot)
+                        : founders.slots.at(slot);
                 if (vm) {
-                    b.upload(w, slot, std::get<Genome>(founders.slots.at(slot)), founders.pricing);
+                    b.upload(w, slot, std::get<Genome>(material), founders.pricing);
                 } else {
-                    b.upload(w, slot, std::get<Ring>(founders.slots.at(slot)));
+                    b.upload(w, slot, std::get<Ring>(material));
                 }
             }
         }
@@ -59,12 +74,14 @@ Json cuda_workload(Json run, const FounderSet& founders, const std::filesystem::
             std::ofstream out(dir / "resolved.json", std::ios::binary);
             out.exceptions(std::ios::failbit | std::ios::badbit);
             auto saved = run;
-            auto catalog =
-                config.parent_path() / run.at("provenance").at("founder_catalog").get<std::string>();
-            saved["provenance"]["founder_catalog"] =
-                std::filesystem::proximate(std::filesystem::absolute(catalog),
-                                           std::filesystem::absolute(dir))
-                    .generic_string();
+            if (!founders.slots.empty()) {
+                auto catalog =
+                    config.parent_path() / run.at("provenance").at("founder_catalog").get<std::string>();
+                saved["provenance"]["founder_catalog"] =
+                    std::filesystem::proximate(std::filesystem::absolute(catalog),
+                                               std::filesystem::absolute(dir))
+                        .generic_string();
+            }
             out << saved.dump(2) << '\n';
             out.close();
         }
@@ -95,5 +112,44 @@ Json cuda_workload(Json run, const FounderSet& founders, const std::filesystem::
                     {"carry_price", carry},
                     {"estimated_attributable_peak_bytes", peak}};
     return run;
+}
+
+void cuda_generations(const Lab& l, const FounderSet& founders, const Json& physical,
+                      const std::vector<lab::Script>& script, const Observe& observe,
+                      const Plans& plan) {
+    auto layout = device_layout(l.population, 8, l.words, l.vm ? 0 : 5, l.site_capacity);
+    for (std::size_t first = 0; first < l.replicates.size();) {
+        DeviceBatch b(layout, l.replicates.size() - first, physical.at("batch_cap"),
+                      physical.at("vram_ceiling_bytes"), physical.at("external_headroom_bytes"));
+        for (Count w = 0; w < b.worlds(); ++w) {
+            Word rep = l.replicates[first + w];
+            b.identify(w, rep, script);
+            for (Word s = 0; s < l.population; ++s) {
+                auto m = founder(l, founders, rep, s);
+                if (l.vm) {
+                    b.upload(w, s, std::get<Genome>(m), l.pricing);
+                } else {
+                    b.upload(w, s, std::get<Ring>(m));
+                }
+            }
+        }
+        for (Word gen = 0; gen < l.generations; ++gen) {
+            b.reset(l.limits.lifetime);
+            for (int f = 0; f < 4; ++f) {
+                b.begin(l.limits.frame, {}, f);
+                while (b.advance(l.slice, device_wiring(recall_wiring))) {
+                }
+            }
+            b.score_slots();
+            for (Count w = 0; w < b.worlds(); ++w) {
+                observe(l.replicates[first + w], gen, b.collect(w, gen != 0));
+            }
+            if (gen + 1 < l.generations) {
+                b.breed(l, gen, !script.empty());
+            }
+        }
+        plan(b.plan()); // sample allocator counters after all generations, before releasing the wave
+        first += b.worlds();
+    }
 }
 } // namespace ae

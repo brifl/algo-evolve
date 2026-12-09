@@ -1,9 +1,10 @@
-#include "engine.hpp"
 #include "admission.hpp"
+#include "engine.hpp"
 #ifdef AE_CUDA
 #include "cuda/checked.hpp"
 #endif
 
+#include "laboratory.hpp"
 #include <algorithm>
 #include <bit>
 #include <iostream>
@@ -36,8 +37,7 @@ Json output(const Frame& frame) {
     return nullptr;
 }
 
-template <class Vm>
-void finish(Vm& vm, Count slice) {
+template <class Vm> void finish(Vm& vm, Count slice) {
     require(slice > 0, "automatic VM slice must be positive");
     while (vm.advance(slice) == Status::Yield) {
     }
@@ -239,8 +239,7 @@ void call_trace(const std::string& name, const Genome& genome, const Json& expec
               << " -> output=" << output(end.frame) << " work=" << end.frame.work << '\n';
 }
 
-template <class Vm>
-void fuel(const Genome& genome, const Json& calls) {
+template <class Vm> void fuel(const Genome& genome, const Json& calls) {
     for (bool lifetime : {true, false}) {
         std::string name = lifetime ? "lifetime4" : "frame4";
         const auto& expected = calls.at(name);
@@ -259,8 +258,7 @@ void fuel(const Genome& genome, const Json& calls) {
     std::cout << "PASS calls.lifetime4 and calls.frame4\n";
 }
 
-template <class Vm>
-void vm_edges(const Json& genomes, const Json& edges) {
+template <class Vm> void vm_edges(const Json& genomes, const Json& edges) {
     for (std::string name : {"bad_address", "wrap", "alias"}) {
         auto genome = assemble(genomes.at(name));
         const auto& e = edges.at(name);
@@ -288,8 +286,7 @@ void vm_edges(const Json& genomes, const Json& edges) {
     std::cout << "PASS edges.bad_address, edges.wrap, edges.alias\n";
 }
 
-template <class RingEngine>
-void ring_edges(const Ring& shift, const Json& edges) {
+template <class RingEngine> void ring_edges(const Ring& shift, const Json& edges) {
     RingEngine engine(shift, Wiring{{}, 0});
     engine.begin({});
     for (std::string name : {"ring_short_slice", "ring_one_tick"}) {
@@ -308,8 +305,7 @@ void ring_edges(const Ring& shift, const Json& edges) {
 }
 
 // Prose-contract boundaries that have no independent row in the JSON catalog.
-template <class Vm, class RingEngine>
-void boundaries(const Genome& witness, const Ring& shift) {
+template <class Vm, class RingEngine> void boundaries(const Genome& witness, const Ring& shift) {
     Vm last(witness, 16, {7, 7});
     last.begin({});
     check("exact fuel", "pre-END status", label(last.advance(6)), "YIELD");
@@ -379,8 +375,7 @@ void boundaries(const Genome& witness, const Ring& shift) {
         << "PASS contract boundaries: exact fuel, staged-output discard, main exit, nested aliases\n";
 }
 
-template <class Vm>
-void pricing(const Genome& nested, const Json& edges) {
+template <class Vm> void pricing(const Genome& nested, const Json& edges) {
     const auto& curve = edges.at("price");
     Json charges = Json::array();
     for (const auto& size : curve.at("sizes")) {
@@ -464,8 +459,7 @@ void rng(const Json& v) {
     std::cout << "PASS host rng Philox4x32-10 " << actual.dump() << '\n';
 }
 
-template <class Vm>
-void evaluator_trace(const Json& v) {
+template <class Vm> void evaluator_trace(const Json& v) {
     // Ordinary VM execution. This namespace is never searched by the manifest resolver.
     auto genome = assemble(v.at("perceptron"));
     const auto& e = v.at("check");
@@ -512,7 +506,7 @@ template <class Vm, class RingEngine> static void execution_vectors(const Json& 
     evaluator_trace<Vm>(v.at("evaluator_only"));
 }
 
-void conform(const std::filesystem::path& path, bool cuda) {
+void conform(const std::filesystem::path& path, bool cuda, const std::filesystem::path& out) {
     auto v = read_json(path);
     check("vectors", "schema", v.at("schema"), "algo-evolve.conformance/1");
     capacity_conformance(v.at("capacity_mib"));
@@ -526,6 +520,6 @@ void conform(const std::filesystem::path& path, bool cuda) {
     } else {
         execution_vectors<Vm, RingEngine>(v);
     }
-    std::cout << "SKIP generation (population selection and breeding)\n";
+    generation_vectors(v, cuda, out);
 }
 } // namespace ae

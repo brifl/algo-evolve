@@ -18,7 +18,10 @@ struct Genome {
     std::map<Byte, Definition> definitions;
 };
 
+Json assembly(const Row& row);
+Json assembly(const Genome& genome);
 Genome assemble(const Json& material);
+void validate_graph(Genome& genome);
 Bytes encode(const Genome& genome);
 
 enum class PriceMode { Off, Carry, Invoke };

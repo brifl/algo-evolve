@@ -122,6 +122,10 @@ void resolve_observation(Json& o, const std::string& output) {
 }
 } // namespace
 
+Pricing parse_price(Json spec) {
+    return resolve_price(spec);
+}
+
 Json resolve_manifest(const Path& path, const std::string& backend_override,
                       const std::string& output_override, FounderSet* material) {
     Json run = read_json(path);
@@ -136,7 +140,7 @@ Json resolve_manifest(const Path& path, const std::string& backend_override,
     auto& l = run.at("logical");
     fields(l, {"profile", "task", "evolution", "master_seed", "replicate_ids", "population",
                "evaluated_generations", "episodes", "founders", "private_words", "max_ring_length",
-               "frame_work", "lifetime_work", "tier_price"});
+               "frame_work", "lifetime_work", "tier_price", "selection"});
     const bool vm = l.at("profile") == "vm32-v1";
     const bool recall = l.at("task") == "recall-v1";
     require(vm || l.at("profile") == "ring-lut-v1", "unknown profile");
@@ -147,6 +151,9 @@ Json resolve_manifest(const Path& path, const std::string& backend_override,
                  {"frame_work", 256},
                  {"lifetime_work", recall ? 4096 : 65536},
                  {"tier_price", {{"mode", "off"}}}});
+    require(!l.contains("selection") || l.at("selection") == "neutral" ||
+                l.at("selection") == "tournament",
+            "unknown selection");
     normalize_seed(l.at("master_seed"));
     ids(l.at("replicate_ids"), UINT32_MAX);
     require(!l.at("replicate_ids").empty(), "no replicate IDs");
@@ -173,6 +180,8 @@ Json resolve_manifest(const Path& path, const std::string& backend_override,
     if (material) {
         material->pricing = price;
         material->slots.clear();
+        material->library = {};
+        material->pattern.clear();
     }
     Word ring_limit = 0;
     if (vm) {
@@ -191,49 +200,75 @@ Json resolve_manifest(const Path& path, const std::string& backend_override,
 
     const auto& source = l.at("founders");
     std::string catalog_path;
-    Json names = Json::array();
-    if (resolved) {
-        catalog_path = run.at("provenance").at("founder_catalog").get<std::string>();
-        require(source.is_array(), "expected resolved founder list");
-        for (const auto& entry : source) {
-            names.push_back(entry.at("name"));
+    if (source.is_object() && source.contains("generator")) {
+        fields(source, {"generator", vm ? "definitions" : "pattern"});
+        require(source.at("generator") == "lab-v1", "unknown founder generator");
+        if (vm && source.contains("definitions")) {
+            auto seed = assemble({{"main", {{"END"}}}, {"definitions", source.at("definitions")}});
+            sum(encode(seed).size() + 7 * sizeof(Row), carry_charge(seed, price));
+            sum(evaluation_work, invocation_bound(seed, price, evaluation_work));
+            if (material) {
+                material->library = std::move(seed);
+            }
+        } else if (!vm && source.contains("pattern")) {
+            std::set<Word> used;
+            require(source.at("pattern").is_array(), "expected sites");
+            for (auto& site : source.at("pattern")) {
+                fields(site, {"site", "table", "initial"});
+                Word index = natural(site.at("site"), 4);
+                require(used.insert(index).second, "duplicate pattern site");
+                Byte table = natural(site.at("table"), 255), initial = natural(site.at("initial"), 1);
+                if (material) {
+                    material->pattern[index] = {table, initial};
+                }
+            }
         }
     } else {
-        fields(source, {"catalog", "names"});
-        catalog_path = source.at("catalog").get<std::string>();
-        names = source.at("names");
-    }
-    auto catalog = read_json(path.parent_path() / catalog_path);
-    const auto& materials = catalog.at(vm ? "genomes" : "rings");
-    require(names.is_array() && names.size() == population, "one explicit founder required per slot");
-    Json founders = Json::array();
-    for (const auto& name : names) {
-        auto id = name.get<std::string>();
-        require(ascii_id(id), "founder name must be ASCII");
-        const auto& entry = materials.at(id);
-        Bytes bytes;
-        if (vm) {
-            auto genome = assemble(entry);
-            bytes = encode(genome);
-            sum(bytes.size(), carry_charge(genome, price));
-            sum(evaluation_work, invocation_bound(genome, price, evaluation_work));
-            if (material) {
-                material->slots.emplace_back(std::move(genome));
+        Json names = Json::array();
+        if (resolved) {
+            catalog_path = run.at("provenance").at("founder_catalog").get<std::string>();
+            require(source.is_array(), "expected resolved founder list");
+            for (const auto& entry : source) {
+                names.push_back(entry.at("name"));
             }
         } else {
-            auto ring = read_ring(entry, ring_limit, recall_wiring);
-            require(ring.tables.size() == 5, "recall-v1 requires five sites");
-            bytes = encode(ring);
-            if (material) {
-                material->slots.emplace_back(std::move(ring));
-            }
+            fields(source, {"catalog", "names"});
+            catalog_path = source.at("catalog").get<std::string>();
+            names = source.at("names");
         }
-        founders.push_back({{"name", id}, {"sha256", sha256(bytes)}});
+        auto catalog = read_json(path.parent_path() / catalog_path);
+        const auto& materials = catalog.at(vm ? "genomes" : "rings");
+        require(names.is_array() && names.size() == population,
+                "one explicit founder required per slot");
+        Json founders = Json::array();
+        for (const auto& name : names) {
+            auto id = name.get<std::string>();
+            require(ascii_id(id), "founder name must be ASCII");
+            const auto& entry = materials.at(id);
+            Bytes bytes;
+            if (vm) {
+                auto genome = assemble(entry);
+                bytes = encode(genome);
+                sum(bytes.size(), carry_charge(genome, price));
+                sum(evaluation_work, invocation_bound(genome, price, evaluation_work));
+                if (material) {
+                    material->slots.emplace_back(std::move(genome));
+                }
+            } else {
+                auto ring = read_ring(entry, ring_limit, recall_wiring);
+                require(ring.tables.size() == 5, "recall-v1 requires five sites");
+                bytes = encode(ring);
+                if (material) {
+                    material->slots.emplace_back(std::move(ring));
+                }
+            }
+            founders.push_back({{"name", id}, {"sha256", sha256(bytes)}});
+        }
+        if (resolved) {
+            require(source == founders, "resolved founder material changed");
+        }
+        l["founders"] = std::move(founders);
     }
-    if (resolved) {
-        require(source == founders, "resolved founder material changed");
-    }
-    l["founders"] = std::move(founders);
     std::string identity = Json{{"schema", "algo-evolve.logical/1"}, {"logical", l}}.dump();
     auto digest = sha256({reinterpret_cast<const Byte*>(identity.data()), identity.size()});
     if (resolved) {

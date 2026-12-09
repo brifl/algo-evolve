@@ -99,6 +99,48 @@ void append_rows(Bytes& out, const Body& body) {
 }
 } // namespace
 
+Json assembly(const Row& row) {
+    const auto& spec = instructions[unsigned(row.op)];
+    Json out = Json::array({spec.name});
+    for (char f : spec.operands) {
+        switch (f) {
+        case 'x':
+            out.push_back(row.x);
+            break;
+        case 'y':
+            out.push_back(row.y);
+            break;
+        case 'z':
+            out.push_back(row.z);
+            break;
+        case 'p':
+            out.push_back(row.fourth());
+            break;
+        case 'i':
+            out.push_back(row.callee());
+            break;
+        case 'k':
+            out.push_back(row.k);
+            break;
+        }
+    }
+    return out;
+}
+
+Json assembly(const Genome& g) {
+    Json out = {{"main", Json::array()}, {"definitions", Json::object()}};
+    for (auto& r : g.main) {
+        out["main"].push_back(assembly(r));
+    }
+    for (auto& [id, d] : g.definitions) {
+        auto& body = out["definitions"][std::to_string(id)];
+        for (auto& r : d.rows) {
+            body.push_back(assembly(r));
+        }
+    }
+    return out;
+}
+
 Genome assemble(const Json& material) {
     Genome genome;
     genome.main = read_body(material.at("main"), true);
@@ -108,14 +150,21 @@ Genome assemble(const Json& material) {
         require(name.size() == 1 && name[0] >= '0' && name[0] <= '7', "DEFINITION_ID");
         genome.definitions.emplace(Byte(name[0] - '0'), Definition{read_body(rows, false)});
     }
+    validate_graph(genome);
+    return genome;
+}
+
+void validate_graph(Genome& genome) {
     std::array<bool, 8> visiting{};
+    for (auto& [id, def] : genome.definitions) {
+        def.tier = 0;
+    }
     for (const auto& [id, def] : genome.definitions) {
         measure(genome, id, visiting);
     }
     for (const Row& row : genome.main) {
         require(row.op != Op::Call || genome.definitions.contains(row.callee()), "MISSING_DEFINITION");
     }
-    return genome;
 }
 
 Bytes encode(const Genome& genome) {

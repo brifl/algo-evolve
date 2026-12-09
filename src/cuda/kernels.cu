@@ -1,3 +1,4 @@
+#include "../lab_kernels.hpp"
 #include "layout.hpp"
 #include <cuda_runtime.h>
 
@@ -31,7 +32,7 @@ __device__ u8* signals(Batch b, Address a, unsigned bank) {
 }
 
 __device__ u8* material(Batch b, Address a) {
-    return a.world + a.slot * b.layout.genome_stride;
+    return a.world + b.active_bank + a.slot * b.layout.genome_stride;
 }
 
 __device__ void stop(Lane& s, Status reason) {
@@ -289,6 +290,62 @@ __global__ void summary_kernel(Batch b) {
     }
 }
 
+__global__ void score_kernel(Batch b) {
+    for (u64 i = u64(blockIdx.x) * blockDim.x + threadIdx.x; i < b.count / b.layout.episodes;
+         i += u64(gridDim.x) * blockDim.x) {
+        auto a = locate(b, i * b.layout.episodes);
+        lab::Score score{};
+        if (b.layout.vm) {
+            const auto& p = *reinterpret_cast<Program*>(material(b, a));
+            score.bytes = lab::genome_bytes(p);
+            score.carry = p.carry;
+        } else {
+            score.bytes = 4 + 2ull * b.layout.sites;
+        }
+        for (u32 e = 0; e < b.layout.episodes; ++e) {
+            const Lane& s = a.state[e];
+            u32 answer = (e & 1) ? ((e >> 1) & 1) : (e >> 2);
+            score.completed += s.stop == Status::Complete;
+            score.correct += s.stop == Status::Complete && s.delivered_valid && s.delivered == answer;
+            score.faults += s.stop == Status::Fault;
+            score.work += s.work;
+            score.invocation += s.invoke_price;
+        }
+        reinterpret_cast<lab::Score*>(a.world + b.layout.scores)[a.slot] = score;
+    }
+}
+
+__global__ void breed_kernel(Batch b, u64 seed, u32 generation, lab::Price price, bool neutral,
+                             bool scripted) {
+    for (u64 i = u64(blockIdx.x) * blockDim.x + threadIdx.x; i < b.count / b.layout.episodes;
+         i += u64(gridDim.x) * blockDim.x) {
+        auto a = locate(b, i * b.layout.episodes);
+        u32 rep = *reinterpret_cast<u32*>(a.world + b.layout.replicate);
+        u32 s = a.slot;
+        lab::Stream pick{seed, rep, generation, s, neutral ? 5u : 3u}, edit{seed, rep, generation, s, 4};
+        auto script =
+            scripted ? reinterpret_cast<lab::Script*>(a.world + b.layout.scripts) + s : nullptr;
+        auto scores = reinterpret_cast<lab::Score*>(a.world + b.layout.scores);
+        auto r = lab::select(scores, b.layout.population, pick, script, neutral);
+        auto parent = a.world + b.active_bank + r.parent * b.layout.genome_stride;
+        auto dest = a.world + (b.layout.offspring - b.active_bank) + s * b.layout.genome_stride;
+        if (b.layout.vm) {
+            auto& scratch = reinterpret_cast<lab::Scratch*>(a.world + b.layout.scratch)[s];
+            lab::breed_vm(*reinterpret_cast<Program*>(dest), *reinterpret_cast<const Program*>(parent),
+                          r, edit, script, scratch, price);
+        } else {
+            lab::breed_ring(dest, parent, b.layout.sites, b.layout.site_capacity, r, edit, script);
+        }
+        if (pick.exhausted || edit.exhausted) {
+            r.result = lab::Result::DrawLimit;
+        }
+        if (r.result == lab::Result::DrawLimit || r.result == lab::Result::Overflow) {
+            atomicMax(&b.counters->breed_error, unsigned(r.result));
+        }
+        reinterpret_cast<lab::Receipt*>(a.world + b.layout.receipts)[s] = r;
+    }
+}
+
 unsigned blocks(u64 n) {
     return n > 65535 ? 65535 : unsigned(n ? n : 1);
 }
@@ -318,6 +375,15 @@ void summarize(Batch b) {
     summary_kernel<<<grid(b), threads>>>(b);
 }
 
+void score_slots(Batch b) {
+    score_kernel<<<blocks((b.count / b.layout.episodes + threads - 1) / threads), threads>>>(b);
+}
+
+void breed_slots(Batch b, u64 seed, u32 generation, lab::Price price, bool neutral, bool scripted) {
+    breed_kernel<<<blocks((b.count / b.layout.episodes + threads - 1) / threads), threads>>>(
+        b, seed, generation, price, neutral, scripted);
+}
+
 void warm_kernels() {
     Batch b{};
     reset(b, 1);
@@ -326,5 +392,8 @@ void warm_kernels() {
     b.layout.vm = true;
     advance(b, 1, {});
     summarize(b);
+    b.layout.episodes = 8;
+    score_slots(b);
+    breed_slots(b, 0, 0, {}, false, false);
 }
 } // namespace ae::gpu

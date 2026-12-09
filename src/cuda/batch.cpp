@@ -1,4 +1,5 @@
 #include "batch.hpp"
+#include "../lab_kernels.hpp"
 #include <algorithm>
 #include <cstring>
 #include <cuda_runtime_api.h>
@@ -113,7 +114,12 @@ gpu::Layout device_layout(Word population, Word episodes, Word words, Word sites
     l.memory = aligned(sum(l.states, product(lanes, sizeof(gpu::Lane))), 256);
     l.touched = sum(l.memory, product(product(lanes, words), sizeof(Word)));
     l.signals = sum(l.touched, product(product(lanes, (words + 31) / 32), sizeof(Word)));
-    l.world_bytes = aligned(sum(l.signals, product(lanes, product(2, site_capacity))), 256);
+    l.scores = aligned(sum(l.signals, product(lanes, product(2, site_capacity))), alignof(lab::Score));
+    l.receipts = sum(l.scores, product(population, sizeof(lab::Score)));
+    l.scratch = sum(l.receipts, product(population, sizeof(lab::Receipt)));
+    l.scripts = sum(l.scratch, product(population, l.vm ? sizeof(lab::Scratch) : 0));
+    l.replicate = sum(l.scripts, product(population, sizeof(lab::Script)));
+    l.world_bytes = aligned(sum(l.replicate, sizeof(Word)), 256);
     return l;
 }
 
@@ -191,7 +197,7 @@ DeviceBatch::DeviceBatch(gpu::Layout layout, Count requested, Count cap, Count c
             if (arena->peak <= ceiling - device().overhead && free_after >= headroom) {
                 world_count = n;
                 batch = {static_cast<Byte*>(arena->base) + counter_bytes,
-                         static_cast<gpu::Counters*>(arena->base), layout,
+                         static_cast<gpu::Counters*>(arena->base), layout, 0,
                          product(n, product(layout.population, layout.episodes))};
                 break;
             }
@@ -212,26 +218,20 @@ DeviceBatch::DeviceBatch(const DeviceBatch& o)
     auto bytes = sum(counter_bytes, product(world_count, batch.layout.world_bytes));
     cuda_check(cudaMemcpy(arena->base, o.arena->base, bytes, cudaMemcpyDeviceToDevice),
                "fork device frontier");
+    batch.active_bank = o.batch.active_bank;
     live_genomes = o.live_genomes;
 }
 
 Byte* DeviceBatch::slot_at(Count world, Word slot) {
     require(world < world_count && slot < batch.layout.population, "founder slot out of range");
-    return batch.worlds + world * batch.layout.world_bytes + slot * batch.layout.genome_stride;
+    return batch.worlds + world * batch.layout.world_bytes + batch.active_bank +
+           slot * batch.layout.genome_stride;
 }
 
 void DeviceBatch::upload(Count world, Word slot, const Genome& g, const Pricing& price) {
-    gpu::Program p{};
-    p.main_length = g.main.size();
-    p.carry = carry_charge(g, price);
-    std::copy(g.main.begin(), g.main.end(), p.main);
+    auto p = pack(g, price);
     Count used = sizeof(p) - sizeof(p.main) - sizeof(p.defs) + g.main.size() * sizeof(Row);
-    for (const auto& [id, d] : g.definitions) {
-        p.lengths[id] = d.rows.size();
-        std::copy(d.rows.begin(), d.rows.end(), p.defs[id]);
-        if (price.mode == PriceMode::Invoke) {
-            p.invocation[id] = price.price(d);
-        }
+    for (auto& [id, d] : g.definitions) {
         used += d.rows.size() * sizeof(Row);
     }
     write_device(slot_at(world, slot), &p, sizeof(p));
@@ -331,12 +331,66 @@ Count DeviceBatch::sample_carry() const {
     return charge;
 }
 
+void DeviceBatch::identify(Count world, Word replicate, const std::vector<lab::Script>& script) {
+    auto base = batch.worlds + world * batch.layout.world_bytes;
+    write_device(base + batch.layout.replicate, &replicate, sizeof(replicate));
+    if (!script.empty()) {
+        write_device(base + batch.layout.scripts, script.data(), script.size() * sizeof(script[0]));
+    }
+}
+
+void DeviceBatch::score_slots() {
+    gpu::score_slots(batch);
+    cuda_check(cudaGetLastError(), "score population");
+}
+
+void DeviceBatch::breed(const Lab& l, Word gen, bool scripted) {
+    gpu::breed_slots(batch, l.seed, gen, l.price(), l.neutral, scripted);
+    cuda_check(cudaGetLastError(), "breed offspring");
+    Word error{};
+    read_device(&error, &batch.counters->breed_error, sizeof(error)); // synchronizes all destinations
+    require(!error, error == unsigned(lab::Result::DrawLimit) ? "breeding draw range exhausted"
+                                                              : "offspring price overflow");
+    batch.active_bank = batch.layout.offspring - batch.active_bank;
+}
+
+Generation DeviceBatch::collect(Count world, bool newborn) const {
+    const auto& l = batch.layout;
+    auto base = batch.worlds + world * l.world_bytes;
+    Generation g;
+    g.scores.resize(l.population);
+    read_device(g.scores.data(), base + l.scores, l.population * sizeof(lab::Score));
+    if (newborn) {
+        g.receipts.resize(l.population);
+        read_device(g.receipts.data(), base + l.receipts, l.population * sizeof(lab::Receipt));
+    }
+    for (Word s = 0; s < l.population; ++s) {
+        auto src = base + batch.active_bank + s * l.genome_stride;
+        if (l.vm) {
+            gpu::Program p;
+            read_device(&p, src, sizeof(p));
+            g.material.push_back(unpack(p));
+        } else {
+            Ring r{Bytes(l.sites), Bytes(l.sites)};
+            read_device(r.tables.data(), src, l.sites);
+            read_device(r.initial.data(), src + l.site_capacity, l.sites);
+            g.material.emplace_back(std::move(r));
+        }
+    }
+    return g;
+}
+
 Json DeviceBatch::plan() const {
     const auto& d = device();
     const auto& l = batch.layout;
     Count lanes = batch.count, live = sum(sizeof(gpu::Counters), live_genomes);
     live = sum(live, product(lanes, sizeof(gpu::Lane) + Count(l.words) * 4 +
                                         Count((l.words + 31) / 32) * 4 + Count(l.sites) * 2));
+    Count pool_used = 0, used_now = 0;
+    cuda_check(cudaMemPoolGetAttribute(arena->pool, cudaMemPoolAttrUsedMemCurrent, &used_now),
+               "pool used currently");
+    cuda_check(cudaMemPoolGetAttribute(arena->pool, cudaMemPoolAttrUsedMemHigh, &pool_used),
+               "pool used peak");
     const auto costs = capacity(l);
     return {{"gpu", d.props.name},
             {"cuda_driver_api", d.driver},
@@ -362,6 +416,9 @@ Json DeviceBatch::plan() const {
             {"active_episode_lanes", lanes},
             {"live_payload_bytes", live},
             {"arena_request_bytes", arena->requested},
+            {"pool_used_high_bytes", pool_used},
+            {"pool_used_current_bytes", used_now},
+            {"free_at_sample_bytes", free_memory()},
             {"reserved_bytes", arena->reserved},
             {"peak_reserved_bytes", arena->peak},
             {"estimated_attributable_peak_bytes", sum(d.overhead, arena->peak)},
@@ -373,8 +430,12 @@ Json DeviceBatch::plan() const {
               {"lane_headers_aligned", l.memory - l.states},
               {"private_words", l.touched - l.memory},
               {"touch_bitmap", l.signals - l.touched},
-              {"signal_banks_and_end_padding", l.world_bytes - l.signals},
-              {"extra_device_scratch", 0},
+              {"signal_banks_aligned", l.scores - l.signals},
+              {"scores", l.receipts - l.scores},
+              {"lineage_receipts", l.scratch - l.receipts},
+              {"edit_scratch", l.scripts - l.scratch},
+              {"script_staging", l.replicate - l.scripts},
+              {"identity_and_padding", l.world_bytes - l.replicate},
               {"checkpoint_staging", 0},
               {"pool_granularity", costs.quantum}}}};
 }

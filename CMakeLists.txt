@@ -21,6 +21,7 @@ if(NOT nlohmann_json_FOUND)
 endif()
 
 add_executable(algo-evolve
+  src/laboratory.cpp src/lab_output.cpp src/generation_vectors.cpp
   src/main.cpp src/data.cpp src/genome.cpp src/engine.cpp src/manifest.cpp src/conform.cpp src/admission.cpp)
 if(ALGO_EVOLVE_CUDA)
   target_sources(algo-evolve PRIVATE src/cuda/kernels.cu src/cuda/batch.cpp src/cuda/checked.cpp
@@ -65,6 +66,12 @@ if(BUILD_TESTING)
     if(ALGO_EVOLVE_CUDA)
       add_test(NAME cuda_cli COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_cuda_cli.py"
         "$<TARGET_FILE:algo-evolve>" "${CMAKE_CURRENT_SOURCE_DIR}/docs/fixtures")
+    endif()
+    add_test(NAME reference_generation COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_generation.py"
+      "$<TARGET_FILE:algo-evolve>" "${CMAKE_CURRENT_SOURCE_DIR}/docs/fixtures" reference)
+    if(ALGO_EVOLVE_CUDA)
+      add_test(NAME cuda_generation COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_generation.py"
+        "$<TARGET_FILE:algo-evolve>" "${CMAKE_CURRENT_SOURCE_DIR}/docs/fixtures" cuda)
     endif()
     add_test(NAME cli_contracts COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_cli.py"
       "$<TARGET_FILE:algo-evolve>" "${CMAKE_CURRENT_SOURCE_DIR}/docs/fixtures")
