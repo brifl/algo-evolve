@@ -1,0 +1,1202 @@
+{
+  "FLEXO": {
+    "0": [
+      {
+        "generation": 0,
+        "best": {
+          "bytes": 68,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 160
+        },
+        "operators": {},
+        "outcomes": {},
+        "correct": 59
+      },
+      {
+        "generation": 1,
+        "best": {
+          "bytes": 60,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 160
+        },
+        "operators": {
+          "COPY": 4,
+          "DELETE": 5,
+          "DROP_DEF": 5,
+          "ELITE": 1,
+          "FACTOR": 7,
+          "INLINE": 4,
+          "INSERT": 2,
+          "REPLACE": 4
+        },
+        "outcomes": {
+          "APPLIED": 14,
+          "BRANCH_INTERIOR": 1,
+          "COPY": 4,
+          "DEFINITION_OPCODE": 3,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 5,
+          "NOT_CALL": 4
+        },
+        "correct": 84
+      },
+      {
+        "generation": 2,
+        "best": {
+          "bytes": 52,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 128
+        },
+        "operators": {
+          "COPY": 7,
+          "DELETE": 5,
+          "DROP_DEF": 6,
+          "ELITE": 1,
+          "FACTOR": 2,
+          "INLINE": 2,
+          "INSERT": 3,
+          "REPLACE": 6
+        },
+        "outcomes": {
+          "APPLIED": 15,
+          "COPY": 7,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 5,
+          "MISSING_PAIR": 1,
+          "NOT_CALL": 2,
+          "REFERENCED": 1
+        },
+        "correct": 116
+      },
+      {
+        "generation": 3,
+        "best": {
+          "bytes": 44,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 96
+        },
+        "operators": {
+          "COPY": 4,
+          "DELETE": 7,
+          "DROP_DEF": 2,
+          "ELITE": 1,
+          "FACTOR": 3,
+          "INLINE": 5,
+          "INSERT": 3,
+          "REPLACE": 7
+        },
+        "outcomes": {
+          "APPLIED": 18,
+          "COPY": 4,
+          "DEFINITION_OPCODE": 1,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 2,
+          "MISSING_PAIR": 1,
+          "NOT_CALL": 5
+        },
+        "correct": 116
+      },
+      {
+        "generation": 4,
+        "best": {
+          "bytes": 44,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 96
+        },
+        "operators": {
+          "COPY": 3,
+          "DELETE": 4,
+          "DROP_DEF": 3,
+          "ELITE": 1,
+          "FACTOR": 3,
+          "INLINE": 4,
+          "INSERT": 6,
+          "REPLACE": 8
+        },
+        "outcomes": {
+          "APPLIED": 19,
+          "COPY": 3,
+          "DEFINITION_OPCODE": 1,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 3,
+          "MISSING_PAIR": 1,
+          "NOT_CALL": 4
+        },
+        "correct": 124
+      },
+      {
+        "generation": 5,
+        "best": {
+          "bytes": 36,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 96
+        },
+        "operators": {
+          "COPY": 1,
+          "DELETE": 5,
+          "DROP_DEF": 8,
+          "ELITE": 1,
+          "FACTOR": 3,
+          "INLINE": 7,
+          "INSERT": 4,
+          "REPLACE": 3
+        },
+        "outcomes": {
+          "APPLIED": 15,
+          "COPY": 1,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 8,
+          "NOT_CALL": 7
+        },
+        "correct": 128
+      },
+      {
+        "generation": 6,
+        "best": {
+          "bytes": 36,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 96
+        },
+        "operators": {
+          "COPY": 5,
+          "DELETE": 4,
+          "ELITE": 1,
+          "FACTOR": 7,
+          "INLINE": 6,
+          "INSERT": 2,
+          "REPLACE": 7
+        },
+        "outcomes": {
+          "APPLIED": 15,
+          "COPY": 5,
+          "DEFINITION_OPCODE": 2,
+          "ELITE": 1,
+          "MISSING_PAIR": 3,
+          "NOT_CALL": 6
+        },
+        "correct": 120
+      },
+      {
+        "generation": 7,
+        "best": {
+          "bytes": 36,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 64
+        },
+        "operators": {
+          "COPY": 5,
+          "DELETE": 7,
+          "DROP_DEF": 5,
+          "ELITE": 1,
+          "FACTOR": 3,
+          "INLINE": 1,
+          "INSERT": 4,
+          "REPLACE": 6
+        },
+        "outcomes": {
+          "APPLIED": 17,
+          "COPY": 5,
+          "DEFINITION_OPCODE": 3,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 5,
+          "NOT_CALL": 1
+        },
+        "correct": 112
+      }
+    ]
+  },
+  "robot1-x": {
+    "0": [
+      {
+        "generation": 0,
+        "best": {
+          "bytes": 68,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 160
+        },
+        "operators": {},
+        "outcomes": {},
+        "correct": 59
+      },
+      {
+        "generation": 1,
+        "best": {
+          "bytes": 60,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 160
+        },
+        "operators": {
+          "COPY": 4,
+          "DELETE": 5,
+          "DROP_DEF": 5,
+          "ELITE": 1,
+          "FACTOR": 7,
+          "INLINE": 4,
+          "INSERT": 2,
+          "REPLACE": 4
+        },
+        "outcomes": {
+          "APPLIED": 14,
+          "BRANCH_INTERIOR": 1,
+          "COPY": 4,
+          "DEFINITION_OPCODE": 3,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 5,
+          "NOT_CALL": 4
+        },
+        "correct": 84
+      },
+      {
+        "generation": 2,
+        "best": {
+          "bytes": 52,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 128
+        },
+        "operators": {
+          "COPY": 7,
+          "DELETE": 5,
+          "DROP_DEF": 6,
+          "ELITE": 1,
+          "FACTOR": 2,
+          "INLINE": 2,
+          "INSERT": 3,
+          "REPLACE": 6
+        },
+        "outcomes": {
+          "APPLIED": 15,
+          "COPY": 7,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 5,
+          "MISSING_PAIR": 1,
+          "NOT_CALL": 2,
+          "REFERENCED": 1
+        },
+        "correct": 116
+      },
+      {
+        "generation": 3,
+        "best": {
+          "bytes": 44,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 96
+        },
+        "operators": {
+          "COPY": 4,
+          "DELETE": 7,
+          "DROP_DEF": 2,
+          "ELITE": 1,
+          "FACTOR": 3,
+          "INLINE": 5,
+          "INSERT": 3,
+          "REPLACE": 7
+        },
+        "outcomes": {
+          "APPLIED": 18,
+          "COPY": 4,
+          "DEFINITION_OPCODE": 1,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 2,
+          "MISSING_PAIR": 1,
+          "NOT_CALL": 5
+        },
+        "correct": 116
+      },
+      {
+        "generation": 4,
+        "best": {
+          "bytes": 44,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 96
+        },
+        "operators": {
+          "COPY": 3,
+          "DELETE": 4,
+          "DROP_DEF": 3,
+          "ELITE": 1,
+          "FACTOR": 3,
+          "INLINE": 4,
+          "INSERT": 6,
+          "REPLACE": 8
+        },
+        "outcomes": {
+          "APPLIED": 19,
+          "COPY": 3,
+          "DEFINITION_OPCODE": 1,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 3,
+          "MISSING_PAIR": 1,
+          "NOT_CALL": 4
+        },
+        "correct": 124
+      },
+      {
+        "generation": 5,
+        "best": {
+          "bytes": 36,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 96
+        },
+        "operators": {
+          "COPY": 1,
+          "DELETE": 5,
+          "DROP_DEF": 8,
+          "ELITE": 1,
+          "FACTOR": 3,
+          "INLINE": 7,
+          "INSERT": 4,
+          "REPLACE": 3
+        },
+        "outcomes": {
+          "APPLIED": 15,
+          "COPY": 1,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 8,
+          "NOT_CALL": 7
+        },
+        "correct": 128
+      },
+      {
+        "generation": 6,
+        "best": {
+          "bytes": 36,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 96
+        },
+        "operators": {
+          "COPY": 5,
+          "DELETE": 4,
+          "ELITE": 1,
+          "FACTOR": 7,
+          "INLINE": 6,
+          "INSERT": 2,
+          "REPLACE": 7
+        },
+        "outcomes": {
+          "APPLIED": 15,
+          "COPY": 5,
+          "DEFINITION_OPCODE": 2,
+          "ELITE": 1,
+          "MISSING_PAIR": 3,
+          "NOT_CALL": 6
+        },
+        "correct": 120
+      },
+      {
+        "generation": 7,
+        "best": {
+          "bytes": 36,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 64
+        },
+        "operators": {
+          "COPY": 5,
+          "DELETE": 7,
+          "DROP_DEF": 5,
+          "ELITE": 1,
+          "FACTOR": 3,
+          "INLINE": 1,
+          "INSERT": 4,
+          "REPLACE": 6
+        },
+        "outcomes": {
+          "APPLIED": 17,
+          "COPY": 5,
+          "DEFINITION_OPCODE": 3,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 5,
+          "NOT_CALL": 1
+        },
+        "correct": 112
+      }
+    ],
+    "1": [
+      {
+        "generation": 0,
+        "best": {
+          "bytes": 68,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 96
+        },
+        "operators": {},
+        "outcomes": {},
+        "correct": 70
+      },
+      {
+        "generation": 1,
+        "best": {
+          "bytes": 60,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 96
+        },
+        "operators": {
+          "COPY": 8,
+          "DELETE": 5,
+          "DROP_DEF": 2,
+          "ELITE": 1,
+          "FACTOR": 5,
+          "INLINE": 6,
+          "INSERT": 2,
+          "REPLACE": 3
+        },
+        "outcomes": {
+          "APPLIED": 11,
+          "BRANCH_INTERIOR": 1,
+          "COPY": 8,
+          "DEFINITION_OPCODE": 3,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 2,
+          "NOT_CALL": 6
+        },
+        "correct": 110
+      },
+      {
+        "generation": 2,
+        "best": {
+          "bytes": 60,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 96
+        },
+        "operators": {
+          "COPY": 6,
+          "DELETE": 9,
+          "DROP_DEF": 1,
+          "ELITE": 1,
+          "FACTOR": 6,
+          "INLINE": 3,
+          "INSERT": 1,
+          "REPLACE": 5
+        },
+        "outcomes": {
+          "APPLIED": 15,
+          "COPY": 6,
+          "DEFINITION_OPCODE": 5,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 1,
+          "MISSING_PAIR": 1,
+          "NOT_CALL": 3
+        },
+        "correct": 124
+      },
+      {
+        "generation": 3,
+        "best": {
+          "bytes": 52,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 64
+        },
+        "operators": {
+          "COPY": 7,
+          "DELETE": 4,
+          "DROP_DEF": 3,
+          "ELITE": 1,
+          "FACTOR": 3,
+          "INLINE": 7,
+          "INSERT": 6,
+          "REPLACE": 1
+        },
+        "outcomes": {
+          "APPLIED": 11,
+          "COPY": 7,
+          "DEFINITION_OPCODE": 3,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 3,
+          "NOT_CALL": 7
+        },
+        "correct": 124
+      },
+      {
+        "generation": 4,
+        "best": {
+          "bytes": 52,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 64
+        },
+        "operators": {
+          "COPY": 5,
+          "DELETE": 4,
+          "DROP_DEF": 7,
+          "ELITE": 1,
+          "FACTOR": 1,
+          "INLINE": 5,
+          "INSERT": 7,
+          "REPLACE": 2
+        },
+        "outcomes": {
+          "APPLIED": 13,
+          "COPY": 5,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 7,
+          "MISSING_PAIR": 1,
+          "NOT_CALL": 5
+        },
+        "correct": 116
+      },
+      {
+        "generation": 5,
+        "best": {
+          "bytes": 44,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 64
+        },
+        "operators": {
+          "COPY": 7,
+          "DELETE": 4,
+          "DROP_DEF": 4,
+          "ELITE": 1,
+          "FACTOR": 8,
+          "INLINE": 3,
+          "INSERT": 2,
+          "REPLACE": 3
+        },
+        "outcomes": {
+          "APPLIED": 10,
+          "COPY": 7,
+          "DEFINITION_OPCODE": 5,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 4,
+          "MISSING_PAIR": 2,
+          "NOT_CALL": 3
+        },
+        "correct": 124
+      },
+      {
+        "generation": 6,
+        "best": {
+          "bytes": 44,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 64
+        },
+        "operators": {
+          "COPY": 4,
+          "DELETE": 2,
+          "DROP_DEF": 3,
+          "ELITE": 1,
+          "FACTOR": 4,
+          "INLINE": 9,
+          "INSERT": 5,
+          "REPLACE": 4
+        },
+        "outcomes": {
+          "APPLIED": 11,
+          "COPY": 4,
+          "DEFINITION_OPCODE": 3,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 3,
+          "MISSING_PAIR": 1,
+          "NOT_CALL": 9
+        },
+        "correct": 120
+      },
+      {
+        "generation": 7,
+        "best": {
+          "bytes": 36,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 64
+        },
+        "operators": {
+          "COPY": 3,
+          "DELETE": 8,
+          "ELITE": 1,
+          "FACTOR": 3,
+          "INLINE": 8,
+          "INSERT": 5,
+          "REPLACE": 4
+        },
+        "outcomes": {
+          "APPLIED": 17,
+          "COPY": 3,
+          "DEFINITION_OPCODE": 3,
+          "ELITE": 1,
+          "NOT_CALL": 8
+        },
+        "correct": 124
+      }
+    ],
+    "2": [
+      {
+        "generation": 0,
+        "best": {
+          "bytes": 68,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 96
+        },
+        "operators": {},
+        "outcomes": {},
+        "correct": 46
+      },
+      {
+        "generation": 1,
+        "best": {
+          "bytes": 60,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 96
+        },
+        "operators": {
+          "COPY": 2,
+          "DELETE": 5,
+          "DROP_DEF": 3,
+          "ELITE": 1,
+          "FACTOR": 6,
+          "INLINE": 4,
+          "INSERT": 8,
+          "REPLACE": 3
+        },
+        "outcomes": {
+          "APPLIED": 19,
+          "COPY": 2,
+          "DEFINITION_OPCODE": 3,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 3,
+          "NOT_CALL": 4
+        },
+        "correct": 82
+      },
+      {
+        "generation": 2,
+        "best": {
+          "bytes": 52,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 96
+        },
+        "operators": {
+          "COPY": 7,
+          "DELETE": 4,
+          "DROP_DEF": 6,
+          "ELITE": 1,
+          "FACTOR": 3,
+          "INLINE": 2,
+          "INSERT": 3,
+          "REPLACE": 6
+        },
+        "outcomes": {
+          "APPLIED": 13,
+          "BODY_LENGTH": 1,
+          "COPY": 7,
+          "DEFINITION_OPCODE": 1,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 6,
+          "MISSING_PAIR": 1,
+          "NOT_CALL": 2
+        },
+        "correct": 120
+      },
+      {
+        "generation": 3,
+        "best": {
+          "bytes": 68,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 64
+        },
+        "operators": {
+          "COPY": 3,
+          "DELETE": 3,
+          "DROP_DEF": 2,
+          "ELITE": 1,
+          "FACTOR": 4,
+          "INLINE": 11,
+          "INSERT": 4,
+          "REPLACE": 4
+        },
+        "outcomes": {
+          "APPLIED": 12,
+          "BODY_LENGTH": 1,
+          "COPY": 3,
+          "DEFINITION_OPCODE": 2,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 2,
+          "NOT_CALL": 11
+        },
+        "correct": 128
+      },
+      {
+        "generation": 4,
+        "best": {
+          "bytes": 68,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 64
+        },
+        "operators": {
+          "COPY": 3,
+          "DELETE": 3,
+          "DROP_DEF": 3,
+          "ELITE": 1,
+          "FACTOR": 8,
+          "INLINE": 5,
+          "INSERT": 6,
+          "REPLACE": 3
+        },
+        "outcomes": {
+          "APPLIED": 13,
+          "BODY_LENGTH": 1,
+          "COPY": 3,
+          "DEFINITION_OPCODE": 3,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 3,
+          "MISSING_PAIR": 3,
+          "NOT_CALL": 5
+        },
+        "correct": 124
+      },
+      {
+        "generation": 5,
+        "best": {
+          "bytes": 68,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 64
+        },
+        "operators": {
+          "COPY": 4,
+          "DELETE": 3,
+          "DROP_DEF": 5,
+          "ELITE": 1,
+          "FACTOR": 3,
+          "INLINE": 10,
+          "INSERT": 3,
+          "REPLACE": 3
+        },
+        "outcomes": {
+          "APPLIED": 10,
+          "COPY": 4,
+          "DEFINITION_OPCODE": 2,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 4,
+          "NOT_CALL": 10,
+          "REFERENCED": 1
+        },
+        "correct": 116
+      },
+      {
+        "generation": 6,
+        "best": {
+          "bytes": 68,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 64
+        },
+        "operators": {
+          "COPY": 2,
+          "DELETE": 8,
+          "DROP_DEF": 4,
+          "ELITE": 1,
+          "FACTOR": 6,
+          "INLINE": 4,
+          "INSERT": 2,
+          "REPLACE": 5
+        },
+        "outcomes": {
+          "APPLIED": 17,
+          "COPY": 2,
+          "DEFINITION_OPCODE": 4,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 4,
+          "NOT_CALL": 4
+        },
+        "correct": 108
+      },
+      {
+        "generation": 7,
+        "best": {
+          "bytes": 60,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 64
+        },
+        "operators": {
+          "COPY": 7,
+          "DELETE": 6,
+          "DROP_DEF": 5,
+          "ELITE": 1,
+          "FACTOR": 3,
+          "INLINE": 2,
+          "INSERT": 5,
+          "REPLACE": 3
+        },
+        "outcomes": {
+          "APPLIED": 13,
+          "BODY_LENGTH": 2,
+          "COPY": 7,
+          "DEFINITION_OPCODE": 2,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 5,
+          "NOT_CALL": 2
+        },
+        "correct": 124
+      }
+    ],
+    "3": [
+      {
+        "generation": 0,
+        "best": {
+          "bytes": 68,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 96
+        },
+        "operators": {},
+        "outcomes": {},
+        "correct": 52
+      },
+      {
+        "generation": 1,
+        "best": {
+          "bytes": 60,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 96
+        },
+        "operators": {
+          "COPY": 3,
+          "DELETE": 7,
+          "DROP_DEF": 1,
+          "ELITE": 1,
+          "FACTOR": 5,
+          "INLINE": 3,
+          "INSERT": 9,
+          "REPLACE": 3
+        },
+        "outcomes": {
+          "APPLIED": 21,
+          "COPY": 3,
+          "DEFINITION_OPCODE": 2,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 1,
+          "MISSING_PAIR": 1,
+          "NOT_CALL": 3
+        },
+        "correct": 72
+      },
+      {
+        "generation": 2,
+        "best": {
+          "bytes": 60,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 96
+        },
+        "operators": {
+          "COPY": 3,
+          "DELETE": 6,
+          "DROP_DEF": 7,
+          "ELITE": 1,
+          "FACTOR": 5,
+          "INLINE": 2,
+          "INSERT": 4,
+          "REPLACE": 4
+        },
+        "outcomes": {
+          "APPLIED": 15,
+          "BRANCH_INTERIOR": 2,
+          "COPY": 3,
+          "DEFINITION_OPCODE": 2,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 6,
+          "NOT_CALL": 2,
+          "REFERENCED": 1
+        },
+        "correct": 94
+      },
+      {
+        "generation": 3,
+        "best": {
+          "bytes": 72,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 64
+        },
+        "operators": {
+          "COPY": 5,
+          "DELETE": 5,
+          "DROP_DEF": 4,
+          "ELITE": 1,
+          "FACTOR": 4,
+          "INLINE": 5,
+          "INSERT": 3,
+          "REPLACE": 5
+        },
+        "outcomes": {
+          "APPLIED": 13,
+          "COPY": 5,
+          "DEFINITION_OPCODE": 3,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 3,
+          "MISSING_PAIR": 1,
+          "NOT_CALL": 5,
+          "REFERENCED": 1
+        },
+        "correct": 124
+      },
+      {
+        "generation": 4,
+        "best": {
+          "bytes": 52,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 64
+        },
+        "operators": {
+          "COPY": 5,
+          "DELETE": 5,
+          "DROP_DEF": 10,
+          "ELITE": 1,
+          "FACTOR": 3,
+          "INSERT": 5,
+          "REPLACE": 3
+        },
+        "outcomes": {
+          "APPLIED": 13,
+          "BRANCH_INTERIOR": 1,
+          "COPY": 5,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 7,
+          "MISSING_PAIR": 2,
+          "REFERENCED": 3
+        },
+        "correct": 116
+      },
+      {
+        "generation": 5,
+        "best": {
+          "bytes": 44,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 64
+        },
+        "operators": {
+          "COPY": 5,
+          "DELETE": 5,
+          "DROP_DEF": 4,
+          "ELITE": 1,
+          "FACTOR": 3,
+          "INLINE": 5,
+          "INSERT": 4,
+          "REPLACE": 5
+        },
+        "outcomes": {
+          "APPLIED": 13,
+          "BODY_LENGTH": 1,
+          "COPY": 5,
+          "DEFINITION_OPCODE": 3,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 4,
+          "NOT_CALL": 5
+        },
+        "correct": 120
+      },
+      {
+        "generation": 6,
+        "best": {
+          "bytes": 44,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 64
+        },
+        "operators": {
+          "COPY": 3,
+          "DELETE": 4,
+          "DROP_DEF": 6,
+          "ELITE": 1,
+          "FACTOR": 6,
+          "INLINE": 5,
+          "INSERT": 2,
+          "REPLACE": 5
+        },
+        "outcomes": {
+          "APPLIED": 11,
+          "BODY_LENGTH": 1,
+          "COPY": 3,
+          "DEFINITION_OPCODE": 2,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 3,
+          "MISSING_PAIR": 3,
+          "NOT_CALL": 5,
+          "REFERENCED": 3
+        },
+        "correct": 116
+      },
+      {
+        "generation": 7,
+        "best": {
+          "bytes": 44,
+          "carry_price": 0,
+          "completed": 8,
+          "correct": 4,
+          "faults": 0,
+          "invocation_price": 0,
+          "work": 64
+        },
+        "operators": {
+          "COPY": 4,
+          "DELETE": 3,
+          "DROP_DEF": 3,
+          "ELITE": 1,
+          "FACTOR": 9,
+          "INLINE": 3,
+          "INSERT": 2,
+          "REPLACE": 7
+        },
+        "outcomes": {
+          "APPLIED": 11,
+          "BRANCH_INTERIOR": 1,
+          "CALL_CYCLE": 1,
+          "COPY": 4,
+          "DEFINITION_OPCODE": 7,
+          "ELITE": 1,
+          "EMPTY_LIBRARY": 1,
+          "MISSING_PAIR": 1,
+          "NOT_CALL": 3,
+          "REFERENCED": 2
+        },
+        "correct": 120
+      }
+    ]
+  }
+}
