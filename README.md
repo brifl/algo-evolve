@@ -62,7 +62,7 @@ exe=build-cuda/algo-evolve
 
 For a live boundary use `run --pause-at-work N`. This offers N units in the first frame to each episode of the first founder world. On resume a larger N advances to that absolute work position within the frame. A completed tick or primitive that closes the frame leaves the next input pending. Inspect the paused state with `inspect --run DIR --select REP,0,SLOT --episode E`.
 
-The terminal view shows the winner and population means for each generation. JSON inspection includes the selected material, parent, edit, costs and scalar replay. The observation setting `trace_episode_ids` can additionally retain actual backend observations for selected lanes (`8 × slot + recall case` within each replicate and generation). Progress samples go to stderr through a one-entry queue. The result records delivered and dropped counts for the finishing process. [Checkpoint 4 review and reproduction](docs/checkpoint-4-review.md)
+The terminal view shows the winner and population means for each generation. JSON inspection includes the selected material, parent, edit, costs and scalar replay. The observation setting `trace_episode_ids` can additionally retain actual backend observations for selected lanes (`8 * slot + recall case` within each replicate and generation). Progress samples go to stderr through a one-entry queue. The result records delivered and dropped counts for the finishing process. [Checkpoint 4 review and reproduction](docs/checkpoint-4-review.md)
 
 ## Research goals
 

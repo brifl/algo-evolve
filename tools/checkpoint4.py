@@ -19,7 +19,7 @@ def measure(exe, *args):
     t = time.perf_counter_ns()
     with (
         tempfile.TemporaryFile() as output,
-        subprocess.Popen([exe, *args], stdout=output) as process,
+        subprocess.Popen([exe, *map(str, args)], stdout=output) as process,
     ):
         _, status, usage = os.wait4(process.pid, 0)
         process.returncode = os.waitstatus_to_exitcode(status)

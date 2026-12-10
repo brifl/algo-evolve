@@ -1,5 +1,9 @@
 # Checkpoint 4 handoff — save, restore and inspect
 
+## Review status
+
+The implementation at `fb0f2eb32f6d29a05dffc1aafc7016775782c528` passed all 8 CUDA-build and 4 reference-only CTest entries on FLEXO. The committed binary reproduced the Checkpoint 3 archive. The review records recovery evidence, terminal and JSON inspection, measured resource use, and the Docker command and expected digests for the outstanding robot1-x check. The complete FLEXO runs and logs are under `build/cp4-measured-fb0f2eb/`. [Checkpoint 4 review](checkpoint-4-review.md)
+
 **Checkpoint 3 is accepted for deterministic laboratory evolution.** The next engineering milestone is resuming a real run in a fresh process and inspecting what happened. Start with recovery, then add the first CPU view using the same committed data. Keep the current VM, ring, recall schedules, `lab-v1` operators, scoring and random streams fixed. The dictionary, tariff and eligible-edit comparisons remain the first discovery experiments. The later [knowledge transformation study](knowledge-transformation.md) motivates preserving evidence and adds no experimental work to this checkpoint. [Checkpoint 3 results and behavioral audit](checkpoint-3-review.md#what-the-empty-library-programs-did) · [Roadmap](conformance-v1.md#operator-interface-and-implementation-order)
 
 ## Why this is the next step

@@ -145,6 +145,7 @@ with tempfile.TemporaryDirectory() as temp:
     )
     assert "checkpoint insufficient storage" in error, error
     assert latest.read_bytes() == before
+    print(backend, "retained after writer kill and quota refusal", cp.name, error.strip())
     result = resume("split", "--batch-cap", 1, "--slice-work", 7)
     assert generations(root / "split") == generations(root / "control")
     assert result["worlds"] == control["worlds"]
@@ -192,6 +193,7 @@ with tempfile.TemporaryDirectory() as temp:
     sample = slow["recovery"]["observation"]
     assert sample["dropped"] > 0 and sample["dropped"] + sample["delivered"] == 32
     assert off["recovery"]["observation"]["delivered"] == 0
+    print(backend, "slow consumer", sample)
     manifest = load(fixtures / "recall-run-v1.json")
     logical = manifest["logical"]
     logical.update(population=1, replicate_ids=[0], evaluated_generations=2)
@@ -217,6 +219,18 @@ with tempfile.TemporaryDirectory() as temp:
 
         lane = snapshot(name, 4)
         state = lane["state"]
+        print(
+            backend,
+            name,
+            "committed lane",
+            lane["id"],
+            "work",
+            state["frame"]["work"],
+            "state",
+            [(f["id"], f["next"]) for f in state["stack"]]
+            if name == "nested"
+            else state["signals"],
+        )
         if name == "nested":
             assert (
                 state["frame"]["work"] == 4

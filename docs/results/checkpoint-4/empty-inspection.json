@@ -1,0 +1,333 @@
+{
+  "generations": [
+    {
+      "best": {
+        "bytes": 68,
+        "carry_price": 0,
+        "completed": 8,
+        "correct": 4,
+        "faults": 0,
+        "invocation_price": 0,
+        "work": 160
+      },
+      "best_slot": 13,
+      "generation": 0,
+      "population": 32,
+      "replicate": 0,
+      "totals": {
+        "bytes": 2176,
+        "correct": 59,
+        "work": 8552
+      }
+    },
+    {
+      "best": {
+        "bytes": 60,
+        "carry_price": 0,
+        "completed": 8,
+        "correct": 4,
+        "faults": 0,
+        "invocation_price": 0,
+        "work": 160
+      },
+      "best_slot": 23,
+      "generation": 1,
+      "population": 32,
+      "replicate": 0,
+      "totals": {
+        "bytes": 2188,
+        "correct": 84,
+        "work": 6848
+      }
+    },
+    {
+      "best": {
+        "bytes": 52,
+        "carry_price": 0,
+        "completed": 8,
+        "correct": 4,
+        "faults": 0,
+        "invocation_price": 0,
+        "work": 128
+      },
+      "best_slot": 20,
+      "generation": 2,
+      "population": 32,
+      "replicate": 0,
+      "totals": {
+        "bytes": 2160,
+        "correct": 116,
+        "work": 7008
+      }
+    },
+    {
+      "best": {
+        "bytes": 44,
+        "carry_price": 0,
+        "completed": 8,
+        "correct": 4,
+        "faults": 0,
+        "invocation_price": 0,
+        "work": 96
+      },
+      "best_slot": 26,
+      "generation": 3,
+      "population": 32,
+      "replicate": 0,
+      "totals": {
+        "bytes": 1996,
+        "correct": 116,
+        "work": 6144
+      }
+    },
+    {
+      "best": {
+        "bytes": 44,
+        "carry_price": 0,
+        "completed": 8,
+        "correct": 4,
+        "faults": 0,
+        "invocation_price": 0,
+        "work": 96
+      },
+      "best_slot": 0,
+      "generation": 4,
+      "population": 32,
+      "replicate": 0,
+      "totals": {
+        "bytes": 1892,
+        "correct": 124,
+        "work": 5792
+      }
+    },
+    {
+      "best": {
+        "bytes": 36,
+        "carry_price": 0,
+        "completed": 8,
+        "correct": 4,
+        "faults": 0,
+        "invocation_price": 0,
+        "work": 96
+      },
+      "best_slot": 2,
+      "generation": 5,
+      "population": 32,
+      "replicate": 0,
+      "totals": {
+        "bytes": 1684,
+        "correct": 128,
+        "work": 4768
+      }
+    },
+    {
+      "best": {
+        "bytes": 36,
+        "carry_price": 0,
+        "completed": 8,
+        "correct": 4,
+        "faults": 0,
+        "invocation_price": 0,
+        "work": 96
+      },
+      "best_slot": 0,
+      "generation": 6,
+      "population": 32,
+      "replicate": 0,
+      "totals": {
+        "bytes": 1556,
+        "correct": 120,
+        "work": 3872
+      }
+    },
+    {
+      "best": {
+        "bytes": 36,
+        "carry_price": 0,
+        "completed": 8,
+        "correct": 4,
+        "faults": 0,
+        "invocation_price": 0,
+        "work": 64
+      },
+      "best_slot": 30,
+      "generation": 7,
+      "population": 32,
+      "replicate": 0,
+      "totals": {
+        "bytes": 1368,
+        "correct": 112,
+        "work": 3392
+      }
+    }
+  ],
+  "logical_sha256": "ccb3e3e490b441e0a3157254ec86251f78eb5708e15ed3d14b83ce318b7dfacd",
+  "run": "/tmp/cp4-laptop-review-fb0f2eb/split-1",
+  "run_id": "f4fd6ace8e58cea6c25918328b29c6766a2c3c16110e0ff75ce0939e39c4092f",
+  "schema": "algo-evolve.inspection/1",
+  "selected": {
+    "args": {
+      "body": "main",
+      "row": 0
+    },
+    "candidate": {
+      "frame_work": 256,
+      "id": [
+        0,
+        7,
+        30
+      ],
+      "lifetime_work": 4096,
+      "material": {
+        "definitions": {},
+        "main": [
+          [
+            "OUT",
+            7
+          ],
+          [
+            "END"
+          ],
+          [
+            "ST",
+            2,
+            7
+          ],
+          [
+            "MUL",
+            4,
+            7,
+            5
+          ]
+        ]
+      },
+      "private_words": 16,
+      "profile": "vm32-v1",
+      "schema": "algo-evolve.candidate/1",
+      "sha256": "cab79ae04ba887b814f27a8ce4ec28a2e133fd48635534217543a9faa75109b4",
+      "task": "recall-v1",
+      "tier_price": {
+        "mode": "off"
+      }
+    },
+    "episodes": [
+      {
+        "case": [
+          0,
+          0,
+          0
+        ],
+        "correct": true,
+        "output": 0,
+        "status": "COMPLETE",
+        "work": 8
+      },
+      {
+        "case": [
+          0,
+          0,
+          1
+        ],
+        "correct": true,
+        "output": 0,
+        "status": "COMPLETE",
+        "work": 8
+      },
+      {
+        "case": [
+          0,
+          1,
+          0
+        ],
+        "correct": true,
+        "output": 0,
+        "status": "COMPLETE",
+        "work": 8
+      },
+      {
+        "case": [
+          0,
+          1,
+          1
+        ],
+        "correct": false,
+        "output": 0,
+        "status": "COMPLETE",
+        "work": 8
+      },
+      {
+        "case": [
+          1,
+          0,
+          0
+        ],
+        "correct": false,
+        "output": 0,
+        "status": "COMPLETE",
+        "work": 8
+      },
+      {
+        "case": [
+          1,
+          0,
+          1
+        ],
+        "correct": true,
+        "output": 0,
+        "status": "COMPLETE",
+        "work": 8
+      },
+      {
+        "case": [
+          1,
+          1,
+          0
+        ],
+        "correct": false,
+        "output": 0,
+        "status": "COMPLETE",
+        "work": 8
+      },
+      {
+        "case": [
+          1,
+          1,
+          1
+        ],
+        "correct": false,
+        "output": 0,
+        "status": "COMPLETE",
+        "work": 8
+      }
+    ],
+    "id": [
+      0,
+      7,
+      30
+    ],
+    "op": "DELETE",
+    "parent_id": [
+      0,
+      6,
+      10
+    ],
+    "parent_sha256": "26d12cc7808f6d56922107ca8ec0801db1b5e05f289ba9a7afc5a30e728952b5",
+    "result": "APPLIED",
+    "score": {
+      "bytes": 36,
+      "carry_price": 0,
+      "completed": 8,
+      "correct": 4,
+      "faults": 0,
+      "invocation_price": 0,
+      "work": 64
+    },
+    "sha256": "cab79ae04ba887b814f27a8ce4ec28a2e133fd48635534217543a9faa75109b4",
+    "slot_tiebreak": false,
+    "tournament": [
+      10,
+      28
+    ]
+  },
+  "source": "lab-v1"
+}
