@@ -3,6 +3,7 @@
 #include "cuda/batch.hpp"
 #endif
 
+#include <csignal>
 #include <iostream>
 #include <map>
 
@@ -13,25 +14,54 @@ void conform(const std::filesystem::path& vectors, bool cuda, const std::filesys
 int main(int argc, char** argv) {
     try {
         using ae::require;
-        require(argc >= 2, "usage: algo-evolve conform --vectors FILE [--backend reference|cuda]\n"
-                           "       algo-evolve plan|smoke|run --config FILE [--backend reference|cuda] "
-                           "[--out DIR]\n       algo-evolve replay --candidate FILE");
+        require(
+            argc >= 2,
+            "usage: algo-evolve conform --vectors FILE [--backend reference|cuda]\n"
+            "       algo-evolve plan|smoke|run --config FILE [--backend reference|cuda] "
+            "[--out DIR]\n       algo-evolve replay --candidate FILE\n       algo-evolve inspect --run "
+            "DIR [--format json|text]\n       algo-evolve resume --checkpoint DIR/checkpoints/latest");
         std::string command(argv[1]);
         require(command == "conform" || command == "plan" || command == "smoke" || command == "run" ||
-                    command == "replay",
+                    command == "replay" || command == "resume" || command == "inspect",
                 "unknown command " + command);
         std::map<std::string, std::string> options;
         for (int i = 2; i < argc; i += 2) {
             std::string key(argv[i]);
-            require(key == "--backend" || (command == "replay" && key == "--candidate") ||
-                        (command != "replay" && key == "--out") ||
-                        (command != "replay" && command != "conform" && key == "--config") ||
-                        (command == "conform" && key == "--vectors"),
-                    "unknown option " + key);
+            bool population = command == "run" || command == "resume";
+            bool config = command == "plan" || command == "smoke" || command == "run";
+            require(
+                (key == "--backend" && command != "replay" && command != "inspect") ||
+                    (population && (key == "--pause-after-generations" || key == "--pause-at-work" ||
+                                    key == "--sample-delay-ms")) ||
+                    (command == "resume" && (key == "--checkpoint" || key == "--batch-cap" ||
+                                             key == "--slice-work" || key == "--disk-quota-bytes")) ||
+                    (command == "inspect" && (key == "--run" || key == "--select" ||
+                                              key == "--episode" || key == "--format")) ||
+                    (command == "replay" && key == "--candidate") || (config && key == "--config") ||
+                    ((config || command == "conform") && key == "--out") ||
+                    (command == "conform" && key == "--vectors"),
+                "unknown option " + key);
             require(i + 1 < argc && argv[i + 1][0] != '\0', "missing value for " + key);
             require(options.emplace(key, argv[i + 1]).second, "duplicate option " + key);
         }
-        if (command == "conform") {
+        if (command == "run" || command == "resume") {
+            std::signal(SIGPIPE, SIG_IGN);
+            std::signal(SIGINT, ae::request_pause);
+            std::signal(SIGTERM, ae::request_pause);
+        }
+        if (command == "inspect") {
+            require(options.contains("--run"), "inspect requires --run");
+            auto report = ae::inspect(options.at("--run"), options);
+            auto format = options.contains("--format") ? options.at("--format") : "json";
+            require(format == "json" || format == "text", "inspect format requires json or text");
+            if (format == "text")
+                std::cout << ae::render_inspection(report);
+            else
+                std::cout << report.dump(2) << '\n';
+        } else if (command == "resume") {
+            require(options.contains("--checkpoint"), "missing --checkpoint");
+            std::cout << ae::resume_population(options.at("--checkpoint"), options).dump(2) << '\n';
+        } else if (command == "conform") {
             require(options.contains("--vectors"), "missing --vectors");
             auto backend = options.contains("--backend") ? options.at("--backend") : "reference";
             require(backend == "reference" || backend == "cuda", "unknown backend " + backend);
@@ -47,7 +77,8 @@ int main(int argc, char** argv) {
                                             options["--out"], &founders);
             bool cuda = run.at("physical").at("backend") == "cuda";
             if (command == "run") {
-                std::cout << ae::run_population(run, founders, options.at("--config")).dump(2) << '\n';
+                std::cout << ae::run_population(run, founders, options.at("--config"), options).dump(2)
+                          << '\n';
                 return 0;
             }
             require(command == "plan" || cuda, "smoke requires the CUDA backend");

@@ -1,4 +1,5 @@
 #include "batch.hpp"
+#include "../frontier.hpp"
 #include <algorithm>
 #include <fstream>
 
@@ -114,9 +115,56 @@ Json cuda_workload(Json run, const FounderSet& founders, const std::filesystem::
     return run;
 }
 
+namespace {
+// One admitted founder world, captured across all eight cases after a single bounded offer.
+// Completed lanes keep their acknowledged response and their next input remains pending.
+void first_frame(DeviceBatch& batch, const Lab& l, const FounderSet& founders, Word rep,
+                 const Restart& start) {
+    Count consumed = 0;
+    for (Word slot = 0; slot < l.population && !start.lanes.is_null(); ++slot) {
+        auto m = founder(l, founders, rep, slot);
+        for (Word e = 0; e < 8; ++e) {
+            const auto& entry = start.lanes.at(slot).at(e);
+            check_lane(entry, rep, slot, e, m);
+            auto& state = entry.at("state");
+            Count lane = Count(slot) * 8 + e;
+            if (l.vm)
+                batch.restore(lane, decode_vm(state, std::get<Genome>(m), l));
+            else {
+                auto [frame, signals] = decode_ring(state, l);
+                batch.restore(lane, frame, signals);
+            }
+            if (state.at("frame").at("status") == "YIELD")
+                consumed = natural(state.at("frame").at("work"));
+        }
+    }
+    if (!start.pause_work)
+        return;
+    require(start.pause_work > consumed, "pause position already reached");
+    batch.advance(start.pause_work - consumed, device_wiring(recall_wiring));
+    Json lanes = Json::array();
+    for (Word slot = 0; slot < l.population; ++slot) {
+        auto m = founder(l, founders, rep, slot);
+        Json cases = Json::array();
+        for (Word e = 0; e < 8; ++e) {
+            Count lane = Count(slot) * 8 + e;
+            Json state;
+            if (l.vm)
+                state = logical(batch.sample_vm(lane, l.limits));
+            else {
+                auto [frame, signals] = batch.sample_ring(lane, l.limits);
+                state = logical(frame, signals);
+            }
+            cases.push_back(lane_record(rep, slot, e, m, std::move(state)));
+        }
+        lanes.push_back(std::move(cases));
+    }
+    start.pause(std::move(lanes));
+}
+} // namespace
 void cuda_generations(const Lab& l, const FounderSet& founders, const Json& physical,
-                      const std::vector<lab::Script>& script, const Observe& observe,
-                      const Plans& plan) {
+                      const std::vector<lab::Script>& script, const Observe& observe, const Plans& plan,
+                      const Restart& start) {
     auto layout = device_layout(l.population, 8, l.words, l.vm ? 0 : 5, l.site_capacity);
     for (std::size_t first = 0; first < l.replicates.size();) {
         DeviceBatch b(layout, l.replicates.size() - first, physical.at("batch_cap"),
@@ -124,8 +172,13 @@ void cuda_generations(const Lab& l, const FounderSet& founders, const Json& phys
         for (Count w = 0; w < b.worlds(); ++w) {
             Word rep = l.replicates[first + w];
             b.identify(w, rep, script);
+            Generation parent;
+            if (start.scored) {
+                parent = start.parent(rep);
+                b.upload_scores(w, parent.scores);
+            }
             for (Word s = 0; s < l.population; ++s) {
-                auto m = founder(l, founders, rep, s);
+                auto m = start.scored ? parent.material.at(s) : founder(l, founders, rep, s);
                 if (l.vm) {
                     b.upload(w, s, std::get<Genome>(m), l.pricing);
                 } else {
@@ -133,16 +186,39 @@ void cuda_generations(const Lab& l, const FounderSet& founders, const Json& phys
                 }
             }
         }
-        for (Word gen = 0; gen < l.generations; ++gen) {
+        b.reset(l.limits.lifetime);
+        if (start.ready)
+            start.ready(b.plan());
+        if (start.scored)
+            b.breed(l, start.scored - 1, !script.empty());
+        for (Word gen = start.scored; gen < l.generations; ++gen) {
             b.reset(l.limits.lifetime);
             for (int f = 0; f < 4; ++f) {
                 b.begin(l.limits.frame, {}, f);
+                if (!f && !gen && (start.pause_work || !start.lanes.is_null()))
+                    first_frame(b, l, founders, l.replicates.at(first), start);
                 while (b.advance(l.slice, device_wiring(recall_wiring))) {
                 }
             }
             b.score_slots();
             for (Count w = 0; w < b.worlds(); ++w) {
-                observe(l.replicates[first + w], gen, b.collect(w, gen != 0));
+                auto population = b.collect(w, gen != 0);
+                for (Word id : start.trace_ids) {
+                    Word slot = id / 8, e = id % 8;
+                    if (slot >= l.population)
+                        continue;
+                    Count lane = w * l.population * 8 + id;
+                    Json state;
+                    if (l.vm)
+                        state = logical(b.sample_vm(lane, l.limits));
+                    else {
+                        auto [f, signals] = b.sample_ring(lane, l.limits);
+                        state = logical(f, signals);
+                    }
+                    population.traces.push_back(
+                        episode_trace(slot, e, state, population.scores[slot].carry));
+                }
+                observe(l.replicates[first + w], gen, population);
             }
             if (gen + 1 < l.generations) {
                 b.breed(l, gen, !script.empty());

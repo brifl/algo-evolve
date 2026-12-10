@@ -1,4 +1,5 @@
 #include "laboratory.hpp"
+#include "checkpoint.hpp"
 #include <iostream>
 
 namespace ae {
@@ -149,6 +150,24 @@ void generation_vectors(const Json& v, bool cuda, const std::filesystem::path& o
                                 save_json(out / "parent.json",
                                           candidate(l, f.slots.at(r.parent), {0, 0, r.parent}));
                                 save_json(out / "replay.json", fresh);
+                                Json experiment = {{"fixture", "platform-v1/generation"},
+                                                   {"parents", expected.at("parents")},
+                                                   {"draws", expected.at("draws")},
+                                                   {"vectors_sha256", digest(v.dump())},
+                                                   {"profile", "vm32-v1"},
+                                                   {"task", "recall-v1"},
+                                                   {"evolution", "lab-v1"}};
+                                save_json(out / "inspection.json",
+                                          {{"schema", "algo-evolve.scripted-control/1"},
+                                           {"run_id", new_run_id()},
+                                           {"child_sha256", extracted.at("sha256")},
+                                           {"parent_sha256", material_hash(f.slots.at(r.parent))},
+                                           {"logical_sha256", digest(experiment.dump())},
+                                           {"experiment", experiment},
+                                           {"parent_id", {0, 0, r.parent}},
+                                           {"op", edit_name(r.edit.op)},
+                                           {"outcome", result_name(r.result)},
+                                           {"scripted", true}});
                             }
                         }
                     } else {

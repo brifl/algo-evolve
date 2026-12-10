@@ -28,21 +28,27 @@ class DeviceBatch {
     gpu::Summary summarize();
     VmState sample_vm(Count lane, Limits limits) const;
     std::pair<Frame, Bytes> sample_ring(Count lane, Limits limits) const;
+    void restore(Count lane, const VmState& state);
+    void restore(Count lane, const Frame& frame, const Bytes& signals);
     Count sample_carry() const;
     Json plan() const;
     void identify(Count world, Word replicate, const std::vector<lab::Script>& script);
     void score_slots();
+    void upload_scores(Count world, const std::vector<lab::Score>& scores);
     void breed(const Lab& lab, Word generation, bool scripted);
-    Generation collect(Count world, bool newborn) const;
+    Generation collect(Count world, bool newborn);
 
   private:
     struct Arena;
     std::unique_ptr<Arena> arena;
     gpu::Batch batch{};
-    Count world_count{}, requested, cap, ceiling, headroom, free_before{}, free_after{}, live_genomes{};
+    Count world_count{}, requested, cap, ceiling, headroom, free_before{}, free_after{};
+    bool has_scores{}, has_receipts{};
+    std::vector<Count> material_bytes, population_bytes;
     Count initial_free{}, allocation_retries{};
     const Byte* world_of(Count lane) const;
     gpu::Lane sample_lane(Count lane) const;
+    void restore_lane(Count lane, const gpu::Lane& state);
     Byte* slot_at(Count world, Word slot);
 };
 

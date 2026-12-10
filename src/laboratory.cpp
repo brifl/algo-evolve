@@ -1,4 +1,4 @@
-#include "laboratory.hpp"
+#include "frontier.hpp"
 #include <algorithm>
 
 namespace ae {
@@ -88,16 +88,36 @@ Material founder(const Lab& l, const FounderSet& f, Word rep, Word slot) {
     return r;
 }
 
-lab::Score evaluate(const Lab& l, const Material& material, Json* episodes) {
+namespace {
+lab::Score evaluate_slot(const Lab& l, const Material& material, Json* episodes, const Restart& start,
+                         Word rep, Word slot, Json* captured, Json* traces = nullptr) {
     lab::Score score{};
     score.bytes = std::visit([](const auto& x) { return encode(x).size(); }, material);
+    if (l.vm)
+        score.carry = carry_charge(std::get<Genome>(material), l.pricing);
     for (Word e = 0; e < 8; ++e) {
         RecallCase task{e >> 2, (e >> 1) & 1, e & 1};
-        auto play = [&](auto& engine, auto frame) {
-            for (unsigned i = 0; i < 4; ++i) {
-                engine.begin(task.ports(i));
-                while (engine.advance(l.slice) == Status::Yield) {
+        auto play = [&](auto& engine, auto frame, auto encode_state, auto decode_state) {
+            if (!start.lanes.is_null()) {
+                const auto& lane = start.lanes.at(slot).at(e);
+                check_lane(lane, rep, slot, e, material);
+                engine.restore(decode_state(lane.at("state")));
+            } else
+                engine.begin(task.ports(0));
+            if (captured) {
+                if (frame().status == Status::Active || frame().status == Status::Yield) {
+                    require(start.pause_work > frame().work, "pause position already reached");
+                    engine.advance(start.pause_work - frame().work);
                 }
+                captured->push_back(lane_record(rep, slot, e, material, encode_state()));
+                return;
+            }
+            for (unsigned i = 0; i < 4; ++i) {
+                if (i)
+                    engine.begin(task.ports(i));
+                if (frame().status == Status::Active || frame().status == Status::Yield)
+                    while (engine.advance(l.slice) == Status::Yield) {
+                    }
                 if (frame().status != Status::Complete) {
                     break;
                 }
@@ -108,6 +128,9 @@ lab::Score evaluate(const Lab& l, const Material& material, Json* episodes) {
             score.completed += f.status == Status::Complete;
             score.work = sum(score.work, f.work);
             score.faults += f.status == Status::Fault;
+            if (traces &&
+                std::ranges::find(start.trace_ids, Count(slot) * 8 + e) != start.trace_ids.end())
+                traces->push_back(episode_trace(slot, e, encode_state(), score.carry));
             if (episodes) {
                 episodes->push_back({{"case", {task.a, task.b, task.q}},
                                      {"correct", correct},
@@ -118,17 +141,28 @@ lab::Score evaluate(const Lab& l, const Material& material, Json* episodes) {
         };
         if (l.vm) {
             Vm vm(std::get<Genome>(material), l.words, l.limits, l.pricing);
-            play(vm, [&]() -> const Frame& { return vm.state().frame; });
+            play(
+                vm, [&]() -> const Frame& { return vm.state().frame; },
+                [&] { return logical(vm.state()); },
+                [&](const Json& j) { return decode_vm(j, std::get<Genome>(material), l); });
             score.invocation = sum(score.invocation, vm.state().invoke_price);
             score.carry = vm.carry_price();
         } else {
             RingEngine ring(std::get<Ring>(material), recall_wiring, l.limits);
-            play(ring, [&]() -> const Frame& { return ring.frame(); });
+            play(
+                ring, [&]() -> const Frame& { return ring.frame(); },
+                [&] { return logical(ring.frame(), ring.state()); },
+                [&](const Json& j) { return decode_ring(j, l); });
         }
     }
     return score;
 }
 
+} // namespace
+
+lab::Score evaluate(const Lab& l, const Material& m, Json* episodes) {
+    return evaluate_slot(l, m, episodes, {}, 0, 0, nullptr);
+}
 namespace {
 Material vary(const Lab& l, const Material& parent, lab::Receipt& r, lab::Stream& rng,
               const lab::Script* script) {
@@ -149,24 +183,43 @@ Material vary(const Lab& l, const Material& parent, lab::Receipt& r, lab::Stream
 } // namespace
 
 void generations(const Lab& l, const FounderSet& founders, const Json& physical,
-                 const std::vector<lab::Script>& script, const Observe& observe, const Plans& plan) {
+                 const std::vector<lab::Script>& script, const Observe& observe, const Plans& plan,
+                 const Restart& start) {
     require(script.empty() || script.size() == l.population, "script size differs from population");
 #ifdef AE_CUDA
     if (physical.at("backend") == "cuda") {
-        cuda_generations(l, founders, physical, script, observe, plan);
+        cuda_generations(l, founders, physical, script, observe, plan, start);
         return;
     }
 #endif
+    if (start.ready)
+        start.ready(Json::object());
     for (Word rep : l.replicates) {
         Generation current;
-        for (Word s = 0; s < l.population; ++s) {
-            current.material.push_back(founder(l, founders, rep, s));
-        }
-        for (Word gen = 0; gen < l.generations; ++gen) {
-            for (const auto& m : current.material) {
-                current.scores.push_back(evaluate(l, m));
+        if (start.scored)
+            current = start.parent(rep);
+        else
+            for (Word s = 0; s < l.population; ++s) {
+                current.material.push_back(founder(l, founders, rep, s));
             }
-            observe(rep, gen, current);
+        for (Word gen = start.scored ? start.scored - 1 : 0; gen < l.generations; ++gen) {
+            if (gen >= start.scored) {
+                Restart fresh;
+                fresh.trace_ids = start.trace_ids;
+                const auto& position = gen == 0 ? start : fresh;
+                Json lanes = Json::array();
+                for (Word slot = 0; slot < l.population; ++slot) {
+                    Json samples = Json::array();
+                    current.scores.push_back(
+                        evaluate_slot(l, current.material[slot], nullptr, position, rep, slot,
+                                      position.pause_work ? &samples : nullptr, &current.traces));
+                    if (position.pause_work)
+                        lanes.push_back(std::move(samples));
+                }
+                if (position.pause_work)
+                    position.pause(std::move(lanes));
+                observe(rep, gen, current);
+            }
             if (gen + 1 == l.generations) {
                 break;
             }

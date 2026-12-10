@@ -206,6 +206,8 @@ DeviceBatch::DeviceBatch(gpu::Layout layout, Count requested, Count cap, Count c
         retry_cap = n / 2;
         ++allocation_retries;
     }
+    material_bytes.resize(world_count);
+    population_bytes.resize(world_count);
     require(world_count != 0,
             "CUDA capacity refusal: one_world_minimum_bytes=" + std::to_string(costs.peak(1)) +
                 " ceiling_bytes=" + std::to_string(ceiling) + " free_bytes=" +
@@ -219,7 +221,10 @@ DeviceBatch::DeviceBatch(const DeviceBatch& o)
     cuda_check(cudaMemcpy(arena->base, o.arena->base, bytes, cudaMemcpyDeviceToDevice),
                "fork device frontier");
     batch.active_bank = o.batch.active_bank;
-    live_genomes = o.live_genomes;
+    has_scores = o.has_scores;
+    has_receipts = o.has_receipts;
+    material_bytes = o.material_bytes;
+    population_bytes = o.population_bytes;
 }
 
 Byte* DeviceBatch::slot_at(Count world, Word slot) {
@@ -230,12 +235,11 @@ Byte* DeviceBatch::slot_at(Count world, Word slot) {
 
 void DeviceBatch::upload(Count world, Word slot, const Genome& g, const Pricing& price) {
     auto p = pack(g, price);
-    Count used = sizeof(p) - sizeof(p.main) - sizeof(p.defs) + g.main.size() * sizeof(Row);
-    for (auto& [id, d] : g.definitions) {
-        used += d.rows.size() * sizeof(Row);
-    }
     write_device(slot_at(world, slot), &p, sizeof(p));
-    live_genomes = sum(live_genomes, used);
+    material_bytes.at(world) +=
+        sizeof(p) - sizeof(p.main) - sizeof(p.defs) + g.main.size() * sizeof(Row);
+    for (const auto& [id, d] : g.definitions)
+        material_bytes.at(world) += d.rows.size() * sizeof(Row);
 }
 
 void DeviceBatch::upload(Count world, Word slot, const Ring& r) {
@@ -243,7 +247,7 @@ void DeviceBatch::upload(Count world, Word slot, const Ring& r) {
     auto dst = slot_at(world, slot);
     write_device(dst, r.tables.data(), r.tables.size());
     write_device(dst + batch.layout.site_capacity, r.initial.data(), r.initial.size());
-    live_genomes = sum(live_genomes, product(r.tables.size(), 2));
+    material_bytes.at(world) += product(r.tables.size(), 2);
 }
 
 void DeviceBatch::reset(Count lifetime) {
@@ -325,6 +329,59 @@ std::pair<Frame, Bytes> DeviceBatch::sample_ring(Count lane, Limits limits) cons
     return {unpack(s, limits), std::move(signals)};
 }
 
+namespace {
+gpu::Lane pack_frame(const Frame& f) {
+    gpu::Lane s{};
+    s.lifetime_left = f.lifetime_left;
+    s.frame_left = f.frame_left;
+    s.minimum = f.minimum;
+    s.work = f.work;
+    s.stop = f.status;
+    std::copy(f.ports.begin(), f.ports.end(), s.ports);
+    s.valid = f.staged.has_value();
+    s.staged = f.staged.value_or(0);
+    s.delivered_valid = f.delivered.has_value();
+    s.delivered = f.delivered.value_or(0);
+    return s;
+}
+} // namespace
+void DeviceBatch::restore_lane(Count lane, const gpu::Lane& state) {
+    auto local = lane % (Count(batch.layout.population) * batch.layout.episodes);
+    auto base = const_cast<Byte*>(world_of(lane));
+    write_device(base + batch.layout.states + local * sizeof(state), &state, sizeof(state));
+}
+void DeviceBatch::restore(Count lane, const VmState& v) {
+    auto s = pack_frame(v.frame);
+    std::copy(v.regs.begin(), v.regs.end(), s.regs);
+    s.root = v.root_next;
+    s.invoke_price = v.invoke_price;
+    s.depth = v.stack.size();
+    for (unsigned i = 0; i < s.depth; ++i) {
+        s.stack[i].id = v.stack[i].id;
+        s.stack[i].next = v.stack[i].next;
+        std::copy(v.stack[i].bindings.begin(), v.stack[i].bindings.end(), s.stack[i].regs);
+    }
+    auto& l = batch.layout;
+    auto local = lane % (Count(l.population) * l.episodes);
+    auto base = const_cast<Byte*>(world_of(lane));
+    write_device(base + l.memory + local * l.words * sizeof(Word), v.memory.data(),
+                 l.words * sizeof(Word));
+    std::vector<Word> bits((l.words + 31) / 32);
+    for (Word i = 0; i < l.words; ++i)
+        if (v.touched[i])
+            bits[i / 32] |= Word{1} << (i % 32);
+    write_device(base + l.touched + local * bits.size() * sizeof(Word), bits.data(),
+                 bits.size() * sizeof(Word));
+    restore_lane(lane, s);
+}
+void DeviceBatch::restore(Count lane, const Frame& f, const Bytes& signals) {
+    auto& l = batch.layout;
+    auto local = lane % (Count(l.population) * l.episodes);
+    auto base = const_cast<Byte*>(world_of(lane));
+    write_device(base + l.signals + local * 2 * l.site_capacity, signals.data(), signals.size());
+    restore_lane(lane, pack_frame(f)); // the restored committed bank is bank zero
+}
+
 Count DeviceBatch::sample_carry() const {
     gpu::u64 charge;
     read_device(&charge, batch.worlds + offsetof(gpu::Program, carry), sizeof(charge));
@@ -333,13 +390,22 @@ Count DeviceBatch::sample_carry() const {
 
 void DeviceBatch::identify(Count world, Word replicate, const std::vector<lab::Script>& script) {
     auto base = batch.worlds + world * batch.layout.world_bytes;
+    population_bytes.at(world) = sizeof(replicate) + script.size() * sizeof(lab::Script);
     write_device(base + batch.layout.replicate, &replicate, sizeof(replicate));
     if (!script.empty()) {
         write_device(base + batch.layout.scripts, script.data(), script.size() * sizeof(script[0]));
     }
 }
 
+void DeviceBatch::upload_scores(Count world, const std::vector<lab::Score>& scores) {
+    require(world < worlds() && scores.size() == batch.layout.population, "invalid scored bank");
+    has_scores = true;
+    write_device(batch.worlds + world * batch.layout.world_bytes + batch.layout.scores, scores.data(),
+                 scores.size() * sizeof(lab::Score));
+}
+
 void DeviceBatch::score_slots() {
+    has_scores = true;
     gpu::score_slots(batch);
     cuda_check(cudaGetLastError(), "score population");
 }
@@ -351,10 +417,11 @@ void DeviceBatch::breed(const Lab& l, Word gen, bool scripted) {
     read_device(&error, &batch.counters->breed_error, sizeof(error)); // synchronizes all destinations
     require(!error, error == unsigned(lab::Result::DrawLimit) ? "breeding draw range exhausted"
                                                               : "offspring price overflow");
+    has_receipts = true;
     batch.active_bank = batch.layout.offspring - batch.active_bank;
 }
 
-Generation DeviceBatch::collect(Count world, bool newborn) const {
+Generation DeviceBatch::collect(Count world, bool newborn) {
     const auto& l = batch.layout;
     auto base = batch.worlds + world * l.world_bytes;
     Generation g;
@@ -364,16 +431,22 @@ Generation DeviceBatch::collect(Count world, bool newborn) const {
         g.receipts.resize(l.population);
         read_device(g.receipts.data(), base + l.receipts, l.population * sizeof(lab::Receipt));
     }
+    material_bytes.at(world) = 0;
     for (Word s = 0; s < l.population; ++s) {
         auto src = base + batch.active_bank + s * l.genome_stride;
         if (l.vm) {
             gpu::Program p;
             read_device(&p, src, sizeof(p));
+            material_bytes.at(world) +=
+                sizeof(p) - sizeof(p.main) - sizeof(p.defs) + p.main_length * sizeof(Row);
+            for (auto n : p.lengths)
+                material_bytes.at(world) += n * sizeof(Row);
             g.material.push_back(unpack(p));
         } else {
             Ring r{Bytes(l.sites), Bytes(l.sites)};
             read_device(r.tables.data(), src, l.sites);
             read_device(r.initial.data(), src + l.site_capacity, l.sites);
+            material_bytes.at(world) += 2 * l.sites;
             g.material.emplace_back(std::move(r));
         }
     }
@@ -383,7 +456,13 @@ Generation DeviceBatch::collect(Count world, bool newborn) const {
 Json DeviceBatch::plan() const {
     const auto& d = device();
     const auto& l = batch.layout;
-    Count lanes = batch.count, live = sum(sizeof(gpu::Counters), live_genomes);
+    Count lanes = batch.count, live = sizeof(gpu::Counters);
+    for (Count i = 0; i < world_count; ++i)
+        live += material_bytes[i] + population_bytes[i];
+    if (has_scores)
+        live += world_count * l.population * sizeof(lab::Score);
+    if (has_receipts)
+        live += world_count * l.population * sizeof(lab::Receipt);
     live = sum(live, product(lanes, sizeof(gpu::Lane) + Count(l.words) * 4 +
                                         Count((l.words + 31) / 32) * 4 + Count(l.sites) * 2));
     Count pool_used = 0, used_now = 0;

@@ -113,7 +113,7 @@ From the repository root in Bash, use the reference build above with CMake's Mak
 review_build=build/cp3-reference
 c++ -std=c++20 -O2 -Isrc -I"$review_build/_deps/nlohmann_json-src/include" \
   tools/checkpoint3_audit.cpp \
-  "$review_build"/CMakeFiles/algo-evolve.dir/src/{laboratory,lab_output,manifest,data,engine,genome}.cpp.o \
+  "$review_build"/CMakeFiles/algo-evolve.dir/src/{laboratory,lab_output,manifest,data,engine,genome,checkpoint,progress,frontier}.cpp.o \
   -lcrypto -o "$review_build/checkpoint3-audit"
 gzip -dc docs/results/checkpoint-3/empty-library-lineages.jsonl.gz | "$review_build/checkpoint3-audit"
 ```

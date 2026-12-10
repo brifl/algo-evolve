@@ -48,6 +48,22 @@ build-cuda/algo-evolve replay --candidate runs/factored/child.json
 
 Use a fresh output path. Each replicate directory holds one versioned JSON record per evaluated generation, including per-slot costs, parentage, edits and material hashes. The result file reports totals and measured device plans. Both profiles support `--backend reference` for population runs. [Empty-library laptop preset](configs/empty-laptop.json) Â· [Desktop preset](configs/empty-desktop.json)
 
+## Pause, resume and inspect a run
+
+```sh
+exe=build-cuda/algo-evolve
+"$exe" run --config configs/empty-laptop.json --backend cuda --out runs/cp4 --pause-after-generations 2
+"$exe" resume --checkpoint runs/cp4/checkpoints/latest --backend cuda --slice-work 7 --batch-cap 1
+"$exe" inspect --run runs/cp4 --format text
+"$exe" inspect --run runs/cp4 --select 0,7,30
+```
+
+`--pause-after-generations N` counts scored replicate-generation records in this process. SIGINT and SIGTERM request a save at the next such boundary. A normal exit publishes a final checkpoint. The observation interval controls additional periodic saves. Resume verifies the manifest, founder material, acknowledged outputs and chunks, and re-admits work on the recorded backend. A completed resume returns its stored result. If a chunk fails verification, the error identifies the section. A retained checkpoint can be selected by its directory under `checkpoints/`. After a quota refusal, `resume --disk-quota-bytes N` can raise the physical allowance.
+
+For a live boundary use `run --pause-at-work N`. This offers N units in the first frame to each episode of the first founder world. On resume a larger N advances to that absolute work position within the frame. A completed tick or primitive that closes the frame leaves the next input pending. Inspect the paused state with `inspect --run DIR --select REP,0,SLOT --episode E`.
+
+The terminal view shows the winner and population means for each generation. JSON inspection includes the selected material, parent, edit, costs and scalar replay. The observation setting `trace_episode_ids` can additionally retain actual backend observations for selected lanes (`8 × slot + recall case` within each replicate and generation). Progress samples go to stderr through a one-entry queue. The result records delivered and dropped counts for the finishing process. [Checkpoint 4 review and reproduction](docs/checkpoint-4-review.md)
+
 ## Research goals
 
 - **Storage and knowledge encoding.** Evolve ways to retain observations, retrieve them later, and represent relationships in limited memory. An embedding is one possible outcome.

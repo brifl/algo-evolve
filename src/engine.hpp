@@ -49,6 +49,7 @@ class Vm {
     void begin(Ports inputs);
     Status advance(Count slice);
 
+    void restore(VmState state) { s = std::move(state); }
     const VmState& state() const { return s; }
 
     Count carry_price() const { return carry; }
@@ -73,6 +74,10 @@ class RingEngine {
     void begin(Ports inputs);
     Status advance(Count slice);
 
+    void restore(std::pair<Frame, Bytes> state) {
+        timing = std::move(state.first);
+        signals = std::move(state.second);
+    }
     const Frame& frame() const { return timing; }
 
     const Bytes& state() const { return signals; }

@@ -1,31 +1,10 @@
 #include "checked.hpp"
+#include "../frontier.hpp"
 #include <algorithm>
 #include <iostream>
 
 namespace ae {
 namespace {
-Json logical(const Frame& s) {
-    return {{"frame_limit", s.frame_limit},
-            {"lifetime_left", s.lifetime_left},
-            {"frame_left", s.frame_left},
-            {"work", s.work},
-            {"minimum", s.minimum},
-            {"status", label(s.status)},
-            {"ports", s.ports},
-            {"staged", s.staged ? Json(*s.staged) : Json(nullptr)},
-            {"delivered", s.delivered ? Json(*s.delivered) : Json(nullptr)}};
-}
-
-Json logical(const VmState& s) {
-    Json stack = Json::array();
-    for (const auto& f : s.stack) {
-        stack.push_back({{"id", f.id}, {"next", f.next}, {"bindings", f.bindings}});
-    }
-    return {{"frame", logical(s.frame)},     {"regs", s.regs},           {"memory", s.memory},
-            {"touched", s.touched},          {"root_next", s.root_next}, {"stack", stack},
-            {"invoke_price", s.invoke_price}};
-}
-
 [[noreturn]] void divergence(const std::string& id, Count slice, const Json& cpu, const Json& gpu) {
     auto change = Json::diff(cpu, gpu).at(0);
     Json::json_pointer path(change.at("path").get<std::string>());
