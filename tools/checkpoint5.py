@@ -64,7 +64,7 @@ def preflight(physical, observed, disk, vram):
     )
 
 
-def launch(args):
+def launch(args, checkpoint=5):
     check(120 <= args.seconds <= 3600, "budget must be 120..3600 seconds")
     check(
         args.mode == "smoke" or args.machine == "desktop",
@@ -97,7 +97,7 @@ def launch(args):
             "LD_LIBRARY_PATH=/usr/lib/wsl/lib",
         ]
     )
-    name = "ae-cp5-" + sha(os.fsencode(root))[:12]
+    name = f"ae-cp{checkpoint}-" + sha(os.fsencode(root))[:12]
     save(
         data / "launch.json",
         dict(
@@ -136,7 +136,7 @@ def launch(args):
         str(args.seconds - 5),
         "python3",
         "-B",
-        "tools/checkpoint5.py",
+        f"tools/checkpoint{checkpoint}.py",
         "supervise",
     )
     print(f"Started {name} ({cid[:12]})\n{data}/summary.md\nExit status: docker wait {name}")
