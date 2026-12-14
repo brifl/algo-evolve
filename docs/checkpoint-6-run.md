@@ -1,10 +1,10 @@
 # Checkpoint 6 operator run
 
-The [paired protocol](dictionary-pilot-v1.md) is frozen at [2ad3d52](https://github.com/brifl/algo-evolve/commit/2ad3d521f75287cea706183b7464b7fb584a7bf5). The operator's pilot is pending. The [engineering smoke checks](results/checkpoint-6/smoke.json) and [calibration](results/checkpoint-6/calibration.json) use separate populations and a dummy transfer bank. They provide no evidence for choosing either mutation policy.
+The [paired protocol](dictionary-pilot-v1.md) was frozen at [2ad3d52](https://github.com/brifl/algo-evolve/commit/2ad3d521f75287cea706183b7464b7fb584a7bf5). The operator's [completed pilot and review](checkpoint-6-review.md) are verified. For inspection, skip to the [offline checks](#verify-on-return). The [engineering smoke checks](results/checkpoint-6/smoke.json) and [calibration](results/checkpoint-6/calibration.json) used separate populations and a dummy transfer bank.
 
-## Launch once on robot1-x
+## Recorded launch on robot1-x
 
-Use Ubuntu in WSL on the PC. The checkout in this command already points to the tested revision. Keep it there. Leave the PC and Docker running until the container exits.
+The operator ran this command in Ubuntu WSL on the PC. The output path is occupied and the transfer bank is consumed. Keep the original checkout pinned.
 
 ```sh
 cd ~/algo-evolve-cp6-TAhrxbYG/source && python3 -B tools/checkpoint6.py launch --machine desktop --mode pilot --seconds 3600 --revision 2ad3d521f75287cea706183b7464b7fb584a7bf5 --image-id sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b --out "$HOME/algo-evolve-cp6-TAhrxbYG/pilot"
@@ -37,6 +37,19 @@ cid=$(python3 -c 'import json; print(json.load(open("evidence/launch.json"))["co
 image=$(python3 -c 'import json; print(json.load(open("evidence/launch.json"))["image_id"])')
 docker cp "$cid:/tmp/build/algo-evolve" ./replay-vm
 docker run --rm --network none -v "$PWD:/archive:ro" -w /archive/source "$image" python3 -B tools/checkpoint6.py replay /archive/evidence --exe /archive/replay-vm --arm baseline --replicate 0 --generation 0 --slot 0 --case 12
+```
+
+The supplemental review uses the current [audit script](../tools/checkpoint6_review.py) with the original binary. From a separate checkout containing this review, the following rebuilds the [audit](results/checkpoint-6/audit.json) on robot1-x without a GPU or new simulation. It replays only archived development cases.
+
+```sh
+repo=$PWD
+pilot=~/algo-evolve-cp6-TAhrxbYG/pilot
+audit=$(mktemp -d)
+cp "$repo/tools/checkpoint6_review.py" "$audit/"
+docker cp ae-cp6-b5e0e095793f:/tmp/build/algo-evolve "$audit/replay-vm"
+img=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["image_id"])' "$pilot/evidence/launch.json")
+docker run --rm --network none -v "$pilot:/archive:ro" -v "$audit:/review" -w /archive/source -e PYTHONPATH=tools "$img" python3 -B /review/checkpoint6_review.py /archive/evidence /review/checked.json --exe /review/replay-vm &&
+cmp "$audit/checked.json" "$repo/docs/results/checkpoint-6/audit.json"
 ```
 
 ## Read the evidence
@@ -73,7 +86,3 @@ The [calibration revision](https://github.com/brifl/algo-evolve/commit/16e8142ca
 The largest interval is the remainder of synchronous engine requests after measured GPU compute and blocking copies. It includes protocol conversion, VM setup and host processing. These measurements do not isolate a single function. The workload fits without another occupancy study.
 
 The projection uses the larger of the combined 2,168,848,384 primitive cap divided by the slowest rate and eight times the longest sample. Add 25% margin, measured setup and 180 seconds of reserve. The projected duration is **466 seconds** against the 2,700-second gate. The frozen job records its own build, binary and actual resource use.
-
-## Resume prompt
-
-> Resume Checkpoint 6 in brifl/algo-evolve. Follow AGENTS.md and docs/checkpoint-6-run.md. On robot1-x read ~/algo-evolve-cp6-TAhrxbYG/pilot/evidence/summary.md first. Verify the original digests, pinned provenance, exposure, paired results and winner seals, then regenerate the summary offline and compare. Inspect first hits, losses, actual parents, transfer misses and costs. Commit the compact verified evidence and review, include your own recommendation for the next research iteration, push main and verify the SHA. Report any incomplete run without rerunning it. Stop before another treatment.
