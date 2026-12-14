@@ -87,7 +87,7 @@ __device__ const Row& row(const Program& p, Lane& s) {
     return s.depth ? p.defs[s.stack[s.depth - 1].id][cursor(s)] : p.main[s.root];
 }
 
-__device__ void leaf(Batch b, Address a, const Program& p) {
+__device__ void leaf(Batch b, Address a, const Program& p, u32* executed=nullptr) {
     Lane& s = *a.state;
     while (row(p, s).op == Op::Call) {
         const auto r = row(p, s);
@@ -147,6 +147,7 @@ __device__ void leaf(Batch b, Address a, const Program& p) {
     case Op::Call:
         return; // descent above always reached a leaf
     }
+    if (executed) ++executed[unsigned(r.op)];
     cursor(s) = next;
     while (s.depth && cursor(s) == p.lengths[s.stack[s.depth - 1].id]) {
         --s.depth;
@@ -245,7 +246,7 @@ __global__ void dictionary_kernel(Batch b,dict::Settings cfg) {
                         wallet-=cost;
                     }
                     if(!admit(s,1,slice)) break;
-                    leaf(b,a,p);
+                    leaf(b,a,p,cfg.pressure ? t.executed : nullptr);
                 }
             } while(s.stop==Status::Yield && !cfg.one_slice);
             dict::observe(t,trace,f,s.stop,s.work,wallet,s.delivered_valid,s.delivered,
@@ -263,7 +264,7 @@ __global__ void dictionary_slots(Batch b,dict::Settings cfg,bool breed) {
         auto& w=*reinterpret_cast<dict::World*>(a.world+b.layout.dictionary);
         auto programs=reinterpret_cast<const Program*>(a.world);
         if(!breed)
-            w.ranks[a.slot]=dict::score(w,a.slot,b.layout.episodes,programs[a.slot]);
+            w.ranks[a.slot]=dict::score(w,a.slot,b.layout.episodes,programs[a.slot],cfg.deferred);
         else {
             auto dest=reinterpret_cast<Program*>(a.world+b.layout.offspring);
             auto scratch=reinterpret_cast<lab::Scratch*>(a.world+b.layout.scratch);

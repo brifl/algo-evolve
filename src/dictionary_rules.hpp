@@ -22,21 +22,29 @@ struct Trial {
     // GET, PUT, DELETE separately. The first PUT builds, later PUTs may update.
     u32 primitives[3], bills[3];
     u32 writes, words[4][16];
+    u32 executed[unsigned(Op::Call)]{}; // Completed primitive rows, including nested leaves.
     Status status;
 };
 struct Rank {
     u32 present, absent, complete;
     u64 expense, bytes;
+    bool deferred;
+};
+struct Local {
+    int field = -1;
+    u32 before{}, after{}, draws{};
+    bool chosen{}, noop{};
 };
 struct Birth {
     lab::Receipt receipt;
+    Local local;
     u32 first_draw, edit_draws, parent_draws;
     bool fallback, structural;
 };
 struct Settings {
     u64 seed;
     u32 generation, slice, frame, lifetime;
-    bool eligible, breed, one_slice;
+    bool eligible, breed, one_slice, pressure, local, deferred;
 };
 struct World {
     Trace panel[traces];
@@ -77,8 +85,9 @@ DICT_FN void observe(Trial& t, const Trace& c, u32 f, Status status, u32 work, u
     }
 }
 
-DICT_FN Rank score(const World& w, u32 slot, u32 count, const Program& p) {
+DICT_FN Rank score(const World& w, u32 slot, u32 count, const Program& p, bool deferred = false) {
     Rank r{};
+    r.deferred = deferred;
     for (u32 i = 0; i < count && i < selection; ++i) {
         const Trial& t = w.trials[slot][i];
         r.present += t.present;
@@ -100,6 +109,8 @@ DICT_FN int compare(const Rank& a, const Rank& b) {
         return a.present + a.absent > b.present + b.absent ? -1 : 1;
     if (a.complete != b.complete)
         return a.complete > b.complete ? -1 : 1;
+    if (a.deferred && !ma)
+        return 0;
     if (a.expense != b.expense)
         return a.expense < b.expense ? -1 : 1;
     return a.bytes == b.bytes ? 0 : a.bytes < b.bytes ? -1 : 1;
@@ -139,8 +150,71 @@ DICT_FN u32 sites(const Program& parent, Edit op, Program& dest, lab::Scratch& s
     return count;
 }
 
+// Logical order is encoded register fields, then the immediate or callee.
+DICT_FN int fields(Op op) {
+    return lab::registers(op) + (op == Op::Imm || op == Op::Call || op == Op::Jnz || op == Op::In);
+}
+
+DICT_FN int alternatives(const Program& p, const Row& row, bool main, int field, u32& old, u32* out) {
+    int n = 0;
+    if (field < lab::registers(row.op)) {
+        old = lab::operand(row, field);
+        for (u32 i = 0; i < (main ? 8u : 4u); ++i)
+            if (i != old)
+                out[n++] = i;
+    } else if (row.op == Op::Call) {
+        old = row.k >> 8;
+        for (u32 i = 0; i < 8; ++i)
+            if (i != old && p.lengths[i])
+                out[n++] = i;
+    } else if (row.op == Op::Imm) {
+        old = row.k;
+        out[n++] = old - 1;
+        out[n++] = old + 1;
+        for (int i = 0; i < 32; ++i) {
+            u32 value = old ^ (1u << i);
+            if (value != out[0] && value != out[1])
+                out[n++] = value;
+        }
+    } else {
+        old = row.k;
+        u32 end = row.op == Op::Jnz ? u32(p.main_length) + 1 : 4;
+        for (u32 i = 0; i < end; ++i)
+            if (i != old)
+                out[n++] = i;
+    }
+    return n;
+}
+
+DICT_FN void one_field(lab::Stream& stream, const Program& p, Proposal& e, Local& receipt) {
+    bool main = e.body < 0;
+    Row& row = e.row;
+    row = main ? p.main[e.pos] : p.defs[e.body][e.pos];
+    receipt.chosen = true;
+    int count = fields(row.op);
+    if (!count) {
+        receipt.noop = true;
+        return;
+    }
+    int field = receipt.field = stream.uniform(count);
+    u32 values[65];
+    int n = alternatives(p, row, main, field, receipt.before, values);
+    if (!n) {
+        receipt.after = receipt.before;
+        receipt.noop = true;
+        return;
+    }
+    u32 value = receipt.after = values[stream.uniform(n)];
+    if (field < lab::registers(row.op))
+        lab::bind(row, field, value);
+    else if (row.op == Op::Call)
+        row.k = (value << 8) | (row.k & 255u);
+    else
+        row.k = value;
+}
+
 DICT_FN Proposal eligible(lab::Stream& rng, const Program& p, Program& dest, lab::Scratch& scratch,
-                          bool& fallback) {
+                          bool& fallback, lab::Stream* local = nullptr, Local* receipt = nullptr) {
     u32 sizes[7]{}, kinds = 0;
     Proposal e{};
     for (int op = 1; op <= 6; ++op) {
@@ -156,7 +230,9 @@ DICT_FN Proposal eligible(lab::Stream& rng, const Program& p, Program& dest, lab
         if (!sizes[op] || k-- != 0)
             continue;
         sites(p, Edit(op), dest, scratch, rng.uniform(sizes[op]), e);
-        if (e.op == Edit::Insert || e.op == Edit::Replace) {
+        if (e.op == Edit::Replace && local && !local->uniform(2)) {
+            one_field(*local, p, e, *receipt);
+        } else if (e.op == Edit::Insert || e.op == Edit::Replace) {
             u8 occupied[8];
             int n = lab::ids(p, occupied);
             bool main = e.body < 0;
@@ -171,7 +247,7 @@ DICT_FN Proposal eligible(lab::Stream& rng, const Program& p, Program& dest, lab
 DICT_FN void breed(World& w, const Program* parents, Program& dest, lab::Scratch& scratch, Settings cfg,
                    u32 slot, u32 population) {
     lab::Stream pick{cfg.seed, w.id, cfg.generation, slot, 3},
-        edit{cfg.seed, w.id, cfg.generation, slot, 4};
+        edit{cfg.seed, w.id, cfg.generation, slot, 4}, local{cfg.seed, w.id, cfg.generation, slot, 7};
     auto& birth = w.births[slot];
     birth = {};
     auto& r = birth.receipt;
@@ -180,7 +256,8 @@ DICT_FN void breed(World& w, const Program* parents, Program& dest, lab::Scratch
     if (slot) {
         birth.first_draw = edit.uniform(7);
         if (cfg.eligible && birth.first_draw) {
-            r.edit = eligible(edit, parent, dest, scratch, birth.fallback);
+            r.edit = eligible(edit, parent, dest, scratch, birth.fallback, cfg.local ? &local : nullptr,
+                              &birth.local);
         } else {
             r.edit = lab::propose_kind(edit, parent, Edit(birth.first_draw));
         }
@@ -193,7 +270,8 @@ DICT_FN void breed(World& w, const Program* parents, Program& dest, lab::Scratch
         dest = parent;
     birth.parent_draws = pick.draw;
     birth.edit_draws = edit.draw;
-    if (pick.exhausted || edit.exhausted)
+    birth.local.draws = local.draw;
+    if (pick.exhausted || edit.exhausted || local.exhausted)
         r.result = Result::DrawLimit;
 }
 } // namespace ae::dict

@@ -87,10 +87,12 @@ class Engine:
         )
 
 
-def order(row):
+def order(row, deferred=False):
     a, b, c, d, e = row["rank"]
+    if deferred and not a:
+        d = e = 0
     return -a, -b, -c, d, e
 
 
-def winner(rows):
-    return min(range(len(rows)), key=lambda i: order(rows[i]))
+def winner(rows, deferred=False):
+    return min(range(len(rows)), key=lambda i: order(rows[i], deferred))

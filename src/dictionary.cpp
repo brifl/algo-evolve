@@ -82,7 +82,7 @@ void scalar(World& w, std::span<const gpu::Program> parents, std::span<gpu::Prog
                 std::copy_n(c.ports[f], 4, ports.begin());
                 vm.begin(ports);
                 do {
-                    vm.advance_market(cfg.slice, wallet);
+                    vm.advance_market(cfg.slice, wallet, cfg.pressure ? t.executed : nullptr);
                 } while (v.frame.status == Status::Yield && !cfg.one_slice);
                 auto& frame = v.frame;
                 observe(t, c, f, frame.status, frame.work, wallet, frame.delivered.has_value(),
@@ -96,7 +96,7 @@ void scalar(World& w, std::span<const gpu::Program> parents, std::span<gpu::Prog
             if (audit)
                 states.push_back(logical(v));
         }
-        w.ranks[s] = score(w, s, count, parents[s]);
+        w.ranks[s] = score(w, s, count, parents[s], cfg.deferred);
     }
     if (cfg.breed)
         for (Word s = 0; s < parents.size(); ++s) {
@@ -123,6 +123,11 @@ Json receipt(const Birth& b) {
                    {"edit_draws", b.edit_draws}};
     if (e.op == lab::Edit::Replace || e.op == lab::Edit::Insert)
         record["row"] = assembly(e.row);
+    if (b.local.draws) {
+        auto& l = b.local;
+        record["local"] = {{"draws", l.draws},   {"chosen", l.chosen}, {"field", l.field},
+                           {"before", l.before}, {"after", l.after},   {"noop", l.noop}};
+    }
     return record;
 }
 
@@ -142,6 +147,18 @@ Json request(const Json& q, const Json& physical) {
             programs.push_back(assembly(std::get<Genome>(f)));
         }
         return programs;
+    }
+    if (action == "fields") {
+        auto p = pack(assemble(q.at("program")), {});
+        auto pos = natural(q.at("pos"), p.main_length - 1);
+        const Row& row = p.main[pos];
+        Json options = Json::array();
+        for (int i = 0; i < fields(row.op); ++i) {
+            Word old, values[65];
+            int n = alternatives(p, row, true, i, old, values);
+            options.push_back(std::vector<Word>(values, values + n));
+        }
+        return options;
     }
     if (action == "sites") {
         auto parent = pack(assemble(q.at("program")), {});
@@ -163,15 +180,19 @@ Json request(const Json& q, const Json& physical) {
     }
     require(action == "evaluate", "unsupported dictionary operation");
     auto policy = q.value("policy", "baseline");
-    require(policy == "baseline" || policy == "eligible", "mutation policy");
+    bool pressure = policy == "A" || policy == "B" || policy == "C" || policy == "D";
+    require(policy == "baseline" || policy == "eligible" || pressure, "mutation policy");
     Settings cfg{natural(q.at("seed")),
                  Word(natural(q.at("generation"), UINT32_MAX)),
                  Word(natural(q.at("slice"), 4096)),
                  Word(natural(q.at("frame"), 256)),
                  Word(natural(q.at("lifetime"), 4096)),
-                 policy == "eligible",
+                 policy != "baseline",
                  q.at("breed").get<bool>(),
-                 q.value("one_slice", false)};
+                 q.value("one_slice", false),
+                 pressure,
+                 policy == "B" || policy == "D",
+                 policy == "C" || policy == "D"};
     require(cfg.slice && cfg.frame && cfg.lifetime, "zero limit");
     const auto& input = q.at("worlds");
     require(!input.empty() && input.size() <= 8, "dictionary width");
@@ -220,8 +241,15 @@ Json request(const Json& q, const Json& physical) {
                 {"rank",
                  {std::min(r.present, r.absent), r.present + r.absent, r.complete, r.expense, r.bytes}},
                 {"trials", Json::array()}};
-            for (Word e = 0; e < count; ++e)
-                row["trials"].push_back(evidence(w.panel[e], w.trials[s][e]));
+            for (Word e = 0; e < count; ++e) {
+                auto trial = evidence(w.panel[e], w.trials[s][e]);
+                if (pressure) {
+                    auto ops = w.trials[s][e].executed;
+                    trial["executed"] = {ops[unsigned(Op::In)], ops[unsigned(Op::St)],
+                                         ops[unsigned(Op::Ld)], ops[unsigned(Op::Out)]};
+                }
+                row["trials"].push_back(std::move(trial));
+            }
             if (cfg.breed) {
                 const auto& birth = w.births[s];
                 auto child = unpack(children[i * n + s]);

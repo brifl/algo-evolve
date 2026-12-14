@@ -86,7 +86,7 @@ const Row& Vm::current() const {
     return genome.definitions.at(call.id).rows.at(call.next);
 }
 
-void Vm::primitive() {
+void Vm::primitive(Word* executed) {
     // The whole descent belongs to the first admitted leaf. The caller's cursor
     // is its return position, even when multiple calls start on the same leaf.
     while (current().op == Op::Call) {
@@ -149,6 +149,8 @@ void Vm::primitive() {
     case Op::Call:
         throw std::logic_error("call descent did not reach a leaf");
     }
+    if (executed)
+        ++executed[unsigned(row.op)];
     cursor() = next;
     while (!s.stack.empty() && cursor() == genome.definitions.at(s.stack.back().id).rows.size()) {
         s.stack.pop_back();
@@ -186,7 +188,7 @@ Count Vm::leaf_bill() const {
     return address < s.memory.size() && !s.touched[address] ? 1 + Count(s.frame.ports[3]) : 1;
 }
 
-Status Vm::advance_market(Count slice, Count& wallet) {
+Status Vm::advance_market(Count slice, Count& wallet, Word* executed) {
     auto& f = s.frame;
     for (;;) {
         if (f.lifetime_left && f.frame_left && slice) {
@@ -199,7 +201,7 @@ Status Vm::advance_market(Count slice, Count& wallet) {
         }
         if (!f.admit(1, slice))
             break;
-        primitive();
+        primitive(executed);
         if (f.status != Status::Active)
             break;
     }

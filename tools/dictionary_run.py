@@ -172,6 +172,7 @@ def verify_panel(rows, panel):
 
 def births(rows, spec, rep, g, run, probe):
     children = []
+    deferred = spec.get("deferred", False)
     for s, row in enumerate(rows):
         child = row.pop("child")
         receipt = child["receipt"]
@@ -182,10 +183,15 @@ def births(rows, spec, rep, g, run, probe):
             check(
                 receipt["pair"] == pair and receipt["parent_draws"] == pick.draw, "tournament draw"
             )
-            check(parent == min(pair, key=lambda j: (order(rows[j]), j)), "tournament rank")
+            check(
+                parent == min(pair, key=lambda j: (order(rows[j], deferred), j)), "tournament rank"
+            )
             check(
                 receipt["tie"]
-                == (pair[0] != pair[1] and order(rows[pair[0]]) == order(rows[pair[1]])),
+                == (
+                    pair[0] != pair[1]
+                    and order(rows[pair[0]], deferred) == order(rows[pair[1]], deferred)
+                ),
                 "tie",
             )
             draw = Stream(spec["seed"], rep, g, s, 4).uniform(7)
@@ -194,7 +200,7 @@ def births(rows, spec, rep, g, run, probe):
             )
         else:
             check(
-                parent == winner(rows)
+                parent == winner(rows, deferred)
                 and receipt["kind"] == "ELITE"
                 and rows[parent]["sha256"] == child["sha256"],
                 "elite",
@@ -256,7 +262,7 @@ def scored_generation(engine, spec, g, previous, run, width, slice_work, diagnos
                         "birth join",
                     )
             verify_panel(rows, world["selection"]["cases"])
-            world.update(slots=rows, winner=winner(rows))
+            world.update(slots=rows, winner=winner(rows, spec.get("deferred", False)))
             if breed:
                 world["children"] = births(rows, spec, world["id"], g, run, world["probe_hash"])
             worlds.append(world)
@@ -266,7 +272,12 @@ def scored_generation(engine, spec, g, previous, run, width, slice_work, diagnos
 def run_arm(engine, folder, spec, width, slice_work=64, stop=None, resume=False, diagnostics=True):
     import fcntl
 
-    check(spec == manifest(spec["mode"], spec["arm"]), "configuration differs from protocol")
+    if "cohort" in spec:
+        from pressure import validate
+
+        validate(spec)
+    else:
+        check(spec == manifest(spec["mode"], spec["arm"]), "configuration differs from protocol")
     check(
         0 < width <= 8 and (diagnostics or spec["mode"] == "engineering"),
         "invalid engineering override",
@@ -306,6 +317,11 @@ def advance(engine, folder, spec, width, slice_work, stop, resume, diagnostics):
     try:
         for g in range(len(records), end):
             worlds = scored_generation(engine, spec, g, prev, run, width, slice_work, diagnostics)
+            if "cohort" in spec and diagnostics:
+                from pressure import paths
+
+                for i, w in enumerate(worlds):
+                    w["paths"] = paths(w, g, prev[i] if g else None)
             t = time.monotonic_ns()
             work = u64(sum(t["work"] for w in worlds for s in w["slots"] for t in s["trials"]))
             traces = sum(len(s["trials"]) for w in worlds for s in w["slots"])
