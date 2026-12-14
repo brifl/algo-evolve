@@ -1,6 +1,6 @@
 # Knowledge transformation as a long-term research objective
 
-**Status — future experimental treatment.** The current roadmap, baseline tasks, instruction sets, variation rules, resource schedules and selection criteria stand. The first discovery experiment remains the mutable dictionary and its resource and mutation comparisons. This question can initially be investigated by reexamining saved runs. It adds no online detector, transformation opcode, mutation operator, fitness bonus or checkpoint gate. [Research priorities](evolution-experiments.md) · [Current engineering checkpoint](checkpoint-4-handoff.md)
+**Status — future experimental treatment.** The current roadmap, baseline tasks, instruction sets, variation rules, resource schedules and selection criteria stand. The first discovery experiment remains the mutable dictionary and its resource and mutation comparisons. This question can initially be investigated by reexamining saved runs. It adds no online detector, transformation opcode, mutation operator, fitness bonus or checkpoint gate. [Research priorities](evolution-experiments.md) · [Current engineering checkpoint](checkpoint-5-handoff.md)
 
 ## What would count as knowledge transformation?
 
@@ -33,6 +33,8 @@ The world values useful answers under scarcity. An investigator can compare net 
 5. **Test reuse separately.** Freeze the extracted procedure, clear instance-specific state and change more than key names. Change the relation, access pattern or task family. Compare with equally funded fixed and switching controls. A mechanism that produces its own candidates, tests them using available evidence and revises its choice supports a stronger claim than one that always applies the same encoding.
 
 ## What the platform will need
+
+The [Checkpoint 4 ring probe](recall-probe.md) reconstructed inherited changes and tested memory by replaying individual episodes from their initial signals. This demonstrated a separation between storage and use. It supplies no evidence that reorganizing an existing representation improved subsequent computation. Live v1 saves cover the first founder frame. For a later within-lifetime intervention, reproduce the prefix from a verified starting point and compare the unchanged continuation before interpreting a branch.
 
 The existing state model covers the ingredients for deterministic reconstruction. A checkpoint captures a moment. The history of writes, reads and control decisions between two moments may have to be regenerated. Link a selected birth and episode to a recoverable starting state, exact heritable material, task history or reproducible generator, relevant stream positions and metering. Keep stable logical coordinates across different GPU batches. Preserve the canonical state at test boundaries so an offline replay can verify that it reached the same point.
 

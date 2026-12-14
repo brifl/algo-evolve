@@ -4,7 +4,9 @@ Could a population of small programs discover a perceptron if its world supplied
 
 An experiment can supply an initial instruction library, start with primitives and let a vocabulary evolve, or even let execution order emerge from local updates. Seed instructions can change or disappear in descendants. We want to see which small operations arise independently and whether giving them to a fresh population helps it solve a new task sooner.
 
-Checkpoint 3 runs complete laboratory generations on the scalar and CUDA backends for both profiles. The same replicate produced identical offspring, scores and parentage on the RTX 4060 Laptop and RTX 4090. [Next Codex handoff](docs/checkpoint-4-handoff.md) · [Generation results, extracted child and replay](docs/checkpoint-3-review.md) · [RTX 4090 results](docs/checkpoint-2-review.md) · [Reference review](docs/checkpoint-1-review.md) · [Research design](DESIGN.md) · [Platform contract](docs/platform-v1.md)
+Checkpoint 4 passed recovery and inspection checks on the RTX 4060 Laptop GPU and RTX 4090. In a separate CPU experiment, 17 of 32 selected five-cell populations evolved perfect recall on the trained schedule, compared with 1 of 32 under neutral breeding. Only three of the 17 first solutions stayed perfect when we varied the delay. [See how one lineage acquired memory before its score improved](docs/recall-probe.md)
+
+[Next Codex handoff](docs/checkpoint-5-handoff.md) · [Recovery results](docs/checkpoint-4-review.md) · [Generation results, extracted child and replay](docs/checkpoint-3-review.md) · [RTX 4090 results](docs/checkpoint-2-review.md) · [Reference review](docs/checkpoint-1-review.md) · [Research design](DESIGN.md) · [Platform contract](docs/platform-v1.md)
 
 ## Run the reference checks
 

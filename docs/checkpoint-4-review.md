@@ -2,6 +2,8 @@
 
 **Verified on FLEXO and robot1-x.** The reference and CUDA backends resumed live episodes and scored populations in fresh processes. Both reproduced every generation in the Checkpoint 3 archive. The RTX 4090 reproduced all four FLEXO generation digests at both initial widths. [Simulator revision fb0f2eb](https://github.com/brifl/algo-evolve/commit/fb0f2eb32f6d29a05dffc1aafc7016775782c528) · [Recovery tests](../tests/test_recovery.py)
 
+**Review decision.** Accept the recovery and inspection milestone. A fresh reference build of `01a0042` passed all four CTest entries. After pausing the desktop preset after five scored records and resuming with slice 7 and width 1, all 32 generation records matched the [Checkpoint 3 archive](results/checkpoint-3/empty-library-lineages.jsonl.gz). The completed history digests matched all corresponding baseline, periodic and resumed records in the three device reports. The GPU evidence comes from those reports. A separate [CPU recall probe](recall-probe.md) traced an evolved memory circuit. [Next handoff](checkpoint-5-handoff.md)
+
 ## What persisted
 
 The run commits its resolved manifest, startup admission plan, and run-owned explicit founder catalog before stepping. Each scored generation commits exact material, scores and receipts. A checkpoint records how many generations each replicate has acknowledged, a digest chain over those records, totals, and the next phase. At a breeding boundary the saved scores and material are the frozen parent bank. Future Philox draws begin at the original logical keys. CUDA uploads the bank and scores into a newly admitted arena before breeding. This permits a different width, a short final wave, and a fresh slice allowance.

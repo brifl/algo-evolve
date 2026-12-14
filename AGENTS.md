@@ -31,6 +31,10 @@ Use the existing Docker CUDA image for GPU development on the RTX 4060 laptop (3
 
 For a resource or throughput claim, identify the commit, workload, run configuration, GPU, exact build toolkit and driver, and measurement interval. Report useful work per unit time. Measure steady-state VRAM against the configured full-load target and report live bytes, reserved bytes, and peak usage against the ceiling. Include temporary, offspring, and checkpoint buffers in that peak. When the 4090 is unavailable, report the reference checks actually run and leave the exact target-machine command and expected signal for the remaining measurement.
 
+## Run longer experiments unattended
+
+Use short checks in an agent session. For a scaled run, provide one tested local command that can finish unattended and summarize its own results, with a one-hour ceiling unless the operator specifies otherwise. End the session while the operator runs it. On return, start with compact statistics, provenance, misses and failures. Read detailed traces only to answer a specific question. Keep raw data locally and make summaries reproducible without another simulation. [Checkpoint 5 workflow](docs/checkpoint-5-handoff.md#5b-make-longer-runs-inexpensive-to-supervise)
+
 ## Evaluate scientific claims
 
 - Before a discovery run, specify the hypothesis, comparison, search budget, success threshold, and held-out evaluation cases. Keep reference learners and hidden answers on the evaluator side of a de novo experiment. Preserve the configuration, seeds, lineage, and executable candidate needed for replay. Version a scoring or budget change and rerun the comparison it affects.
