@@ -2,6 +2,7 @@
 
 import argparse
 import copy
+import ctypes
 import math
 import os
 from pathlib import Path
@@ -141,7 +142,25 @@ def launch(args):
     print(f"Started {name} ({cid[:12]})\n{data}/summary.md\nExit status: docker wait {name}")
 
 
-def capacity(plan, observed, full):
+def context_probe():
+    # WSL's cudaMemGetInfo and nvidia-smi can disagree by GiB. Use the same
+    # external counter on both sides of a primary context lifetime. No kernels
+    # or arenas here. The engine measures its own kernel warmup separately.
+    driver = ctypes.CDLL("libcuda.so.1")
+    context = ctypes.c_void_p()
+    before = hardware()["free_bytes"]
+    check(
+        driver.cuInit(0) == 0 and driver.cuDevicePrimaryCtxRetain(ctypes.byref(context), 0) == 0,
+        "could not measure primary CUDA context",
+    )
+    try:
+        during = hardware()["free_bytes"]
+    finally:
+        check(driver.cuDevicePrimaryCtxRelease_v2(0) == 0, "context release failed")
+    return dict(before_bytes=before, during_bytes=during, delta_bytes=before - during)
+
+
+def capacity(plan, probe, full):
     # The driver may have other users. Leave a further GiB inside the process
     # ceiling and project the marginal context separately from the arena.
     layout = plan["layout_bytes"]
@@ -150,7 +169,14 @@ def capacity(plan, observed, full):
     world = layout["per_world"]
     context = plan["context_allowance_bytes"]
     ceiling = plan["ceiling_bytes"]
-    free = plan["free_before_allocation_bytes"] - plan["external_headroom_bytes"]
+    check(
+        probe["delta_bytes"] + plan["warmup_free_delta_bytes"] <= context,
+        "observed context and warmup exceed allowance",
+    )
+    free = (
+        min(plan["free_before_allocation_bytes"], probe["before_bytes"] - context)
+        - plan["external_headroom_bytes"]
+    )
     available = min(ceiling - context, free)
     max_width = (available // quantum * quantum - fixed) // world
     target = ((ceiling - GIB - context) // quantum * quantum - fixed) // world
@@ -165,7 +191,7 @@ def capacity(plan, observed, full):
     return dict(
         limit="ceiling" if ceiling - context <= free else "free_memory",
         profile="ring4096",
-        measured_context_delta_bytes=observed["free_bytes"] - plan["first_free_bytes"],
+        context_probe=probe,
         context_allowance_bytes=context,
         max_admissible=max_width,
         next_rejected=max_width + 1,
@@ -315,7 +341,7 @@ def worker():
     tests = capture("ctest", "--test-dir", BUILD, "-N").split("Total Tests: ")[-1]
     subprocess.run(["ctest", "--test-dir", BUILD, "--output-on-failure"], check=True)
     warm = OUT / "calibration"
-    before = hardware()
+    probe = context_probe()
     execute(
         warm,
         "ring4096",
@@ -323,7 +349,7 @@ def worker():
         base,
     )
     plan = read(warm / "out/result.json")["plan"]
-    cap = capacity(plan, before, full)
+    cap = capacity(plan, probe, full)
     jobs = jobs_for(full, desktop, cap["full_width"])
     sizing = projection(jobs)
     check(sizing["host_staging_bytes"] <= p["host_ceiling_bytes"], "host staging ceiling")

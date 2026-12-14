@@ -6,7 +6,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from checkpoint5 import jobs_for, preflight, projection
+from checkpoint5 import capacity, jobs_for, preflight, projection
 from checkpoint5_summary import (
     GIB,
     canonical,
@@ -66,6 +66,20 @@ sizing = projection(jobs)
 physical = read(Path(__file__).resolve().parents[1] / "configs/empty-desktop.json")["physical"]
 info = dict(free_bytes=22 * GIB, ram_available_bytes=16 * GIB, disk_available_bytes=100 * GIB)
 preflight(physical, info, sizing["disk_bytes"], 20 * GIB)
+layout = dict(pool_granularity=32 << 20, fixed_counters_aligned=256, per_world=21 << 20)
+plan = dict(
+    layout_bytes=layout,
+    context_allowance_bytes=GIB // 2,
+    ceiling_bytes=20 * GIB,
+    warmup_free_delta_bytes=0,
+    external_headroom_bytes=GIB,
+    free_before_allocation_bytes=22 * GIB,
+)
+probe = dict(before_bytes=22 * GIB, delta_bytes=100 << 20)
+cap = capacity(plan, probe, True)
+assert 18 * GIB <= cap["projected_peak_bytes"] <= 19 * GIB < 20 * GIB < cap["rejected_peak_bytes"]
+rejects("allowance", capacity, plan, dict(probe, delta_bytes=GIB), True)
+rejects("width", capacity, plan, dict(probe, before_bytes=10 * GIB), True)
 for field, why in (
     ("free_bytes", "VRAM"),
     ("ram_available_bytes", "RAM"),

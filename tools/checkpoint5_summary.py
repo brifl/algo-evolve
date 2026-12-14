@@ -104,6 +104,7 @@ def control_rows(report, schedules, count):
 def paired(rows, schedules):
     """Exploratory bias-only intervention uses exactly the same signed decision rule."""
     counts = []
+    helped = hurt = 0
     bins = {name: [0, 0, 0] for name in ("origin", "within_one", "farther")}
     for r in range(len(rows) // 2):
         real, zero = [rows[r, a] for a in ("true", "zero")]
@@ -136,9 +137,15 @@ def paired(rows, schedules):
                     group[0] += 32
                     group[1] += t["correct"]
                     group[2] += sum((a * x + b * y >= 0) == c for x, y, c in query)
+                    for x, y, c in query:
+                        z = a * x + b * y
+                        if (z >= 0) != (z + bias >= 0):
+                            helped += (z + bias >= 0) == c
+                            hurt += (z >= 0) == c
     cols = list(zip(*counts))[1:]
     return {
         "replicate_true_zero_delta": counts,
+        "intact_bias_helped_hurt": [helped, hurt],
         "total_per_arm": 512 * len(counts),
         "correct": [sum(c) for c in cols[:2]],
         "means": [round(mean(c) / 512, 6) for c in cols],
@@ -229,6 +236,9 @@ def analyze(root, summary):
         elapsed_s=status["elapsed_s"],
     )
     if not (root / "index.json").exists():
+        for name in ("launch", "preflight"):
+            if (root / f"{name}.json").exists():
+                summary[name] = read(root / f"{name}.json")
         raise ValueError(summary["error"] or "missing measurement index")
     index = read(root / "index.json")
     fingerprint = sha(canonical(index))
@@ -359,7 +369,13 @@ def analyze(root, summary):
 def render(s):
     lines = [f"# Checkpoint 5 · {s['status']}", ""]
     if s.get("error"):
-        lines.append(f"**{s['error']}**  Last complete job `{s.get('last_good')}`.")
+        lines.append(f"**{s['error']}**  Last complete job `{s.get('last_good') or 'none'}`.")
+    if "preflight" in s:
+        i = s["preflight"]
+        lines.append(
+            f"{i['gpu']} · driver {i['driver']} · {i['free_bytes'] / MIB:.0f} MiB free. See `worker.log` and `launch.json`."
+        )
+        return "\n".join(lines) + "\n"
     if "identity" in s:
         i = s["identity"]
         lines += [
