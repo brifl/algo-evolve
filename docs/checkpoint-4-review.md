@@ -1,6 +1,6 @@
 # Checkpoint 4 review — save, restore and inspect
 
-**Ready for review on FLEXO.** The reference and CUDA backends resumed live episodes and scored populations in fresh processes. Both reproduced every generation in the Checkpoint 3 archive. The remaining hardware check is the same operator run on robot1-x's RTX 4090. [Simulator revision fb0f2eb](https://github.com/brifl/algo-evolve/commit/fb0f2eb32f6d29a05dffc1aafc7016775782c528) · [Recovery tests](../tests/test_recovery.py)
+**Verified on FLEXO and robot1-x.** The reference and CUDA backends resumed live episodes and scored populations in fresh processes. Both reproduced every generation in the Checkpoint 3 archive. The RTX 4090 reproduced all four FLEXO generation digests at both initial widths. [Simulator revision fb0f2eb](https://github.com/brifl/algo-evolve/commit/fb0f2eb32f6d29a05dffc1aafc7016775782c528) · [Recovery tests](../tests/test_recovery.py)
 
 ## What persisted
 
@@ -22,6 +22,8 @@ Snapshot v1 contains the exact resolved JSON bytes and a little-endian BJData fr
 | Slow CPU consumer | At a 60-second consumer delay, both backends delivered 2 of 32 optional samples and dropped 30. The disabled, enabled and slow runs had identical logical world digests. Required records and snapshots were synchronous. |
 
 `ctest --test-dir /tmp/build --output-on-failure` passed **8/8** in the CUDA image. The reference-only build passed **4/4**. Replicate 0's eight generation records retained SHA-256 `f632d71c00bb37500208a28153727736d75c9e2127fa9319808e8ecec721c8f3`. The per-replicate digests for IDs 1–3 are in the four-replicate report. [Laptop measurements](results/checkpoint-4/flexo-laptop.json) · [Four-replicate measurements on FLEXO](results/checkpoint-4/flexo-four-replicates.json)
+
+The same CTest command passed **8/8** on robot1-x in 16.86 s. The width-1 and width-3 runs both resumed at width 1 with slice 7. Each matched the uninterrupted desktop baseline and all four archived FLEXO digests, with 896 births, 8,192 evaluations, 3,433 correct responses and 155,316 primitives. [RTX 4090 run report](results/checkpoint-4/robot1-x-desktop.json)
 
 ## Inspection example
 
@@ -46,7 +48,22 @@ The estimated device peak including the 512 MiB context allowance was 570,425,34
 
 On the laptop preset, stopping after two scored generations took 30.574 ms from the observer boundary through publication, including 17.910 ms publishing the 4,198-byte checkpoint. The resumed process spent 4.119 ms reading and validating the checkpoint and acknowledged history, then 281.589 ms on initial CUDA re-admission and parent-bank upload. It took 447.644 ms end to end to perform the remaining 30,976 primitives. Required generation and export writes blocked that process for 30.912 ms. Its maximum RSS was 154,603,520 B. The peak across all four laptop invocations was 154,693,632 B. The ordinary staging allowance computed for this run was 4,458,496 B. The finished split-run directory used 152,273 B of the 8 GiB run quota, including the retained checkpoints and complete material and lineage records.
 
-## Reproduce and finish the desktop check
+On robot1-x, Docker Desktop used the existing CUDA image, nvcc 13.5.79, GCC 13.3.0 and Windows driver 621.47. The timed binary was built from `a2cf366`, which contains the same simulator source as `fb0f2eb`. The width-3 periodic run took 463.5 ms, or 335,114 primitives/s. Its first wave used 166,884 B of live payload, reached 378,880 B in the arena, and reserved 33,554,432 B of CUDA pool backing. The largest estimated device peak across the desktop runs was 571,023,360 B against the 20 GiB ceiling.
+
+The width-3 pause took 13.889 ms, including 9.537 ms publishing a 4,499-byte checkpoint. Restart validated it in 4.208 ms and readmitted CUDA in 117.636 ms. The resumed process took 415.114 ms end to end, with 154,574,848 B peak RSS and zero application-owned pinned staging. The finished split-run directory used 577,816 B of its 128 GiB quota. [Desktop measurements and device plans](results/checkpoint-4/robot1-x-desktop.json)
+
+## Reproduce the desktop check
+
+Run the desktop workflow in Ubuntu WSL on **robot1-x**. From FLEXO, the interactive route `wsl -d Ubuntu -- ssh -tt robot1-x` opened that shell. Confirm the Docker daemon and GPU before running the workload.
+
+```sh
+hostname
+docker info --format '{{.Name}} / {{.OperatingSystem}}'
+docker run --rm --pull=never --gpus all algo-evolve-cp2:cuda13.5.1 \
+  nvidia-smi --query-gpu=name,driver_version --format=csv,noheader
+```
+
+On robot1-x this reported `robot1-x`, `docker-desktop / Docker Desktop (containerized)`, and `NVIDIA GeForce RTX 4090, 621.47`. FLEXO's Ubuntu Docker daemon reproduced the CDI vendor error with `--gpus all`. Its direct WSL device mapping below reported the local RTX 4060.
 
 Run the following in Bash at the repository root with the existing image installed. The desktop command assumes the Docker Desktop Linux engine is running on robot1-x. It saves the desktop measurements in a fresh directory under `build/`. For FLEXO, use `machine=laptop` and replace `--gpus all` with `--device=/dev/dxg -v /usr/lib/wsl:/usr/lib/wsl:ro -e LD_LIBRARY_PATH=/usr/lib/wsl/lib`.
 
@@ -68,4 +85,4 @@ docker run --rm --gpus all -v "$PWD:/work:ro" -v "$output:/evidence" -w /work \
   '
 ```
 
-On robot1-x the expected signals are the RTX 4090 in the device plans, 8/8 passing tests, and the four recorded generation digests at widths 1 and 3 after restart. SSH authenticated to robot1-x. Hostname, Docker and WSL commands returned no output, and a command requesting a nonzero exit returned 0. SFTP timed out on an initial attempt and returned no directory listing on retry. The 4090 timing, memory and same-backend recovery measurements remain outstanding.
+The target run retained its full output and test log under `/mnt/c/src/algo-evolve-cp4-PDYXmwrt/` on robot1-x. The expected signals on repeat are the RTX 4090 in the device plans, 8/8 passing tests, and the four recorded generation digests after resume.

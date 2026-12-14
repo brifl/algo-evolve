@@ -1,0 +1,1213 @@
+{
+  "machine": "desktop",
+  "image_id": "sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b",
+  "preset": "empty-desktop.json",
+  "binary_sha256": "a2b97319d99c5f9a8cc2e5dca166e3a8dcda9afadf08b05437fc34aab830c28d",
+  "runs": {
+    "baseline": {
+      "wall": {
+        "started_utc": "2026-12-14T07:51:02.435520+00:00",
+        "elapsed_us": 319837,
+        "peak_host_rss_bytes": 154574848
+      },
+      "result": {
+        "births": 896,
+        "build_revision": "a2cf366de2b261512a6fbfff9bb132798c110bcf",
+        "correct": 3433,
+        "device_plans": [
+          {
+            "active_episode_lanes": 768,
+            "allocation_retries": 0,
+            "allocator": "capped_private_pool",
+            "arena_request_bytes": 378880,
+            "batch": 3,
+            "batch_cap": 3,
+            "build_nvcc": "13.5.79",
+            "ceiling_bytes": 21474836480,
+            "compute_capability": [
+              8,
+              9
+            ],
+            "context_allowance_bytes": 536870912,
+            "cuda_driver_api": 13050,
+            "cuda_runtime": 13050,
+            "estimated_attributable_peak_bytes": 570425344,
+            "external_headroom_bytes": 1073741824,
+            "first_free_bytes": 23178588160,
+            "free_after_allocation_bytes": 23144435712,
+            "free_at_sample_bytes": 23110881280,
+            "free_before_allocation_bytes": 23178588160,
+            "gpu": "NVIDIA GeForce RTX 4090",
+            "layout_bytes": {
+              "checkpoint_staging": 0,
+              "edit_scratch": 2560,
+              "fixed_counters_aligned": 256,
+              "identity_and_padding": 256,
+              "lane_headers_aligned": 30720,
+              "lineage_receipts": 1280,
+              "offspring_bank": 35584,
+              "parent_bank": 35584,
+              "per_world": 126208,
+              "pool_granularity": 33554432,
+              "private_words": 16384,
+              "scores": 1792,
+              "script_staging": 1024,
+              "signal_banks_aligned": 0,
+              "touch_bitmap": 1024
+            },
+            "limiting_factor": "batch_cap",
+            "live_payload_bytes": 166884,
+            "one_world_minimum_bytes": 570425344,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_current_bytes": 378880,
+            "pool_used_high_bytes": 378880,
+            "requested_replicates": 4,
+            "reserved_bytes": 33554432,
+            "warmup_free_delta_bytes": 0
+          },
+          {
+            "active_episode_lanes": 256,
+            "allocation_retries": 0,
+            "allocator": "capped_private_pool",
+            "arena_request_bytes": 126464,
+            "batch": 1,
+            "batch_cap": 3,
+            "build_nvcc": "13.5.79",
+            "ceiling_bytes": 21474836480,
+            "compute_capability": [
+              8,
+              9
+            ],
+            "context_allowance_bytes": 536870912,
+            "cuda_driver_api": 13050,
+            "cuda_runtime": 13050,
+            "estimated_attributable_peak_bytes": 570425344,
+            "external_headroom_bytes": 1073741824,
+            "first_free_bytes": 23144435712,
+            "free_after_allocation_bytes": 23110881280,
+            "free_at_sample_bytes": 23110881280,
+            "free_before_allocation_bytes": 23144435712,
+            "gpu": "NVIDIA GeForce RTX 4090",
+            "layout_bytes": {
+              "checkpoint_staging": 0,
+              "edit_scratch": 2560,
+              "fixed_counters_aligned": 256,
+              "identity_and_padding": 256,
+              "lane_headers_aligned": 30720,
+              "lineage_receipts": 1280,
+              "offspring_bank": 35584,
+              "parent_bank": 35584,
+              "per_world": 126208,
+              "pool_granularity": 33554432,
+              "private_words": 16384,
+              "scores": 1792,
+              "script_staging": 1024,
+              "signal_banks_aligned": 0,
+              "touch_bitmap": 1024
+            },
+            "limiting_factor": "workload",
+            "live_payload_bytes": 55908,
+            "one_world_minimum_bytes": 570425344,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_current_bytes": 126464,
+            "pool_used_high_bytes": 126464,
+            "requested_replicates": 1,
+            "reserved_bytes": 33554432,
+            "warmup_free_delta_bytes": 0
+          }
+        ],
+        "episodes": 8192,
+        "logical_sha256": "3311e8b19bbc39ec8e75cb5ffc1520feafa7dff281c7be1ec0526988ce329d9d",
+        "misses": 4759,
+        "recovery": {
+          "application_pinned_bytes": 0,
+          "checkpoint_write_us": 0,
+          "host_peak_rss_bytes": 154284032,
+          "host_staging_bound_bytes": 4464640,
+          "initial_readmission_us": 0,
+          "last_snapshot_bytes": 0,
+          "observation": {
+            "cadence": 1,
+            "delivered": 32,
+            "dropped": 0,
+            "queue_capacity": 1
+          },
+          "peak_chunk_bytes": 0,
+          "physical": {
+            "backend": "cuda",
+            "batch_cap": 3,
+            "disk_quota_bytes": 137438953472,
+            "external_headroom_bytes": 1073741824,
+            "host_ceiling_bytes": 8589934592,
+            "pinned_staging_bytes": 268435456,
+            "slice_work": 64,
+            "vram_ceiling_bytes": 21474836480
+          },
+          "required_record_us": 118312,
+          "restore_us": 0,
+          "source_checkpoint": "",
+          "writer": "synchronous"
+        },
+        "schema": "algo-evolve.result/1",
+        "work": 155316,
+        "worlds": {
+          "0": {
+            "chain": "366c19e2ed50839f0c13f4b934c05f23728fa1d7358294b4d975a9c3fcbf3c0b",
+            "next": "done",
+            "scored": 8
+          },
+          "1": {
+            "chain": "71ce952b063e599bbd9b563f56bc61cb9776f25b03b4a5a118fce3eacf71124b",
+            "next": "done",
+            "scored": 8
+          },
+          "2": {
+            "chain": "527a4ab60fd4e96753f7da5cd8a1fd2eb2648b5947dc6616770c32699633159a",
+            "next": "done",
+            "scored": 8
+          },
+          "3": {
+            "chain": "3f2882f13341dc38a9d317858b0165eb2b3052e69ab70350ab713373d753693f",
+            "next": "done",
+            "scored": 8
+          }
+        }
+      }
+    },
+    "periodic-1": {
+      "wall": {
+        "started_utc": "2026-12-14T07:51:02.755618+00:00",
+        "elapsed_us": 494272,
+        "peak_host_rss_bytes": 154394624
+      },
+      "result": {
+        "births": 896,
+        "build_revision": "a2cf366de2b261512a6fbfff9bb132798c110bcf",
+        "correct": 3433,
+        "device_plans": [
+          {
+            "active_episode_lanes": 256,
+            "allocation_retries": 0,
+            "allocator": "capped_private_pool",
+            "arena_request_bytes": 126464,
+            "batch": 1,
+            "batch_cap": 1,
+            "build_nvcc": "13.5.79",
+            "ceiling_bytes": 21474836480,
+            "compute_capability": [
+              8,
+              9
+            ],
+            "context_allowance_bytes": 537468928,
+            "cuda_driver_api": 13050,
+            "cuda_runtime": 13050,
+            "estimated_attributable_peak_bytes": 571023360,
+            "external_headroom_bytes": 1073741824,
+            "first_free_bytes": 23177990144,
+            "free_after_allocation_bytes": 23144435712,
+            "free_at_sample_bytes": 23110881280,
+            "free_before_allocation_bytes": 23177990144,
+            "gpu": "NVIDIA GeForce RTX 4090",
+            "layout_bytes": {
+              "checkpoint_staging": 0,
+              "edit_scratch": 2560,
+              "fixed_counters_aligned": 256,
+              "identity_and_padding": 256,
+              "lane_headers_aligned": 30720,
+              "lineage_receipts": 1280,
+              "offspring_bank": 35584,
+              "parent_bank": 35584,
+              "per_world": 126208,
+              "pool_granularity": 33554432,
+              "private_words": 16384,
+              "scores": 1792,
+              "script_staging": 1024,
+              "signal_banks_aligned": 0,
+              "touch_bitmap": 1024
+            },
+            "limiting_factor": "batch_cap",
+            "live_payload_bytes": 55316,
+            "one_world_minimum_bytes": 571023360,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_current_bytes": 126464,
+            "pool_used_high_bytes": 126464,
+            "requested_replicates": 4,
+            "reserved_bytes": 33554432,
+            "warmup_free_delta_bytes": 598016
+          },
+          {
+            "active_episode_lanes": 256,
+            "allocation_retries": 0,
+            "allocator": "capped_private_pool",
+            "arena_request_bytes": 126464,
+            "batch": 1,
+            "batch_cap": 1,
+            "build_nvcc": "13.5.79",
+            "ceiling_bytes": 21474836480,
+            "compute_capability": [
+              8,
+              9
+            ],
+            "context_allowance_bytes": 537468928,
+            "cuda_driver_api": 13050,
+            "cuda_runtime": 13050,
+            "estimated_attributable_peak_bytes": 571023360,
+            "external_headroom_bytes": 1073741824,
+            "first_free_bytes": 23144435712,
+            "free_after_allocation_bytes": 23110881280,
+            "free_at_sample_bytes": 23111479296,
+            "free_before_allocation_bytes": 23144435712,
+            "gpu": "NVIDIA GeForce RTX 4090",
+            "layout_bytes": {
+              "checkpoint_staging": 0,
+              "edit_scratch": 2560,
+              "fixed_counters_aligned": 256,
+              "identity_and_padding": 256,
+              "lane_headers_aligned": 30720,
+              "lineage_receipts": 1280,
+              "offspring_bank": 35584,
+              "parent_bank": 35584,
+              "per_world": 126208,
+              "pool_granularity": 33554432,
+              "private_words": 16384,
+              "scores": 1792,
+              "script_staging": 1024,
+              "signal_banks_aligned": 0,
+              "touch_bitmap": 1024
+            },
+            "limiting_factor": "batch_cap",
+            "live_payload_bytes": 55700,
+            "one_world_minimum_bytes": 571023360,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_current_bytes": 126464,
+            "pool_used_high_bytes": 126464,
+            "requested_replicates": 3,
+            "reserved_bytes": 33554432,
+            "warmup_free_delta_bytes": 598016
+          },
+          {
+            "active_episode_lanes": 256,
+            "allocation_retries": 0,
+            "allocator": "capped_private_pool",
+            "arena_request_bytes": 126464,
+            "batch": 1,
+            "batch_cap": 1,
+            "build_nvcc": "13.5.79",
+            "ceiling_bytes": 21474836480,
+            "compute_capability": [
+              8,
+              9
+            ],
+            "context_allowance_bytes": 537468928,
+            "cuda_driver_api": 13050,
+            "cuda_runtime": 13050,
+            "estimated_attributable_peak_bytes": 571023360,
+            "external_headroom_bytes": 1073741824,
+            "first_free_bytes": 23145033728,
+            "free_after_allocation_bytes": 23111479296,
+            "free_at_sample_bytes": 23110881280,
+            "free_before_allocation_bytes": 23145033728,
+            "gpu": "NVIDIA GeForce RTX 4090",
+            "layout_bytes": {
+              "checkpoint_staging": 0,
+              "edit_scratch": 2560,
+              "fixed_counters_aligned": 256,
+              "identity_and_padding": 256,
+              "lane_headers_aligned": 30720,
+              "lineage_receipts": 1280,
+              "offspring_bank": 35584,
+              "parent_bank": 35584,
+              "per_world": 126208,
+              "pool_granularity": 33554432,
+              "private_words": 16384,
+              "scores": 1792,
+              "script_staging": 1024,
+              "signal_banks_aligned": 0,
+              "touch_bitmap": 1024
+            },
+            "limiting_factor": "batch_cap",
+            "live_payload_bytes": 55980,
+            "one_world_minimum_bytes": 571023360,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_current_bytes": 126464,
+            "pool_used_high_bytes": 126464,
+            "requested_replicates": 2,
+            "reserved_bytes": 33554432,
+            "warmup_free_delta_bytes": 598016
+          },
+          {
+            "active_episode_lanes": 256,
+            "allocation_retries": 0,
+            "allocator": "capped_private_pool",
+            "arena_request_bytes": 126464,
+            "batch": 1,
+            "batch_cap": 1,
+            "build_nvcc": "13.5.79",
+            "ceiling_bytes": 21474836480,
+            "compute_capability": [
+              8,
+              9
+            ],
+            "context_allowance_bytes": 537468928,
+            "cuda_driver_api": 13050,
+            "cuda_runtime": 13050,
+            "estimated_attributable_peak_bytes": 571023360,
+            "external_headroom_bytes": 1073741824,
+            "first_free_bytes": 23144435712,
+            "free_after_allocation_bytes": 23110881280,
+            "free_at_sample_bytes": 23090302976,
+            "free_before_allocation_bytes": 23144435712,
+            "gpu": "NVIDIA GeForce RTX 4090",
+            "layout_bytes": {
+              "checkpoint_staging": 0,
+              "edit_scratch": 2560,
+              "fixed_counters_aligned": 256,
+              "identity_and_padding": 256,
+              "lane_headers_aligned": 30720,
+              "lineage_receipts": 1280,
+              "offspring_bank": 35584,
+              "parent_bank": 35584,
+              "per_world": 126208,
+              "pool_granularity": 33554432,
+              "private_words": 16384,
+              "scores": 1792,
+              "script_staging": 1024,
+              "signal_banks_aligned": 0,
+              "touch_bitmap": 1024
+            },
+            "limiting_factor": "workload",
+            "live_payload_bytes": 55908,
+            "one_world_minimum_bytes": 571023360,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_current_bytes": 126464,
+            "pool_used_high_bytes": 126464,
+            "requested_replicates": 1,
+            "reserved_bytes": 33554432,
+            "warmup_free_delta_bytes": 598016
+          }
+        ],
+        "episodes": 8192,
+        "logical_sha256": "3311e8b19bbc39ec8e75cb5ffc1520feafa7dff281c7be1ec0526988ce329d9d",
+        "misses": 4759,
+        "recovery": {
+          "application_pinned_bytes": 0,
+          "checkpoint_write_us": 143425,
+          "host_peak_rss_bytes": 154259456,
+          "host_staging_bound_bytes": 4464640,
+          "initial_readmission_us": 0,
+          "last_snapshot_bytes": 7741,
+          "observation": {
+            "cadence": 1,
+            "delivered": 32,
+            "dropped": 0,
+            "queue_capacity": 1
+          },
+          "peak_chunk_bytes": 5046,
+          "physical": {
+            "backend": "cuda",
+            "batch_cap": 1,
+            "disk_quota_bytes": 137438953472,
+            "external_headroom_bytes": 1073741824,
+            "host_ceiling_bytes": 8589934592,
+            "pinned_staging_bytes": 268435456,
+            "slice_work": 64,
+            "vram_ceiling_bytes": 21474836480
+          },
+          "required_record_us": 125200,
+          "restore_us": 0,
+          "source_checkpoint": "",
+          "writer": "synchronous"
+        },
+        "schema": "algo-evolve.result/1",
+        "work": 155316,
+        "worlds": {
+          "0": {
+            "chain": "366c19e2ed50839f0c13f4b934c05f23728fa1d7358294b4d975a9c3fcbf3c0b",
+            "next": "done",
+            "scored": 8
+          },
+          "1": {
+            "chain": "71ce952b063e599bbd9b563f56bc61cb9776f25b03b4a5a118fce3eacf71124b",
+            "next": "done",
+            "scored": 8
+          },
+          "2": {
+            "chain": "527a4ab60fd4e96753f7da5cd8a1fd2eb2648b5947dc6616770c32699633159a",
+            "next": "done",
+            "scored": 8
+          },
+          "3": {
+            "chain": "3f2882f13341dc38a9d317858b0165eb2b3052e69ab70350ab713373d753693f",
+            "next": "done",
+            "scored": 8
+          }
+        }
+      }
+    },
+    "split-1": {
+      "wall": {
+        "started_utc": "2026-12-14T07:51:03.250056+00:00",
+        "elapsed_us": 164351,
+        "peak_host_rss_bytes": 155062272
+      },
+      "result": {
+        "checkpoint": {
+          "id": "8f2ad494ee9a7ac500e1ff6f1c27df8ccdbee3997ece4b5637585f0a218d1058",
+          "sequence": 1
+        },
+        "checkpoint_write_us": 9893,
+        "host_staging_bound_bytes": 4464640,
+        "pause_publication_us": 9893,
+        "pause_us": 17846,
+        "snapshot_bytes": 4299,
+        "status": "paused",
+        "work": 15400
+      }
+    },
+    "resume-1": {
+      "wall": {
+        "started_utc": "2026-12-14T07:51:03.414526+00:00",
+        "elapsed_us": 461296,
+        "peak_host_rss_bytes": 154628096
+      },
+      "result": {
+        "births": 896,
+        "build_revision": "a2cf366de2b261512a6fbfff9bb132798c110bcf",
+        "correct": 3433,
+        "device_plans": [
+          {
+            "active_episode_lanes": 256,
+            "allocation_retries": 0,
+            "allocator": "capped_private_pool",
+            "arena_request_bytes": 126464,
+            "batch": 1,
+            "batch_cap": 1,
+            "build_nvcc": "13.5.79",
+            "ceiling_bytes": 21474836480,
+            "compute_capability": [
+              8,
+              9
+            ],
+            "context_allowance_bytes": 536870912,
+            "cuda_driver_api": 13050,
+            "cuda_runtime": 13050,
+            "estimated_attributable_peak_bytes": 570425344,
+            "external_headroom_bytes": 1073741824,
+            "first_free_bytes": 23178588160,
+            "free_after_allocation_bytes": 23144435712,
+            "free_at_sample_bytes": 23090302976,
+            "free_before_allocation_bytes": 23178588160,
+            "gpu": "NVIDIA GeForce RTX 4090",
+            "layout_bytes": {
+              "checkpoint_staging": 0,
+              "edit_scratch": 2560,
+              "fixed_counters_aligned": 256,
+              "identity_and_padding": 256,
+              "lane_headers_aligned": 30720,
+              "lineage_receipts": 1280,
+              "offspring_bank": 35584,
+              "parent_bank": 35584,
+              "per_world": 126208,
+              "pool_granularity": 33554432,
+              "private_words": 16384,
+              "scores": 1792,
+              "script_staging": 1024,
+              "signal_banks_aligned": 0,
+              "touch_bitmap": 1024
+            },
+            "limiting_factor": "workload",
+            "live_payload_bytes": 55316,
+            "one_world_minimum_bytes": 570425344,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_current_bytes": 126464,
+            "pool_used_high_bytes": 126464,
+            "requested_replicates": 1,
+            "reserved_bytes": 33554432,
+            "warmup_free_delta_bytes": 0
+          },
+          {
+            "active_episode_lanes": 256,
+            "allocation_retries": 0,
+            "allocator": "capped_private_pool",
+            "arena_request_bytes": 126464,
+            "batch": 1,
+            "batch_cap": 1,
+            "build_nvcc": "13.5.79",
+            "ceiling_bytes": 21474836480,
+            "compute_capability": [
+              8,
+              9
+            ],
+            "context_allowance_bytes": 536870912,
+            "cuda_driver_api": 13050,
+            "cuda_runtime": 13050,
+            "estimated_attributable_peak_bytes": 570425344,
+            "external_headroom_bytes": 1073741824,
+            "first_free_bytes": 23145033728,
+            "free_after_allocation_bytes": 23144435712,
+            "free_at_sample_bytes": 23110881280,
+            "free_before_allocation_bytes": 23145033728,
+            "gpu": "NVIDIA GeForce RTX 4090",
+            "layout_bytes": {
+              "checkpoint_staging": 0,
+              "edit_scratch": 2560,
+              "fixed_counters_aligned": 256,
+              "identity_and_padding": 256,
+              "lane_headers_aligned": 30720,
+              "lineage_receipts": 1280,
+              "offspring_bank": 35584,
+              "parent_bank": 35584,
+              "per_world": 126208,
+              "pool_granularity": 33554432,
+              "private_words": 16384,
+              "scores": 1792,
+              "script_staging": 1024,
+              "signal_banks_aligned": 0,
+              "touch_bitmap": 1024
+            },
+            "limiting_factor": "batch_cap",
+            "live_payload_bytes": 55700,
+            "one_world_minimum_bytes": 570425344,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_current_bytes": 126464,
+            "pool_used_high_bytes": 126464,
+            "requested_replicates": 3,
+            "reserved_bytes": 33554432,
+            "warmup_free_delta_bytes": 0
+          },
+          {
+            "active_episode_lanes": 256,
+            "allocation_retries": 0,
+            "allocator": "capped_private_pool",
+            "arena_request_bytes": 126464,
+            "batch": 1,
+            "batch_cap": 1,
+            "build_nvcc": "13.5.79",
+            "ceiling_bytes": 21474836480,
+            "compute_capability": [
+              8,
+              9
+            ],
+            "context_allowance_bytes": 536870912,
+            "cuda_driver_api": 13050,
+            "cuda_runtime": 13050,
+            "estimated_attributable_peak_bytes": 570425344,
+            "external_headroom_bytes": 1073741824,
+            "first_free_bytes": 23144435712,
+            "free_after_allocation_bytes": 23110881280,
+            "free_at_sample_bytes": 23110881280,
+            "free_before_allocation_bytes": 23144435712,
+            "gpu": "NVIDIA GeForce RTX 4090",
+            "layout_bytes": {
+              "checkpoint_staging": 0,
+              "edit_scratch": 2560,
+              "fixed_counters_aligned": 256,
+              "identity_and_padding": 256,
+              "lane_headers_aligned": 30720,
+              "lineage_receipts": 1280,
+              "offspring_bank": 35584,
+              "parent_bank": 35584,
+              "per_world": 126208,
+              "pool_granularity": 33554432,
+              "private_words": 16384,
+              "scores": 1792,
+              "script_staging": 1024,
+              "signal_banks_aligned": 0,
+              "touch_bitmap": 1024
+            },
+            "limiting_factor": "batch_cap",
+            "live_payload_bytes": 55980,
+            "one_world_minimum_bytes": 570425344,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_current_bytes": 126464,
+            "pool_used_high_bytes": 126464,
+            "requested_replicates": 2,
+            "reserved_bytes": 33554432,
+            "warmup_free_delta_bytes": 0
+          },
+          {
+            "active_episode_lanes": 256,
+            "allocation_retries": 0,
+            "allocator": "capped_private_pool",
+            "arena_request_bytes": 126464,
+            "batch": 1,
+            "batch_cap": 1,
+            "build_nvcc": "13.5.79",
+            "ceiling_bytes": 21474836480,
+            "compute_capability": [
+              8,
+              9
+            ],
+            "context_allowance_bytes": 536870912,
+            "cuda_driver_api": 13050,
+            "cuda_runtime": 13050,
+            "estimated_attributable_peak_bytes": 570425344,
+            "external_headroom_bytes": 1073741824,
+            "first_free_bytes": 23144435712,
+            "free_after_allocation_bytes": 23110881280,
+            "free_at_sample_bytes": 23090302976,
+            "free_before_allocation_bytes": 23144435712,
+            "gpu": "NVIDIA GeForce RTX 4090",
+            "layout_bytes": {
+              "checkpoint_staging": 0,
+              "edit_scratch": 2560,
+              "fixed_counters_aligned": 256,
+              "identity_and_padding": 256,
+              "lane_headers_aligned": 30720,
+              "lineage_receipts": 1280,
+              "offspring_bank": 35584,
+              "parent_bank": 35584,
+              "per_world": 126208,
+              "pool_granularity": 33554432,
+              "private_words": 16384,
+              "scores": 1792,
+              "script_staging": 1024,
+              "signal_banks_aligned": 0,
+              "touch_bitmap": 1024
+            },
+            "limiting_factor": "workload",
+            "live_payload_bytes": 55908,
+            "one_world_minimum_bytes": 570425344,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_current_bytes": 126464,
+            "pool_used_high_bytes": 126464,
+            "requested_replicates": 1,
+            "reserved_bytes": 33554432,
+            "warmup_free_delta_bytes": 0
+          }
+        ],
+        "episodes": 8192,
+        "logical_sha256": "3311e8b19bbc39ec8e75cb5ffc1520feafa7dff281c7be1ec0526988ce329d9d",
+        "misses": 4759,
+        "recovery": {
+          "application_pinned_bytes": 0,
+          "checkpoint_write_us": 127219,
+          "host_peak_rss_bytes": 154341376,
+          "host_staging_bound_bytes": 4464640,
+          "initial_readmission_us": 113403,
+          "last_snapshot_bytes": 7784,
+          "observation": {
+            "cadence": 1,
+            "delivered": 30,
+            "dropped": 0,
+            "queue_capacity": 1
+          },
+          "peak_chunk_bytes": 5097,
+          "physical": {
+            "backend": "cuda",
+            "batch_cap": 1,
+            "disk_quota_bytes": 137438953472,
+            "external_headroom_bytes": 1073741824,
+            "host_ceiling_bytes": 8589934592,
+            "pinned_staging_bytes": 268435456,
+            "slice_work": 7,
+            "vram_ceiling_bytes": 21474836480
+          },
+          "required_record_us": 105516,
+          "restore_us": 2702,
+          "source_checkpoint": "8f2ad494ee9a7ac500e1ff6f1c27df8ccdbee3997ece4b5637585f0a218d1058",
+          "writer": "synchronous"
+        },
+        "schema": "algo-evolve.result/1",
+        "work": 155316,
+        "worlds": {
+          "0": {
+            "chain": "366c19e2ed50839f0c13f4b934c05f23728fa1d7358294b4d975a9c3fcbf3c0b",
+            "next": "done",
+            "scored": 8
+          },
+          "1": {
+            "chain": "71ce952b063e599bbd9b563f56bc61cb9776f25b03b4a5a118fce3eacf71124b",
+            "next": "done",
+            "scored": 8
+          },
+          "2": {
+            "chain": "527a4ab60fd4e96753f7da5cd8a1fd2eb2648b5947dc6616770c32699633159a",
+            "next": "done",
+            "scored": 8
+          },
+          "3": {
+            "chain": "3f2882f13341dc38a9d317858b0165eb2b3052e69ab70350ab713373d753693f",
+            "next": "done",
+            "scored": 8
+          }
+        }
+      },
+      "generation_sha256": {
+        "0": "f632d71c00bb37500208a28153727736d75c9e2127fa9319808e8ecec721c8f3",
+        "1": "d56a5af01108afb2d24c625bfde8adbc16dd4f1a0254cf480588cb4a83f563fe",
+        "2": "e9f538d5cb0a37b4ecb7aec4d566f5e75442e11c680318d86e63a51ff5d5de7d",
+        "3": "ec4008fff3b17103bd71212420f79bca42d64f7b5dbad74aee9b56a6cf93aeca"
+      }
+    },
+    "periodic-3": {
+      "wall": {
+        "started_utc": "2026-12-14T07:51:03.899638+00:00",
+        "elapsed_us": 463472,
+        "peak_host_rss_bytes": 154583040
+      },
+      "result": {
+        "births": 896,
+        "build_revision": "a2cf366de2b261512a6fbfff9bb132798c110bcf",
+        "correct": 3433,
+        "device_plans": [
+          {
+            "active_episode_lanes": 768,
+            "allocation_retries": 0,
+            "allocator": "capped_private_pool",
+            "arena_request_bytes": 378880,
+            "batch": 3,
+            "batch_cap": 3,
+            "build_nvcc": "13.5.79",
+            "ceiling_bytes": 21474836480,
+            "compute_capability": [
+              8,
+              9
+            ],
+            "context_allowance_bytes": 536870912,
+            "cuda_driver_api": 13050,
+            "cuda_runtime": 13050,
+            "estimated_attributable_peak_bytes": 570425344,
+            "external_headroom_bytes": 1073741824,
+            "first_free_bytes": 23178588160,
+            "free_after_allocation_bytes": 23145033728,
+            "free_at_sample_bytes": 23090900992,
+            "free_before_allocation_bytes": 23178588160,
+            "gpu": "NVIDIA GeForce RTX 4090",
+            "layout_bytes": {
+              "checkpoint_staging": 0,
+              "edit_scratch": 2560,
+              "fixed_counters_aligned": 256,
+              "identity_and_padding": 256,
+              "lane_headers_aligned": 30720,
+              "lineage_receipts": 1280,
+              "offspring_bank": 35584,
+              "parent_bank": 35584,
+              "per_world": 126208,
+              "pool_granularity": 33554432,
+              "private_words": 16384,
+              "scores": 1792,
+              "script_staging": 1024,
+              "signal_banks_aligned": 0,
+              "touch_bitmap": 1024
+            },
+            "limiting_factor": "batch_cap",
+            "live_payload_bytes": 166884,
+            "one_world_minimum_bytes": 570425344,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_current_bytes": 378880,
+            "pool_used_high_bytes": 378880,
+            "requested_replicates": 4,
+            "reserved_bytes": 33554432,
+            "warmup_free_delta_bytes": 0
+          },
+          {
+            "active_episode_lanes": 256,
+            "allocation_retries": 0,
+            "allocator": "capped_private_pool",
+            "arena_request_bytes": 126464,
+            "batch": 1,
+            "batch_cap": 3,
+            "build_nvcc": "13.5.79",
+            "ceiling_bytes": 21474836480,
+            "compute_capability": [
+              8,
+              9
+            ],
+            "context_allowance_bytes": 536870912,
+            "cuda_driver_api": 13050,
+            "cuda_runtime": 13050,
+            "estimated_attributable_peak_bytes": 570425344,
+            "external_headroom_bytes": 1073741824,
+            "first_free_bytes": 23124455424,
+            "free_after_allocation_bytes": 23090900992,
+            "free_at_sample_bytes": 23090900992,
+            "free_before_allocation_bytes": 23124455424,
+            "gpu": "NVIDIA GeForce RTX 4090",
+            "layout_bytes": {
+              "checkpoint_staging": 0,
+              "edit_scratch": 2560,
+              "fixed_counters_aligned": 256,
+              "identity_and_padding": 256,
+              "lane_headers_aligned": 30720,
+              "lineage_receipts": 1280,
+              "offspring_bank": 35584,
+              "parent_bank": 35584,
+              "per_world": 126208,
+              "pool_granularity": 33554432,
+              "private_words": 16384,
+              "scores": 1792,
+              "script_staging": 1024,
+              "signal_banks_aligned": 0,
+              "touch_bitmap": 1024
+            },
+            "limiting_factor": "workload",
+            "live_payload_bytes": 55908,
+            "one_world_minimum_bytes": 570425344,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_current_bytes": 126464,
+            "pool_used_high_bytes": 126464,
+            "requested_replicates": 1,
+            "reserved_bytes": 33554432,
+            "warmup_free_delta_bytes": 0
+          }
+        ],
+        "episodes": 8192,
+        "logical_sha256": "3311e8b19bbc39ec8e75cb5ffc1520feafa7dff281c7be1ec0526988ce329d9d",
+        "misses": 4759,
+        "recovery": {
+          "application_pinned_bytes": 0,
+          "checkpoint_write_us": 136553,
+          "host_peak_rss_bytes": 154411008,
+          "host_staging_bound_bytes": 4464640,
+          "initial_readmission_us": 0,
+          "last_snapshot_bytes": 5611,
+          "observation": {
+            "cadence": 1,
+            "delivered": 32,
+            "dropped": 0,
+            "queue_capacity": 1
+          },
+          "peak_chunk_bytes": 2920,
+          "physical": {
+            "backend": "cuda",
+            "batch_cap": 3,
+            "disk_quota_bytes": 137438953472,
+            "external_headroom_bytes": 1073741824,
+            "host_ceiling_bytes": 8589934592,
+            "pinned_staging_bytes": 268435456,
+            "slice_work": 64,
+            "vram_ceiling_bytes": 21474836480
+          },
+          "required_record_us": 116992,
+          "restore_us": 0,
+          "source_checkpoint": "",
+          "writer": "synchronous"
+        },
+        "schema": "algo-evolve.result/1",
+        "work": 155316,
+        "worlds": {
+          "0": {
+            "chain": "366c19e2ed50839f0c13f4b934c05f23728fa1d7358294b4d975a9c3fcbf3c0b",
+            "next": "done",
+            "scored": 8
+          },
+          "1": {
+            "chain": "71ce952b063e599bbd9b563f56bc61cb9776f25b03b4a5a118fce3eacf71124b",
+            "next": "done",
+            "scored": 8
+          },
+          "2": {
+            "chain": "527a4ab60fd4e96753f7da5cd8a1fd2eb2648b5947dc6616770c32699633159a",
+            "next": "done",
+            "scored": 8
+          },
+          "3": {
+            "chain": "3f2882f13341dc38a9d317858b0165eb2b3052e69ab70350ab713373d753693f",
+            "next": "done",
+            "scored": 8
+          }
+        }
+      }
+    },
+    "split-3": {
+      "wall": {
+        "started_utc": "2026-12-14T07:51:04.363256+00:00",
+        "elapsed_us": 218418,
+        "peak_host_rss_bytes": 154722304
+      },
+      "result": {
+        "checkpoint": {
+          "id": "dee41d6c9b84ecb6a0c382830cdd83cb5008212e336b1b4b5cf703d847defac5",
+          "sequence": 3
+        },
+        "checkpoint_write_us": 42589,
+        "host_staging_bound_bytes": 4464640,
+        "pause_publication_us": 9537,
+        "pause_us": 13889,
+        "snapshot_bytes": 4499,
+        "status": "paused",
+        "work": 46340
+      }
+    },
+    "resume-3": {
+      "wall": {
+        "started_utc": "2026-12-14T07:51:04.581796+00:00",
+        "elapsed_us": 415114,
+        "peak_host_rss_bytes": 154574848
+      },
+      "result": {
+        "births": 896,
+        "build_revision": "a2cf366de2b261512a6fbfff9bb132798c110bcf",
+        "correct": 3433,
+        "device_plans": [
+          {
+            "active_episode_lanes": 256,
+            "allocation_retries": 0,
+            "allocator": "capped_private_pool",
+            "arena_request_bytes": 126464,
+            "batch": 1,
+            "batch_cap": 1,
+            "build_nvcc": "13.5.79",
+            "ceiling_bytes": 21474836480,
+            "compute_capability": [
+              8,
+              9
+            ],
+            "context_allowance_bytes": 536870912,
+            "cuda_driver_api": 13050,
+            "cuda_runtime": 13050,
+            "estimated_attributable_peak_bytes": 570425344,
+            "external_headroom_bytes": 1073741824,
+            "first_free_bytes": 23194898432,
+            "free_after_allocation_bytes": 23123857408,
+            "free_at_sample_bytes": 23110881280,
+            "free_before_allocation_bytes": 23194898432,
+            "gpu": "NVIDIA GeForce RTX 4090",
+            "layout_bytes": {
+              "checkpoint_staging": 0,
+              "edit_scratch": 2560,
+              "fixed_counters_aligned": 256,
+              "identity_and_padding": 256,
+              "lane_headers_aligned": 30720,
+              "lineage_receipts": 1280,
+              "offspring_bank": 35584,
+              "parent_bank": 35584,
+              "per_world": 126208,
+              "pool_granularity": 33554432,
+              "private_words": 16384,
+              "scores": 1792,
+              "script_staging": 1024,
+              "signal_banks_aligned": 0,
+              "touch_bitmap": 1024
+            },
+            "limiting_factor": "batch_cap",
+            "live_payload_bytes": 55316,
+            "one_world_minimum_bytes": 570425344,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_current_bytes": 126464,
+            "pool_used_high_bytes": 126464,
+            "requested_replicates": 3,
+            "reserved_bytes": 33554432,
+            "warmup_free_delta_bytes": 0
+          },
+          {
+            "active_episode_lanes": 256,
+            "allocation_retries": 0,
+            "allocator": "capped_private_pool",
+            "arena_request_bytes": 126464,
+            "batch": 1,
+            "batch_cap": 1,
+            "build_nvcc": "13.5.79",
+            "ceiling_bytes": 21474836480,
+            "compute_capability": [
+              8,
+              9
+            ],
+            "context_allowance_bytes": 536870912,
+            "cuda_driver_api": 13050,
+            "cuda_runtime": 13050,
+            "estimated_attributable_peak_bytes": 570425344,
+            "external_headroom_bytes": 1073741824,
+            "first_free_bytes": 23161344000,
+            "free_after_allocation_bytes": 23127789568,
+            "free_at_sample_bytes": 23110881280,
+            "free_before_allocation_bytes": 23161344000,
+            "gpu": "NVIDIA GeForce RTX 4090",
+            "layout_bytes": {
+              "checkpoint_staging": 0,
+              "edit_scratch": 2560,
+              "fixed_counters_aligned": 256,
+              "identity_and_padding": 256,
+              "lane_headers_aligned": 30720,
+              "lineage_receipts": 1280,
+              "offspring_bank": 35584,
+              "parent_bank": 35584,
+              "per_world": 126208,
+              "pool_granularity": 33554432,
+              "private_words": 16384,
+              "scores": 1792,
+              "script_staging": 1024,
+              "signal_banks_aligned": 0,
+              "touch_bitmap": 1024
+            },
+            "limiting_factor": "batch_cap",
+            "live_payload_bytes": 55700,
+            "one_world_minimum_bytes": 570425344,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_current_bytes": 126464,
+            "pool_used_high_bytes": 126464,
+            "requested_replicates": 2,
+            "reserved_bytes": 33554432,
+            "warmup_free_delta_bytes": 0
+          },
+          {
+            "active_episode_lanes": 256,
+            "allocation_retries": 0,
+            "allocator": "capped_private_pool",
+            "arena_request_bytes": 126464,
+            "batch": 1,
+            "batch_cap": 1,
+            "build_nvcc": "13.5.79",
+            "ceiling_bytes": 21474836480,
+            "compute_capability": [
+              8,
+              9
+            ],
+            "context_allowance_bytes": 536870912,
+            "cuda_driver_api": 13050,
+            "cuda_runtime": 13050,
+            "estimated_attributable_peak_bytes": 570425344,
+            "external_headroom_bytes": 1073741824,
+            "first_free_bytes": 23161344000,
+            "free_after_allocation_bytes": 23127789568,
+            "free_at_sample_bytes": 23110881280,
+            "free_before_allocation_bytes": 23161344000,
+            "gpu": "NVIDIA GeForce RTX 4090",
+            "layout_bytes": {
+              "checkpoint_staging": 0,
+              "edit_scratch": 2560,
+              "fixed_counters_aligned": 256,
+              "identity_and_padding": 256,
+              "lane_headers_aligned": 30720,
+              "lineage_receipts": 1280,
+              "offspring_bank": 35584,
+              "parent_bank": 35584,
+              "per_world": 126208,
+              "pool_granularity": 33554432,
+              "private_words": 16384,
+              "scores": 1792,
+              "script_staging": 1024,
+              "signal_banks_aligned": 0,
+              "touch_bitmap": 1024
+            },
+            "limiting_factor": "workload",
+            "live_payload_bytes": 55980,
+            "one_world_minimum_bytes": 570425344,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_current_bytes": 126464,
+            "pool_used_high_bytes": 126464,
+            "requested_replicates": 1,
+            "reserved_bytes": 33554432,
+            "warmup_free_delta_bytes": 0
+          },
+          {
+            "active_episode_lanes": 256,
+            "allocation_retries": 0,
+            "allocator": "capped_private_pool",
+            "arena_request_bytes": 126464,
+            "batch": 1,
+            "batch_cap": 1,
+            "build_nvcc": "13.5.79",
+            "ceiling_bytes": 21474836480,
+            "compute_capability": [
+              8,
+              9
+            ],
+            "context_allowance_bytes": 536870912,
+            "cuda_driver_api": 13050,
+            "cuda_runtime": 13050,
+            "estimated_attributable_peak_bytes": 570425344,
+            "external_headroom_bytes": 1073741824,
+            "first_free_bytes": 23161344000,
+            "free_after_allocation_bytes": 23127789568,
+            "free_at_sample_bytes": 23111479296,
+            "free_before_allocation_bytes": 23161344000,
+            "gpu": "NVIDIA GeForce RTX 4090",
+            "layout_bytes": {
+              "checkpoint_staging": 0,
+              "edit_scratch": 2560,
+              "fixed_counters_aligned": 256,
+              "identity_and_padding": 256,
+              "lane_headers_aligned": 30720,
+              "lineage_receipts": 1280,
+              "offspring_bank": 35584,
+              "parent_bank": 35584,
+              "per_world": 126208,
+              "pool_granularity": 33554432,
+              "private_words": 16384,
+              "scores": 1792,
+              "script_staging": 1024,
+              "signal_banks_aligned": 0,
+              "touch_bitmap": 1024
+            },
+            "limiting_factor": "workload",
+            "live_payload_bytes": 55908,
+            "one_world_minimum_bytes": 570425344,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_current_bytes": 126464,
+            "pool_used_high_bytes": 126464,
+            "requested_replicates": 1,
+            "reserved_bytes": 33554432,
+            "warmup_free_delta_bytes": 0
+          }
+        ],
+        "episodes": 8192,
+        "logical_sha256": "3311e8b19bbc39ec8e75cb5ffc1520feafa7dff281c7be1ec0526988ce329d9d",
+        "misses": 4759,
+        "recovery": {
+          "application_pinned_bytes": 0,
+          "checkpoint_write_us": 111334,
+          "host_peak_rss_bytes": 154419200,
+          "host_staging_bound_bytes": 4464640,
+          "initial_readmission_us": 117636,
+          "last_snapshot_bytes": 7792,
+          "observation": {
+            "cadence": 1,
+            "delivered": 26,
+            "dropped": 0,
+            "queue_capacity": 1
+          },
+          "peak_chunk_bytes": 5097,
+          "physical": {
+            "backend": "cuda",
+            "batch_cap": 1,
+            "disk_quota_bytes": 137438953472,
+            "external_headroom_bytes": 1073741824,
+            "host_ceiling_bytes": 8589934592,
+            "pinned_staging_bytes": 268435456,
+            "slice_work": 7,
+            "vram_ceiling_bytes": 21474836480
+          },
+          "required_record_us": 91090,
+          "restore_us": 4208,
+          "source_checkpoint": "dee41d6c9b84ecb6a0c382830cdd83cb5008212e336b1b4b5cf703d847defac5",
+          "writer": "synchronous"
+        },
+        "schema": "algo-evolve.result/1",
+        "work": 155316,
+        "worlds": {
+          "0": {
+            "chain": "366c19e2ed50839f0c13f4b934c05f23728fa1d7358294b4d975a9c3fcbf3c0b",
+            "next": "done",
+            "scored": 8
+          },
+          "1": {
+            "chain": "71ce952b063e599bbd9b563f56bc61cb9776f25b03b4a5a118fce3eacf71124b",
+            "next": "done",
+            "scored": 8
+          },
+          "2": {
+            "chain": "527a4ab60fd4e96753f7da5cd8a1fd2eb2648b5947dc6616770c32699633159a",
+            "next": "done",
+            "scored": 8
+          },
+          "3": {
+            "chain": "3f2882f13341dc38a9d317858b0165eb2b3052e69ab70350ab713373d753693f",
+            "next": "done",
+            "scored": 8
+          }
+        }
+      },
+      "generation_sha256": {
+        "0": "f632d71c00bb37500208a28153727736d75c9e2127fa9319808e8ecec721c8f3",
+        "1": "d56a5af01108afb2d24c625bfde8adbc16dd4f1a0254cf480588cb4a83f563fe",
+        "2": "e9f538d5cb0a37b4ecb7aec4d566f5e75442e11c680318d86e63a51ff5d5de7d",
+        "3": "ec4008fff3b17103bd71212420f79bca42d64f7b5dbad74aee9b56a6cf93aeca"
+      }
+    }
+  },
+  "driver": "621.47",
+  "implementation": "a2cf366de2b261512a6fbfff9bb132798c110bcf",
+  "logical_sha256": "3311e8b19bbc39ec8e75cb5ffc1520feafa7dff281c7be1ec0526988ce329d9d"
+}
