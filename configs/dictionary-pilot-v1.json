@@ -1,0 +1,9 @@
+{
+  "calibration_sha256": "a657309beb2490cfeb3039831349ff7918bee3c1092474bf86578f2d203fc971",
+  "input_sha256": "29b8f5a9d5266a2790589de7a7aa331c475c0f79f5865ab298ab6cabce1c2e66",
+  "manifests": {
+    "baseline": "75460a57ab4ab6f15622473422d6133e694c126d75945af78b5f678a1b2fbff6",
+    "eligible": "93076098128de50951e781a760b43466dda007d113dcf3c629cca84eff17e5bf"
+  },
+  "schema": "algo-evolve.dictionary-freeze/1"
+}
