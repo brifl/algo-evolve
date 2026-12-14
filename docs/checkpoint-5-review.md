@@ -1,8 +1,10 @@
 # Checkpoint 5 review
 
-**Ready for design review.** The RTX 4090 delivered **91,780 completed recall episodes/s** with reporting, full lineage records and periodic saves. Collection and evidence writing occupied 91.6% of wall time. The supplied learner gained 41.96 percentage points from real feedback on unseen development queries. No discovery search ran.
+**Accepted for target characterization and validation of the supplied learner.** The RTX 4090 delivered **91,780 completed recall episodes/s** with reporting, full lineage records and periodic saves. Collection and evidence writing occupied 91.6% of wall time. The supplied learner gained 41.96 percentage points from real feedback on unseen development queries. No discovery search ran.
 
 Tested revision [d4f08a0](https://github.com/brifl/algo-evolve/commit/d4f08a0703b433f2647d2c9bb20552ee001a809c) · [robot1-x summary](results/checkpoint-5/robot1-x.json) · [90 desktop samples](results/checkpoint-5/robot1-x-samples.json) · [FLEXO summary](results/checkpoint-5/flexo.json) · [35 laptop samples](results/checkpoint-5/flexo-samples.json) · [measurement contract](checkpoint-5-handoff.md)
+
+**Review outcome.** The [Checkpoint 6 handoff](checkpoint-6-handoff.md) keeps the recommendations below and revises the diagnostic panel and work cap. A [tested counterexample](dictionary-pilot-v1.md#why-test-four-histories) passed both suggested histories without reading values. The original recommendation and estimates follow for comparison.
 
 ## My recommendation for the next experiment
 

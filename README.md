@@ -8,6 +8,8 @@ Checkpoint 4 passed recovery and inspection checks on the RTX 4060 Laptop GPU an
 
 Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 development queries with true feedback and 4,102 with all-zero feedback. The RTX 4090 delivered 91,780 completed recall episodes/s with full history and periodic saves in the widest test. [Checkpoint 5 review](docs/checkpoint-5-review.md) · [Recommended next experiment](docs/checkpoint-5-review.md#my-recommendation-for-the-next-experiment) · [Proposed pilot budget](docs/checkpoint-5-review.md#proposed-discovery-budget) · [Reproduce the desktop report](docs/checkpoint-5-run.md#read-the-result)
 
+**Next up · [Checkpoint 6](docs/checkpoint-6-handoff.md)**. Can a program retain a key and its value through unrelated writes, then retrieve the right value? A 22-instruction program passed our first two test histories without reading any values. The [paired dictionary pilot](docs/dictionary-pilot-v1.md) now tests four histories and checks transfer separately.
+
 [Measurement contract](docs/checkpoint-5-handoff.md) · [Recovery results](docs/checkpoint-4-review.md) · [Generation results, extracted child and replay](docs/checkpoint-3-review.md) · [RTX 4090 results](docs/checkpoint-2-review.md) · [Reference review](docs/checkpoint-1-review.md) · [Research design](DESIGN.md) · [Platform contract](docs/platform-v1.md)
 
 ## Run the reference checks
@@ -78,7 +80,7 @@ The terminal view shows the winner and population means for each generation. JSO
 
 ## Discovery experiments
 
-The first search will ask programs to build a dictionary in blank memory. On a fixed workload, a supplied program with a one-entry cache saved 55 primitives and touched two additional words. Changing the price of memory reverses which program is cheaper. Evolution will face the same choice with fresh keys, empty-library and seeded founders, and a fixed search budget. A later habitat tests whether a digital organism can pay to construct descendants that go on to reproduce. [Experiment designs and controls](docs/evolution-experiments.md)
+The first search will ask programs to build a dictionary in blank memory. On a fixed workload, a supplied program with a one-entry cache saved 55 primitives and touched two additional words. Changing the price of memory reverses which program is cheaper. The first pilot uses fresh keys and empty-library founders under a fixed search budget. Seed transfer is a later comparison. A later habitat tests whether a digital organism can pay to construct descendants that go on to reproduce. [Experiment designs and controls](docs/evolution-experiments.md)
 
 The hidden-boundary experiment draws a different line for each lifetime. A program sees points on a plane, guesses which side they fall on, and receives the correct answers during teaching. It then classifies fresh points without feedback. Evolution can pass a learning procedure to the next generation. Each newborn must learn its own line.
 
