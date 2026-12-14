@@ -256,6 +256,18 @@ void DeviceBatch::reset(Count lifetime) {
     cuda_check(cudaDeviceSynchronize(), "initialize admitted episode state");
 }
 
+void DeviceBatch::begin_individual(Count fuel, std::span<const Ports> inputs) {
+    require(inputs.size() == batch.count, "one input per lane required");
+    const auto& l = batch.layout;
+    for (Count i = 0; i < batch.count; ++i) {
+        auto offset = l.states + i % (l.population * Count(l.episodes)) * sizeof(gpu::Lane);
+        auto base = batch.worlds + i / (l.population * Count(l.episodes)) * l.world_bytes;
+        write_device(base + offset + offsetof(gpu::Lane, ports),
+                     inputs[i].data(), sizeof(Ports));
+    }
+    begin(fuel, {}, gpu::staged_inputs);
+}
+
 void DeviceBatch::begin(Count fuel, Ports ports, int recall_frame) {
     gpu::begin(batch, fuel, {{ports[0], ports[1], ports[2], ports[3]}}, recall_frame);
     cuda_check(cudaGetLastError(), "begin frame kernel");

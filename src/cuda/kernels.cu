@@ -190,8 +190,10 @@ __global__ void begin_kernel(Batch b, u64 fuel, Inputs inputs, int frame) {
             in = {{u32(frame == 0 && (e & 4)), u32(frame == 1 && (e & 2)), u32(frame == 3 && (e & 1)),
                    u32(frame == 3)}};
         }
-        for (int n = 0; n < 4; ++n) {
-            s.ports[n] = in.port[n];
+        if (frame != staged_inputs) {
+            for (int n = 0; n < 4; ++n) {
+                s.ports[n] = in.port[n];
+            }
         }
         s.frame_left = fuel;
         s.minimum = 0;

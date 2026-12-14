@@ -22,7 +22,8 @@ endif()
 
 add_executable(algo-evolve
   src/progress.cpp src/inspect.cpp src/frontier.cpp src/checkpoint.cpp src/laboratory.cpp src/lab_output.cpp src/generation_vectors.cpp
-  src/main.cpp src/data.cpp src/genome.cpp src/engine.cpp src/manifest.cpp src/conform.cpp src/admission.cpp)
+  src/main.cpp src/data.cpp src/genome.cpp src/engine.cpp src/manifest.cpp src/conform.cpp src/admission.cpp
+  src/control.cpp)
 if(ALGO_EVOLVE_CUDA)
   target_sources(algo-evolve PRIVATE src/cuda/kernels.cu src/cuda/batch.cpp src/cuda/checked.cpp
     src/cuda/workload.cpp)
@@ -78,6 +79,8 @@ if(BUILD_TESTING)
       list(APPEND recovery_backends cuda)
     endif()
     foreach(backend IN LISTS recovery_backends)
+      add_test(NAME control_${backend} COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_control.py"
+        "$<TARGET_FILE:algo-evolve>" "${backend}")
       add_test(NAME recovery_${backend} COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_recovery.py"
         "$<TARGET_FILE:algo-evolve>" "${CMAKE_CURRENT_SOURCE_DIR}/docs/fixtures" "${backend}")
     endforeach()

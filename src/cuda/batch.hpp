@@ -24,6 +24,7 @@ class DeviceBatch {
     void upload(Count world, Word slot, const Ring& ring);
     void reset(Count lifetime);
     void begin(Count fuel, Ports inputs = {}, int recall_frame = -1);
+    void begin_individual(Count fuel, std::span<const Ports> inputs);
     bool advance(Count slice, gpu::Wiring wiring = {});
     gpu::Summary summarize();
     VmState sample_vm(Count lane, Limits limits) const;

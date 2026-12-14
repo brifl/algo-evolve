@@ -8,8 +8,10 @@
 #include <map>
 
 namespace ae {
+Json control(const Json& vectors, const std::filesystem::path& out, const Json& physical, bool cuda,
+             bool development);
 void conform(const std::filesystem::path& vectors, bool cuda, const std::filesystem::path& out);
-}
+} // namespace ae
 
 int main(int argc, char** argv) {
     try {
@@ -17,12 +19,15 @@ int main(int argc, char** argv) {
         require(
             argc >= 2,
             "usage: algo-evolve conform --vectors FILE [--backend reference|cuda]\n"
+            "       algo-evolve control --config PRESET --vectors FILE --out DIR --scope "
+            "smoke|development\n"
             "       algo-evolve plan|smoke|run --config FILE [--backend reference|cuda] "
             "[--out DIR]\n       algo-evolve replay --candidate FILE\n       algo-evolve inspect --run "
             "DIR [--format json|text]\n       algo-evolve resume --checkpoint DIR/checkpoints/latest");
         std::string command(argv[1]);
         require(command == "conform" || command == "plan" || command == "smoke" || command == "run" ||
-                    command == "replay" || command == "resume" || command == "inspect",
+                    command == "replay" || command == "resume" || command == "inspect" ||
+                    command == "control",
                 "unknown command " + command);
         std::map<std::string, std::string> options;
         for (int i = 2; i < argc; i += 2) {
@@ -31,6 +36,8 @@ int main(int argc, char** argv) {
             bool config = command == "plan" || command == "smoke" || command == "run";
             require(
                 (key == "--backend" && command != "replay" && command != "inspect") ||
+                    (command == "control" &&
+                     (key == "--config" || key == "--vectors" || key == "--out" || key == "--scope")) ||
                     (population && (key == "--pause-after-generations" || key == "--pause-at-work" ||
                                     key == "--sample-delay-ms")) ||
                     (command == "resume" && (key == "--checkpoint" || key == "--batch-cap" ||
@@ -49,7 +56,17 @@ int main(int argc, char** argv) {
             std::signal(SIGINT, ae::request_pause);
             std::signal(SIGTERM, ae::request_pause);
         }
-        if (command == "inspect") {
+        if (command == "control") {
+            auto scope = options.at("--scope");
+            require(scope == "smoke" || scope == "development", "unknown control scope");
+            auto preset =
+                ae::resolve_manifest(options.at("--config"), options["--backend"], options.at("--out"));
+            auto& p = preset.at("physical");
+            std::cout << ae::control(ae::read_json(options.at("--vectors")), options.at("--out"), p,
+                                     p.at("backend") == "cuda", scope == "development")
+                             .dump(2)
+                      << '\n';
+        } else if (command == "inspect") {
             require(options.contains("--run"), "inspect requires --run");
             auto report = ae::inspect(options.at("--run"), options);
             auto format = options.contains("--format") ? options.at("--format") : "json";

@@ -62,6 +62,7 @@ struct Batch {
 struct Inputs {
     u32 port[4];
 };
+inline constexpr int staged_inputs = -2;
 
 void warm_kernels();
 void reset(Batch batch, u64 lifetime);
