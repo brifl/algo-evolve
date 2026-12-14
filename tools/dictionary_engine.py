@@ -1,0 +1,96 @@
+"""Bounded JSON-lines adapter to the scalar and CUDA dictionary VM."""
+
+import json
+from pathlib import Path
+import subprocess
+import time
+
+from checkpoint3 import ROOT
+from checkpoint5_summary import canonical, check, read
+from dictionary_cases import trace
+
+FIXTURES = ROOT / "docs/fixtures"
+
+
+def cases(name="dictionary-v1"):
+    return read(FIXTURES / (name + ".json"))
+
+
+def directed():
+    return [trace([p[:3] for p in c["ports"]], case=c["id"]) for c in cases()["cases"]]
+
+
+def program(*rows):
+    return {"main": list(rows), "definitions": {}}
+
+
+class Engine:
+    def __init__(self, exe, preset, backend):
+        self.exe = Path(exe).resolve()
+        self.args = [self.exe, "dictionary", "--config", preset, "--backend", backend]
+        self.backend = backend
+        self.plans = []
+        self.elapsed_ns = 0
+
+    def __enter__(self):
+        self.process = subprocess.Popen(self.args, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        return self
+
+    def __exit__(self, *args):
+        self.process.stdin.close()
+        self.process.stdout.close()
+        code = self.process.wait()
+        if code and not args[0]:
+            raise subprocess.CalledProcessError(code, self.args)
+
+    def request(self, action, **fields):
+        start = time.monotonic_ns()
+        self.process.stdin.write(canonical(dict(action=action, **fields)) + b"\n")
+        self.process.stdin.flush()
+        data = self.process.stdout.readline()
+        check(data, "dictionary backend stopped")
+        response = json.loads(data)
+        if isinstance(response, dict) and "device" in response:
+            self.plans.append(response.pop("device"))
+        self.elapsed_ns += time.monotonic_ns() - start
+        return response
+
+    def founders(self, seed, rep, population):
+        return self.request("founders", seed=seed, id=rep, population=population)
+
+    def evaluate(
+        self,
+        worlds,
+        *,
+        generation=0,
+        seed=606,
+        policy="baseline",
+        breed=False,
+        slice=64,
+        frame=256,
+        lifetime=4096,
+        audit=False,
+        one_slice=False,
+    ):
+        return self.request(
+            "evaluate",
+            worlds=worlds,
+            seed=seed,
+            generation=generation,
+            policy=policy,
+            frame=frame,
+            lifetime=lifetime,
+            slice=slice,
+            breed=breed,
+            audit=audit,
+            one_slice=one_slice,
+        )
+
+
+def order(row):
+    a, b, c, d, e = row["rank"]
+    return -a, -b, -c, d, e
+
+
+def winner(rows):
+    return min(range(len(rows)), key=lambda i: order(rows[i]))

@@ -5,6 +5,7 @@
 #include "../laboratory.hpp"
 #include "../manifest.hpp"
 #include "layout.hpp"
+#include "../dictionary_rules.hpp"
 #include <memory>
 
 namespace ae {
@@ -38,6 +39,8 @@ class DeviceBatch {
     void upload_scores(Count world, const std::vector<lab::Score>& scores);
     void breed(const Lab& lab, Word generation, bool scripted);
     Generation collect(Count world, bool newborn);
+    Json dictionary(std::span<dict::World> worlds, std::span<const gpu::Program> parents,
+                    std::span<gpu::Program> children, dict::Settings settings);
 
   private:
     struct Arena;

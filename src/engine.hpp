@@ -48,6 +48,7 @@ class Vm {
     Vm(Genome&&, unsigned = 16, Limits = {}, Pricing = {}) = delete;
     void begin(Ports inputs);
     Status advance(Count slice);
+    Status advance_market(Count slice, Count& wallet);
 
     void restore(VmState state) { s = std::move(state); }
     const VmState& state() const { return s; }
@@ -65,6 +66,7 @@ class Vm {
     std::size_t& cursor();
     const Row& current() const;
     void primitive();
+    Count leaf_bill() const;
 };
 
 class RingEngine {

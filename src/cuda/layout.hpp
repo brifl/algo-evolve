@@ -37,7 +37,7 @@ struct Wiring {
 
 struct Layout {
     u64 world_bytes, genome_stride, offspring, states, memory, touched, signals;
-    u64 scores, receipts, scratch, scripts, replicate;
+    u64 scores, receipts, scratch, scripts, replicate, dictionary;
     u32 population, episodes, words, sites, site_capacity;
     bool vm;
 };

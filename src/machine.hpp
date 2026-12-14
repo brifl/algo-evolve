@@ -17,5 +17,14 @@ struct Row {
 };
 
 static_assert(sizeof(Row) == 8);
-enum class Status : std::uint8_t { Pending, Active, Yield, Complete, LifetimeLimit, FrameLimit, Fault };
+enum class Status : std::uint8_t {
+    Pending,
+    Active,
+    Yield,
+    Complete,
+    LifetimeLimit,
+    FrameLimit,
+    Fault,
+    CreditLimit
+};
 } // namespace ae

@@ -6,7 +6,7 @@
 namespace ae {
 std::string_view label(Status status) {
     constexpr std::string_view names[] = {"PENDING",        "ACTIVE",      "YIELD", "COMPLETE",
-                                          "LIFETIME_LIMIT", "FRAME_LIMIT", "FAULT"};
+                                          "LIFETIME_LIMIT", "FRAME_LIMIT", "FAULT", "CREDIT_LIMIT"};
     return names[static_cast<unsigned>(status)];
 }
 
@@ -15,7 +15,8 @@ Frame::Frame(Limits limits) : frame_limit(limits.frame), lifetime_left(limits.li
 }
 
 void Frame::begin(Ports inputs) {
-    require(status == Status::Pending || status == Status::Complete, "frame already active or terminal");
+    require(status == Status::Pending || status == Status::Complete,
+            "frame already active or terminal");
     ports = inputs;
     staged.reset();
     delivered.reset();
@@ -73,13 +74,9 @@ void Vm::begin(Ports inputs) {
     s.stack.clear();
 }
 
-Byte Vm::resolve(Byte index) const {
-    return s.stack.empty() ? index : s.stack.back().bindings[index];
-}
+Byte Vm::resolve(Byte index) const { return s.stack.empty() ? index : s.stack.back().bindings[index]; }
 
-std::size_t& Vm::cursor() {
-    return s.stack.empty() ? s.root_next : s.stack.back().next;
-}
+std::size_t& Vm::cursor() { return s.stack.empty() ? s.root_next : s.stack.back().next; }
 
 const Row& Vm::current() const {
     if (s.stack.empty()) {
@@ -171,8 +168,42 @@ Status Vm::advance(Count slice) {
     return s.frame.status;
 }
 
-Count Vm::touched_bytes() const {
-    return 4 * Count(std::ranges::count(s.touched, true));
+Count Vm::touched_bytes() const { return 4 * Count(std::ranges::count(s.touched, true)); }
+
+// Look through calls without committing the return cursors or invocation state.
+Count Vm::leaf_bill() const {
+    std::array<Byte, 8> map{0, 1, 2, 3, 4, 5, 6, 7};
+    if (!s.stack.empty())
+        std::copy_n(s.stack.back().bindings.begin(), 4, map.begin());
+    auto row = current();
+    while (row.op == Op::Call) {
+        map = {map[row.x], map[row.y], map[row.z], map[row.fourth()]};
+        row = genome.definitions.at(row.callee()).rows.front();
+    }
+    if (row.op != Op::Ld && row.op != Op::St)
+        return 1;
+    auto address = s.regs[map[row.op == Op::Ld ? row.y : row.x]];
+    return address < s.memory.size() && !s.touched[address] ? 1 + Count(s.frame.ports[3]) : 1;
+}
+
+Status Vm::advance_market(Count slice, Count& wallet) {
+    auto& f = s.frame;
+    for (;;) {
+        if (f.lifetime_left && f.frame_left && slice) {
+            const auto bill = leaf_bill();
+            if (bill > wallet) {
+                f.stop(Status::CreditLimit);
+                break;
+            }
+            wallet -= bill;
+        }
+        if (!f.admit(1, slice))
+            break;
+        primitive();
+        if (f.status != Status::Active)
+            break;
+    }
+    return f.status;
 }
 
 RingEngine::RingEngine(const Ring& ring, const Wiring& wiring, Limits limits)
@@ -185,9 +216,7 @@ RingEngine::RingEngine(const Ring& ring, const Wiring& wiring, Limits limits)
     }
 }
 
-void RingEngine::begin(Ports inputs) {
-    timing.begin(inputs);
-}
+void RingEngine::begin(Ports inputs) { timing.begin(inputs); }
 
 Status RingEngine::advance(Count slice) {
     const auto n = signals.size();

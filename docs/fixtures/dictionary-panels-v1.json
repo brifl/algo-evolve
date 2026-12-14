@@ -1,0 +1,17 @@
+{
+  "schema":"dictionary-panels/1",
+  "load_by_generation":[1,1,1,1,1,1,1,1,2,2,1,2,2,2,1,2,4,2,4,1,4,2,4,1,4,2,4,1,4,2,4,1],
+  "selection":{"domain":2,"entity":0,"order":["unique keys in insertion order then two unused","PUT values","distinct overwrite of A then optional E","first live index then optional remaining live index","descending four GET permutation","second permutation only at load one"],"cross":["hot,uniform","1,64","475,1230,5120"]},
+  "diagnostics":{"domain":2,"generation":0,"entity":12,"order":["A,B,C,D,X,Y distinct","u,v,j,k distinct","descending permutation of B,A,X,Y"],"cases":["original","swap keys","swap values","swap both"]},
+  "transfer":{"domain":6,"generation":0,"entity":"64 * index in [1,2,4,5,7] + trace","order":["load+5 distinct keys, prepend 0 and 65535 or reverse for traces 0 and 1","fill, delete first, refill, choose hot, overwrite to nine mutations","shuffle two hot and two absent","delete, refill, four overwrites, update new hot","shuffle two new hot and two absent"],"completion":"all six directed and 320 fresh histories complete, all directed GETs and >=244/256 per class per load"},
+  "stop":"count every scheduled GET, including unanswered suffix. Failed traces rank at opening wallet. Report true charges.",
+  "dummy_vectors":[
+    ["train",606,101,0,1,11,"6b4c1b0c779efc5814b31af2cfa297b41ed60fda36a72af68764419b19a1f08e"],
+    ["train",606,101,8,2,12,"208ded8a771ff57bd10a1a98a395abc7df32882b38eb3d6b447ebaa9f6d6f23c"],
+    ["train",606,101,16,4,18,"bc76e1163d43cb87830c5da77a192da9fc5b0d3bfaf13d1de98ffd6fb5ac4d79"],
+    ["train",606,1975,0,4,19,"e234ec88a84cc2a98401cd9326da71cf67ae3f58abfee2db4e444bff5db82141"],
+    ["probe",606,101,0,4,13,"3392505cf362612fee3e0a72c04792d0ac7af9133e9ad11e2e12429167248645"],
+    ["dummy_transfer",706,101,0,7,34,"0347c19989fbbfb4b245262829c593d03d06895b98e33f26ca1bfabfc487706a"]
+  ],
+  "duplicate_rejection":[5,2646,"duplicate"]
+}

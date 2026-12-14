@@ -1,4 +1,5 @@
 #include "../lab_kernels.hpp"
+#include "../dictionary_rules.hpp"
 #include "layout.hpp"
 #include <cuda_runtime.h>
 
@@ -176,6 +177,19 @@ __global__ void reset_kernel(Batch b, u64 lifetime) {
     }
 }
 
+__device__ void start_frame(Lane& s, u64 fuel, const u32* ports) {
+    if (ports)
+        for (int n=0;n<4;++n) s.ports[n]=ports[n];
+    s.frame_left=fuel;
+    s.minimum=0;
+    s.valid=false;
+    s.delivered_valid=false;
+    s.root=0;
+    s.depth=0;
+    s.stop=Status::Active;
+    for (auto& r:s.regs) r=0;
+}
+
 __global__ void begin_kernel(Batch b, u64 fuel, Inputs inputs, int frame) {
     for (u64 i = u64(blockIdx.x) * blockDim.x + threadIdx.x; i < b.count;
          i += u64(gridDim.x) * blockDim.x) {
@@ -190,20 +204,70 @@ __global__ void begin_kernel(Batch b, u64 fuel, Inputs inputs, int frame) {
             in = {{u32(frame == 0 && (e & 4)), u32(frame == 1 && (e & 2)), u32(frame == 3 && (e & 1)),
                    u32(frame == 3)}};
         }
-        if (frame != staged_inputs) {
-            for (int n = 0; n < 4; ++n) {
-                s.ports[n] = in.port[n];
-            }
+        start_frame(s,fuel,frame==staged_inputs?nullptr:in.port);
+    }
+}
+
+// A denied instruction cannot even descend a pending CALL. Resolve just the
+// address register against a copy of the bindings before admitting the leaf.
+__device__ u64 debit(const Program& p,Lane& s,u32 touched) {
+    Row r=row(p,s);
+    u8 map[8];
+    for(int i=0;i<8;++i) map[i]=(s.depth && i<4)?reg(s,i):i;
+    while(r.op==Op::Call) {
+        u8 child[]{map[r.x],map[r.y],map[r.z],map[r.k&255]};
+        for(int j=0;j<4;++j) map[j]=child[j];
+        r=p.defs[r.k>>8][0];
+    }
+    if(r.op!=Op::Ld && r.op!=Op::St) return 1;
+    u32 addr=s.regs[map[r.op==Op::Ld?r.y:r.x]];
+    return addr<16 && !(touched&(1u<<addr))?1ull+s.ports[3]:1;
+}
+
+__global__ void dictionary_kernel(Batch b,dict::Settings cfg) {
+    for (u64 i=u64(blockIdx.x)*blockDim.x+threadIdx.x;i<b.count;i+=u64(gridDim.x)*blockDim.x) {
+        auto a=locate(b,i);
+        auto& w=*reinterpret_cast<dict::World*>(a.world+b.layout.dictionary);
+        u32 e=a.lane%b.layout.episodes;
+        auto& s=*a.state;
+        const auto& p=*reinterpret_cast<const Program*>(material(b,a));
+        const auto& trace=w.panel[e];
+        auto& t=w.trials[a.slot][e];
+        u64 wallet=trace.opening;
+        for(u32 f=0;f<trace.length;++f) {
+            start_frame(s,cfg.frame,trace.ports[f]);
+            do {
+                u64 slice=cfg.slice;
+                while(runnable(s)) {
+                    if(slice && s.frame_left && s.lifetime_left) {
+                        auto cost=debit(p,s,*bitmap(b,a));
+                        if(cost>wallet) {stop(s,Status::CreditLimit);break;}
+                        wallet-=cost;
+                    }
+                    if(!admit(s,1,slice)) break;
+                    leaf(b,a,p);
+                }
+            } while(s.stop==Status::Yield && !cfg.one_slice);
+            dict::observe(t,trace,f,s.stop,s.work,wallet,s.delivered_valid,s.delivered,
+                          words(b,a),e>=dict::selection);
+            if(s.stop!=Status::Complete) break;
         }
-        s.frame_left = fuel;
-        s.minimum = 0;
-        s.valid = false;
-        s.delivered_valid = false;
-        s.root = 0;
-        s.depth = 0;
-        s.stop = Status::Active;
-        for (auto& r : s.regs) {
-            r = 0;
+        t.mask=*bitmap(b,a);
+    }
+}
+
+__global__ void dictionary_slots(Batch b,dict::Settings cfg,bool breed) {
+    for(u64 i=u64(blockIdx.x)*blockDim.x+threadIdx.x;i<b.count/b.layout.episodes;
+        i+=u64(gridDim.x)*blockDim.x) {
+        auto a=locate(b,i*b.layout.episodes);
+        auto& w=*reinterpret_cast<dict::World*>(a.world+b.layout.dictionary);
+        auto programs=reinterpret_cast<const Program*>(a.world);
+        if(!breed)
+            w.ranks[a.slot]=dict::score(w,a.slot,b.layout.episodes,programs[a.slot]);
+        else {
+            auto dest=reinterpret_cast<Program*>(a.world+b.layout.offspring);
+            auto scratch=reinterpret_cast<lab::Scratch*>(a.world+b.layout.scratch);
+            dict::breed(w,programs,dest[a.slot],scratch[a.slot],cfg,a.slot,b.layout.population);
         }
     }
 }
@@ -386,6 +450,13 @@ void breed_slots(Batch b, u64 seed, u32 generation, lab::Price price, bool neutr
         b, seed, generation, price, neutral, scripted);
 }
 
+void dictionary(Batch b,dict::Settings cfg) {
+    dictionary_kernel<<<grid(b),threads>>>(b,cfg);
+    auto n=blocks((b.count/b.layout.episodes+threads-1)/threads);
+    dictionary_slots<<<n,threads>>>(b,cfg,false);
+    if(cfg.breed) dictionary_slots<<<n,threads>>>(b,cfg,true);
+}
+
 void warm_kernels() {
     Batch b{};
     reset(b, 1);
@@ -395,6 +466,7 @@ void warm_kernels() {
     advance(b, 1, {});
     summarize(b);
     b.layout.episodes = 8;
+    dictionary(b,{});
     score_slots(b);
     breed_slots(b, 0, 0, {}, false, false);
 }

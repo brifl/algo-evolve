@@ -8,6 +8,7 @@
 #include <map>
 
 namespace ae {
+void dictionary_service(const Json& physical);
 Json control(const Json& vectors, const std::filesystem::path& out, const Json& physical, bool cuda,
              bool development);
 void conform(const std::filesystem::path& vectors, bool cuda, const std::filesystem::path& out);
@@ -19,6 +20,7 @@ int main(int argc, char** argv) {
         require(
             argc >= 2,
             "usage: algo-evolve conform --vectors FILE [--backend reference|cuda]\n"
+            "       algo-evolve dictionary --config PRESET --backend reference|cuda (JSON lines)\n"
             "       algo-evolve bench --config PRESET --workload "
             "light|divergent|ring5|ring256|ring4096 --out DIR\n"
             "       algo-evolve control --config PRESET --vectors FILE --out DIR --scope "
@@ -29,7 +31,7 @@ int main(int argc, char** argv) {
         std::string command(argv[1]);
         require(command == "conform" || command == "plan" || command == "smoke" || command == "run" ||
                     command == "replay" || command == "resume" || command == "inspect" ||
-                    command == "control" || command == "bench",
+                    command == "control" || command == "bench" || command == "dictionary",
                 "unknown command " + command);
         std::map<std::string, std::string> options;
         for (int i = 2; i < argc; i += 2) {
@@ -38,6 +40,7 @@ int main(int argc, char** argv) {
             bool config = command == "plan" || command == "smoke" || command == "run";
             require(
                 (key == "--backend" && command != "replay" && command != "inspect") ||
+                    (command == "dictionary" && key == "--config") ||
                     (command == "bench" &&
                      (key == "--workload" || key == "--config" || key == "--out")) ||
                     (command == "control" &&
@@ -60,7 +63,10 @@ int main(int argc, char** argv) {
             std::signal(SIGINT, ae::request_pause);
             std::signal(SIGTERM, ae::request_pause);
         }
-        if (command == "bench") {
+        if (command == "dictionary") {
+            auto preset = ae::resolve_manifest(options.at("--config"), options.at("--backend"), "");
+            ae::dictionary_service(preset.at("physical"));
+        } else if (command == "bench") {
 #ifdef AE_CUDA
             auto preset =
                 ae::resolve_manifest(options.at("--config"), options["--backend"], options.at("--out"));

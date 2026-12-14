@@ -1,4 +1,5 @@
 #include "batch.hpp"
+#include "interval.hpp"
 #include "../lab_kernels.hpp"
 #include <algorithm>
 #include <cstring>
@@ -478,6 +479,50 @@ Generation DeviceBatch::collect(Count world, bool newborn) {
         }
     }
     return g;
+}
+
+Json DeviceBatch::dictionary(std::span<dict::World> worlds, std::span<const gpu::Program> parents,
+                             std::span<gpu::Program> children, dict::Settings settings) {
+    const auto& l = batch.layout;
+    require(l.dictionary && l.words == 16 && world_count == worlds.size() &&
+                parents.size() == world_count * l.population && parents.size() == children.size(),
+            "invalid dictionary batch");
+    auto start = Clock::now();
+    for (Count i = 0; i < world_count; ++i) {
+        auto base = batch.worlds + i * l.world_bytes;
+        write_device(base, &parents[i * l.population], l.population * sizeof(gpu::Program));
+        write_device(base + l.dictionary, &worlds[i], sizeof(dict::World));
+        for (Word s = 0; s < l.population; ++s)
+            material_bytes[i] += lab::genome_bytes(parents[i * l.population + s]);
+        population_bytes[i] = l.episodes * sizeof(dict::Trace) +
+                              l.population * (sizeof(dict::Rank) + l.episodes * sizeof(dict::Trial) +
+                                              (settings.breed ? sizeof(dict::Birth) : 0));
+    }
+    auto upload = elapsed_us(start);
+    Interval interval;
+    interval.begin();
+    reset(settings.lifetime);
+    gpu::dictionary(batch, settings);
+    cuda_check(cudaGetLastError(), "dictionary kernels");
+    auto ns = interval.finish_ns();
+    start = Clock::now();
+    for (Count i = 0; i < world_count; ++i) {
+        auto base = batch.worlds + i * l.world_bytes;
+        read_device(&worlds[i], base + l.dictionary, sizeof(dict::World));
+        if (settings.breed) {
+            read_device(&children[i * l.population], base + l.offspring,
+                        l.population * sizeof(gpu::Program));
+            for (Word s = 0; s < l.population; ++s)
+                material_bytes[i] += lab::genome_bytes(children[i * l.population + s]);
+        }
+    }
+    auto collect = elapsed_us(start);
+    auto report = plan();
+    report["layout_bytes"]["dictionary"] = sizeof(dict::World);
+    report["layout_bytes"]["identity_and_padding"] = l.world_bytes - l.replicate - sizeof(dict::World);
+    report["measurement"] = {
+        {"upload_us", upload}, {"compute_and_breed_ns", ns}, {"collect_us", collect}};
+    return report;
 }
 
 Json DeviceBatch::plan() const {

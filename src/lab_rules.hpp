@@ -110,7 +110,8 @@ LAB_FN int compare(const Score& a, const Score& b) {
     return 0;
 }
 
-LAB_FN Receipt select(const Score* scores, u32 n, Stream& rng, const Script* script, bool neutral) {
+template<class S>
+LAB_FN Receipt select(const S* scores, u32 n, Stream& rng, const Script* script, bool neutral) {
     Receipt r{};
     if (!rng.slot) {
         r.edit.op = Edit::Elite;
@@ -204,9 +205,9 @@ LAB_FN Row generate_row(Stream& rng, bool main, int main_length, const u8* occup
     return r;
 }
 
-LAB_FN Proposal propose(Stream& rng, const Program& p) {
+LAB_FN Proposal propose_kind(Stream& rng, const Program& p, Edit kind) {
     Proposal e{};
-    e.op = Edit(rng.uniform(7));
+    e.op = kind;
     if (e.op == Edit::Copy) {
         return e;
     }
@@ -229,6 +230,10 @@ LAB_FN Proposal propose(Stream& rng, const Program& p) {
         e.row = generate_row(rng, main, p.main_length + (main && e.op == Edit::Insert), occupied, count);
     }
     return e;
+}
+
+LAB_FN Proposal propose(Stream& rng, const Program& p) {
+    return propose_kind(rng,p,Edit(rng.uniform(7)));
 }
 
 LAB_FN u64 genome_bytes(const Program& p) {
