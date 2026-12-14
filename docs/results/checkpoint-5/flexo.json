@@ -1,0 +1,647 @@
+{
+  "application_pinned_bytes": 0,
+  "budget_s": 420,
+  "capacity": {
+    "calibration": {
+      "active_episode_lanes": 256,
+      "allocation_retries": 0,
+      "allocator": "capped_private_pool",
+      "arena_request_bytes": 2656768,
+      "batch": 1,
+      "batch_cap": 1,
+      "blocking_copy_ns": 5981978,
+      "build_nvcc": "13.5.79",
+      "ceiling_bytes": 4294967296,
+      "compute_capability": [
+        8,
+        9
+      ],
+      "context_allowance_bytes": 536870912,
+      "cuda_driver_api": 13050,
+      "cuda_runtime": 13050,
+      "download_bytes": 67840,
+      "estimated_attributable_peak_bytes": 570425344,
+      "external_headroom_bytes": 1073741824,
+      "first_free_bytes": 7440695296,
+      "free_after_allocation_bytes": 7407140864,
+      "free_at_sample_bytes": 7407140864,
+      "free_before_allocation_bytes": 7440695296,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "layout_bytes": {
+        "checkpoint_staging": 0,
+        "edit_scratch": 0,
+        "fixed_counters_aligned": 256,
+        "identity_and_padding": 256,
+        "lane_headers_aligned": 30720,
+        "lineage_receipts": 1280,
+        "offspring_bank": 262144,
+        "parent_bank": 262144,
+        "per_world": 2656512,
+        "pool_granularity": 33554432,
+        "private_words": 0,
+        "scores": 1792,
+        "script_staging": 1024,
+        "signal_banks_aligned": 2097152,
+        "touch_bitmap": 0
+      },
+      "limiting_factor": "workload",
+      "live_payload_bytes": 2390072,
+      "one_world_minimum_bytes": 570425344,
+      "peak_reserved_bytes": 33554432,
+      "pool_used_current_bytes": 2656768,
+      "pool_used_high_bytes": 2656768,
+      "requested_replicates": 1,
+      "reserved_bytes": 33554432,
+      "upload_bytes": 262144,
+      "warmup_free_delta_bytes": 0
+    },
+    "context_allowance_bytes": 536870912,
+    "context_probe": {
+      "before_bytes": 5253365760,
+      "delta_bytes": 97517568,
+      "during_bytes": 5155848192
+    },
+    "full_width": 1010,
+    "limit": "free_memory",
+    "max_admissible": 1364,
+    "next_rejected": 1365,
+    "profile": "ring4096",
+    "projected_peak_bytes": 570425344,
+    "rejected_peak_bytes": 4194304000,
+    "world_bytes": 2656512
+  },
+  "elapsed_s": 80.29,
+  "error": null,
+  "evidence_bytes": 2525669,
+  "expected": 19,
+  "history_digests": {
+    "0": "f632d71c00bb37500208a28153727736d75c9e2127fa9319808e8ecec721c8f3"
+  },
+  "identity": {
+    "binary_sha256": "44b315a8ea873ec96855022e1b5175f2c479dff534d0e7abec4be6c19488497d",
+    "compiler": "13.3.0",
+    "container": "ae-cp5-681caf62ff27",
+    "deadline": 1797238994.3752391,
+    "disk_available_bytes": 265953177600,
+    "driver": "621.47",
+    "free_bytes": 5246025728,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "host": "FLEXO",
+    "image_id": "sha256:d4d41f53b7cf00b37b34bc4ee2253a21eaa252f3bf45bed78cc64ac13e97b2f2",
+    "machine": "laptop",
+    "mode": "smoke",
+    "nvcc": "13.5.79",
+    "ram_available_bytes": 23426482176,
+    "revision": "d4f08a0703b433f2647d2c9bb20552ee001a809c",
+    "seconds": 420,
+    "vram_bytes": 8585740288
+  },
+  "incomplete": [],
+  "index_sha256": "7d564933778128134cd3e259ad3c2d78ebabfcfac83ba4fdbdcff866d6fcc213",
+  "last_good": "restart",
+  "matrix_sha256": "f05ece460b41e70f742358a38a3151ff17483f82561cfbcb2efe0c0829f484e7",
+  "paired": {
+    "bias_probe_total_intact_no_bias": {
+      "farther": [
+        2944,
+        2635,
+        2612
+      ],
+      "origin": [
+        928,
+        889,
+        890
+      ],
+      "within_one": [
+        4320,
+        4015,
+        3992
+      ]
+    },
+    "cleared_per_lifetime": 16,
+    "correct": [
+      7539,
+      4102
+    ],
+    "failures": 0,
+    "intact_bias_helped_hurt": [
+      88,
+      43
+    ],
+    "means": [
+      0.920288,
+      0.500732,
+      0.419556
+    ],
+    "positive_pairs": 16,
+    "replicate_sd": [
+      0.020524,
+      0.037838,
+      0.03755
+    ],
+    "replicate_true_zero_delta": [
+      [
+        0,
+        465,
+        236,
+        229
+      ],
+      [
+        1,
+        468,
+        270,
+        198
+      ],
+      [
+        2,
+        472,
+        241,
+        231
+      ],
+      [
+        3,
+        474,
+        253,
+        221
+      ],
+      [
+        4,
+        470,
+        255,
+        215
+      ],
+      [
+        5,
+        477,
+        266,
+        211
+      ],
+      [
+        6,
+        470,
+        290,
+        180
+      ],
+      [
+        7,
+        476,
+        244,
+        232
+      ],
+      [
+        8,
+        475,
+        266,
+        209
+      ],
+      [
+        9,
+        462,
+        225,
+        237
+      ],
+      [
+        10,
+        496,
+        265,
+        231
+      ],
+      [
+        11,
+        443,
+        251,
+        192
+      ],
+      [
+        12,
+        474,
+        273,
+        201
+      ],
+      [
+        13,
+        469,
+        244,
+        225
+      ],
+      [
+        14,
+        473,
+        232,
+        241
+      ],
+      [
+        15,
+        475,
+        291,
+        184
+      ]
+    ],
+    "schedule_sha256": "575344e6fa5680acc8bfdd4b37be5c5c1d73c59c992f0139393c3dfe05de4f6f",
+    "total_per_arm": 8192,
+    "work_per_arm": 696320
+  },
+  "passed": 19,
+  "peak": {
+    "arena_request_bytes": 2656768,
+    "blocking_copy_ns": 7993595519,
+    "context_allowance_bytes": 536870912,
+    "download_bytes": 13230984,
+    "estimated_attributable_peak_bytes": 570425344,
+    "free_min_bytes": 7407140864,
+    "live_payload_bytes": 2390072,
+    "peak_reserved_bytes": 33554432,
+    "pool_used_high_bytes": 2656768,
+    "upload_bytes": 1597764,
+    "warmup_free_delta_bytes": 0
+  },
+  "peak_child_rss_bytes": 157569024,
+  "projection": {
+    "disk_bytes": 314572800,
+    "host_staging_bytes": 4458496,
+    "lab_slots": 2816
+  },
+  "resources": {
+    "baseline-off-0": {
+      "arena_request_bytes": 126464,
+      "blocking_copy_ns": 14589013,
+      "context_allowance_bytes": 536870912,
+      "download_bytes": 308136,
+      "estimated_attributable_peak_bytes": 570425344,
+      "free_min_bytes": 7407140864,
+      "live_payload_bytes": 55316,
+      "peak_reserved_bytes": 33554432,
+      "pool_used_high_bytes": 126464,
+      "upload_bytes": 35588,
+      "warmup_free_delta_bytes": 0
+    },
+    "baseline-on-0": {
+      "arena_request_bytes": 126464,
+      "blocking_copy_ns": 15252307,
+      "context_allowance_bytes": 536870912,
+      "download_bytes": 308136,
+      "estimated_attributable_peak_bytes": 570425344,
+      "free_min_bytes": 7407140864,
+      "live_payload_bytes": 55316,
+      "peak_reserved_bytes": 33554432,
+      "pool_used_high_bytes": 126464,
+      "upload_bytes": 35588,
+      "warmup_free_delta_bytes": 0
+    },
+    "divergent-1": {
+      "arena_request_bytes": 126464,
+      "blocking_copy_ns": 7679546,
+      "context_allowance_bytes": 536870912,
+      "download_bytes": 3488,
+      "estimated_attributable_peak_bytes": 570425344,
+      "free_min_bytes": 7407140864,
+      "live_payload_bytes": 53560,
+      "peak_reserved_bytes": 33554432,
+      "pool_used_high_bytes": 126464,
+      "upload_bytes": 35584,
+      "warmup_free_delta_bytes": 0
+    },
+    "light-1": {
+      "arena_request_bytes": 126464,
+      "blocking_copy_ns": 5186964,
+      "context_allowance_bytes": 536870912,
+      "download_bytes": 3392,
+      "estimated_attributable_peak_bytes": 570425344,
+      "free_min_bytes": 7407140864,
+      "live_payload_bytes": 59192,
+      "peak_reserved_bytes": 33554432,
+      "pool_used_high_bytes": 126464,
+      "upload_bytes": 35584,
+      "warmup_free_delta_bytes": 0
+    },
+    "ring256-1": {
+      "arena_request_bytes": 199168,
+      "blocking_copy_ns": 5238875,
+      "context_allowance_bytes": 536870912,
+      "download_bytes": 6400,
+      "estimated_attributable_peak_bytes": 570425344,
+      "free_min_bytes": 7407140864,
+      "live_payload_bytes": 178232,
+      "peak_reserved_bytes": 33554432,
+      "pool_used_high_bytes": 199168,
+      "upload_bytes": 16384,
+      "warmup_free_delta_bytes": 0
+    },
+    "ring4096-1": {
+      "arena_request_bytes": 2656768,
+      "blocking_copy_ns": 5157196,
+      "context_allowance_bytes": 536870912,
+      "download_bytes": 67840,
+      "estimated_attributable_peak_bytes": 570425344,
+      "free_min_bytes": 7407140864,
+      "live_payload_bytes": 2390072,
+      "peak_reserved_bytes": 33554432,
+      "pool_used_high_bytes": 2656768,
+      "upload_bytes": 262144,
+      "warmup_free_delta_bytes": 0
+    },
+    "ring5-1": {
+      "arena_request_bytes": 38912,
+      "blocking_copy_ns": 4413982,
+      "context_allowance_bytes": 536870912,
+      "download_bytes": 2384,
+      "estimated_attributable_peak_bytes": 570425344,
+      "free_min_bytes": 7407140864,
+      "live_payload_bytes": 33656,
+      "peak_reserved_bytes": 33554432,
+      "pool_used_high_bytes": 38912,
+      "upload_bytes": 320,
+      "warmup_free_delta_bytes": 0
+    }
+  },
+  "status": "complete",
+  "tests": 12,
+  "timings": {
+    "baseline-off": {
+      "completed": 2012,
+      "dominant": "other_us",
+      "elapsed_us": [
+        356915,
+        351978,
+        400742
+      ],
+      "episodes": 2048,
+      "event_completed_s": [
+        397955.632,
+        389287.55,
+        420203.168
+      ],
+      "event_ns": [
+        5055840,
+        4788160,
+        5168416
+      ],
+      "event_work_s": [
+        9172758.632,
+        8972961.929,
+        9685557.709
+      ],
+      "faults": 24,
+      "median_us": {
+        "breed_us": 2414,
+        "checkpoint_write_us": 0,
+        "collect_us": 9218,
+        "compute_us": 3950,
+        "evidence_us": 53853,
+        "founders_and_upload_us": 2510,
+        "other_us": 285102,
+        "progress_offer_us": 226,
+        "required_record_us": 50755
+      },
+      "misses": 1189,
+      "proposed_floor_work_s": 103948,
+      "wall_completed_s": [
+        5637.197,
+        5020.687,
+        5716.266
+      ],
+      "wall_work_s": [
+        129935.699,
+        115725.33,
+        131758.235
+      ],
+      "work": 46376
+    },
+    "baseline-on": {
+      "completed": 2012,
+      "dominant": "other_us",
+      "elapsed_us": [
+        407046,
+        399972,
+        424343
+      ],
+      "episodes": 2048,
+      "event_completed_s": [
+        376287.457,
+        362126.858,
+        417682.502
+      ],
+      "event_ns": [
+        5346976,
+        4817056,
+        5556064
+      ],
+      "event_work_s": [
+        8673313.664,
+        8346916.09,
+        9627457.102
+      ],
+      "faults": 24,
+      "median_us": {
+        "breed_us": 2567,
+        "checkpoint_write_us": 53190,
+        "collect_us": 9522,
+        "compute_us": 3939,
+        "evidence_us": 108091,
+        "founders_and_upload_us": 2385,
+        "other_us": 280497,
+        "progress_offer_us": 235,
+        "required_record_us": 50667
+      },
+      "misses": 1189,
+      "paired_delta_us": [
+        48315,
+        -770,
+        72365
+      ],
+      "proposed_floor_work_s": 91146,
+      "wall_completed_s": [
+        4942.93,
+        4741.447,
+        5030.352
+      ],
+      "wall_work_s": [
+        113933.069,
+        109288.948,
+        115948.116
+      ],
+      "work": 46376
+    },
+    "divergent-1": {
+      "completed": 256,
+      "elapsed_us": [
+        1089,
+        1048,
+        1162
+      ],
+      "event_completed_s": [
+        251540.687,
+        236294.896,
+        257201.646
+      ],
+      "event_ns": [
+        1017728,
+        995328,
+        1083392
+      ],
+      "event_work_s": [
+        70179851.591,
+        65926275.992,
+        71759259.259
+      ],
+      "faults": 0,
+      "proposed_floor_work_s": 52469421,
+      "wall_completed_s": [
+        235078.053,
+        220309.811,
+        244274.809
+      ],
+      "wall_work_s": [
+        65586776.86,
+        61466437.177,
+        68152671.756
+      ],
+      "work": 71424
+    },
+    "light-1": {
+      "completed": 256,
+      "elapsed_us": [
+        601,
+        588,
+        665
+      ],
+      "event_completed_s": [
+        478097.173,
+        450247.636,
+        502008.032
+      ],
+      "event_ns": [
+        535456,
+        509952,
+        568576
+      ],
+      "event_work_s": [
+        61196438.176,
+        57631697.434,
+        64257028.112
+      ],
+      "faults": 0,
+      "proposed_floor_work_s": 43617970,
+      "wall_completed_s": [
+        425956.739,
+        384962.406,
+        435374.15
+      ],
+      "wall_work_s": [
+        54522462.562,
+        49275187.97,
+        55727891.156
+      ],
+      "work": 32768
+    },
+    "ring256-1": {
+      "completed": 256,
+      "elapsed_us": [
+        570,
+        396,
+        645
+      ],
+      "event_completed_s": [
+        616998.303,
+        466581.127,
+        714668.572
+      ],
+      "event_ns": [
+        414912,
+        358208,
+        548672
+      ],
+      "event_work_s": [
+        631806262.533,
+        477779073.836,
+        731820618.188
+      ],
+      "faults": 0,
+      "proposed_floor_work_s": 367921403,
+      "wall_completed_s": [
+        449122.807,
+        396899.225,
+        646464.646
+      ],
+      "wall_work_s": [
+        459901754.386,
+        406424806.202,
+        661979797.98
+      ],
+      "work": 262144
+    },
+    "ring4096-1": {
+      "completed": 256,
+      "elapsed_us": [
+        1157,
+        1119,
+        1223
+      ],
+      "event_completed_s": [
+        239234.45,
+        228180.262,
+        243664.717
+      ],
+      "event_ns": [
+        1070080,
+        1050624,
+        1121920
+      ],
+      "event_work_s": [
+        3919617224.88,
+        3738505419.281,
+        3992202729.045
+      ],
+      "faults": 0,
+      "proposed_floor_work_s": 2900123768,
+      "wall_completed_s": [
+        221261.884,
+        209321.341,
+        228775.693
+      ],
+      "wall_work_s": [
+        3625154710.458,
+        3429520850.368,
+        3748260947.274
+      ],
+      "work": 4194304
+    },
+    "ring5-1": {
+      "completed": 256,
+      "elapsed_us": [
+        402,
+        316,
+        456
+      ],
+      "event_completed_s": [
+        822368.421,
+        718519.849,
+        906823.849
+      ],
+      "event_ns": [
+        311296,
+        282304,
+        356288
+      ],
+      "event_work_s": [
+        16447368.421,
+        14370396.982,
+        18136476.989
+      ],
+      "faults": 0,
+      "proposed_floor_work_s": 10189054,
+      "wall_completed_s": [
+        636815.92,
+        561403.509,
+        810126.582
+      ],
+      "wall_work_s": [
+        12736318.408,
+        11228070.175,
+        16202531.646
+      ],
+      "work": 5120
+    }
+  },
+  "verified_resume": "restart"
+}

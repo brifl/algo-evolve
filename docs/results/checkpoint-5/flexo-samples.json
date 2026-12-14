@@ -1,0 +1,421 @@
+{
+  "baseline-off": [
+    {
+      "breed_event_ns": 1791744,
+      "breed_us": 2549,
+      "checkpoint_write_us": 0,
+      "collect_us": 9008,
+      "completed": 2012,
+      "compute_event_ns": 3376672,
+      "compute_us": 4053,
+      "elapsed_us": 351978,
+      "episodes": 2048,
+      "event_ns": 5168416,
+      "evidence_us": 56248,
+      "faults": 24,
+      "founders_and_upload_us": 2473,
+      "misses": 1189,
+      "other_us": 277647,
+      "progress_offer_us": 226,
+      "required_record_us": 52953,
+      "started_utc": "2026-12-14T08:57:29.464250+00:00",
+      "work": 46376
+    },
+    {
+      "breed_event_ns": 1405568,
+      "breed_us": 2107,
+      "checkpoint_write_us": 0,
+      "collect_us": 9218,
+      "completed": 2012,
+      "compute_event_ns": 3394560,
+      "compute_us": 3967,
+      "elapsed_us": 356915,
+      "episodes": 2048,
+      "event_ns": 4800128,
+      "evidence_us": 53853,
+      "faults": 24,
+      "founders_and_upload_us": 2668,
+      "misses": 1189,
+      "other_us": 285102,
+      "progress_offer_us": 194,
+      "required_record_us": 50755,
+      "started_utc": "2026-12-14T08:57:30.824702+00:00",
+      "work": 46376
+    },
+    {
+      "breed_event_ns": 1544416,
+      "breed_us": 2225,
+      "checkpoint_write_us": 0,
+      "collect_us": 9079,
+      "completed": 2012,
+      "compute_event_ns": 3243744,
+      "compute_us": 3655,
+      "elapsed_us": 354144,
+      "episodes": 2048,
+      "event_ns": 4788160,
+      "evidence_us": 53153,
+      "faults": 24,
+      "founders_and_upload_us": 2523,
+      "misses": 1189,
+      "other_us": 283509,
+      "progress_offer_us": 202,
+      "required_record_us": 50243,
+      "started_utc": "2026-12-14T08:57:31.241563+00:00",
+      "work": 46376
+    },
+    {
+      "breed_event_ns": 1655712,
+      "breed_us": 2414,
+      "checkpoint_write_us": 0,
+      "collect_us": 9498,
+      "completed": 2012,
+      "compute_event_ns": 3490144,
+      "compute_us": 3950,
+      "elapsed_us": 360639,
+      "episodes": 2048,
+      "event_ns": 5145856,
+      "evidence_us": 53364,
+      "faults": 24,
+      "founders_and_upload_us": 2510,
+      "misses": 1189,
+      "other_us": 288903,
+      "progress_offer_us": 232,
+      "required_record_us": 49598,
+      "started_utc": "2026-12-14T08:57:32.578108+00:00",
+      "work": 46376
+    },
+    {
+      "breed_event_ns": 1622560,
+      "breed_us": 2436,
+      "checkpoint_write_us": 0,
+      "collect_us": 9992,
+      "completed": 2012,
+      "compute_event_ns": 3433280,
+      "compute_us": 3872,
+      "elapsed_us": 400742,
+      "episodes": 2048,
+      "event_ns": 5055840,
+      "evidence_us": 61564,
+      "faults": 24,
+      "founders_and_upload_us": 2501,
+      "misses": 1189,
+      "other_us": 320377,
+      "progress_offer_us": 261,
+      "required_record_us": 57275,
+      "started_utc": "2026-12-14T08:57:32.996936+00:00",
+      "work": 46376
+    }
+  ],
+  "baseline-on": [
+    {
+      "breed_event_ns": 2003968,
+      "breed_us": 2799,
+      "checkpoint_write_us": 55191,
+      "collect_us": 9438,
+      "completed": 2012,
+      "compute_event_ns": 3503072,
+      "compute_us": 3939,
+      "elapsed_us": 424343,
+      "episodes": 2048,
+      "event_ns": 5507040,
+      "evidence_us": 110317,
+      "faults": 24,
+      "founders_and_upload_us": 2370,
+      "misses": 1189,
+      "other_us": 295480,
+      "progress_offer_us": 242,
+      "required_record_us": 50675,
+      "started_utc": "2026-12-14T08:57:29.873716+00:00",
+      "work": 46376
+    },
+    {
+      "breed_event_ns": 1842752,
+      "breed_us": 2613,
+      "checkpoint_write_us": 52596,
+      "collect_us": 9522,
+      "completed": 2012,
+      "compute_event_ns": 3421184,
+      "compute_us": 3920,
+      "elapsed_us": 407046,
+      "episodes": 2048,
+      "event_ns": 5263936,
+      "evidence_us": 106670,
+      "faults": 24,
+      "founders_and_upload_us": 2385,
+      "misses": 1189,
+      "other_us": 281936,
+      "progress_offer_us": 204,
+      "required_record_us": 50063,
+      "started_utc": "2026-12-14T08:57:30.358956+00:00",
+      "work": 46376
+    },
+    {
+      "breed_event_ns": 1712800,
+      "breed_us": 2413,
+      "checkpoint_write_us": 52671,
+      "collect_us": 9542,
+      "completed": 2012,
+      "compute_event_ns": 3634176,
+      "compute_us": 4126,
+      "elapsed_us": 401627,
+      "episodes": 2048,
+      "event_ns": 5346976,
+      "evidence_us": 106539,
+      "faults": 24,
+      "founders_and_upload_us": 2153,
+      "misses": 1189,
+      "other_us": 276854,
+      "progress_offer_us": 214,
+      "required_record_us": 50296,
+      "started_utc": "2026-12-14T08:57:31.652863+00:00",
+      "work": 46376
+    },
+    {
+      "breed_event_ns": 1808512,
+      "breed_us": 2567,
+      "checkpoint_write_us": 53493,
+      "collect_us": 9462,
+      "completed": 2012,
+      "compute_event_ns": 3747552,
+      "compute_us": 4254,
+      "elapsed_us": 408954,
+      "episodes": 2048,
+      "event_ns": 5556064,
+      "evidence_us": 109650,
+      "faults": 24,
+      "founders_and_upload_us": 2524,
+      "misses": 1189,
+      "other_us": 280497,
+      "progress_offer_us": 238,
+      "required_record_us": 52123,
+      "started_utc": "2026-12-14T08:57:32.112700+00:00",
+      "work": 46376
+    },
+    {
+      "breed_event_ns": 1464544,
+      "breed_us": 2213,
+      "checkpoint_write_us": 53190,
+      "collect_us": 10556,
+      "completed": 2012,
+      "compute_event_ns": 3352512,
+      "compute_us": 3724,
+      "elapsed_us": 399972,
+      "episodes": 2048,
+      "event_ns": 4817056,
+      "evidence_us": 108091,
+      "faults": 24,
+      "founders_and_upload_us": 2911,
+      "misses": 1189,
+      "other_us": 272477,
+      "progress_offer_us": 235,
+      "required_record_us": 50667,
+      "started_utc": "2026-12-14T08:57:33.455588+00:00",
+      "work": 46376
+    }
+  ],
+  "divergent-1": {
+    "samples": [
+      {
+        "completed": 256,
+        "elapsed_us": 1048,
+        "event_ns": 1017728,
+        "faults": 0,
+        "work": 71424
+      },
+      {
+        "completed": 256,
+        "elapsed_us": 1148,
+        "event_ns": 1083392,
+        "faults": 0,
+        "work": 71424
+      },
+      {
+        "completed": 256,
+        "elapsed_us": 1162,
+        "event_ns": 1005568,
+        "faults": 0,
+        "work": 71424
+      },
+      {
+        "completed": 256,
+        "elapsed_us": 1065,
+        "event_ns": 995328,
+        "faults": 0,
+        "work": 71424
+      },
+      {
+        "completed": 256,
+        "elapsed_us": 1089,
+        "event_ns": 1025184,
+        "faults": 0,
+        "work": 71424
+      }
+    ],
+    "started_utc": "2026-12-14T08:57:28.071740+00:00",
+    "upload_us": 1355
+  },
+  "light-1": {
+    "samples": [
+      {
+        "completed": 256,
+        "elapsed_us": 601,
+        "event_ns": 568576,
+        "faults": 0,
+        "work": 32768
+      },
+      {
+        "completed": 256,
+        "elapsed_us": 630,
+        "event_ns": 559104,
+        "faults": 0,
+        "work": 32768
+      },
+      {
+        "completed": 256,
+        "elapsed_us": 588,
+        "event_ns": 510976,
+        "faults": 0,
+        "work": 32768
+      },
+      {
+        "completed": 256,
+        "elapsed_us": 599,
+        "event_ns": 509952,
+        "faults": 0,
+        "work": 32768
+      },
+      {
+        "completed": 256,
+        "elapsed_us": 665,
+        "event_ns": 535456,
+        "faults": 0,
+        "work": 32768
+      }
+    ],
+    "started_utc": "2026-12-14T08:57:27.727057+00:00",
+    "upload_us": 1357
+  },
+  "ring256-1": {
+    "samples": [
+      {
+        "completed": 256,
+        "elapsed_us": 396,
+        "event_ns": 358208,
+        "faults": 0,
+        "work": 262144
+      },
+      {
+        "completed": 256,
+        "elapsed_us": 570,
+        "event_ns": 414912,
+        "faults": 0,
+        "work": 262144
+      },
+      {
+        "completed": 256,
+        "elapsed_us": 479,
+        "event_ns": 409376,
+        "faults": 0,
+        "work": 262144
+      },
+      {
+        "completed": 256,
+        "elapsed_us": 645,
+        "event_ns": 548672,
+        "faults": 0,
+        "work": 262144
+      },
+      {
+        "completed": 256,
+        "elapsed_us": 601,
+        "event_ns": 429056,
+        "faults": 0,
+        "work": 262144
+      }
+    ],
+    "started_utc": "2026-12-14T08:57:28.757319+00:00",
+    "upload_us": 2786
+  },
+  "ring4096-1": {
+    "samples": [
+      {
+        "completed": 256,
+        "elapsed_us": 1157,
+        "event_ns": 1121920,
+        "faults": 0,
+        "work": 4194304
+      },
+      {
+        "completed": 256,
+        "elapsed_us": 1164,
+        "event_ns": 1095680,
+        "faults": 0,
+        "work": 4194304
+      },
+      {
+        "completed": 256,
+        "elapsed_us": 1223,
+        "event_ns": 1062912,
+        "faults": 0,
+        "work": 4194304
+      },
+      {
+        "completed": 256,
+        "elapsed_us": 1140,
+        "event_ns": 1070080,
+        "faults": 0,
+        "work": 4194304
+      },
+      {
+        "completed": 256,
+        "elapsed_us": 1119,
+        "event_ns": 1050624,
+        "faults": 0,
+        "work": 4194304
+      }
+    ],
+    "started_utc": "2026-12-14T08:57:29.114945+00:00",
+    "upload_us": 2612
+  },
+  "ring5-1": {
+    "samples": [
+      {
+        "completed": 256,
+        "elapsed_us": 316,
+        "event_ns": 282304,
+        "faults": 0,
+        "work": 5120
+      },
+      {
+        "completed": 256,
+        "elapsed_us": 402,
+        "event_ns": 319488,
+        "faults": 0,
+        "work": 5120
+      },
+      {
+        "completed": 256,
+        "elapsed_us": 433,
+        "event_ns": 356288,
+        "faults": 0,
+        "work": 5120
+      },
+      {
+        "completed": 256,
+        "elapsed_us": 398,
+        "event_ns": 311296,
+        "faults": 0,
+        "work": 5120
+      },
+      {
+        "completed": 256,
+        "elapsed_us": 456,
+        "event_ns": 304160,
+        "faults": 0,
+        "work": 5120
+      }
+    ],
+    "started_utc": "2026-12-14T08:57:28.420358+00:00",
+    "upload_us": 2389
+  }
+}

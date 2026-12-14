@@ -1,5 +1,7 @@
 # Checkpoint 5 — measure the target and validate a learning control
 
+**Implementation status.** [d4f08a0](https://github.com/brifl/algo-evolve/commit/d4f08a0703b433f2647d2c9bb20552ee001a809c) passed FLEXO CUDA and robot1-x reference checks. See the [paired results and measurements](checkpoint-5-review.md). The desktop GPU had only 490 MiB free at preflight. No Checkpoint 5 job is running. The prepared Ubuntu checkout on robot1-x is pinned at the tested revision. Use the [operator command and resume prompt](checkpoint-5-run.md) once the 4090 is available.
+
 **Decision.** Accept [Checkpoint 4](checkpoint-4-review.md). Find out how much useful work the RTX 4090 sustains with durable evidence, and whether a supplied learner can use feedback to classify unseen points. Stop for review before any search for learners or new fitness rules. The [dictionary and mutation comparison](evolution-experiments.md#implementation-and-review-boundaries) remains the first planned discovery study.
 
 The [five-cell experiment](recall-probe.md) gives us a useful warning. A perfect score on one schedule concealed a timing dependency in 14 of 17 first solutions. Some useful mutations also preceded any score improvement. Preserve the existing baselines, sampling independence and replayable lineage. Keep knowledge transformation, ecology, mutation changes and new visualizations out of this checkpoint.
