@@ -1,5 +1,7 @@
 # Checkpoint 6 — the first dictionary pilot
 
+**Operator handoff.** Both engineering smoke runs and the five desktop calibration pairs passed. The [frozen launch, checks and resume prompt](checkpoint-6-run.md) are ready. The paired pilot is awaiting the operator. On return, start with the saved summary and keep the transfer bank closed to further experiments.
+
 **Accept Checkpoint 5.** Implement and run one [paired development pilot](dictionary-pilot-v1.md). Can better targeted mutation proposals improve useful service, and can we find the first step from storing something to answering by key? The portable result is a replayable lineage with a specific behavior, including evidence of where the search failed.
 
 ## What the last report changes

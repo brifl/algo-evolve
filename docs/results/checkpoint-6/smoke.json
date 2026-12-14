@@ -1,0 +1,185 @@
+{
+  "histories": {
+    "baseline": "462e578d999a8dea6d7ef88c89d2b021b05fc27d6b2550b0e44173d5e87de87d",
+    "eligible": "1ad6b01da6c47874273044ee9143c4eff6071d0fcb5325e412f433a40fe63d45"
+  },
+  "machines": {
+    "FLEXO": {
+      "elapsed_s": 75.87010478973389,
+      "identity": {
+        "binary_sha256": "177610c503b11ab9a412827f289c76265d8c4f4e3d39333b9716b5e0e3921782",
+        "bounds": null,
+        "compiler": "13.3.0",
+        "context": {
+          "before_bytes": 5999951872,
+          "delta_bytes": 97517568,
+          "during_bytes": 5902434304
+        },
+        "disk_available_bytes": 265936654336,
+        "driver": "621.47",
+        "free_bytes": 6002049024,
+        "freeze_sha256": null,
+        "generator_sha256": "d21d6f9c20ea1f636af024e01a59c688ce99d85f41a10854693199267601c168",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "input_sha256": "29b8f5a9d5266a2790589de7a7aa331c475c0f79f5865ab298ab6cabce1c2e66",
+        "launch": {
+          "container": "ae-cp6-838f97a34634",
+          "deadline": 1797283105.790556,
+          "host": "FLEXO",
+          "image_id": "sha256:d4d41f53b7cf00b37b34bc4ee2253a21eaa252f3bf45bed78cc64ac13e97b2f2",
+          "machine": "laptop",
+          "mode": "smoke",
+          "revision": "16e8142ca91b528f444f998c304ee4f39f83812f",
+          "seconds": 600
+        },
+        "physical": {
+          "backend": "cuda",
+          "batch_cap": 1,
+          "disk_quota_bytes": 8589934592,
+          "external_headroom_bytes": 1073741824,
+          "host_ceiling_bytes": 4294967296,
+          "pinned_staging_bytes": 134217728,
+          "slice_work": 64,
+          "vram_ceiling_bytes": 4294967296
+        },
+        "ram_available_bytes": 23348772864,
+        "setup_s": 73.6527910232544,
+        "tests": 16,
+        "vram_bytes": 8585740288
+      },
+      "raw": {
+        "bytes": 473678,
+        "sha256": "aad1f09f002800368a10b21401a3d9b183e5ae04598d31e649c549f93622edd8"
+      },
+      "sample": {
+        "analysis": "ce086a13682155971bc868274960c6a289fd17f3dca8d4d3008530b3eb1b6f77",
+        "copy_bytes": 70165152,
+        "evidence_bytes": 465444,
+        "peak": {
+          "active_episode_lanes": 128,
+          "arena_request_bytes": 418048,
+          "batch": 1,
+          "estimated_attributable_peak_bytes": 570425344,
+          "free_min_bytes": 7407140864,
+          "largest_host_copy_batch_bytes": 765584,
+          "live_payload_bytes": 78860,
+          "nvcc": "13.5.79",
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 418048
+        },
+        "seconds": 2.15741654,
+        "seconds_by_stage": {
+          "backend_and_protocol": 1.3925089439999998,
+          "compute": 0.039536704,
+          "copies": 0.120562945,
+          "evidence": 0.079266285,
+          "other_host": 0.4238078350000001,
+          "report": 0.088748611,
+          "restore": 0.012985216
+        },
+        "transfer_wall_s": 0.704595256,
+        "work": 381834,
+        "work_per_second": 176986
+      },
+      "summary_sha256": "cae4672813940becff1a11ce75a63d5c4a03c65c8d49081a14b4597b7fc94dd9"
+    },
+    "robot1-x": {
+      "elapsed_s": 39.46715784072876,
+      "identity": {
+        "binary_sha256": "21b64aa51ac29cd53bf9409fbd5cb67055242aeccf7159759c5023089cddcd1f",
+        "bounds": null,
+        "compiler": "13.3.0",
+        "context": {
+          "before_bytes": 24301797376,
+          "delta_bytes": 402653184,
+          "during_bytes": 23899144192
+        },
+        "disk_available_bytes": 464000552960,
+        "driver": "621.47",
+        "free_bytes": 24272437248,
+        "freeze_sha256": null,
+        "generator_sha256": "d21d6f9c20ea1f636af024e01a59c688ce99d85f41a10854693199267601c168",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "input_sha256": "29b8f5a9d5266a2790589de7a7aa331c475c0f79f5865ab298ab6cabce1c2e66",
+        "launch": {
+          "container": "ae-cp6-6d29b54ba3d0",
+          "deadline": 1797286231.9543035,
+          "host": "robot1-x",
+          "image_id": "sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b",
+          "machine": "desktop",
+          "mode": "smoke",
+          "revision": "2ad3d521f75287cea706183b7464b7fb584a7bf5",
+          "seconds": 3600
+        },
+        "physical": {
+          "backend": "cuda",
+          "batch_cap": 2,
+          "disk_quota_bytes": 137438953472,
+          "external_headroom_bytes": 1073741824,
+          "host_ceiling_bytes": 8589934592,
+          "pinned_staging_bytes": 268435456,
+          "slice_work": 64,
+          "vram_ceiling_bytes": 21474836480
+        },
+        "ram_available_bytes": 54587547648,
+        "setup_s": 38.28388571739197,
+        "tests": 16,
+        "vram_bytes": 25757220864
+      },
+      "raw": {
+        "bytes": 450951,
+        "sha256": "11354986d86ce51a9246fb5a995884c410db09264ad1e5fb7768dba8abf6f327"
+      },
+      "sample": {
+        "analysis": "ce086a13682155971bc868274960c6a289fd17f3dca8d4d3008530b3eb1b6f77",
+        "copy_bytes": 70165152,
+        "evidence_bytes": 442569,
+        "peak": {
+          "active_episode_lanes": 256,
+          "arena_request_bytes": 835840,
+          "batch": 2,
+          "estimated_attributable_peak_bytes": 570425344,
+          "free_min_bytes": 24071110656,
+          "largest_host_copy_batch_bytes": 1531168,
+          "live_payload_bytes": 157636,
+          "nvcc": "13.5.79",
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 835840
+        },
+        "seconds": 1.160820625,
+        "seconds_by_stage": {
+          "backend_and_protocol": 0.7270467359999999,
+          "compute": 0.02453232,
+          "copies": 0.068563776,
+          "evidence": 0.049633782,
+          "other_host": 0.22164168299999998,
+          "report": 0.059477688,
+          "restore": 0.00992464
+        },
+        "transfer_wall_s": 0.402048904,
+        "work": 381834,
+        "work_per_second": 328934
+      },
+      "summary_sha256": "cb59afe2bade23a6f097859dc2f356ad64bfe8ca9608f0910a0cf1fbe0de68a2"
+    }
+  },
+  "paired": {
+    "differences": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "ids": [
+      101,
+      102,
+      103
+    ],
+    "losses": 0,
+    "mean": 0.0,
+    "se": 0.0,
+    "ties": 3,
+    "wins": 0
+  },
+  "schema": "algo-evolve.dictionary-smoke/1",
+  "shared": "7013fd0c7cc99ec7d862c62c39b1d0f851fb1a7a47e70ca0090888339d404afe"
+}
