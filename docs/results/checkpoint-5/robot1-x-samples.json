@@ -1,0 +1,236 @@
+{
+  "baseline-off": [
+    {"blocking_copy_ns": 40456095, "breed_event_ns": 1744000, "breed_us": 2855, "checkpoint_write_us": 0, "collect_us": 28893, "completed": 8080, "compute_event_ns": 5598976, "compute_us": 6191, "download_bytes": 1232256, "elapsed_us": 355338, "episodes": 8192, "event_ns": 7342976, "evidence_us": 131810, "faults": 56, "founders_and_upload_us": 5934, "job_bytes": 566193, "misses": 4759, "observation": {"cadence": 1, "delivered": 32, "dropped": 0, "queue_capacity": 1}, "other_us": 179655, "progress_offer_us": 269, "required_record_us": 116906, "started_utc": "2026-12-14T09:29:22.532145+00:00", "upload_bytes": 142352, "work": 155316},
+    {"blocking_copy_ns": 47281164, "breed_event_ns": 2027424, "breed_us": 4282, "checkpoint_write_us": 0, "collect_us": 37637, "completed": 8080, "compute_event_ns": 6485440, "compute_us": 7160, "download_bytes": 1232256, "elapsed_us": 362408, "episodes": 8192, "event_ns": 8512864, "evidence_us": 128899, "faults": 56, "founders_and_upload_us": 5372, "job_bytes": 566196, "misses": 4759, "observation": {"cadence": 1, "delivered": 32, "dropped": 0, "queue_capacity": 1}, "other_us": 179058, "progress_offer_us": 267, "required_record_us": 114228, "started_utc": "2026-12-14T09:29:23.993413+00:00", "upload_bytes": 142352, "work": 155316},
+    {"blocking_copy_ns": 51599003, "breed_event_ns": 2126848, "breed_us": 3226, "checkpoint_write_us": 0, "collect_us": 43685, "completed": 8080, "compute_event_ns": 7025216, "compute_us": 7788, "download_bytes": 1232256, "elapsed_us": 419362, "episodes": 8192, "event_ns": 9152064, "evidence_us": 151290, "faults": 56, "founders_and_upload_us": 6412, "job_bytes": 566197, "misses": 4759, "observation": {"cadence": 1, "delivered": 32, "dropped": 0, "queue_capacity": 1}, "other_us": 206961, "progress_offer_us": 265, "required_record_us": 136408, "started_utc": "2026-12-14T09:29:24.386636+00:00", "upload_bytes": 142352, "work": 155316},
+    {"blocking_copy_ns": 46646610, "breed_event_ns": 2274176, "breed_us": 3402, "checkpoint_write_us": 0, "collect_us": 44570, "completed": 8080, "compute_event_ns": 7114816, "compute_us": 7911, "download_bytes": 1232256, "elapsed_us": 374459, "episodes": 8192, "event_ns": 9388992, "evidence_us": 137397, "faults": 56, "founders_and_upload_us": 6123, "job_bytes": 566196, "misses": 4759, "observation": {"cadence": 1, "delivered": 32, "dropped": 0, "queue_capacity": 1}, "other_us": 175056, "progress_offer_us": 249, "required_record_us": 122359, "started_utc": "2026-12-14T09:29:25.930406+00:00", "upload_bytes": 142352, "work": 155316},
+    {"blocking_copy_ns": 41910107, "breed_event_ns": 2022528, "breed_us": 3140, "checkpoint_write_us": 0, "collect_us": 35408, "completed": 8080, "compute_event_ns": 6210304, "compute_us": 6897, "download_bytes": 1232256, "elapsed_us": 373184, "episodes": 8192, "event_ns": 8232832, "evidence_us": 139933, "faults": 56, "founders_and_upload_us": 5450, "job_bytes": 566197, "misses": 4759, "observation": {"cadence": 1, "delivered": 32, "dropped": 0, "queue_capacity": 1}, "other_us": 182356, "progress_offer_us": 263, "required_record_us": 125222, "started_utc": "2026-12-14T09:29:26.340547+00:00", "upload_bytes": 142352, "work": 155316}
+  ],
+  "baseline-on": [
+    {"blocking_copy_ns": 46301791, "breed_event_ns": 2026432, "breed_us": 3271, "checkpoint_write_us": 132856, "collect_us": 42790, "completed": 8080, "compute_event_ns": 6677440, "compute_us": 7419, "download_bytes": 1232256, "elapsed_us": 499984, "episodes": 8192, "event_ns": 8703872, "evidence_us": 267978, "faults": 56, "founders_and_upload_us": 6322, "job_bytes": 572172, "misses": 4759, "observation": {"cadence": 1, "delivered": 32, "dropped": 0, "queue_capacity": 1}, "other_us": 172204, "progress_offer_us": 278, "required_record_us": 119585, "started_utc": "2026-12-14T09:29:22.918481+00:00", "upload_bytes": 142352, "work": 155316},
+    {"blocking_copy_ns": 50316830, "breed_event_ns": 3075712, "breed_us": 4987, "checkpoint_write_us": 130095, "collect_us": 43382, "completed": 8080, "compute_event_ns": 6879168, "compute_us": 7687, "download_bytes": 1232256, "elapsed_us": 511378, "episodes": 8192, "event_ns": 9954880, "evidence_us": 274318, "faults": 56, "founders_and_upload_us": 6371, "job_bytes": 572174, "misses": 4759, "observation": {"cadence": 1, "delivered": 32, "dropped": 0, "queue_capacity": 1}, "other_us": 174633, "progress_offer_us": 297, "required_record_us": 129035, "started_utc": "2026-12-14T09:29:23.450566+00:00", "upload_bytes": 142352, "work": 155316},
+    {"blocking_copy_ns": 45782648, "breed_event_ns": 2172064, "breed_us": 3276, "checkpoint_write_us": 136448, "collect_us": 41388, "completed": 8080, "compute_event_ns": 6909248, "compute_us": 7687, "download_bytes": 1232256, "elapsed_us": 513315, "episodes": 8192, "event_ns": 9081312, "evidence_us": 273832, "faults": 56, "founders_and_upload_us": 7239, "job_bytes": 572174, "misses": 4759, "observation": {"cadence": 1, "delivered": 32, "dropped": 0, "queue_capacity": 1}, "other_us": 179893, "progress_offer_us": 260, "required_record_us": 122683, "started_utc": "2026-12-14T09:29:24.841224+00:00", "upload_bytes": 142352, "work": 155316},
+    {"blocking_copy_ns": 47170146, "breed_event_ns": 2192064, "breed_us": 3271, "checkpoint_write_us": 139033, "collect_us": 39459, "completed": 8080, "compute_event_ns": 6813696, "compute_us": 7550, "download_bytes": 1232256, "elapsed_us": 513048, "episodes": 8192, "event_ns": 9005760, "evidence_us": 282201, "faults": 56, "founders_and_upload_us": 6928, "job_bytes": 572174, "misses": 4759, "observation": {"cadence": 1, "delivered": 32, "dropped": 0, "queue_capacity": 1}, "other_us": 173639, "progress_offer_us": 265, "required_record_us": 127671, "started_utc": "2026-12-14T09:29:25.386787+00:00", "upload_bytes": 142352, "work": 155316},
+    {"blocking_copy_ns": 46948021, "breed_event_ns": 2281184, "breed_us": 3698, "checkpoint_write_us": 139449, "collect_us": 40400, "completed": 8080, "compute_event_ns": 6894464, "compute_us": 7683, "download_bytes": 1232256, "elapsed_us": 518194, "episodes": 8192, "event_ns": 9175648, "evidence_us": 281629, "faults": 56, "founders_and_upload_us": 6845, "job_bytes": 572174, "misses": 4759, "observation": {"cadence": 1, "delivered": 32, "dropped": 0, "queue_capacity": 1}, "other_us": 177939, "progress_offer_us": 271, "required_record_us": 127356, "started_utc": "2026-12-14T09:29:26.745188+00:00", "upload_bytes": 142352, "work": 155316}
+  ],
+  "divergent-4": {
+    "allocation_retries": 0,
+    "free_after_allocation_bytes": 24071110656,
+    "free_at_sample_bytes": 24071110656,
+    "free_before_allocation_bytes": 24104665088,
+    "process_us": 207640,
+    "samples": [
+      {"completed": 8192, "elapsed_us": 950, "event_ns": 915776, "faults": 0, "work": 2285568},
+      {"completed": 8192, "elapsed_us": 942, "event_ns": 892960, "faults": 0, "work": 2285568},
+      {"completed": 8192, "elapsed_us": 963, "event_ns": 908224, "faults": 0, "work": 2285568},
+      {"completed": 8192, "elapsed_us": 967, "event_ns": 891904, "faults": 0, "work": 2285568},
+      {"completed": 8192, "elapsed_us": 952, "event_ns": 903424, "faults": 0, "work": 2285568}
+    ],
+    "started_utc": "2026-12-14T09:28:53.496574+00:00",
+    "upload_us": 28586
+  },
+  "divergent-64": {
+    "allocation_retries": 0,
+    "free_after_allocation_bytes": 24037556224,
+    "free_at_sample_bytes": 24037556224,
+    "free_before_allocation_bytes": 24104665088,
+    "process_us": 666753,
+    "samples": [
+      {"completed": 131072, "elapsed_us": 9570, "event_ns": 9535296, "faults": 0, "work": 36569088},
+      {"completed": 131072, "elapsed_us": 9577, "event_ns": 9493504, "faults": 0, "work": 36569088},
+      {"completed": 131072, "elapsed_us": 9552, "event_ns": 9501792, "faults": 0, "work": 36569088},
+      {"completed": 131072, "elapsed_us": 9564, "event_ns": 9513088, "faults": 0, "work": 36569088},
+      {"completed": 131072, "elapsed_us": 9574, "event_ns": 9520256, "faults": 0, "work": 36569088}
+    ],
+    "started_utc": "2026-12-14T09:28:53.732069+00:00",
+    "upload_us": 443796
+  },
+  "light-4": {
+    "allocation_retries": 0,
+    "free_after_allocation_bytes": 24071110656,
+    "free_at_sample_bytes": 24071110656,
+    "free_before_allocation_bytes": 24104665088,
+    "process_us": 208607,
+    "samples": [
+      {"completed": 8192, "elapsed_us": 542, "event_ns": 509344, "faults": 0, "work": 1048576},
+      {"completed": 8192, "elapsed_us": 552, "event_ns": 492864, "faults": 0, "work": 1048576},
+      {"completed": 8192, "elapsed_us": 528, "event_ns": 486048, "faults": 0, "work": 1048576},
+      {"completed": 8192, "elapsed_us": 523, "event_ns": 481280, "faults": 0, "work": 1048576},
+      {"completed": 8192, "elapsed_us": 520, "event_ns": 481280, "faults": 0, "work": 1048576}
+    ],
+    "started_utc": "2026-12-14T09:28:52.576639+00:00",
+    "upload_us": 28693
+  },
+  "light-64": {
+    "allocation_retries": 0,
+    "free_after_allocation_bytes": 24037556224,
+    "free_at_sample_bytes": 24037556224,
+    "free_before_allocation_bytes": 24104665088,
+    "process_us": 657387,
+    "samples": [
+      {"completed": 131072, "elapsed_us": 4900, "event_ns": 4864256, "faults": 0, "work": 16777216},
+      {"completed": 131072, "elapsed_us": 5005, "event_ns": 4922048, "faults": 0, "work": 16777216},
+      {"completed": 131072, "elapsed_us": 4991, "event_ns": 4918464, "faults": 0, "work": 16777216},
+      {"completed": 131072, "elapsed_us": 4943, "event_ns": 4864384, "faults": 0, "work": 16777216},
+      {"completed": 131072, "elapsed_us": 4972, "event_ns": 4908832, "faults": 0, "work": 16777216}
+    ],
+    "started_utc": "2026-12-14T09:28:52.812723+00:00",
+    "upload_us": 447610
+  },
+  "medium-off": [
+    {"blocking_copy_ns": 298588196, "breed_event_ns": 1608864, "breed_us": 2502, "checkpoint_write_us": 0, "collect_us": 318179, "completed": 65080, "compute_event_ns": 6881216, "compute_us": 7329, "download_bytes": 9855276, "elapsed_us": 835758, "episodes": 65536, "event_ns": 8490080, "evidence_us": 279231, "faults": 152, "founders_and_upload_us": 42559, "job_bytes": 4347212, "misses": 38181, "observation": {"cadence": 1, "delivered": 32, "dropped": 0, "queue_capacity": 1}, "other_us": 185958, "progress_offer_us": 322, "required_record_us": 171416, "started_utc": "2026-12-14T09:29:28.059478+00:00", "upload_bytes": 1138704, "work": 1240524},
+    {"blocking_copy_ns": 270066397, "breed_event_ns": 1398592, "breed_us": 2089, "checkpoint_write_us": 0, "collect_us": 316850, "completed": 65080, "compute_event_ns": 6741056, "compute_us": 7149, "download_bytes": 9855276, "elapsed_us": 814781, "episodes": 65536, "event_ns": 8139648, "evidence_us": 269354, "faults": 152, "founders_and_upload_us": 43102, "job_bytes": 4347212, "misses": 38181, "observation": {"cadence": 1, "delivered": 32, "dropped": 0, "queue_capacity": 1}, "other_us": 176237, "progress_offer_us": 313, "required_record_us": 162813, "started_utc": "2026-12-14T09:29:30.878484+00:00", "upload_bytes": 1138704, "work": 1240524},
+    {"blocking_copy_ns": 277446990, "breed_event_ns": 1498368, "breed_us": 2351, "checkpoint_write_us": 0, "collect_us": 308123, "completed": 65080, "compute_event_ns": 6927360, "compute_us": 7342, "download_bytes": 9855276, "elapsed_us": 814434, "episodes": 65536, "event_ns": 8425728, "evidence_us": 270998, "faults": 152, "founders_and_upload_us": 38308, "job_bytes": 4347212, "misses": 38181, "observation": {"cadence": 1, "delivered": 32, "dropped": 0, "queue_capacity": 1}, "other_us": 187312, "progress_offer_us": 321, "required_record_us": 163992, "started_utc": "2026-12-14T09:29:31.726528+00:00", "upload_bytes": 1138704, "work": 1240524},
+    {"blocking_copy_ns": 311545274, "breed_event_ns": 1338336, "breed_us": 2052, "checkpoint_write_us": 0, "collect_us": 285373, "completed": 65080, "compute_event_ns": 6116320, "compute_us": 6487, "download_bytes": 9855276, "elapsed_us": 790606, "episodes": 65536, "event_ns": 7454656, "evidence_us": 270256, "faults": 152, "founders_and_upload_us": 51277, "job_bytes": 4347212, "misses": 38181, "observation": {"cadence": 1, "delivered": 32, "dropped": 0, "queue_capacity": 1}, "other_us": 175161, "progress_offer_us": 329, "required_record_us": 163179, "started_utc": "2026-12-14T09:29:34.447747+00:00", "upload_bytes": 1138704, "work": 1240524},
+    {"blocking_copy_ns": 290626831, "breed_event_ns": 1583008, "breed_us": 2414, "checkpoint_write_us": 0, "collect_us": 290129, "completed": 65080, "compute_event_ns": 6550880, "compute_us": 6923, "download_bytes": 9855276, "elapsed_us": 779417, "episodes": 65536, "event_ns": 8133888, "evidence_us": 272706, "faults": 152, "founders_and_upload_us": 32139, "job_bytes": 4347212, "misses": 38181, "observation": {"cadence": 1, "delivered": 32, "dropped": 0, "queue_capacity": 1}, "other_us": 175106, "progress_offer_us": 302, "required_record_us": 165713, "started_utc": "2026-12-14T09:29:35.271681+00:00", "upload_bytes": 1138704, "work": 1240524}
+  ],
+  "medium-on": [
+    {"blocking_copy_ns": 314151059, "breed_event_ns": 1667808, "breed_us": 2496, "checkpoint_write_us": 142326, "collect_us": 299077, "completed": 65080, "compute_event_ns": 8328064, "compute_us": 8759, "download_bytes": 9855276, "elapsed_us": 947467, "episodes": 65536, "event_ns": 9995872, "evidence_us": 413167, "faults": 152, "founders_and_upload_us": 44616, "job_bytes": 4351918, "misses": 38181, "observation": {"cadence": 1, "delivered": 32, "dropped": 0, "queue_capacity": 1}, "other_us": 179352, "progress_offer_us": 326, "required_record_us": 161944, "started_utc": "2026-12-14T09:29:28.930939+00:00", "upload_bytes": 1138704, "work": 1240524},
+    {"blocking_copy_ns": 270486734, "breed_event_ns": 1517952, "breed_us": 2298, "checkpoint_write_us": 135394, "collect_us": 312121, "completed": 65080, "compute_event_ns": 6582848, "compute_us": 7024, "download_bytes": 9855276, "elapsed_us": 932274, "episodes": 65536, "event_ns": 8100800, "evidence_us": 400992, "faults": 152, "founders_and_upload_us": 33455, "job_bytes": 4351918, "misses": 38181, "observation": {"cadence": 1, "delivered": 32, "dropped": 0, "queue_capacity": 1}, "other_us": 176384, "progress_offer_us": 325, "required_record_us": 157275, "started_utc": "2026-12-14T09:29:29.911894+00:00", "upload_bytes": 1138704, "work": 1240524},
+    {"blocking_copy_ns": 283263820, "breed_event_ns": 1435488, "breed_us": 2180, "checkpoint_write_us": 133573, "collect_us": 287565, "completed": 65080, "compute_event_ns": 6294848, "compute_us": 6682, "download_bytes": 9855276, "elapsed_us": 905301, "episodes": 65536, "event_ns": 7730336, "evidence_us": 395806, "faults": 152, "founders_and_upload_us": 44251, "job_bytes": 4351918, "misses": 38181, "observation": {"cadence": 1, "delivered": 32, "dropped": 0, "queue_capacity": 1}, "other_us": 168817, "progress_offer_us": 324, "required_record_us": 154325, "started_utc": "2026-12-14T09:29:32.574620+00:00", "upload_bytes": 1138704, "work": 1240524},
+    {"blocking_copy_ns": 289292035, "breed_event_ns": 1405312, "breed_us": 2067, "checkpoint_write_us": 134247, "collect_us": 281342, "completed": 65080, "compute_event_ns": 6649728, "compute_us": 7039, "download_bytes": 9855276, "elapsed_us": 901361, "episodes": 65536, "event_ns": 8055040, "evidence_us": 397661, "faults": 152, "founders_and_upload_us": 40004, "job_bytes": 4351918, "misses": 38181, "observation": {"cadence": 1, "delivered": 32, "dropped": 0, "queue_capacity": 1}, "other_us": 173248, "progress_offer_us": 363, "required_record_us": 155764, "started_utc": "2026-12-14T09:29:33.513069+00:00", "upload_bytes": 1138704, "work": 1240524},
+    {"blocking_copy_ns": 306117416, "breed_event_ns": 1412960, "breed_us": 2094, "checkpoint_write_us": 135336, "collect_us": 287076, "completed": 65080, "compute_event_ns": 6349760, "compute_us": 6757, "download_bytes": 9855276, "elapsed_us": 907800, "episodes": 65536, "event_ns": 7762720, "evidence_us": 399521, "faults": 152, "founders_and_upload_us": 36211, "job_bytes": 4351918, "misses": 38181, "observation": {"cadence": 1, "delivered": 32, "dropped": 0, "queue_capacity": 1}, "other_us": 176141, "progress_offer_us": 325, "required_record_us": 156448, "started_utc": "2026-12-14T09:29:36.084293+00:00", "upload_bytes": 1138704, "work": 1240524}
+  ],
+  "ring256-4": {
+    "allocation_retries": 0,
+    "free_after_allocation_bytes": 24071110656,
+    "free_at_sample_bytes": 24071110656,
+    "free_before_allocation_bytes": 24104665088,
+    "process_us": 246686,
+    "samples": [
+      {"completed": 8192, "elapsed_us": 421, "event_ns": 384768, "faults": 0, "work": 8388608},
+      {"completed": 8192, "elapsed_us": 479, "event_ns": 405824, "faults": 0, "work": 8388608},
+      {"completed": 8192, "elapsed_us": 440, "event_ns": 380928, "faults": 0, "work": 8388608},
+      {"completed": 8192, "elapsed_us": 504, "event_ns": 434176, "faults": 0, "work": 8388608},
+      {"completed": 8192, "elapsed_us": 459, "event_ns": 388096, "faults": 0, "work": 8388608}
+    ],
+    "started_utc": "2026-12-14T09:28:55.764055+00:00",
+    "upload_us": 60246
+  },
+  "ring256-64": {
+    "allocation_retries": 0,
+    "free_after_allocation_bytes": 23970447360,
+    "free_at_sample_bytes": 23970447360,
+    "free_before_allocation_bytes": 24104665088,
+    "process_us": 1086018,
+    "samples": [
+      {"completed": 131072, "elapsed_us": 2568, "event_ns": 2535712, "faults": 0, "work": 134217728},
+      {"completed": 131072, "elapsed_us": 2587, "event_ns": 2509824, "faults": 0, "work": 134217728},
+      {"completed": 131072, "elapsed_us": 2578, "event_ns": 2526400, "faults": 0, "work": 134217728},
+      {"completed": 131072, "elapsed_us": 2667, "event_ns": 2623360, "faults": 0, "work": 134217728},
+      {"completed": 131072, "elapsed_us": 2543, "event_ns": 2493216, "faults": 0, "work": 134217728}
+    ],
+    "started_utc": "2026-12-14T09:28:56.041271+00:00",
+    "upload_us": 897740
+  },
+  "ring4096-256": {
+    "allocation_retries": 0,
+    "free_after_allocation_bytes": 18635292672,
+    "free_at_sample_bytes": 18635292672,
+    "free_before_allocation_bytes": 24104665088,
+    "process_us": 4591845,
+    "samples": [
+      {"completed": 524288, "elapsed_us": 103389, "event_ns": 103348610, "faults": 0, "work": 8589934592},
+      {"completed": 524288, "elapsed_us": 96392, "event_ns": 96233475, "faults": 0, "work": 8589934592},
+      {"completed": 524288, "elapsed_us": 97371, "event_ns": 97263268, "faults": 0, "work": 8589934592},
+      {"completed": 524288, "elapsed_us": 96621, "event_ns": 96512192, "faults": 0, "work": 8589934592},
+      {"completed": 524288, "elapsed_us": 96344, "event_ns": 96191490, "faults": 0, "work": 8589934592}
+    ],
+    "started_utc": "2026-12-14T09:28:58.733009+00:00",
+    "upload_us": 3737968
+  },
+  "ring4096-4": {
+    "allocation_retries": 0,
+    "free_after_allocation_bytes": 24004001792,
+    "free_at_sample_bytes": 24004001792,
+    "free_before_allocation_bytes": 24104665088,
+    "process_us": 239738,
+    "samples": [
+      {"completed": 8192, "elapsed_us": 1714, "event_ns": 1682688, "faults": 0, "work": 134217728},
+      {"completed": 8192, "elapsed_us": 1796, "event_ns": 1735936, "faults": 0, "work": 134217728},
+      {"completed": 8192, "elapsed_us": 1795, "event_ns": 1748768, "faults": 0, "work": 134217728},
+      {"completed": 8192, "elapsed_us": 1698, "event_ns": 1646592, "faults": 0, "work": 134217728},
+      {"completed": 8192, "elapsed_us": 1811, "event_ns": 1762528, "faults": 0, "work": 134217728}
+    ],
+    "started_utc": "2026-12-14T09:28:57.155475+00:00",
+    "upload_us": 56504
+  },
+  "ring4096-64": {
+    "allocation_retries": 0,
+    "free_after_allocation_bytes": 22728933376,
+    "free_at_sample_bytes": 22728933376,
+    "free_before_allocation_bytes": 24104665088,
+    "process_us": 1284486,
+    "samples": [
+      {"completed": 131072, "elapsed_us": 25755, "event_ns": 25716831, "faults": 0, "work": 2147483648},
+      {"completed": 131072, "elapsed_us": 26112, "event_ns": 26038591, "faults": 0, "work": 2147483648},
+      {"completed": 131072, "elapsed_us": 26232, "event_ns": 26075136, "faults": 0, "work": 2147483648},
+      {"completed": 131072, "elapsed_us": 26188, "event_ns": 26029152, "faults": 0, "work": 2147483648},
+      {"completed": 131072, "elapsed_us": 26145, "event_ns": 26049248, "faults": 0, "work": 2147483648}
+    ],
+    "started_utc": "2026-12-14T09:28:57.421549+00:00",
+    "upload_us": 939388
+  },
+  "ring4096-934": {
+    "allocation_retries": 0,
+    "free_after_allocation_bytes": 4240441344,
+    "free_at_sample_bytes": 3993432064,
+    "free_before_allocation_bytes": 24104665088,
+    "process_us": 19152547,
+    "samples": [
+      {"completed": 1912832, "elapsed_us": 349082, "event_ns": 349002808, "faults": 0, "work": 31339839488},
+      {"completed": 1912832, "elapsed_us": 349284, "event_ns": 349091095, "faults": 0, "work": 31339839488},
+      {"completed": 1912832, "elapsed_us": 359012, "event_ns": 358825897, "faults": 0, "work": 31339839488},
+      {"completed": 1912832, "elapsed_us": 349315, "event_ns": 349162628, "faults": 0, "work": 31339839488},
+      {"completed": 1912832, "elapsed_us": 348964, "event_ns": 348809174, "faults": 0, "work": 31339839488}
+    ],
+    "started_utc": "2026-12-14T09:29:03.351597+00:00",
+    "upload_us": 16506155
+  },
+  "ring5-4": {
+    "allocation_retries": 0,
+    "free_after_allocation_bytes": 24071110656,
+    "free_at_sample_bytes": 24071110656,
+    "free_before_allocation_bytes": 24104665088,
+    "process_us": 221005,
+    "samples": [
+      {"completed": 8192, "elapsed_us": 341, "event_ns": 309024, "faults": 0, "work": 163840},
+      {"completed": 8192, "elapsed_us": 353, "event_ns": 290048, "faults": 0, "work": 163840},
+      {"completed": 8192, "elapsed_us": 330, "event_ns": 283648, "faults": 0, "work": 163840},
+      {"completed": 8192, "elapsed_us": 329, "event_ns": 283648, "faults": 0, "work": 163840},
+      {"completed": 8192, "elapsed_us": 314, "event_ns": 274432, "faults": 0, "work": 163840}
+    ],
+    "started_utc": "2026-12-14T09:28:54.427194+00:00",
+    "upload_us": 54142
+  },
+  "ring5-64": {
+    "allocation_retries": 0,
+    "free_after_allocation_bytes": 24071110656,
+    "free_at_sample_bytes": 24071110656,
+    "free_before_allocation_bytes": 24104665088,
+    "process_us": 1058761,
+    "samples": [
+      {"completed": 131072, "elapsed_us": 1210, "event_ns": 1176128, "faults": 0, "work": 2621440},
+      {"completed": 131072, "elapsed_us": 1232, "event_ns": 1165312, "faults": 0, "work": 2621440},
+      {"completed": 131072, "elapsed_us": 1201, "event_ns": 1149952, "faults": 0, "work": 2621440},
+      {"completed": 131072, "elapsed_us": 1252, "event_ns": 1210048, "faults": 0, "work": 2621440},
+      {"completed": 131072, "elapsed_us": 1198, "event_ns": 1144928, "faults": 0, "work": 2621440}
+    ],
+    "started_utc": "2026-12-14T09:28:54.677038+00:00",
+    "upload_us": 878349
+  },
+  "wide-off": [
+    {"blocking_copy_ns": 1905616465, "breed_event_ns": 1715360, "breed_us": 2649, "checkpoint_write_us": 0, "collect_us": 1761069, "completed": 520924, "compute_event_ns": 12869280, "compute_us": 13232, "download_bytes": 78840228, "elapsed_us": 4191391, "episodes": 524288, "event_ns": 14584640, "evidence_us": 2012729, "faults": 1136, "founders_and_upload_us": 225434, "job_bytes": 34792504, "misses": 307903, "observation": {"cadence": 1, "delivered": 256, "dropped": 0, "queue_capacity": 1}, "other_us": 176278, "progress_offer_us": 2563, "required_record_us": 1159459, "started_utc": "2026-12-14T09:29:37.025889+00:00", "upload_bytes": 9109632, "work": 10149620},
+    {"blocking_copy_ns": 1973238447, "breed_event_ns": 1564736, "breed_us": 2502, "checkpoint_write_us": 0, "collect_us": 1761166, "completed": 520924, "compute_event_ns": 12780224, "compute_us": 13136, "download_bytes": 78840228, "elapsed_us": 4236232, "episodes": 524288, "event_ns": 14344960, "evidence_us": 1972107, "faults": 1136, "founders_and_upload_us": 287555, "job_bytes": 34792504, "misses": 307903, "observation": {"cadence": 1, "delivered": 256, "dropped": 0, "queue_capacity": 1}, "other_us": 199766, "progress_offer_us": 2641, "required_record_us": 1124838, "started_utc": "2026-12-14T09:29:52.599216+00:00", "upload_bytes": 9109632, "work": 10149620},
+    {"blocking_copy_ns": 1900310376, "breed_event_ns": 1552384, "breed_us": 2461, "checkpoint_write_us": 0, "collect_us": 1732247, "completed": 520924, "compute_event_ns": 13157056, "compute_us": 13522, "download_bytes": 78840228, "elapsed_us": 4200324, "episodes": 524288, "event_ns": 14709440, "evidence_us": 2046063, "faults": 1136, "founders_and_upload_us": 235019, "job_bytes": 34792504, "misses": 307903, "observation": {"cadence": 1, "delivered": 256, "dropped": 0, "queue_capacity": 1}, "other_us": 171012, "progress_offer_us": 2633, "required_record_us": 1196953, "started_utc": "2026-12-14T09:29:56.904489+00:00", "upload_bytes": 9109632, "work": 10149620},
+    {"blocking_copy_ns": 1921682902, "breed_event_ns": 1526880, "breed_us": 2494, "checkpoint_write_us": 0, "collect_us": 2019279, "completed": 520924, "compute_event_ns": 13040928, "compute_us": 13419, "download_bytes": 78840228, "elapsed_us": 4504676, "episodes": 524288, "event_ns": 14567808, "evidence_us": 2054290, "faults": 1136, "founders_and_upload_us": 235640, "job_bytes": 34792504, "misses": 307903, "observation": {"cadence": 1, "delivered": 256, "dropped": 0, "queue_capacity": 1}, "other_us": 179554, "progress_offer_us": 2553, "required_record_us": 1207665, "started_utc": "2026-12-14T09:30:13.033642+00:00", "upload_bytes": 9109632, "work": 10149620},
+    {"blocking_copy_ns": 2105222884, "breed_event_ns": 1506976, "breed_us": 2433, "checkpoint_write_us": 0, "collect_us": 2064441, "completed": 520924, "compute_event_ns": 13042272, "compute_us": 13414, "download_bytes": 78840228, "elapsed_us": 4668961, "episodes": 524288, "event_ns": 14549248, "evidence_us": 2064030, "faults": 1136, "founders_and_upload_us": 337957, "job_bytes": 34792504, "misses": 307903, "observation": {"cadence": 1, "delivered": 256, "dropped": 0, "queue_capacity": 1}, "other_us": 186686, "progress_offer_us": 2659, "required_record_us": 1219320, "started_utc": "2026-12-14T09:30:17.608513+00:00", "upload_bytes": 9109632, "work": 10149620}
+  ],
+  "wide-on": [
+    {"blocking_copy_ns": 2049974427, "breed_event_ns": 1519808, "breed_us": 2220, "checkpoint_write_us": 1021865, "collect_us": 1939517, "completed": 520924, "compute_event_ns": 12633824, "compute_us": 12990, "download_bytes": 78840228, "elapsed_us": 5395595, "episodes": 524288, "event_ns": 14153632, "evidence_us": 3011910, "faults": 1136, "founders_and_upload_us": 248756, "job_bytes": 34800182, "misses": 307903, "observation": {"cadence": 1, "delivered": 256, "dropped": 0, "queue_capacity": 1}, "other_us": 180202, "progress_offer_us": 2635, "required_record_us": 1139845, "started_utc": "2026-12-14T09:29:41.294367+00:00", "upload_bytes": 9109632, "work": 10149620},
+    {"blocking_copy_ns": 2248733763, "breed_event_ns": 1439008, "breed_us": 2174, "checkpoint_write_us": 1044200, "collect_us": 2199289, "completed": 520924, "compute_event_ns": 12432576, "compute_us": 12813, "download_bytes": 78840228, "elapsed_us": 5772003, "episodes": 524288, "event_ns": 13871584, "evidence_us": 3088148, "faults": 1136, "founders_and_upload_us": 288077, "job_bytes": 34800182, "misses": 307903, "observation": {"cadence": 1, "delivered": 256, "dropped": 0, "queue_capacity": 1}, "other_us": 181502, "progress_offer_us": 2559, "required_record_us": 1187116, "started_utc": "2026-12-14T09:29:46.759063+00:00", "upload_bytes": 9109632, "work": 10149620},
+    {"blocking_copy_ns": 2081333138, "breed_event_ns": 1457056, "breed_us": 2158, "checkpoint_write_us": 1019048, "collect_us": 2163341, "completed": 520924, "compute_event_ns": 12714272, "compute_us": 13074, "download_bytes": 78840228, "elapsed_us": 5621100, "episodes": 524288, "event_ns": 14171328, "evidence_us": 3025586, "faults": 1136, "founders_and_upload_us": 238833, "job_bytes": 34800182, "misses": 307903, "observation": {"cadence": 1, "delivered": 256, "dropped": 0, "queue_capacity": 1}, "other_us": 178108, "progress_offer_us": 2608, "required_record_us": 1152655, "started_utc": "2026-12-14T09:30:01.173941+00:00", "upload_bytes": 9109632, "work": 10149620},
+    {"blocking_copy_ns": 2266466740, "breed_event_ns": 1574784, "breed_us": 2420, "checkpoint_write_us": 1039629, "collect_us": 2507119, "completed": 520924, "compute_event_ns": 13481920, "compute_us": 13912, "download_bytes": 78840228, "elapsed_us": 6100113, "episodes": 524288, "event_ns": 15056704, "evidence_us": 3076567, "faults": 1136, "founders_and_upload_us": 328815, "job_bytes": 34800182, "misses": 307903, "observation": {"cadence": 1, "delivered": 256, "dropped": 0, "queue_capacity": 1}, "other_us": 171280, "progress_offer_us": 2801, "required_record_us": 1182003, "started_utc": "2026-12-14T09:30:06.864688+00:00", "upload_bytes": 9109632, "work": 10149620},
+    {"blocking_copy_ns": 2101337107, "breed_event_ns": 1904992, "breed_us": 2754, "checkpoint_write_us": 1051572, "collect_us": 2061903, "completed": 520924, "compute_event_ns": 13236800, "compute_us": 13674, "download_bytes": 78840228, "elapsed_us": 5675794, "episodes": 524288, "event_ns": 15141792, "evidence_us": 3085174, "faults": 1136, "founders_and_upload_us": 339532, "job_bytes": 34800182, "misses": 307903, "observation": {"cadence": 1, "delivered": 256, "dropped": 0, "queue_capacity": 1}, "other_us": 172757, "progress_offer_us": 2648, "required_record_us": 1178728, "started_utc": "2026-12-14T09:30:22.344341+00:00", "upload_bytes": 9109632, "work": 10149620}
+  ]
+}

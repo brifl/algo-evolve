@@ -6,9 +6,9 @@ An experiment can supply an initial instruction library, start with primitives a
 
 Checkpoint 4 passed recovery and inspection checks on the RTX 4060 Laptop GPU and RTX 4090. In a separate CPU experiment, 17 of 32 selected five-cell populations evolved perfect recall on the trained schedule, compared with 1 of 32 under neutral breeding. Only three of the 17 first solutions stayed perfect when we varied the delay. [See how one lineage acquired memory before its score improved](docs/recall-probe.md)
 
-The supplied learning control answered 7,539 of 8,192 development queries with true feedback and 4,102 with all-zero feedback. [Checkpoint 5 interim review](docs/checkpoint-5-review.md) · [Unattended desktop run](docs/checkpoint-5-run.md)
+Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 development queries with true feedback and 4,102 with all-zero feedback. The RTX 4090 delivered 91,780 completed recall episodes/s with full history and periodic saves in the widest test. [Checkpoint 5 review](docs/checkpoint-5-review.md) · [Recommended next experiment](docs/checkpoint-5-review.md#my-recommendation-for-the-next-experiment) · [Proposed pilot budget](docs/checkpoint-5-review.md#proposed-discovery-budget) · [Reproduce the desktop report](docs/checkpoint-5-run.md#read-the-result)
 
-[Next Codex handoff](docs/checkpoint-5-handoff.md) · [Recovery results](docs/checkpoint-4-review.md) · [Generation results, extracted child and replay](docs/checkpoint-3-review.md) · [RTX 4090 results](docs/checkpoint-2-review.md) · [Reference review](docs/checkpoint-1-review.md) · [Research design](DESIGN.md) · [Platform contract](docs/platform-v1.md)
+[Measurement contract](docs/checkpoint-5-handoff.md) · [Recovery results](docs/checkpoint-4-review.md) · [Generation results, extracted child and replay](docs/checkpoint-3-review.md) · [RTX 4090 results](docs/checkpoint-2-review.md) · [Reference review](docs/checkpoint-1-review.md) · [Research design](DESIGN.md) · [Platform contract](docs/platform-v1.md)
 
 ## Run the reference checks
 

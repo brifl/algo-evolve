@@ -1,6 +1,6 @@
 # Checkpoint 5 — measure the target and validate a learning control
 
-**Implementation status.** [d4f08a0](https://github.com/brifl/algo-evolve/commit/d4f08a0703b433f2647d2c9bb20552ee001a809c) passed FLEXO CUDA and robot1-x reference checks. See the [paired results and measurements](checkpoint-5-review.md). The desktop GPU had only 490 MiB free at preflight. No Checkpoint 5 job is running. The prepared Ubuntu checkout on robot1-x is pinned at the tested revision. Use the [operator command and resume prompt](checkpoint-5-run.md) once the 4090 is available.
+**Ready for review.** [d4f08a0](https://github.com/brifl/algo-evolve/commit/d4f08a0703b433f2647d2c9bb20552ee001a809c) passed both devices. The [robot1-x evidence](results/checkpoint-5/robot1-x.json) covers 46/46 jobs and 12/12 tests. The [offline check](checkpoint-5-run.md#read-the-result) reproduced the original reports. See the [measurements and proposed discovery budget](checkpoint-5-review.md). No discovery search ran. The following is the original measurement contract.
 
 **Decision.** Accept [Checkpoint 4](checkpoint-4-review.md). Find out how much useful work the RTX 4090 sustains with durable evidence, and whether a supplied learner can use feedback to classify unseen points. Stop for review before any search for learners or new fitness rules. The [dictionary and mutation comparison](evolution-experiments.md#implementation-and-review-boundaries) remains the first planned discovery study.
 
@@ -39,6 +39,6 @@ The operator can run a local job for up to an hour and return after it finishes.
 
 Return here with the verified SHA and the short report once both the target characterization and paired control are complete, or with a concrete unresolved blocker. Distinguish tested devices and unverified ones. Recommend a sustainable throughput and cost envelope for the first dictionary comparison and what to freeze after development calibration. Leave the baseline, held-out streams and discovery runs untouched.
 
-## Copy-ready prompt
+## Original implementation prompt
 
 > Pull main in brifl/algo-evolve and implement Checkpoint 5 from docs/checkpoint-5-handoff.md. Follow AGENTS.md. Validate the supplied hidden-boundary learner and the paired controls, then characterize honest GPU and end-to-end throughput within the resource ceilings. Smoke-test an unattended Docker workflow with automatic local summaries. If a longer run is useful, give me one command for robot1-x capped at one hour and a prompt to resume from its summary. End the session while I run it. Push verified work to main. Stop before discovery search and return the compact evidence for design review.

@@ -1,9 +1,11 @@
 # Checkpoint 5 operator run
 
-Use the existing Ubuntu WSL shell on **robot1-x**. The prepared checkout and image are local to that PC. Allow at least 21 GiB free on the 4090 before launching. The first short launch recorded only 490 MiB free. The launcher leaves other GPU jobs alone.
+The [verified desktop run](checkpoint-5-review.md) finished in `full-2`. The earlier `full` directory holds a failed low-memory preflight. For offline analysis skip to [Read the result](#read-the-result).
+
+The command below records the completed launch from the Ubuntu WSL shell on **robot1-x**. For another measurement, use a fresh output path and the pinned source. Allow at least 21 GiB free on the 4090. The launcher leaves other GPU jobs alone.
 
 ```sh
-cd ~/algo-evolve-cp5-9JhYDAEJ/source && python3 tools/checkpoint5.py launch --machine desktop --mode full --seconds 3600 --revision d4f08a0703b433f2647d2c9bb20552ee001a809c --image-id sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b --out "$HOME/algo-evolve-cp5-9JhYDAEJ/full"
+cd ~/algo-evolve-cp5-9JhYDAEJ/source && python3 tools/checkpoint5.py launch --machine desktop --mode full --seconds 3600 --revision d4f08a0703b433f2647d2c9bb20552ee001a809c --image-id sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b --out "$HOME/algo-evolve-cp5-9JhYDAEJ/full-2"
 ```
 
 This uses the [existing Docker image](checkpoint-3-handoff.md#one-docker-toolchain-two-run-sizes) by digest and checks the Git revision before cloning the committed tree to a read-only mount. It creates a fresh output directory. A second invocation with the same path refuses to overwrite it. The desktop uses Docker Desktop with `--gpus all`. The laptop path uses the WSL GPU device and libraries on FLEXO's Ubuntu Docker Engine.
@@ -23,15 +25,18 @@ The plan freezes the following jobs in `matrix.json` before measuring them.
 
 ## Read the result
 
-Read `~/algo-evolve-cp5-9JhYDAEJ/full/evidence/summary.md` first. Verify the JSON hash, regenerate from local files without Docker or a GPU, then compare with the original checksum.
+Read `~/algo-evolve-cp5-9JhYDAEJ/full-2/evidence/summary.md` first. Verify the saved JSON against the [archived digest](checkpoint-5-review.md#verified-desktop-run), regenerate from local files without Docker or a GPU, then compare with the original checksums.
 
 ```sh
-cd ~/algo-evolve-cp5-9JhYDAEJ/full/evidence
-sha256sum -c summary.sha256 && saved=$(cat summary.sha256) && python3 ../source/tools/checkpoint5.py summarize . && printf '%s\n' "$saved" | sha256sum -c -
+cd ~/algo-evolve-cp5-9JhYDAEJ/full-2/evidence
+cat summary.md
+printf '%s  summary.json\n' 434f3b3c1b436091d2a8241fc3dd76144ebc0da4d2bd6274b2b174d3e0d78c66 | sha256sum -c - &&
+  sha256sum -c summary.sha256 && saved=$(sha256sum summary.json summary.md summary.sha256) &&
+  python3 -B ../source/tools/checkpoint5.py summarize . && printf '%s\n' "$saved" | sha256sum -c -
 ```
 
 The [offline verifier](../tools/checkpoint5_summary.py) checks the plan and each completed folder against the recorded index. The hashes detect accidental changes. They do not authenticate the machine. Inspect `status.json`, `worker.log` and the last job's `out/checkpoints/latest` if a run stopped. Use a fresh destination for a retry. A failed preflight only has launch and hardware records.
 
-## Prompt to return with
+## Review boundary
 
-> Resume Checkpoint 5 in brifl/algo-evolve. Read AGENTS.md and docs/checkpoint-5-run.md. On robot1-x read ~/algo-evolve-cp5-9JhYDAEJ/full/evidence/summary.md first. Verify the saved checksum, pinned revision and image, regenerate the summary locally and compare its digest. Report incomplete jobs before interpreting results. Compare paired control and recovery evidence with FLEXO, distinguish kernel from end-to-end throughput, identify the bottleneck and recommend a sustainable dictionary-study budget. Commit the compact evidence and review, push main and verify the SHA. Keep raw data local and stop before discovery search.
+The [proposed pilot budget](checkpoint-5-review.md#proposed-discovery-budget) awaits review. No discovery job is running. Keep the baseline, raw evidence and held-out streams intact.
