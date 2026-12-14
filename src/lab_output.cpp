@@ -298,6 +298,7 @@ Json execute_population(Json run, const FounderSet& founders, fs::path dir, cons
                       {"pause_us", elapsed_us(paused_at)},
                       {"host_staging_bound_bytes", host_required}}};
     };
+    Count progress_us{};
     auto observe = [&](Word rep, Word gen, const Generation& g) {
         auto observed_at = Clock::now();
         Json prev;
@@ -375,8 +376,10 @@ Json execute_population(Json run, const FounderSet& founders, fs::path dir, cons
         w["chain"] = link_record(w.at("chain"), record, bank);
         w["scored"] = gen + 1;
         w["next"] = gen + 1 == l.generations ? "done" : "breed";
+        auto offered_at = Clock::now();
         progress.offer(rep, gen, best, g.scores[best].correct, g.scores[best].work,
                        g.scores[best].bytes);
+        progress_us += elapsed_us(offered_at);
         frontier.erase("lanes");
         ++new_records;
         if (pause_requested || (stop_after && new_records == stop_after))
@@ -444,6 +447,7 @@ Json execute_population(Json run, const FounderSet& founders, fs::path dir, cons
                      {"checkpoint_write_us", store->write_us},
                      {"restore_us", store->read_us},
                      {"required_record_us", store->record_us},
+                     {"progress_offer_us", progress_us},
                      {"initial_readmission_us", admission_us},
                      {"last_snapshot_bytes", store->last_bytes},
                      {"peak_chunk_bytes", store->peak_chunk},

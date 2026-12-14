@@ -26,7 +26,7 @@ add_executable(algo-evolve
   src/control.cpp)
 if(ALGO_EVOLVE_CUDA)
   target_sources(algo-evolve PRIVATE src/cuda/kernels.cu src/cuda/batch.cpp src/cuda/checked.cpp
-    src/cuda/workload.cpp)
+    src/cuda/workload.cpp src/cuda/benchmark.cpp)
   set_target_properties(algo-evolve PROPERTIES CUDA_STANDARD 17 CUDA_STANDARD_REQUIRED ON
     CUDA_RUNTIME_LIBRARY Static)
   target_compile_definitions(algo-evolve PRIVATE AE_CUDA=1 AE_NVCC_VERSION="${CMAKE_CUDA_COMPILER_VERSION}")
@@ -65,6 +65,8 @@ if(BUILD_TESTING)
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
     if(ALGO_EVOLVE_CUDA)
+      add_test(NAME benchmark_cuda COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_benchmark.py"
+        "$<TARGET_FILE:algo-evolve>")
       add_test(NAME cuda_cli COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_cuda_cli.py"
         "$<TARGET_FILE:algo-evolve>" "${CMAKE_CURRENT_SOURCE_DIR}/docs/fixtures")
     endif()

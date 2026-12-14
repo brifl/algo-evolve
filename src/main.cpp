@@ -19,6 +19,8 @@ int main(int argc, char** argv) {
         require(
             argc >= 2,
             "usage: algo-evolve conform --vectors FILE [--backend reference|cuda]\n"
+            "       algo-evolve bench --config PRESET --workload "
+            "light|divergent|ring5|ring256|ring4096 --out DIR\n"
             "       algo-evolve control --config PRESET --vectors FILE --out DIR --scope "
             "smoke|development\n"
             "       algo-evolve plan|smoke|run --config FILE [--backend reference|cuda] "
@@ -27,7 +29,7 @@ int main(int argc, char** argv) {
         std::string command(argv[1]);
         require(command == "conform" || command == "plan" || command == "smoke" || command == "run" ||
                     command == "replay" || command == "resume" || command == "inspect" ||
-                    command == "control",
+                    command == "control" || command == "bench",
                 "unknown command " + command);
         std::map<std::string, std::string> options;
         for (int i = 2; i < argc; i += 2) {
@@ -36,6 +38,8 @@ int main(int argc, char** argv) {
             bool config = command == "plan" || command == "smoke" || command == "run";
             require(
                 (key == "--backend" && command != "replay" && command != "inspect") ||
+                    (command == "bench" &&
+                     (key == "--workload" || key == "--config" || key == "--out")) ||
                     (command == "control" &&
                      (key == "--config" || key == "--vectors" || key == "--out" || key == "--scope")) ||
                     (population && (key == "--pause-after-generations" || key == "--pause-at-work" ||
@@ -56,7 +60,16 @@ int main(int argc, char** argv) {
             std::signal(SIGINT, ae::request_pause);
             std::signal(SIGTERM, ae::request_pause);
         }
-        if (command == "control") {
+        if (command == "bench") {
+#ifdef AE_CUDA
+            auto preset =
+                ae::resolve_manifest(options.at("--config"), options["--backend"], options.at("--out"));
+            std::cout << ae::benchmark(preset, options.at("--workload"), options.at("--out")).dump(2)
+                      << '\n';
+#else
+            throw std::runtime_error("benchmark needs CUDA");
+#endif
+        } else if (command == "control") {
             auto scope = options.at("--scope");
             require(scope == "smoke" || scope == "development", "unknown control scope");
             auto preset =

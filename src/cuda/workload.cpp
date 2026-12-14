@@ -1,4 +1,5 @@
 #include "batch.hpp"
+#include "interval.hpp"
 #include "../frontier.hpp"
 #include <algorithm>
 #include <fstream>
@@ -17,13 +18,14 @@ Json cuda_workload(Json run, const FounderSet& founders, const std::filesystem::
                       vm ? 0 : 5, vm ? 0 : l.at("max_ring_length").get<Word>());
     Limits limits{l.at("frame_work"), l.at("lifetime_work")};
     Count replicates = l.at("replicate_ids").size();
-    Count first = 0, waves = 0, work = 0, correct = 0, completed = 0, faults = 0, invoked = 0, carry = 0,
-          peak = 0;
+    Count first = 0, waves = 0, work = 0, correct = 0, completed = 0, faults = 0, invoked = 0,
+          carry = 0, peak = 0;
     if (execute && founders.pricing.mode == PriceMode::Invoke) {
         Count bound = 0;
         auto episode_work = limits.frame > limits.lifetime / 4 ? limits.lifetime : limits.frame * 4;
         for (const auto& slot : founders.slots) {
-            bound = sum(bound, invocation_bound(std::get<Genome>(slot), founders.pricing, episode_work));
+            bound =
+                sum(bound, invocation_bound(std::get<Genome>(slot), founders.pricing, episode_work));
         }
         if (founders.slots.empty()) {
             bound = product(layout.population,
@@ -76,8 +78,8 @@ Json cuda_workload(Json run, const FounderSet& founders, const std::filesystem::
             out.exceptions(std::ios::failbit | std::ios::badbit);
             auto saved = run;
             if (!founders.slots.empty()) {
-                auto catalog =
-                    config.parent_path() / run.at("provenance").at("founder_catalog").get<std::string>();
+                auto catalog = config.parent_path() /
+                               run.at("provenance").at("founder_catalog").get<std::string>();
                 saved["provenance"]["founder_catalog"] =
                     std::filesystem::proximate(std::filesystem::absolute(catalog),
                                                std::filesystem::absolute(dir))
@@ -169,6 +171,10 @@ void cuda_generations(const Lab& l, const FounderSet& founders, const Json& phys
     for (std::size_t first = 0; first < l.replicates.size();) {
         DeviceBatch b(layout, l.replicates.size() - first, physical.at("batch_cap"),
                       physical.at("vram_ceiling_bytes"), physical.at("external_headroom_bytes"));
+        Interval interval;
+        Count compute_us{}, compute_ns{}, breed_us{}, breed_ns{}, collect_us{}, evidence_us{},
+            completed{}, faults{};
+        auto upload_start = Clock::now();
         for (Count w = 0; w < b.worlds(); ++w) {
             Word rep = l.replicates[first + w];
             b.identify(w, rep, script);
@@ -186,12 +192,22 @@ void cuda_generations(const Lab& l, const FounderSet& founders, const Json& phys
                 }
             }
         }
+        Count upload_us = elapsed_us(upload_start);
         b.reset(l.limits.lifetime);
         if (start.ready)
             start.ready(b.plan());
+        auto breed = [&](Word gen) {
+            auto t = Clock::now();
+            interval.begin();
+            b.breed(l, gen, !script.empty());
+            breed_ns += interval.finish_ns();
+            breed_us += elapsed_us(t);
+        };
         if (start.scored)
-            b.breed(l, start.scored - 1, !script.empty());
+            breed(start.scored - 1);
         for (Word gen = start.scored; gen < l.generations; ++gen) {
+            auto t = Clock::now();
+            interval.begin();
             b.reset(l.limits.lifetime);
             for (int f = 0; f < 4; ++f) {
                 b.begin(l.limits.frame, {}, f);
@@ -201,8 +217,15 @@ void cuda_generations(const Lab& l, const FounderSet& founders, const Json& phys
                 }
             }
             b.score_slots();
+            compute_ns += interval.finish_ns();
+            compute_us += elapsed_us(t);
             for (Count w = 0; w < b.worlds(); ++w) {
+                t = Clock::now();
                 auto population = b.collect(w, gen != 0);
+                for (const auto& score : population.scores) {
+                    completed += score.completed;
+                    faults += score.faults;
+                }
                 for (Word id : start.trace_ids) {
                     Word slot = id / 8, e = id % 8;
                     if (slot >= l.population)
@@ -218,13 +241,26 @@ void cuda_generations(const Lab& l, const FounderSet& founders, const Json& phys
                     population.traces.push_back(
                         episode_trace(slot, e, state, population.scores[slot].carry));
                 }
+                collect_us += elapsed_us(t);
+                t = Clock::now();
                 observe(l.replicates[first + w], gen, population);
+                evidence_us += elapsed_us(t);
             }
             if (gen + 1 < l.generations) {
-                b.breed(l, gen, !script.empty());
+                breed(gen);
             }
         }
-        plan(b.plan()); // sample allocator counters after all generations, before releasing the wave
+        auto report = b.plan();
+        report["measurement"] = {{"founders_and_upload_us", upload_us},
+                                 {"compute_us", compute_us},
+                                 {"compute_event_ns", compute_ns},
+                                 {"breed_us", breed_us},
+                                 {"breed_event_ns", breed_ns},
+                                 {"collect_us", collect_us},
+                                 {"evidence_us", evidence_us},
+                                 {"completed", completed},
+                                 {"faults", faults}};
+        plan(report);
         first += b.worlds();
     }
 }

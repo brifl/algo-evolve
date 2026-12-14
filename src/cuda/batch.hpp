@@ -46,6 +46,7 @@ class DeviceBatch {
     Count world_count{}, requested, cap, ceiling, headroom, free_before{}, free_after{};
     bool has_scores{}, has_receipts{};
     std::vector<Count> material_bytes, population_bytes;
+    Count uploaded{}, downloaded{}, transfer_ns{};
     Count initial_free{}, allocation_retries{};
     const Byte* world_of(Count lane) const;
     gpu::Lane sample_lane(Count lane) const;
@@ -56,4 +57,5 @@ class DeviceBatch {
 Json cuda_workload(Json run, const FounderSet& founders, const std::filesystem::path& config,
                    bool execute);
 void cuda_batch_conformance(const Json& vectors);
+Json benchmark(const Json& preset, const std::string& workload, const std::filesystem::path& out);
 } // namespace ae

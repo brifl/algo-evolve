@@ -2,6 +2,7 @@
 #include "../lab_kernels.hpp"
 #include <algorithm>
 #include <cstring>
+#include <chrono>
 #include <cuda_runtime_api.h>
 
 namespace ae {
@@ -65,12 +66,24 @@ const Device& device() {
     return d;
 }
 
+// Batches and their synchronous host transfers run on the orchestration thread.
+struct Traffic {
+    Count upload{}, download{}, ns{};
+};
+thread_local Traffic traffic;
+using Timer = std::chrono::steady_clock;
 void read_device(void* dest, const void* source, Count bytes) {
+    auto start = Timer::now();
     cuda_check(cudaMemcpy(dest, source, bytes, cudaMemcpyDeviceToHost), "read CUDA sample");
+    traffic.download += bytes;
+    traffic.ns += std::chrono::duration_cast<std::chrono::nanoseconds>(Timer::now() - start).count();
 }
 
 void write_device(void* dest, const void* source, Count bytes) {
+    auto start = Timer::now();
     cuda_check(cudaMemcpy(dest, source, bytes, cudaMemcpyHostToDevice), "upload founder");
+    traffic.upload += bytes;
+    traffic.ns += std::chrono::duration_cast<std::chrono::nanoseconds>(Timer::now() - start).count();
 }
 
 Frame unpack(const gpu::Lane& s, Limits limits) {
@@ -178,6 +191,9 @@ DeviceBatch::~DeviceBatch() = default;
 
 DeviceBatch::DeviceBatch(gpu::Layout layout, Count requested, Count cap, Count ceiling, Count headroom)
     : requested(requested), cap(cap), ceiling(ceiling), headroom(headroom) {
+    uploaded = traffic.upload;
+    downloaded = traffic.download;
+    transfer_ns = traffic.ns;
     auto costs = capacity(layout);
     auto retry_cap = cap;
     while (retry_cap) {
@@ -262,8 +278,7 @@ void DeviceBatch::begin_individual(Count fuel, std::span<const Ports> inputs) {
     for (Count i = 0; i < batch.count; ++i) {
         auto offset = l.states + i % (l.population * Count(l.episodes)) * sizeof(gpu::Lane);
         auto base = batch.worlds + i / (l.population * Count(l.episodes)) * l.world_bytes;
-        write_device(base + offset + offsetof(gpu::Lane, ports),
-                     inputs[i].data(), sizeof(Ports));
+        write_device(base + offset + offsetof(gpu::Lane, ports), inputs[i].data(), sizeof(Ports));
     }
     begin(fuel, {}, gpu::staged_inputs);
 }
@@ -491,6 +506,9 @@ Json DeviceBatch::plan() const {
             {"batch", world_count},
             {"requested_replicates", requested},
             {"batch_cap", cap},
+            {"upload_bytes", traffic.upload - uploaded},
+            {"download_bytes", traffic.download - downloaded},
+            {"blocking_copy_ns", traffic.ns - transfer_ns},
             {"limiting_factor", world_count == requested ? "workload"
                                 : world_count == cap     ? "batch_cap"
                                                          : "device_capacity"},
