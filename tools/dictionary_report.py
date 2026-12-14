@@ -39,6 +39,11 @@ def sample(folder, scope):
         sum(d["costs"]["work"] for d in data["arms"].values())
         + sum(data["transfer"]["work"].values())
     )
+    return data, metrics(folder, record, work, ARMS)
+
+
+def metrics(folder, record, work, arms):
+    phases = record["phases"]
     plans = [p for logs in phases.values() for log in logs for p in log["plans"]]
     peak = {
         k: max(p[k] for p in plans)
@@ -66,7 +71,7 @@ def sample(folder, scope):
         ),
         "GPU headroom",
     )
-    parts = [item for a in ARMS for item in phases[a]]
+    parts = [item for a in arms for item in phases[a]]
     timing = {
         key: sum(row[key] for row in parts) / 1e9
         for key in ("elapsed_ns", "evidence_ns", "engine_ns", "restore_ns")
@@ -85,7 +90,7 @@ def sample(folder, scope):
     )
     times["other_host"] = seconds - sum(times.values())
     check(min(times.values()) >= 0, "timing overlap")
-    return data, dict(
+    return dict(
         analysis=record["analysis"],
         work=work,
         seconds=seconds,

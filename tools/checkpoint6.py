@@ -112,28 +112,23 @@ def run_pair(folder, scope, width, quota):
     check(inventory(RAW)["bytes"] < quota, "disk budget")
 
 
-def worker():
+def prepare(scope, width, input_files, freeze, bounds, minimum_tests):
     launch_info = read(OUT / "launch.json")
     desktop = launch_info["machine"] == "desktop"
-    scope = {"smoke": "engineering", "pilot": "pilot", "calibrate": "calibration"}[
-        launch_info["mode"]
-    ]
     preset = read(ROOT / f"configs/empty-{launch_info['machine']}.json")
     physical = preset["physical"]
-    width = 8 if scope != "engineering" else 2 if desktop else 1
     physical["batch_cap"] = width
     save(RAW / "preset.json", preset)
     observed = hardware()
     save(RAW / "preflight.json", observed)
     check(("4090" if desktop else "4060") in observed["gpu"], "wrong GPU")
-    check(scope == "engineering" or desktop, "desktop required")
+    check(scope in ("engineering", "smoke") or desktop, "desktop required")
     subprocess.run(["git", "config", "--global", "--add", "safe.directory", ROOT], check=True)
     check(
         capture("git", "rev-parse", "HEAD") == launch_info["revision"]
         and not capture("git", "status", "--porcelain"),
         "dirty or mismatched source",
     )
-    bounds = verify_freeze(launch_info["image_id"]) if scope == "pilot" else None
     quota = bounds["disk_bytes"] if bounds else GIB
     preflight(physical, observed, quota, GIB)
     subprocess.run(
@@ -142,12 +137,12 @@ def worker():
     )
     subprocess.run(["cmake", "--build", BUILD, "--parallel", "4" if desktop else "3"], check=True)
     tests = int(capture("ctest", "--test-dir", BUILD, "-N").split("Total Tests: ")[-1])
-    check(tests >= 16, "missing tests")
+    check(tests >= minimum_tests, "missing tests")
     subprocess.run(["ctest", "--test-dir", BUILD, "--output-on-failure"], check=True)
     probe = context_probe()
     check(probe["delta_bytes"] <= 512 * 1024**2, "context exceeds allowance")
     preflight(physical, hardware(), quota, GIB)
-    hashes = inputs()
+    hashes = input_files()
     save(RAW / "inputs.json", hashes)
     setup = time.time() - launch_info["deadline"] + launch_info["seconds"]
     identity = dict(
@@ -162,18 +157,27 @@ def worker():
         generator_sha256=hashes["tools/dictionary_cases.py"],
         binary_sha256=sha(EXE.read_bytes()),
         bounds=bounds,
-        freeze_sha256=sha(FREEZE.read_bytes()) if bounds else None,
+        freeze_sha256=sha(freeze.read_bytes()) if bounds else None,
     )
     save(RAW / "identity.json", identity)
     if bounds:
         check(
             setup + bounds["full_seconds"] < launch_info["seconds"], "insufficient time remaining"
         )
+    return quota
+
+
+def worker():
+    job = read(OUT / "launch.json")
+    scope = {"smoke": "engineering", "pilot": "pilot", "calibrate": "calibration"}[job["mode"]]
+    width = 8 if scope != "engineering" else 2 if job["machine"] == "desktop" else 1
+    bounds = verify_freeze(job["image_id"]) if scope == "pilot" else None
+    quota = prepare(scope, width, inputs, FREEZE, bounds, 16)
     for i in range(5 if scope == "calibration" else 1):
         run_pair(RAW / f"pair-{i}", scope, width, quota)
 
 
-def supervise():
+def supervise(script=__file__, summarizer=summarize):
     import resource
 
     RAW.mkdir()
@@ -181,7 +185,7 @@ def supervise():
     error = None
     with (OUT / "worker.log").open("wb") as log:
         child = subprocess.Popen(
-            [sys.executable, "-B", __file__, "worker"],
+            [sys.executable, "-B", script, "worker"],
             start_new_session=True,
             stdout=log,
             stderr=subprocess.STDOUT,
@@ -218,7 +222,7 @@ def supervise():
         elapsed_s=time.time() - job["deadline"] + job["seconds"],
     )
     save(OUT / "status.json", status)
-    report = summarize(OUT)
+    report = summarizer(OUT)
     print((OUT / "summary.md").read_text(), flush=True)
     return int(
         report["status"] != "complete" or not report.get("projection", {}).get("passed", True)

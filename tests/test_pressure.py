@@ -10,6 +10,8 @@ from checkpoint5_summary import read
 from dictionary_cases import Stream, training
 from dictionary_engine import Engine, ROOT, program, cases, winner
 from dictionary_run import history, run_arm
+from pressure_archive import transfer
+from pressure_stats import analyze, effects, validate_world
 from pressure import ARMS, design, exposure, inherit, manifest, readout, sensitivity, verify_local
 
 exe, backend = sys.argv[1:3]
@@ -94,6 +96,13 @@ def controls(cpu, target):
 
 
 def ancestry():
+    empty = effects({i: dict.fromkeys(ARMS, 0) for i in range(32)})
+    assert 0.089 < empty["arms"]["A"]["upper95"] < 0.090
+    assert all(v["mean"] == v["se"] == 0 for v in empty["estimates"].values())
+    full = effects({i: dict(A=0, B=1, C=0, D=0) for i in range(3)})
+    assert full["estimates"]["interaction"]["mean"] == -1
+    assert full["estimates"]["local"]["mean"] == 0.5
+
     def child(parent, x, g, used=False):
         return inherit(parent, x, [101, g, 1], used)
 
@@ -124,7 +133,7 @@ def main():
         with Engine(exe, preset, backend) as engine:
             run_arm(
                 engine,
-                Path(root) / arm,
+                Path(root) / ("0" + arm),
                 manifest("engineering", arm),
                 2 if step == "pause" else 1,
                 7 if step == "pause" else 3,
@@ -142,20 +151,43 @@ def main():
         root = Path(d)
         for arm in ARMS:
             spec = manifest("engineering", arm)
-            full = root / "full" / arm
+            full = root / "full" / ("0" + arm)
             run_arm(cpu, full, spec, 1)
             for step in ("pause", "resume", "resume"):
                 subprocess.run(
                     [sys.executable, "-B", __file__, exe, backend, root, arm, step], check=True
                 )
                 if step == "pause":
-                    assert len(read(root / arm / "latest.json")["records"]) == 2
+                    assert len(read(root / ("0" + arm) / "latest.json")["records"]) == 2
                 else:
-                    assert read(root / arm / "latest.json") == read(full / "latest.json")
+                    assert read(root / ("0" + arm) / "latest.json") == read(full / "latest.json")
             for row in history(full):
                 for w in row["worlds"]:
                     for b in w.get("children", []):
                         verify_local(spec, w["bank"][b["receipt"]["parent"]], b)
+        for engine, folder in ((cpu, root / "full"), (target, root)):
+            transfer(engine, folder, "engineering")
+        assert analyze(root, "engineering") == analyze(root / "full", "engineering")
+
+        def reject(action):
+            try:
+                action()
+            except (ValueError, FileNotFoundError):
+                return
+            raise AssertionError("accepted altered evidence")
+
+        world = next(history(root / "0A"))["worlds"][0]
+        world["children"][1]["parent_id"][2] ^= 1
+        reject(
+            lambda: validate_world(
+                world, manifest("engineering", "A"), None, 0, read(root / "0A/latest.json")["run"]
+            )
+        )
+        for p in (root / "0A/latest.json", root / "transfer/101.json.gz"):
+            saved = p.with_suffix(".removed")
+            p.rename(saved)
+            reject(lambda: analyze(root, "engineering"))
+            saved.rename(p)
         print("PASS", backend, "local edits, rank, controls, paths and restart")
 
 

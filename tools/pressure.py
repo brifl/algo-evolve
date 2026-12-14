@@ -149,6 +149,14 @@ def paths(world, g, old):
         point["ever_present"] = point["present"] or past.get("ever_present", False)
         point["absent_all"] = all(t["status"] == "COMPLETE" and t["absent"] == 2 for t in ts)
         point["ever_absent_all"] = point["absent_all"] or past.get("ever_absent_all", False)
+        # For p required present hits, remember the best absent score on a
+        # complete panel with at least p present hits along this exact path.
+        best = past.get("best", [-1] * 9).copy()
+        if all(t["status"] == "COMPLETE" for t in ts):
+            absent = sum(t["absent"] for t in ts)
+            for i in range(1 + sum(t["present"] for t in ts)):
+                best[i] = max(best[i], absent)
+        point["best"] = best
         states.append(point)
     return states
 
