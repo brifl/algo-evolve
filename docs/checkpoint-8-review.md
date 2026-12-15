@@ -31,6 +31,10 @@ In CPU replay, changing one operand to disable each condition made the third PUT
 
 No program answered a present query correctly, including 1,376,256 one-key opportunities per arm. All 128 champions returned zero on every transfer query. The container finished in 374.74 seconds and retained 107.88 MB of raw evidence.
 
+## Independent design review
+
+The [reference probe](retention-probe.md) exposed the raw stored value in both children with one edit each. The same edits left their parents answering zero. Encoding made every present answer correct on the single-key panels while losing every absent answer. The larger panels always update the first key. Both programs protected the old value. [Checkpoint 9](checkpoint-9-handoff.md) will test what these structures contribute to a working reader before any further search.
+
 ## My recommendation
 
 **Keep P as a candidate and investigate retrieval before scaling.** Chance expansion of a few families is a strong alternative explanation. P had 27 new two-write origins against D's 30. One P family supplied 90 of 242 positive slots over 17 generations and never survived the third PUT. Turnover alone cannot establish a policy advantage.

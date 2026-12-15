@@ -1,0 +1,29 @@
+# Checkpoint 9 · Does protected memory make useful retrieval easier to reach?
+
+**Accept [Checkpoint 8](checkpoint-8-review.md) as complete.** Two independent origins appeared in 64 shuffled-priority populations and none in 64 fixed-priority populations. The two-sided paired test gave p = 0.50. Keep both policies available. Neither has earned a larger run.
+
+Review of [7c93009](https://github.com/brifl/algo-evolve/commit/7c930092ee984ba8c4a36385c8c688eae9f2ac64) matched the 81 frozen inputs, 16 manifests, block digest, paired estimates and compact counts. All ten reference tests passed. CPU replay reproduced 13 archived example entries and both condition ablations. The full GPU history, seals and transfer verification are documented in the [operator audit](checkpoint-8-run.md#completed-run). Keep that archive and its consumed transfer bank closed.
+
+## Why test the parents too?
+
+The [readout probe](retention-probe.md) found a one-edit path to the raw value in each child. Encoding rescued present answers but lost every absent answer. Across both arms, the [recorded diagnostics](results/checkpoint-8/experiment.json) found zero differences in private memory after PUT four on 520,408 assessable key-swap comparisons. Another 3,880 comparisons were unavailable. These are correlated comparisons, two per slot. The result concerns those swaps only.
+
+Start with a narrower question than full dictionary discovery. **Does the inherited store reduce the additional edits needed to answer both present and absent queries for one live key?** A useful test also checks whether the same protected value becomes a liability when the key is updated.
+
+## One bounded offline study
+
+1. **Pair the starting material.** Load the two exact parent/child pairs from the [audit](results/checkpoint-8/audit.json). Verify both hashes and each recorded rank on its own panel. Reconstruct the original store edit including branch rebasing. Keep earlier programs, supplied controls and altered copies outside breeding. Use the existing CPU dictionary VM, wallet, tariffs, response encoding and deferred comparison before the slot tie-break.
+2. **Construct a small, inspectable comparison.** For each pair prepare one hand-written route to a key-aware one-key reader using up to 12 additional ordinary edits. Use the same edit choices on each side. Treat the observed store edit as a separate switch. Repeat with the [recorded condition ablation](checkpoint-8-run.md#turnover-and-misses) fixed on both sides so an unconditional store has the same edit budget. This tests whether protection itself contributes anything beyond having a store. Keep the original store site identifiable. Document operand changes, inserted rows, target rebasing and prerequisites. Include a witness that uses the evolved store. If the bound blocks construction, report the missing step. A supplied solution establishes feasibility only.
+3. **Freeze before measuring.** Commit the edit lists, legal transition rules, controls, case generator, held-out identifiers, selection rule for witnesses and caps before enumerating subsets. Use the child's original 12 selection traces for both starting programs. Keep the supplied [reader, impaired and restored scans](value-pressure.md) and zero output as controls. Do not reuse a transfer stream.
+4. **Measure accessibility.** Evaluate each distinct valid subset once per case panel. Check that every counted edge is a legal single edit. A child starts with the store. A parent can acquire it at a cost of one edit. For each start report the shortest tested path to all 48 correct answers with all traces complete, the best path with no worsening steps if any, and a replayable witness. Count paths only within the declared edits. Report invalid subsets, stalls, resources, class counts and rank changes. Distinguish a one-edit head start from a change in which paths stay viable. Matching the parent after simply installing its missing store is the expected baseline.
+5. **Challenge the witness.** Preselect witnesses by development results alone. Use fresh full-range keys and values, including 0 and 65,535. Fork identical histories into matching and missing queries. Change only the written key or only the value, reverse query order, and include deletion of a missing key. Require every one-key answer and normal completion on the frozen holdout for a confirmed repair. Separately test unrelated writes, same-key updates, deletion of a live key and crossed associations. Replay with the store removed and the guard disabled separately. Report which behavior relies on each part. Correct answers on a single-key task do not establish multi-key binding.
+
+## Stop for review
+
+Use at most 32,768 subset states across the two pairs including both store and condition settings, and one million total reference traces including controls and challenges. Cache equivalent genomes without merging distinct paths. Keep the work local and reproducible from compact evidence. Stop at the caps and report partial coverage. A negative result bounds only the tested routes.
+
+Return the two paired results, costs, shortest witnesses, counterexamples and one recommendation. If a route already works for the parent with the store disabled, explain the bypass. If correct one-key recognition fails, isolate the first missing dependency. If updates break an otherwise useful route, separate conditional replacement from retention in the next design discussion. Leave population search, task mix, scoring, mutation, composition and GPU work unchanged until review.
+
+## Copy-ready prompt
+
+> Pull main in brifl/algo-evolve and follow AGENTS.md and docs/checkpoint-9-handoff.md. Complete the bounded CPU-only parent versus child repair study. Freeze the comparison before enumeration, verify the controls, then commit and push the compact report and your recommendation. Keep search and transfer closed. Stop for design review.
