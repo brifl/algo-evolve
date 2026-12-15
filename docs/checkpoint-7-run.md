@@ -1,10 +1,10 @@
 # Checkpoint 7 operator run
 
-The [four-arm design](pressure-v1.md) and [16 cohort manifests](../configs/pressure-v1.json) are frozen at [2ad82dd](https://github.com/brifl/algo-evolve/commit/2ad82dde25ded0e2a85e5d7d26778ce7d31d686a). Only engineering populations have run. The operator experiment and its fresh transfer bank remain unopened.
+The [four-arm design](pressure-v1.md) and [16 cohort manifests](../configs/pressure-v1.json) were frozen at [2ad82dd](https://github.com/brifl/algo-evolve/commit/2ad82dde25ded0e2a85e5d7d26778ce7d31d686a). The [completed experiment](checkpoint-7-review.md) passed verification. Keep the original launch and transfer bank closed.
 
-## Launch once on robot1-x
+## Recorded launch on robot1-x
 
-Use Ubuntu WSL on the PC. Keep the prepared checkout pinned. The output path must be new. Leave the PC and Docker running until the container exits.
+The operator ran this command in Ubuntu WSL on the PC. The output directory is occupied and the source checkout remains pinned.
 
 ```sh
 cd ~/algo-evolve-cp7-tQSVGIGT/source && python3 -B tools/checkpoint7.py launch --machine desktop --mode experiment --seconds 3600 --revision 2ad82dde25ded0e2a85e5d7d26778ce7d31d686a --image-id sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b --out "$HOME/algo-evolve-cp7-tQSVGIGT/experiment"
@@ -14,7 +14,7 @@ The launcher verifies the revision, image, inputs and calibration, clones the pi
 
 On a failure, preserve the directory and read `evidence/worker.log`, `status.json` and any `raw/run/BATCH/latest.json` files. Each batch commits a frontier every two generations. Never treat a partial comparison as a null result or launch a replacement to change an outcome.
 
-## On return
+## Verify the completed run
 
 Read `~/algo-evolve-cp7-tQSVGIGT/experiment/evidence/summary.md` first. The four digested outputs are the Markdown overview, compact JSON, paired block table and example ancestry. Save the original digests before regeneration. This check runs entirely offline with the pinned Python code.
 
@@ -50,6 +50,20 @@ docker run --rm --network none -v "$PWD:/archive:ro" -w /archive/source "$image"
 - Maximum live device payload was 5,321,292 bytes, peak arena 6,121,728 bytes and peak reserved 32 MiB. A 512 MiB context allowance gives a 544 MiB estimated peak against 20 GiB. The observed context delta was 384 MiB. Largest combined upload and download was 7,805,056 bytes, peak worker RSS 467,689,472 bytes and cgroup peak through worker exit 1,467,174,912 bytes against 8 GiB. Raw calibration evidence used 32,199,813 bytes. Preflight requires a 1 GiB evidence allowance plus a further 1 GiB free.
 - The conservative projection charges 246.3 s for measured batch overhead and work, 53.5 s for verification and an additional 113.9 s for long-program GPU work at the cap. With 25% margin, 43.6 s setup and 180 s reserve the projected total is **741 seconds**, below the 2,700-second gate. This supports keeping exhaustive records at the specified scale. No routine traces are sampled.
 
-## Resume prompt
+## Reproduce the supplemental audit
 
-> Resume Checkpoint 7 in brifl/algo-evolve. Read AGENTS.md, docs/checkpoint-7-handoff.md and docs/checkpoint-7-run.md. On robot1-x read ~/algo-evolve-cp7-tQSVGIGT/experiment/evidence/summary.md first. Verify the original digests, provenance, all 32 matched blocks, ancestry, sealed champions and transfer. Recompute the four-arm estimates and regenerate the summaries offline. Inspect the strongest examples, misses and costs. Commit a compact report with your own recommendations for the next research iteration, push main and verify its SHA. Report incomplete work without rerunning the experiment. Stop for design review before another treatment.
+Start in a separate checkout containing the review on robot1-x. The commands use the original executable on CPU, pinned modules and a read-only experiment mount. The [original digests](results/checkpoint-7/summary.sha256) cover the four files in the operator directory. [experiment.json](results/checkpoint-7/experiment.json) is a compact extract with aggregate counts, first and last generation measurements and Docker elapsed time.
+
+```sh
+repo=$PWD
+exp=~/algo-evolve-cp7-tQSVGIGT/experiment
+audit=$(mktemp -d)
+cp "$repo/tools/checkpoint7_review.py" "$audit/"
+docker cp ae-cp7-693db2a33c06:/tmp/build/algo-evolve "$audit/replay-vm"
+img=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["image_id"])' "$exp/evidence/launch.json")
+(cd "$exp/evidence" && sha256sum -c "$repo/docs/results/checkpoint-7/summary.sha256") &&
+docker run --rm --network none -v "$exp:/archive:ro" -v "$audit:/review" -w /archive/source -e PYTHONPATH=tools "$img" python3 -B /review/checkpoint7_review.py /archive/evidence /review/replay-vm /review/checked.json &&
+cmp "$audit/checked.json" "$repo/docs/results/checkpoint-7/audit.json"
+```
+
+The exploratory two-PUT counts compare exact private words with all four prefixes complete. A branch starts when a positive slot has no continuously positive predecessor. It includes that slot and every descendant connected through positive parents. A new transition specifically requires an observed negative parent. A branch can expand through many copies. The registered fourth-PUT outcome uses the stricter complete negative ancestry rule.
