@@ -111,6 +111,10 @@ def load_generation(folder, g, digest):
 
 def history(folder, allow_partial=False):
     spec = read(folder / "manifest.json")
+    if "priority_rule" in spec:
+        from slot_priority import validate, verify_bank
+
+        validate(spec)
     frontier = read(folder / "latest.json")
     check(frontier["run"] == panel_id(spec), "manifest checksum")
     records = frontier["records"]
@@ -120,6 +124,10 @@ def history(folder, allow_partial=False):
     for g, entry in enumerate(records):
         row = load_generation(folder, g, entry)
         check(row["generation"] == g and row["previous"] == previous, "broken generation chain")
+        if "priority_rule" in spec:
+            check([w["id"] for w in row["worlds"]] == spec["replicates"], "priority populations")
+            for w in row["worlds"]:
+                verify_bank(spec, w, g)
         previous = entry
         yield row
 
@@ -170,7 +178,7 @@ def verify_panel(rows, panel):
         )
 
 
-def births(rows, spec, rep, g, run, probe):
+def births(rows, spec, rep, g, run, probe, priority=None):
     children = []
     deferred = spec.get("deferred", False)
     for s, row in enumerate(rows):
@@ -184,7 +192,11 @@ def births(rows, spec, rep, g, run, probe):
                 receipt["pair"] == pair and receipt["parent_draws"] == pick.draw, "tournament draw"
             )
             check(
-                parent == min(pair, key=lambda j: (order(rows[j], deferred), j)), "tournament rank"
+                parent
+                == min(
+                    pair, key=lambda j: (order(rows[j], deferred), priority[j] if priority else j)
+                ),
+                "tournament rank",
             )
             check(
                 receipt["tie"]
@@ -200,7 +212,7 @@ def births(rows, spec, rep, g, run, probe):
             )
         else:
             check(
-                parent == winner(rows, deferred)
+                parent == winner(rows, deferred, priority)
                 and receipt["kind"] == "ELITE"
                 and rows[parent]["sha256"] == child["sha256"],
                 "elite",
@@ -262,9 +274,22 @@ def scored_generation(engine, spec, g, previous, run, width, slice_work, diagnos
                         "birth join",
                     )
             verify_panel(rows, world["selection"]["cases"])
-            world.update(slots=rows, winner=winner(rows, spec.get("deferred", False)))
+            priority = None
+            if "priority_rule" in spec:
+                from slot_priority import record
+
+                rec = world["priority"] = record(spec, world["id"], g)
+                priority = rec["by_slot"]
+                if spec["arm"] == "P":
+                    check(
+                        result["priorities"][j - i] == dict(by_slot=priority, draws=rec["draws"]),
+                        "device priority mismatch",
+                    )
+            world.update(slots=rows, winner=winner(rows, spec.get("deferred", False), priority))
             if breed:
-                world["children"] = births(rows, spec, world["id"], g, run, world["probe_hash"])
+                world["children"] = births(
+                    rows, spec, world["id"], g, run, world["probe_hash"], priority
+                )
             worlds.append(world)
     return worlds
 
@@ -272,7 +297,11 @@ def scored_generation(engine, spec, g, previous, run, width, slice_work, diagnos
 def run_arm(engine, folder, spec, width, slice_work=64, stop=None, resume=False, diagnostics=True):
     import fcntl
 
-    if "cohort" in spec:
+    if "priority_rule" in spec:
+        from slot_priority import validate
+
+        validate(spec)
+    elif "cohort" in spec:
         from pressure import validate
 
         validate(spec)

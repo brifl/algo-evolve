@@ -44,7 +44,7 @@ struct Birth {
 struct Settings {
     u64 seed;
     u32 generation, slice, frame, lifetime;
-    bool eligible, breed, one_slice, pressure, local, deferred;
+    bool eligible, breed, one_slice, pressure, local, deferred, permuted;
 };
 struct World {
     Trace panel[traces];
@@ -52,7 +52,25 @@ struct World {
     Rank ranks[slots];
     Birth births[slots];
     u32 id;
+    u32 priority[slots], priority_draws;
 };
+
+// One inverse order per scored bank. Never reorder programs or their streams.
+DICT_FN void prioritize(World& w, Settings cfg, u32 n) {
+    lab::Stream rng{cfg.seed, w.id, cfg.generation, 0, 8};
+    u32 order[slots];
+    for (u32 i = 0; i < n; ++i)
+        order[i] = i;
+    for (u32 i = n - 1; i; --i) {
+        const auto j = rng.uniform(i + 1);
+        const auto temp = order[i];
+        order[i] = order[j];
+        order[j] = temp;
+    }
+    for (u32 i = 0; i < n; ++i)
+        w.priority[order[i]] = i;
+    w.priority_draws = rng.exhausted ? 0xffffffffu : rng.draw;
+}
 
 DICT_FN void observe(Trial& t, const Trace& c, u32 f, Status status, u32 work, u32 left, bool valid,
                      u32 output, const u32* memory, bool diagnostic) {
@@ -251,7 +269,7 @@ DICT_FN void breed(World& w, const Program* parents, Program& dest, lab::Scratch
     auto& birth = w.births[slot];
     birth = {};
     auto& r = birth.receipt;
-    r = lab::select(w.ranks, population, pick, nullptr, false);
+    r = lab::select(w.ranks, population, pick, nullptr, false, cfg.permuted ? w.priority : nullptr);
     const auto& parent = parents[r.parent];
     if (slot) {
         birth.first_draw = edit.uniform(7);

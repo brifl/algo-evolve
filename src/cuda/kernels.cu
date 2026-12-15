@@ -263,9 +263,10 @@ __global__ void dictionary_slots(Batch b,dict::Settings cfg,bool breed) {
         auto a=locate(b,i*b.layout.episodes);
         auto& w=*reinterpret_cast<dict::World*>(a.world+b.layout.dictionary);
         auto programs=reinterpret_cast<const Program*>(a.world);
-        if(!breed)
+        if(!breed) {
+            if(!a.slot && cfg.permuted) dict::prioritize(w,cfg,b.layout.population);
             w.ranks[a.slot]=dict::score(w,a.slot,b.layout.episodes,programs[a.slot],cfg.deferred);
-        else {
+        } else {
             auto dest=reinterpret_cast<Program*>(a.world+b.layout.offspring);
             auto scratch=reinterpret_cast<lab::Scratch*>(a.world+b.layout.scratch);
             dict::breed(w,programs,dest[a.slot],scratch[a.slot],cfg,a.slot,b.layout.population);

@@ -8,19 +8,25 @@ from dictionary_cases import diagnostic, panel_id, training
 from dictionary_engine import order, winner
 from dictionary_run import births, history, u64, verify_panel
 from dictionary_summary import answers, behavior, classify, observe, verify_trial
-from pressure import ARMS, design, exposure, paths, readout, sensitivity, verify_local
-from pressure_archive import champions, name, verify_transfer
+import pressure
+from pressure import ARMS, exposure, paths, readout, sensitivity, verify_local
+from pressure_archive import champions, matched_inputs, name, verify_transfer
 
 
 def estimate(values):
     return dict(mean=mean(values), se=stdev(values) / len(values) ** 0.5)
 
 
-def effects(blocks):
+def effects(blocks, arms=ARMS):
     samples = defaultdict(list)
     rows = []
     for rep, block in sorted(blocks.items()):
-        check(set(block) == set(ARMS), "missing arm")
+        check(set(block) == set(arms), "missing arm")
+        if arms == "DP":
+            diff = block["P"] - block["D"]
+            rows.append(dict(replicate=rep, **block, **{"P-D": diff}))
+            samples["P-D"].append(diff)
+            continue
         a, b, c, d = (int(block[x]) for x in ARMS)
         values = {
             "B-A": b - a,
@@ -44,7 +50,14 @@ def effects(blocks):
         for k, v in samples.items()
     }
     counts = {}
-    for a in ARMS:
+    if arms == "DP":
+        from math import comb
+
+        e = results["P-D"]
+        n = e["positive"] + e["negative"]
+        tail = min(e["positive"], e["negative"])
+        e["exact_two_sided_p"] = min(1.0, 2 * sum(comb(n, k) for k in range(tail + 1)) / 2**n)
+    for a in arms:
         series = [int(r[a]) for r in rows]
         n = sum(series)
         counts[a] = dict(success=n, total=len(series), **estimate(series))
@@ -53,13 +66,16 @@ def effects(blocks):
     return dict(rows=rows, arms=counts, estimates=results)
 
 
-def reasons(rows, children, deferred, counts):
+def reasons(rows, children, deferred, counts, priority=None):
     keys = [order(row, deferred) for row in rows]
     labels = ["minimum", "total", "completed", "expense", "size"]
     for child in children[1:]:
         r = child["receipt"]
         i, j = r["pair"]
-        check(r["parent"] == min((i, j), key=lambda k: (keys[k], k)), "wrong tournament winner")
+        check(
+            r["parent"] == min((i, j), key=lambda k: (keys[k], priority[k] if priority else k)),
+            "wrong tournament winner",
+        )
         reason = next(
             (k for k, x, y in zip(labels, keys[i], keys[j]) if x != y), "self" if i == j else "slot"
         )
@@ -75,8 +91,10 @@ def validate_world(w, spec, old, g, run):
     rep = w["id"]
     n = spec["population"]
     rows = w["slots"]
+    priority = w.get("priority", {}).get("by_slot")
     check(
-        len(rows) == len(w["bank"]) == n and winner(rows, spec["deferred"]) == w["winner"],
+        len(rows) == len(w["bank"]) == n
+        and winner(rows, spec["deferred"], priority) == w["winner"],
         "population or rank",
     )
     check(
@@ -103,7 +121,10 @@ def validate_world(w, spec, old, g, run):
             dict(row, child=dict(material=b["material"], sha256=b["sha256"], receipt=b["receipt"]))
             for row, b in zip(rows, children, strict=True)
         ]
-        check(children == births(inputs, spec, rep, g, run, w["probe_hash"]), "altered parent link")
+        check(
+            children == births(inputs, spec, rep, g, run, w["probe_hash"], priority),
+            "altered parent link",
+        )
         for b in children:
             verify_local(spec, w["bank"][b["receipt"]["parent"]], b)
     check(w["paths"] == paths(w, g, old), "ancestry mismatch")
@@ -163,6 +184,7 @@ def analyze_arm(folder, spec):
         for r in ids
     }
     shared = []
+    ancestry = {}
     for rec in history(folder):
         g = rec["generation"]
         counts = Counter()
@@ -174,18 +196,19 @@ def analyze_arm(folder, spec):
             old, points = prior.get(r, (None, None))
             validate_world(w, spec, old, g, front["run"])
             children = w.get("children", [])
-            shared.append(
-                [
-                    r,
-                    g,
-                    w["selection_hash"],
-                    w["probe_hash"],
-                    panel_id(w["bank"]) if not g else None,
-                    [[b["receipt"]["pair"], b["receipt"]["u7"]] for b in children],
-                ]
-            )
+            shared.append(matched_inputs(w, g))
+            if "priority_rule" in spec:
+                from priority_stats import observe_bank
+
+                ancestry[r] = observe_bank(spec, g, w, old, ancestry.get(r), counts, result)
             if children:
-                reasons(w["slots"], children, spec["deferred"], counts)
+                reasons(
+                    w["slots"],
+                    children,
+                    spec["deferred"],
+                    counts,
+                    w.get("priority", {}).get("by_slot"),
+                )
             parents = {b["receipt"]["parent"] for b in children}
             panel = w["selection"]["cases"] + w["probe"]["cases"]
             target = [answers(c) for c in panel[12:]]
@@ -319,12 +342,12 @@ def analyze_arm(folder, spec):
     )
 
 
-def analyze(root, scope):
-    specs = design(scope)
+def analyze(root, scope, protocol=pressure):
+    specs = protocol.design(scope)
     sealed = read(root / "winners.json")
     batches = {}
     blocks = defaultdict(dict)
-    winners = {a: [] for a in ARMS}
+    winners = {a: [] for a in protocol.ARMS}
     common = {}
     for spec in specs:
         k = name(spec)
@@ -344,10 +367,16 @@ def analyze(root, scope):
         ),
         "changed champions",
     )
-    transfer = verify_transfer(root, scope, sealed)
+    transfer = verify_transfer(root, scope, sealed, protocol)
     work = u64(
         sum(v["totals"]["work"] for v in batches.values())
         + sum(w["work"] for items in transfer.values() for w in items)
     )
     check(work <= exposure(specs)["work"], "work cap")
-    return dict(batches=batches, effects=effects(blocks), transfer=transfer, work=work)
+    check(
+        len(blocks) == sum(len(s["replicates"]) for s in specs) // len(protocol.ARMS),
+        "missing pairs",
+    )
+    return dict(
+        batches=batches, effects=effects(blocks, protocol.ARMS), transfer=transfer, work=work
+    )

@@ -111,7 +111,8 @@ LAB_FN int compare(const Score& a, const Score& b) {
 }
 
 template<class S>
-LAB_FN Receipt select(const S* scores, u32 n, Stream& rng, const Script* script, bool neutral) {
+LAB_FN Receipt select(const S* scores, u32 n, Stream& rng, const Script* script, bool neutral,
+                      const u32* priority = nullptr) {
     Receipt r{};
     if (!rng.slot) {
         r.edit.op = Edit::Elite;
@@ -129,6 +130,8 @@ LAB_FN Receipt select(const S* scores, u32 n, Stream& rng, const Script* script,
             }
             if (order == 0) {
                 r.tie = true;
+                if (priority && priority[i] < priority[r.parent])
+                    r.parent = i;
             }
         }
     } else {
@@ -138,7 +141,8 @@ LAB_FN Receipt select(const S* scores, u32 n, Stream& rng, const Script* script,
         const auto a = r.pair[0], b = r.pair[1];
         int order = compare(scores[a], scores[b]);
         r.tie = order == 0 && a != b;
-        r.parent = order < 0 || (order == 0 && a < b) ? a : b;
+        const bool first = priority ? priority[a] < priority[b] : a < b;
+        r.parent = order < 0 || (order == 0 && first) ? a : b;
     }
     return r;
 }

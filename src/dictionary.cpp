@@ -98,6 +98,8 @@ void scalar(World& w, std::span<const gpu::Program> parents, std::span<gpu::Prog
         }
         w.ranks[s] = score(w, s, count, parents[s], cfg.deferred);
     }
+    if (cfg.permuted)
+        prioritize(w, cfg, parents.size());
     if (cfg.breed)
         for (Word s = 0; s < parents.size(); ++s) {
             lab::Scratch scratch{};
@@ -180,7 +182,8 @@ Json request(const Json& q, const Json& physical) {
     }
     require(action == "evaluate", "unsupported dictionary operation");
     auto policy = q.value("policy", "baseline");
-    bool pressure = policy == "A" || policy == "B" || policy == "C" || policy == "D";
+    bool local_deferred = policy == "D" || policy == "P";
+    bool pressure = policy == "A" || policy == "B" || policy == "C" || local_deferred;
     require(policy == "baseline" || policy == "eligible" || pressure, "mutation policy");
     Settings cfg{natural(q.at("seed")),
                  Word(natural(q.at("generation"), UINT32_MAX)),
@@ -191,8 +194,9 @@ Json request(const Json& q, const Json& physical) {
                  q.at("breed").get<bool>(),
                  q.value("one_slice", false),
                  pressure,
-                 policy == "B" || policy == "D",
-                 policy == "C" || policy == "D"};
+                 policy == "B" || local_deferred,
+                 policy == "C" || local_deferred,
+                 policy == "P"};
     require(cfg.slice && cfg.frame && cfg.lifetime, "zero limit");
     const auto& input = q.at("worlds");
     require(!input.empty() && input.size() <= 8, "dictionary width");
@@ -233,6 +237,11 @@ Json request(const Json& q, const Json& physical) {
                    std::span(children).subspan(i * n, n), count, cfg, states, audit);
     for (Word i = 0; i < input.size(); ++i) {
         auto& w = worlds[i];
+        if (cfg.permuted) {
+            require(w.priority_draws != 0xffffffffu, "exhausted priority stream");
+            report["priorities"].push_back(
+                {{"by_slot", std::vector<Word>(w.priority, w.priority + n)}, {"draws", w.priority_draws}});
+        }
         Json rows = Json::array();
         for (Word s = 0; s < n; ++s) {
             const auto& r = w.ranks[s];

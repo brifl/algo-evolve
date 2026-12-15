@@ -9,15 +9,16 @@ from checkpoint5_summary import GIB, check, inventory, publish, read, save, sha
 from dictionary_cases import LOADS, panel_id
 from dictionary_report import metrics
 from dictionary_run import load_generation
+import pressure
 from pressure import ARMS, design, exposure
 from pressure_stats import analyze
 
 CAP = exposure(design("experiment"))
 
 
-def sample(root, scope):
+def sample(root, scope, protocol=pressure):
     record = read(root / "timing.json")
-    data = analyze(root, scope)
+    data = analyze(root, scope, protocol)
     check(
         panel_id(data)
         == record["analysis"]
@@ -33,7 +34,7 @@ def sample(root, scope):
             "incomplete timing",
         )
     stats = metrics(root, record, data["work"], data["batches"])
-    count = exposure(design(scope))
+    count = exposure(protocol.design(scope))
     return data, dict(
         stats,
         exposure=count,
@@ -108,12 +109,12 @@ def example(folder, data):
 
 def compact(data):
     results = {}
-    for a in ARMS:
+    for a in data["transfer"]:
         states = [b for k, b in data["batches"].items() if k.endswith(a)]
         counts = Counter()
         for state in states:
             counts.update(state["totals"])
-        reps = {r: x for state in states for r, x in state["replicates"].items()}
+        reps = {r: x.copy() for state in states for r, x in state["replicates"].items()}
         tests = data["transfer"][a]
         results[a] = dict(
             counts=counts,
@@ -134,6 +135,14 @@ def compact(data):
                 },
             ),
         )
+        if "P" in data["transfer"]:
+            from priority_stats import aggregate
+
+            results[a]["mechanism"] = aggregate(reps)
+            results[a]["choices"] = {w["id"][0]: w["choices"] for b in states for w in b["winners"]}
+            # The full time series remains in analysis.json.gz.
+            for x in reps.values():
+                x["final_founders"] = x.pop("founder_shares")[-1]
     return dict(
         arms=results,
         effects=data["effects"],
@@ -143,18 +152,28 @@ def compact(data):
 
 def table(rows):
     keys = ["replicate", *ARMS, "B-A", "D-C", "C-A", "D-B", "interaction", "local", "deferral"]
+    if "P" in rows[0]:
+        keys = ["replicate", "D", "P", "P-D"]
     return "\n".join([",".join(keys)] + [",".join(str(r[k]) for k in keys) for r in rows]) + "\n"
 
 
 def markdown(report):
+    priority = report["schema"] == "algo-evolve.slot-priority-report/1"
+    checkpoint = 8 if priority else 7
     lines = [
-        f"# Checkpoint 7 {report['mode']} · {report['status']}",
+        f"# Checkpoint {checkpoint} {report['mode']} · {report['status']}",
         "",
         f"Revision `{report['revision']}`",
     ]
     if report["status"] != "complete":
         return "\n".join(
-            lines + ["", report["error"], str(report["frontiers"]), "No four-arm estimate."]
+            lines
+            + [
+                "",
+                report["error"],
+                str(report["frontiers"]),
+                "No paired estimate." if priority else "No four-arm estimate.",
+            ]
         )
     ident = report["identity"]
     lines.append(
@@ -171,7 +190,9 @@ def markdown(report):
         effect = d["effects"]
         lines += [
             "",
-            "A eligible, B local, C deferred, D both. The unit is the matched block.",
+            "D lower slot, P shuffled priority. The unit is the matched pair."
+            if priority
+            else "A eligible, B local, C deferred, D both. The unit is the matched block.",
             "",
             "|Arm|Origins / starts|Unknown slots|Origins with use|Bindings (slots)|Gains / restored|Regressions|Transfer passes|",
             "|---|---:|---:|---:|---:|---:|---:|---:|",
@@ -191,6 +212,10 @@ def markdown(report):
             lines.append(
                 f"|{k}|{m['mean']:.4f}|{m['se']:.4f}|{m['positive']} / {m['zero']} / {m['negative']}|"
             )
+        if priority:
+            from priority_stats import findings
+
+            lines.extend(findings(d))
         n = len(effect["rows"])
         lines += [
             "",
@@ -206,7 +231,7 @@ def markdown(report):
             "",
             "~~~sh",
             *[
-                f"python3 -B tools/checkpoint7.py replay EVIDENCE --exe EXE --batch {ex['batch']} --replicate {r} --generation {g} --slot {s} --case {i}"
+                f"python3 -B tools/checkpoint{checkpoint}.py replay EVIDENCE --exe EXE --batch {ex['batch']} --replicate {r} --generation {g} --slot {s} --case {i}"
                 for i in (12, 14)
             ],
             "~~~",
@@ -220,10 +245,12 @@ def markdown(report):
     return "\n".join(lines)
 
 
-def summarize(root):
+def summarize(root, protocol=pressure):
     job = read(root / "launch.json")
     mode = job["mode"]
     report = dict(schema="algo-evolve.pressure-report/1", mode=mode, revision=job["revision"])
+    if protocol.ARMS == "DP":
+        report["schema"] = "algo-evolve.slot-priority-report/1"
     files = ["summary.md", "summary.json"]
     raw = root / "raw"
     try:
@@ -241,14 +268,16 @@ def summarize(root):
             "provenance",
         )
         report["identity"] = identity
+        if protocol.ARMS == "DP" and mode == "experiment":
+            check(identity["binary_sha256"] == job["binary_sha256"], "executable pin")
         if mode == "calibrate":
-            _, short = sample(raw / "short", "smoke")
-            batches = [sample(raw / f"long-{i}", "calibration")[1] for i in range(5)]
+            _, short = sample(raw / "short", "smoke", protocol)
+            batches = [sample(raw / f"long-{i}", "calibration", protocol)[1] for i in range(5)]
             report.update(
                 samples=[short] + batches, projection=project(short, batches, identity["setup_s"])
             )
         else:
-            data, stats = sample(raw / "run", mode)
+            data, stats = sample(raw / "run", mode, protocol)
             ex = example(raw / "run", data)
             report.update(samples=[stats], results=compact(data), example=ex)
             save(root / "ancestry.json", ex)

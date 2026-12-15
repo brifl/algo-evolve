@@ -12,6 +12,7 @@ from checkpoint6 import RAW, inputs, prepare, supervise
 from dictionary_cases import panel_id
 from dictionary_engine import Engine
 from dictionary_run import commit, replay, run_arm
+import pressure
 from pressure import design
 from pressure_archive import name, transfer
 from pressure_report import CAP, project, summarize
@@ -72,11 +73,11 @@ def verify(image):
     return cal["projection"]
 
 
-def measure(root, scope, width, quota):
+def measure(root, scope, width, quota, protocol=pressure):
     root.mkdir()
     started = time.monotonic_ns()
     phases = {}
-    for spec in design(scope):
+    for spec in protocol.design(scope):
         k = name(spec)
         phases[k] = []
         split = scope != "experiment"
@@ -98,14 +99,14 @@ def measure(root, scope, width, quota):
         check(inventory(RAW)["bytes"] < quota, "evidence quota")
     start = time.monotonic_ns()
     with Engine(EXE, RAW / "preset.json", "cuda") as engine:
-        transfer(engine, root, scope)
+        transfer(engine, root, scope, protocol)
     phases["transfer"] = [
         dict(
             elapsed_ns=time.monotonic_ns() - start, engine_ns=engine.elapsed_ns, plans=engine.plans
         )
     ]
     start = time.monotonic_ns()
-    result = analyze(root, scope)
+    result = analyze(root, scope, protocol)
     digest = commit(root / "analysis.json.gz", result)
     save(
         root / "timing.json",
@@ -119,24 +120,35 @@ def measure(root, scope, width, quota):
     check(inventory(RAW)["bytes"] < quota, "disk quota")
 
 
-def worker():
+def worker(protocol=pressure, inputs_for_job=input_files, freeze_path=FREEZE, verify_job=verify):
     job = read(OUT / "launch.json")
     mode = job["mode"]
     width = 8 if job["machine"] == "desktop" else 1
-    bounds = verify(job["image_id"]) if mode == "experiment" else None
-    quota = prepare(mode, width, input_files, FREEZE, bounds, 18)
+    bounds = verify_job(job["image_id"]) if mode == "experiment" else None
+    quota = prepare(
+        mode, width, inputs_for_job, freeze_path, bounds, 18 if protocol is pressure else 20
+    )
+    if job.get("binary_sha256") or (protocol is not pressure and mode == "experiment"):
+        check(sha(EXE.read_bytes()) == job["binary_sha256"], "built executable differs from pin")
     if mode == "calibrate":
-        measure(RAW / "short", "smoke", width, quota)
+        measure(RAW / "short", "smoke", width, quota, protocol)
         for i in range(5):
-            measure(RAW / f"long-{i}", "calibration", width, quota)
+            measure(RAW / f"long-{i}", "calibration", width, quota, protocol)
     else:
         if bounds:
             preflight(read(RAW / "preset.json")["physical"], hardware(), quota, GIB)
-        measure(RAW / "run", mode, width, quota)
+        measure(RAW / "run", mode, width, quota, protocol)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(
+    protocol=pressure,
+    script=__file__,
+    inputs_for_job=input_files,
+    freeze_path=FREEZE,
+    verify_job=verify,
+):
+    priority = protocol is not pressure
+    parser = argparse.ArgumentParser(description=protocol.__doc__ if priority else __doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
     run = sub.add_parser("launch")
     run.add_argument("--mode", choices=["calibrate", "smoke", "experiment"], required=True)
@@ -144,6 +156,8 @@ def main():
     run.add_argument("--seconds", required=True, type=int)
     run.add_argument("--revision", required=True)
     run.add_argument("--image-id", required=True)
+    if priority:
+        run.add_argument("--binary-sha256")
     run.add_argument("--out", required=True, type=Path)
     sub.add_parser("supervise")
     sub.add_parser("worker")
@@ -151,7 +165,9 @@ def main():
     play = sub.add_parser("replay")
     play.add_argument("path", type=Path)
     play.add_argument("--exe", type=Path, required=True)
-    play.add_argument("--batch", choices=[name(s) for s in design("experiment")], required=True)
+    play.add_argument(
+        "--batch", choices=[name(s) for s in protocol.design("experiment")], required=True
+    )
     for key in ("replicate", "generation", "slot", "case"):
         play.add_argument("--" + key, type=int, required=True)
     args = parser.parse_args()
@@ -160,14 +176,18 @@ def main():
             check(
                 args.machine == "desktop" and args.seconds == 3600, "experiment needs desktop hour"
             )
-            verify(args.image_id)
-        launch(args, checkpoint=7)
+            if priority:
+                check(
+                    args.binary_sha256 and len(args.binary_sha256) == 64, "missing executable pin"
+                )
+            verify_job(args.image_id)
+        launch(args, checkpoint=8 if priority else 7)
     elif args.cmd == "supervise":
-        return supervise(__file__, summarize)
+        return supervise(script, lambda path: summarize(path, protocol))
     elif args.cmd == "worker":
-        worker()
+        worker(protocol, inputs_for_job, freeze_path, verify_job)
     elif args.cmd == "summarize":
-        report = summarize(args.path)
+        report = summarize(args.path, protocol)
         print((args.path / "summary.md").read_text())
         return int(report["status"] != "complete")
     else:

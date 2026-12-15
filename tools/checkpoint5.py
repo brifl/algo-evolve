@@ -109,6 +109,11 @@ def launch(args, checkpoint=5):
             container=name,
             seconds=args.seconds,
             deadline=time.time() + args.seconds,
+            **(
+                {"binary_sha256": args.binary_sha256}
+                if getattr(args, "binary_sha256", None)
+                else {}
+            ),
         ),
     )
     cid = capture(

@@ -94,5 +94,7 @@ def order(row, deferred=False):
     return -a, -b, -c, d, e
 
 
-def winner(rows, deferred=False):
-    return min(range(len(rows)), key=lambda i: order(rows[i], deferred))
+def winner(rows, deferred=False, priority=None):
+    return min(
+        range(len(rows)), key=lambda i: (order(rows[i], deferred), priority[i] if priority else i)
+    )
