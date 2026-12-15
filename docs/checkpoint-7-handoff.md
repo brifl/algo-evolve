@@ -1,5 +1,7 @@
 # Checkpoint 7 — which changes let memory survive?
 
+**Operator handoff.** Engineering verification and desktop calibration passed. The [pinned command, measured projection and resume prompt](checkpoint-7-run.md) are ready. The four-arm experiment is awaiting the operator.
+
 **Accept Checkpoint 6 as a completed pilot with zero binding discoveries.** The [report](checkpoint-6-review.md) and [audit](results/checkpoint-6/audit.json) show that 27 of the 32 additional service gains recovered an earlier ability to answer zero. There were just two new examples of value sensitivity and both were erased by the third PUT. Keep eligible edits as a comparison arm. There is no evidence yet that they improve binding.
 
 The design review checked the frozen inputs and summary hash at [ab64bab](https://github.com/brifl/algo-evolve/commit/ab64babdc96efe3a813c5814639d0e2e0535e5c5), reproduced the paired estimate from the archived counts, passed all eight reference tests and replayed the 16 final programs and 48 archived diagnostic histories on CPU. All 48 frame digests matched. GPU performance and full-population counts come from the published operator run.

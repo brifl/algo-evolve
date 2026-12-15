@@ -1,0 +1,281 @@
+{
+  "analysis": "f8056f592919a35493e9e8cd744b9d538ff2e94146a10e66d8c68fa7fb14e50a",
+  "example": {
+    "batch": "0A",
+    "id": [
+      101,
+      4,
+      0
+    ],
+    "kind": "champion",
+    "material": {
+      "definitions": {},
+      "main": [
+        [
+          "OUT",
+          7
+        ],
+        [
+          "END"
+        ],
+        [
+          "OUT",
+          0
+        ],
+        [
+          "MUL",
+          4,
+          4,
+          1
+        ],
+        [
+          "LD",
+          6,
+          7
+        ],
+        [
+          "SLT",
+          5,
+          1,
+          7
+        ]
+      ]
+    },
+    "path": [
+      {
+        "event": null,
+        "id": [
+          101,
+          0,
+          12
+        ],
+        "sha256": "cc48f3a6c3968753d4b8cb3f48f52cd262e8924f921543789520b5c2f0c2720f"
+      },
+      {
+        "event": null,
+        "id": [
+          101,
+          1,
+          40
+        ],
+        "sha256": "cccfd3b0c8c7eded3bfd4f886464f6f73917c491eb4900e1e42fcc0a573f814b"
+      },
+      {
+        "event": null,
+        "id": [
+          101,
+          2,
+          40
+        ],
+        "sha256": "21682749861839dfc3dc15ca4184768e45bd04eaacd47b3f86e7a435a4d01be3"
+      },
+      {
+        "event": null,
+        "id": [
+          101,
+          3,
+          8
+        ],
+        "sha256": "c20efd564ab65077c867b6421a7b9d39341d7506d21ece1ad069007a2bf6c380"
+      },
+      {
+        "event": null,
+        "id": [
+          101,
+          4,
+          0
+        ],
+        "sha256": "c20efd564ab65077c867b6421a7b9d39341d7506d21ece1ad069007a2bf6c380"
+      }
+    ]
+  },
+  "histories": {
+    "0A": "14b99ae9d1fb673d18903d80f3639279893719fa8270caade032e8cd5ef90be9",
+    "0B": "0015ef2f340ba9beb953f319734ebda91ae90bc72942601d88fd313fe26c3517",
+    "0C": "a6d7bee6799eec39be00ccc923400710a3f87bda697b9accc7014b74c41fd9c6",
+    "0D": "d55b2cd5ba285e0bb5bfa39c786d54148948b38174fb5f92e9315ae0391496a1"
+  },
+  "machines": {
+    "FLEXO": {
+      "elapsed_s": 94.01875567436218,
+      "host_peak_bytes": 1239859200,
+      "identity": {
+        "binary_sha256": "1cc65eb09a38069c5c8f3d5eeb02db6eb2f5185d81d92cafa49f89368d8a9f5a",
+        "bounds": null,
+        "compiler": "13.3.0",
+        "context": {
+          "before_bytes": 5949620224,
+          "delta_bytes": 96468992,
+          "during_bytes": 5853151232
+        },
+        "disk_available_bytes": 265920872448,
+        "driver": "621.47",
+        "free_bytes": 6034554880,
+        "freeze_sha256": null,
+        "generator_sha256": "d21d6f9c20ea1f636af024e01a59c688ce99d85f41a10854693199267601c168",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "input_sha256": "20172c5cc1838386054a95b991dfbbc96451c3aec2e88cfe2d52387a8cde3d6f",
+        "launch": {
+          "container": "ae-cp7-31a8a9bca26f",
+          "deadline": 1797291578.7235343,
+          "host": "FLEXO",
+          "image_id": "sha256:d4d41f53b7cf00b37b34bc4ee2253a21eaa252f3bf45bed78cc64ac13e97b2f2",
+          "machine": "laptop",
+          "mode": "smoke",
+          "revision": "967ba18c988beca8a54410f06acb7d98991c2e03",
+          "seconds": 600
+        },
+        "physical": {
+          "backend": "cuda",
+          "batch_cap": 1,
+          "disk_quota_bytes": 8589934592,
+          "external_headroom_bytes": 1073741824,
+          "host_ceiling_bytes": 4294967296,
+          "pinned_staging_bytes": 134217728,
+          "slice_work": 64,
+          "vram_ceiling_bytes": 4294967296
+        },
+        "ram_available_bytes": 23288569856,
+        "setup_s": 83.8692262172699,
+        "tests": 18,
+        "vram_bytes": 8585740288
+      },
+      "raw": {
+        "bytes": 4838624,
+        "sha256": "bc80fdb8a655b351186f46a530a4b80d2b46482c9a777d64a5e156b0b97230ad"
+      },
+      "sample": {
+        "analysis": "f8056f592919a35493e9e8cd744b9d538ff2e94146a10e66d8c68fa7fb14e50a",
+        "attempts_per_s": 717.1080874186356,
+        "bytes_per_attempt": 598.8869047619048,
+        "copy_bytes": 294564736,
+        "evidence_bytes": 4829424,
+        "exposure": {
+          "attempts": 8064,
+          "search": 163840,
+          "slots": 10240,
+          "transfer": 10432,
+          "work": 713818112
+        },
+        "peak": {
+          "active_episode_lanes": 1024,
+          "arena_request_bytes": 765440,
+          "batch": 1,
+          "estimated_attributable_peak_bytes": 570425344,
+          "free_min_bytes": 7407140864,
+          "largest_host_copy_batch_bytes": 975632,
+          "live_payload_bytes": 619668,
+          "nvcc": "13.5.79",
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 765440
+        },
+        "seconds": 11.245166721,
+        "seconds_by_stage": {
+          "backend_and_protocol": 4.5363552380000005,
+          "compute": 0.355392,
+          "copies": 0.469351278,
+          "evidence": 0.876888495,
+          "other_host": 2.1731579209999996,
+          "report": 2.53109645,
+          "restore": 0.302925339
+        },
+        "transfer_wall_s": 2.267246301,
+        "work": 8441431,
+        "work_per_second": 750671
+      },
+      "summary_sha256": "b65a6ddea55c539ea18a843252397f1ff24cb00c6d11f6b73bb805054184a042",
+      "worker_rss_bytes": 467795968
+    },
+    "robot1-x": {
+      "elapsed_s": 52.987534046173096,
+      "host_peak_bytes": 1758863360,
+      "identity": {
+        "binary_sha256": "aacc70b213e6c7c4e9d8af85a0d4c9448a1bb5b2f7798955dc679373e774f1c2",
+        "bounds": null,
+        "compiler": "13.3.0",
+        "context": {
+          "before_bytes": 14918090752,
+          "delta_bytes": 402653184,
+          "during_bytes": 14515437568
+        },
+        "disk_available_bytes": 463900176384,
+        "driver": "621.47",
+        "free_bytes": 14893973504,
+        "freeze_sha256": null,
+        "generator_sha256": "d21d6f9c20ea1f636af024e01a59c688ce99d85f41a10854693199267601c168",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "input_sha256": "20172c5cc1838386054a95b991dfbbc96451c3aec2e88cfe2d52387a8cde3d6f",
+        "launch": {
+          "container": "ae-cp7-e4840fbb0daa",
+          "deadline": 1797314227.3012788,
+          "host": "robot1-x",
+          "image_id": "sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b",
+          "machine": "desktop",
+          "mode": "smoke",
+          "revision": "2ad82dde25ded0e2a85e5d7d26778ce7d31d686a",
+          "seconds": 3600
+        },
+        "physical": {
+          "backend": "cuda",
+          "batch_cap": 8,
+          "disk_quota_bytes": 137438953472,
+          "external_headroom_bytes": 1073741824,
+          "host_ceiling_bytes": 8589934592,
+          "pinned_staging_bytes": 268435456,
+          "slice_work": 64,
+          "vram_ceiling_bytes": 21474836480
+        },
+        "ram_available_bytes": 56509943808,
+        "setup_s": 45.38233757019043,
+        "tests": 18,
+        "vram_bytes": 25757220864
+      },
+      "raw": {
+        "bytes": 4525122,
+        "sha256": "b93577f7953f6033b3164f9995cb083ae0fe56cc90be0998335d6e663eb97ef5"
+      },
+      "sample": {
+        "analysis": "f8056f592919a35493e9e8cd744b9d538ff2e94146a10e66d8c68fa7fb14e50a",
+        "attempts_per_s": 1069.730303790361,
+        "bytes_per_attempt": 559.991939484127,
+        "copy_bytes": 294564736,
+        "evidence_bytes": 4515775,
+        "exposure": {
+          "attempts": 8064,
+          "search": 163840,
+          "slots": 10240,
+          "transfer": 10432,
+          "work": 713818112
+        },
+        "peak": {
+          "active_episode_lanes": 8192,
+          "arena_request_bytes": 6121728,
+          "batch": 8,
+          "estimated_attributable_peak_bytes": 570425344,
+          "free_min_bytes": 24071110656,
+          "largest_host_copy_batch_bytes": 7805056,
+          "live_payload_bytes": 4949472,
+          "nvcc": "13.5.79",
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 6121728
+        },
+        "seconds": 7.538348658,
+        "seconds_by_stage": {
+          "backend_and_protocol": 2.881513248,
+          "compute": 0.107606944,
+          "copies": 0.275663612,
+          "evidence": 0.75252635,
+          "other_host": 1.4462192510000005,
+          "report": 1.853279966,
+          "restore": 0.221539287
+        },
+        "transfer_wall_s": 1.632645533,
+        "work": 8441431,
+        "work_per_second": 1119798
+      },
+      "summary_sha256": "922a657f2068db50481eb12dd43fd1ea83c9c3b72db5dda5f0f3246c8c38f956",
+      "worker_rss_bytes": 467795968
+    }
+  },
+  "schema": "algo-evolve.pressure-smoke/1"
+}

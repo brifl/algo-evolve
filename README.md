@@ -10,7 +10,7 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 6](docs/checkpoint-6-review.md)**. Eligible mutations produced 43 service gains versus 11 for baseline in the [paired dictionary pilot](docs/dictionary-pilot-v1.md). Every gain changed silence to zero. Two edits made memory sensitive to values, but the next unrelated write erased the difference. None of the 16 winners retrieved a present value. [Inspect the verified run](docs/checkpoint-6-run.md#verify-on-return) · [Recommendations for scaling and search](docs/checkpoint-6-review.md#my-recommendation)
 
-**[Next experiment · Checkpoint 7](docs/checkpoint-7-handoff.md)** tests whether smaller edits and a change to when selection favors cheaper programs let memory persist. A [seven-instruction control](docs/value-pressure.md) recalled every present value in the first one-key panels and lost on cost to a program that always answered zero.
+**[Checkpoint 7](docs/checkpoint-7-handoff.md)** tests whether smaller edits and a change to when selection favors cheaper programs let memory persist. A [seven-instruction control](docs/value-pressure.md) recalled every present value in the first one-key panels and lost on cost to a program that always answered zero. [The calibrated four-arm experiment is ready for the operator.](docs/checkpoint-7-run.md)
 
 [Measurement contract](docs/checkpoint-5-handoff.md) · [Recovery results](docs/checkpoint-4-review.md) · [Generation results, extracted child and replay](docs/checkpoint-3-review.md) · [RTX 4090 results](docs/checkpoint-2-review.md) · [Reference review](docs/checkpoint-1-review.md) · [Research design](DESIGN.md) · [Platform contract](docs/platform-v1.md)
 
