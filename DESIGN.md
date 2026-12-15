@@ -40,6 +40,12 @@ For example, in a world with scalar multiply and add, an evolved multiply–add 
 
 In a pure local-update world, charge cell updates and occupied state directly. An observer may identify repeated effects after the run. A claim of an emergent instruction requires showing how the system itself triggers and reuses the transformation. Attaching a name during analysis has no effect on world dynamics.
 
+### Extending the vocabulary
+
+The three composite tiers above tier 0 are a v1 implementation limit. The [long-term study](docs/hierarchical-composition.md) will test whether lineages can evolve better ways to change themselves. Deeper profiles may permit any mixture of lower tiers without assigning meanings to levels. Count unique definitions, static references and dynamic invocations separately. Compare descendants of behaviorally equivalent flat, single-tier and hierarchical programs on unseen changes. Charge work and report storage differences explicitly.
+
+The [argument-binding probe](docs/vocabulary-probe.md) illustrates why present behavior can miss a difference in the available mutations. It supplies a control for future research. The ongoing dictionary experiment keeps the v1 limits and scoring contract.
+
 ## Independent rediscovery and seed utility
 
 1. **Count independent origins.** Run isolated populations from primitives with fresh random seeds, the same primitive and cost profiles, and no imported definitions or migration. Trace each candidate back to its first appearance and check whether it was already available as a primitive or seed. Count the fraction of independent runs that evolved it. A neutral-selection control with the same mutations, resource limits, and search budget estimates how often it appears without the task reward.
@@ -126,7 +132,7 @@ For an extracted discovery, save the genome or local pattern, its required defin
 
 ## Design review order
 
-Checkpoints 1–4 passed reference, bounded CUDA, population replay and [recovery review](docs/checkpoint-4-review.md). In a [five-cell lineage](docs/recall-probe.md), a mutation added accessible state seven generations before the next score improvement. Preserve ancestry for equal-score edits so that later replay can test their contribution. [Checkpoint 5](docs/checkpoint-5-review.md) measured throughput with durable evidence and validated the supplied learner on unseen development queries. In [Checkpoint 6](docs/checkpoint-6-review.md) all 16 winners returned zero. Crossed histories exposed transient writes that disappeared before retrieval. A [control study](docs/value-pressure.md) found that cost competition can eliminate a working precursor. Checkpoint 7 crosses one-field mutation with a conditional cost and size tie-break while keeping wallets and task exposure fixed. The later reproduction experiment requires paid construction, a balanced world ledger and independently reproducing descendants. [Current handoff and budget](docs/checkpoint-7-handoff.md) · [Research gates](docs/evolution-experiments.md#implementation-and-review-boundaries)
+Checkpoints 1–4 passed reference, bounded CUDA, population replay and [recovery review](docs/checkpoint-4-review.md). In a [five-cell lineage](docs/recall-probe.md), a mutation added accessible state seven generations before the next score improvement. Preserve ancestry for equal-score edits so that later replay can test their contribution. [Checkpoint 5](docs/checkpoint-5-review.md) measured throughput with durable evidence and validated the supplied learner on unseen development queries. In [Checkpoint 6](docs/checkpoint-6-review.md) all 16 winners returned zero. Crossed histories exposed transient writes that disappeared before retrieval. A [control study](docs/value-pressure.md) found that cost competition can eliminate a working precursor. [Checkpoint 7](docs/checkpoint-7-review.md) retained some writers across generations. Every observed difference after PUT two disappeared at PUT three. Checkpoint 8 isolates slot priority in otherwise tied populations. The later reproduction experiment requires paid construction, a balanced world ledger and independently reproducing descendants. [Current handoff and budget](docs/checkpoint-8-handoff.md) · [Research gates](docs/evolution-experiments.md#implementation-and-review-boundaries)
 
 ## Research precedents
 

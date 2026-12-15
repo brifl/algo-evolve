@@ -6,6 +6,8 @@ Deferring the expense and size tie-breaks kept more writers in the populations. 
 
 [Protocol](pressure-v1.md) · [All 32 blocks](results/checkpoint-7/blocks.csv) · [Costs and counts](results/checkpoint-7/experiment.json) · [Ancestry and replay evidence](results/checkpoint-7/audit.json) · [Reproduction instructions](checkpoint-7-run.md#verify-the-completed-run)
 
+**Design review.** The [next handoff](checkpoint-8-handoff.md) adopts the proposed slot-priority comparison. An [offline replay of block 11](vocabulary-probe.md) found that a currently unused binding changed the accessibility of the observed doubling edit. The [long-term composition study](hierarchical-composition.md) remains separate from the next experiment.
+
 ## Registered result
 
 The world supplied the same ordered eight-row founders, task inputs, tournament draws and underlying proposal streams within each block. Each arm had 32 populations, 64 slots, generations 0–31, 62,496 non-elite attempts and 1,048,576 search traces. The four-history probe had no effect on selection. All 128 populations finished. A verified origin required a positive non-founder after PUT four with an entirely negative earlier path, including its actual parent.

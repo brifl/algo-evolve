@@ -1,6 +1,6 @@
 # Knowledge transformation as a long-term research objective
 
-**Status — future experimental treatment.** The current roadmap, baseline tasks, instruction sets, variation rules, resource schedules and selection criteria stand. The first discovery experiment remains the mutable dictionary and its resource and mutation comparisons. This question can initially be investigated by reexamining saved runs. It adds no online detector, transformation opcode, mutation operator, fitness bonus or checkpoint gate. [Research priorities](evolution-experiments.md) · [Current engineering checkpoint](checkpoint-7-handoff.md)
+**Status — future experimental treatment.** The current roadmap, baseline tasks, instruction sets, variation rules, resource schedules and selection criteria stand. The first discovery experiment remains the mutable dictionary and its resource and mutation comparisons. This question can initially be investigated by reexamining saved runs. It adds no online detector, transformation opcode, mutation operator, fitness bonus or checkpoint gate. [Research priorities](evolution-experiments.md) · [Current engineering checkpoint](checkpoint-8-handoff.md)
 
 ## What would count as knowledge transformation?
 
@@ -15,6 +15,10 @@ Encoding concerns how knowledge is stored. Utilization concerns how it is used. 
 | Reusable discovery of representations | A heritable procedure repeatedly finds or constructs useful encodings for unfamiliar workloads. | Transfer the procedure across unseen problem families and show that disrupting how it tries, compares or revises representations impairs adaptation. Verify that the chosen representations vary with the problem and outperform plausible fixed strategies after paying for exploration. |
 
 A lineage may evolve a procedure that individuals then use during life. Trace the two claims independently. In the current VM, acquired private words reset at birth. An inherited routine can rebuild a representation from new evidence in each descendant. The current laboratory's FACTOR operator is supplied by the experimenter. Its appearance documents a change in code organization. Evidence of an organism discovering how to reorganize knowledge requires an additional behavioral demonstration.
+
+## Heritable changes to future search
+
+[Hierarchical composition](hierarchical-composition.md) is a candidate mechanism for changing the representation of a solution across generations. Its value might appear only in later descendants. A matched-parent comparison should measure present behavior, compression, the distribution of nearby edits and later adaptation separately. An [unused argument in an evolved caller](vocabulary-probe.md) already illustrates why two currently equivalent parents can respond differently to the same edit. No improvement in service was observed in that example.
 
 ## An eventual environment that makes the question testable
 

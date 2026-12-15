@@ -1,0 +1,46 @@
+# Checkpoint 8 — does slot priority suppress exploration?
+
+**Accept [Checkpoint 7](checkpoint-7-review.md) as complete.** No arm produced a verified origin of value retention through PUT four. Of 262,144 slots, 1,481 were unassessable there. All 471 observations sensitive after PUT two lost the difference at PUT three. Deferring expense and size kept more writers around, including a branch observed from generation 18 to 31. No program retrieved a present value correctly. Arm D used slot priority in 53,323 of 62,496 tournaments. All 32 D champions retained the initial winner's material.
+
+Review at [db892c5](https://github.com/brifl/algo-evolve/commit/db892c5e4bdacb01834dd482870b80ab09cac01c) checked the frozen inputs, the [block table](results/checkpoint-7/blocks.csv) against its digest, all 32 null contrasts and the reported counts against the compact audit. Nine reference tests passed. CPU replay of 19 archived example entries, including matched and repeated examples, reproduced the recorded hashes, ranks, outputs, diagnostic bills and post-write memory. The exhaustive ancestry, transfer and GPU results come from the [operator report](checkpoint-7-run.md#verify-the-completed-run).
+
+## Test one cause
+
+Retain arm D and change only how exact ties are broken. The current selector copies the elite into slot 0. In the next generation that slot wins every otherwise tied comparison. With 64 equal candidates and two independent draws with replacement, slot 0 wins a tournament with probability 127/4096 and slot 63 with probability 1/4096. A fresh uniform priority order gives each slot probability 1/64 averaged over permutations. These are all-tied examples. Real populations also have unequal scores.
+
+**Hypothesis.** Removing permanent slot priority increases the fraction of independent populations that acquire value-sensitive memory surviving two unrelated writes. The competing explanation is that compiling a useful sequence of writes and reads is intrinsically difficult under this grammar. Even a large increase in turnover can coexist with zero retention.
+
+| Arm | Final comparison after every ordinary rank field ties |
+| --- | --- |
+| D | Lower logical slot wins, exactly as in [pressure v1](pressure-v1.md). |
+| P | Lower priority index in one seeded permutation of the population wins. |
+
+Both arms retain local edits and the deferred expense and size rule. No candidate sees priority, ancestry or diagnostic data. Keep the copied elite in destination slot 0 in both arms. Never move genomes among slots to implement the permutation.
+
+For P, at each scored generation including founders and the final bank, create an array of slots 0 through N−1. Use the existing [Philox convention](platform-v1.md#run-configuration-randomness-and-replay) with the experiment seed, replicate, scored generation, entity 0, new domain 8, draw zero. For i from N−1 down to 1 swap positions i and U(i+1). Invert the resulting list to get priority by slot. Use this same order for all tournaments from that parent bank, the elite and champion. Self-pairs stay self-pairs. Do not redraw per contest. Generation zero can select different elites from identical founders. Preserve domains 1–7 unchanged.
+
+Apply the rule consistently in the device and scalar selectors, the host winner and champion seal, reporting, offline checks and replay. Preserve the real rank fields, slot identity and all material hashes. Record the rule version, permutation digest and draw cursor per population and generation. Reconstruct it on resume and verify the digest before breeding. Preserve the old manifests and historical replay commands through their pinned checkout.
+
+## Fixed design and analysis
+
+Use **64 matched pairs** under fresh seed 8, IDs 0–63, 64 slots and 32 scored generations. Eight cohorts of eight pairs use DP then PD in alternating cohorts. Pair ordered founders, exogenous cases and underlying tournament and mutation draws within each replicate. Use separate engineering keys. Keep the [Checkpoint 7 schedules, limits and transfer criteria](pressure-v1.md), including 12 selection traces and four fixed diagnostics per slot. Use domain 6 under seed 8 only after sealing all 128 final champions. The seed-6 and seed-7 banks are consumed.
+
+- **Primary.** For each arm and replicate, did any non-founder acquire confirmed value sensitivity after PUT four, with a confirmed negative parent and entirely negative earlier ancestry? Reuse the exact v1 prefix, missingness, restoration and ancestry rules. Count once per population including events later lost. Keep misses, unknowns and invalid runs distinct. Never infer a negative from a missing record.
+- **Analysis.** Publish D, P and P−D by block, successes per 64, paired mean, paired standard error, wins, losses and ties. Use exact paired discordance counts for sparse data. If both arms have zero events, report the one-sided 95% upper bound per arm, about 4.57% under independent starts. No equivalence claim. Count correct changes of delivered answers on the same ancestry path and retain the existing binding and transfer gates. No promotion on turnover or transient writes alone.
+- **Mechanism.** Separately count self-draws, unequal contests, ties of distinct slots and ties of distinct genomes. On each observed frozen bank, recompute decisions under both priority rules with the same contestants. Report changed parent IDs and changed parent bytes separately. These are one-step comparisons only. Track elite material transitions, fraction still matching the initial winner, founder ancestry shares, program length and writer survival. Distinguish founder, new, inherited and restored effects. Track independent blocks at PUTs 1–4, the first unrelated overwrite, loads before overwrite on GET and whether the loaded value reaches an answer. Use selected offline traces for data flow. Preserve the one-key present denominator and all failures.
+- **Selection versus reporting.** Changing the final tie-break alone can change which champion is presented. Record the final tied set size and both choices on the same bank before transfer. Only the assigned selection winner enters transfer. Do not use these alternate choices to choose a better result.
+
+## Implementation and operating budget
+
+1. Freeze hand-checked permutations and inverses for small and 64-slot cases. Exercise ties including reversed pair order, all-equal and strictly ordered scores, the lower-slot elite, the final generation, identical material and nonzero weaker-class success. Require D to match the previous selector on engineering inputs. Verify CPU/CUDA and host agreement, including parentage, mutations and RNG positions. Change physical width and slice across a fresh-process restart at a curriculum transition. Reject corrupted priority records, unmatched banks and missing pairs. Confirm that enabling shadow comparisons leaves all evolutionary decisions unchanged.
+2. Keep the same scale as Checkpoint 7 across the full job. The cap is 262,144 scored slots, 249,984 proposals, 4,194,304 search traces, 41,728 winner traces and 17,350,787,072 primitives. Use checked 64-bit totals. The last run took 249.94 seconds end to end and stored about 95 MB. Keep exhaustive evidence. No GPU rewrite or larger search is justified by these timings.
+3. Adapt the [detached workflow](checkpoint-7-run.md). Smoke-test with dummy evaluation streams and calibrate before freezing the new revision, inputs, manifests, order, executable and image. Use the 4090 desktop ceilings, width eight, slice 64 and saves every two generations. Check disk, RAM, VRAM, setup and verification time with a 45-minute projection limit and hard one-hour stop including at least 180 seconds reserved for shutdown and summary. Keep partial frontiers. Do not change sample size or reuse time for extra treatments.
+4. Give the operator one tested command and a resume prompt. End the agent session during the job. On return verify checksums, recreate the local summary, inspect rare events and commit compact evidence. Return a one-page report, block table, strongest alternative explanation and recommendation. Keep raw evidence on the host.
+
+## Review boundary
+
+Stop after this comparison. If elite turnover rises while PUT three still erases every difference, move the design discussion to construction of conditional writes and reads. Use the existing impaired-control and [value-reader](value-pressure.md) evidence to separate reachable repairs from de novo construction. If persistent storage appears, trace the first independent causes and intervene on downstream use before scaling. [Hierarchical composition](hierarchical-composition.md) is a future objective. Keep tier bounds, prices, seeding, vocabulary operators and task distributions unchanged here.
+
+## Copy-ready prompt
+
+> Pull main in brifl/algo-evolve. Follow AGENTS.md and docs/checkpoint-8-handoff.md. Implement the matched D versus P slot-priority comparison only. Verify permutation, ancestry and restart parity, calibrate and freeze the experiment. Give me one tested detached Docker command for robot1-x with a one-hour cap, automatic summaries and a resume prompt. End the session while I run it. On return verify and push the compact report and your recommendations. Stop for design review before another treatment.
