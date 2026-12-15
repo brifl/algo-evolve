@@ -1,0 +1,102 @@
+{
+  "FLEXO": {
+    "analysis": "5acbee4c730cdd311566696fd80f68d4d5caa5f19a14adeb20374044393726e7",
+    "binary": "408ad964f983620996ff3db214d65c0a8e76953e2ba2dd7e66f7eabcd17691a8",
+    "compiler": "13.3.0",
+    "driver": "621.47",
+    "elapsed_to_worker_exit_s": 89.90083336830139,
+    "exposure": {
+      "attempts": 4032,
+      "search": 81920,
+      "slots": 5120,
+      "transfer": 5216,
+      "work": 356909056
+    },
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "histories": {
+      "0D": "158a32108f38b365ff02b3314bb1c9ed602e0fac705039e696928ee1f074b954",
+      "0P": "9ed8f7ac6624c391c4c579e05a3905aa585b507e70efcb04a177b308d73a0ec2"
+    },
+    "host_peak_bytes": 1239232512,
+    "image": "sha256:d4d41f53b7cf00b37b34bc4ee2253a21eaa252f3bf45bed78cc64ac13e97b2f2",
+    "input_sha256": "77e6072fd6ea84189a50508099b767f4dcaa4e68caeab57edbce4f065cec6af8",
+    "nvcc": "13.5.79",
+    "peak": {
+      "active_episode_lanes": 1024,
+      "arena_request_bytes": 765696,
+      "batch": 1,
+      "estimated_attributable_peak_bytes": 570425344,
+      "free_min_bytes": 7407140864,
+      "largest_host_copy_batch_bytes": 976144,
+      "live_payload_bytes": 619676,
+      "nvcc": "13.5.79",
+      "peak_reserved_bytes": 33554432,
+      "pool_used_high_bytes": 765696
+    },
+    "raw": {
+      "bytes": 2867980,
+      "sha256": "7f262fa45d0e4e7e219d41aeff412b434a10928b1ef4529b44dc3d107f8a5b37"
+    },
+    "revision": "590fef380bec122ba927b52981c2233a5a044e22",
+    "seconds": 6.407446216,
+    "tests": 20,
+    "width": 1,
+    "work": 4715209
+  },
+  "robot1-x": {
+    "analysis": "5acbee4c730cdd311566696fd80f68d4d5caa5f19a14adeb20374044393726e7",
+    "binary": "55d34ee8109959a642215fef54f79986409488ad49877fa2ae21edebce5eb683",
+    "compiler": "13.3.0",
+    "driver": "621.47",
+    "elapsed_to_worker_exit_s": 51.42037081718445,
+    "exposure": {
+      "attempts": 4032,
+      "search": 81920,
+      "slots": 5120,
+      "transfer": 5216,
+      "work": 356909056
+    },
+    "first_build_binary": "55d34ee8109959a642215fef54f79986409488ad49877fa2ae21edebce5eb683",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "histories": {
+      "0D": "158a32108f38b365ff02b3314bb1c9ed602e0fac705039e696928ee1f074b954",
+      "0P": "9ed8f7ac6624c391c4c579e05a3905aa585b507e70efcb04a177b308d73a0ec2"
+    },
+    "host_peak_bytes": 1459814400,
+    "image": "sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b",
+    "input_sha256": "77e6072fd6ea84189a50508099b767f4dcaa4e68caeab57edbce4f065cec6af8",
+    "launch": {
+      "binary_sha256": "55d34ee8109959a642215fef54f79986409488ad49877fa2ae21edebce5eb683",
+      "container": "ae-cp8-1f87e302ae28",
+      "deadline": 1797319822.994284,
+      "host": "robot1-x",
+      "image_id": "sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b",
+      "machine": "desktop",
+      "mode": "smoke",
+      "revision": "054b3e48929ee800e22765d48b3d8e93a0d23e4b",
+      "seconds": 3600
+    },
+    "nvcc": "13.5.79",
+    "peak": {
+      "active_episode_lanes": 8192,
+      "arena_request_bytes": 6123776,
+      "batch": 8,
+      "estimated_attributable_peak_bytes": 570425344,
+      "free_min_bytes": 24071110656,
+      "largest_host_copy_batch_bytes": 7809152,
+      "live_payload_bytes": 4949212,
+      "nvcc": "13.5.79",
+      "peak_reserved_bytes": 33554432,
+      "pool_used_high_bytes": 6123776
+    },
+    "raw": {
+      "bytes": 2710732,
+      "sha256": "b413b339df2013e32bda3ab2b029cdb2fa711f8b726c3297a33715bd23bcb692"
+    },
+    "revision": "054b3e48929ee800e22765d48b3d8e93a0d23e4b",
+    "seconds": 4.411554391,
+    "tests": 20,
+    "width": 8,
+    "work": 4715209
+  }
+}

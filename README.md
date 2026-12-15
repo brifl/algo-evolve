@@ -12,7 +12,7 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 7](docs/checkpoint-7-review.md)** found a branch that kept writing incoming values for 14 generations. Within each lifetime the next unrelated write erased the difference. None of the four arms produced a verified origin in 32 matched starts. Deferring cost kept more writers in play, but every deferred champion remained the initial winner. [Review the evidence](docs/checkpoint-7-run.md#verify-the-completed-run) · [Proposed next comparison](docs/checkpoint-7-review.md#my-recommendation)
 
-**[Next experiment · Checkpoint 8](docs/checkpoint-8-handoff.md)** compares a permanent preference for low slots with a fresh seeded tie order in each generation. Both arms keep the same mutation rules and cost schedule.
+**[Checkpoint 8](docs/checkpoint-8-handoff.md)** compares a permanent preference for low slots with a fresh seeded tie order in each generation. Both arms keep the same mutation rules and cost schedule. [Frozen analysis plan](docs/slot-priority-v1.md) · [Operator command and verification](docs/checkpoint-8-run.md)
 
 [Measurement contract](docs/checkpoint-5-handoff.md) · [Recovery results](docs/checkpoint-4-review.md) · [Generation results, extracted child and replay](docs/checkpoint-3-review.md) · [RTX 4090 results](docs/checkpoint-2-review.md) · [Reference review](docs/checkpoint-1-review.md) · [Research design](DESIGN.md) · [Platform contract](docs/platform-v1.md)
 
