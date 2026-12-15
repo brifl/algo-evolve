@@ -1,0 +1,310 @@
+{
+  "elapsed_s": 76.82492232322693,
+  "error": null,
+  "host_peak_bytes": 1457274880,
+  "identity": {
+    "binary_sha256": "48c149403ed00a9767e6afd85944260247cd43e964c5870d2cb1a9a150a8d0b6",
+    "bounds": null,
+    "compiler": "13.3.0",
+    "context": {
+      "before_bytes": 24324866048,
+      "delta_bytes": 402653184,
+      "during_bytes": 23922212864
+    },
+    "disk_available_bytes": 463834312704,
+    "driver": "621.47",
+    "free_bytes": 24320671744,
+    "freeze_sha256": null,
+    "generator_sha256": "d21d6f9c20ea1f636af024e01a59c688ce99d85f41a10854693199267601c168",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "input_sha256": "77e6072fd6ea84189a50508099b767f4dcaa4e68caeab57edbce4f065cec6af8",
+    "launch": {
+      "container": "ae-cp8-723f2c70eb37",
+      "deadline": 1797316915.405231,
+      "host": "robot1-x",
+      "image_id": "sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b",
+      "machine": "desktop",
+      "mode": "calibrate",
+      "revision": "590fef380bec122ba927b52981c2233a5a044e22",
+      "seconds": 900
+    },
+    "physical": {
+      "backend": "cuda",
+      "batch_cap": 8,
+      "disk_quota_bytes": 137438953472,
+      "external_headroom_bytes": 1073741824,
+      "host_ceiling_bytes": 8589934592,
+      "pinned_staging_bytes": 268435456,
+      "slice_work": 64,
+      "vram_ceiling_bytes": 21474836480
+    },
+    "ram_available_bytes": 56508121088,
+    "setup_s": 45.92275047302246,
+    "tests": 20,
+    "vram_bytes": 25757220864
+  },
+  "launch_sha256": "84ae285fea03cc6bab60bde97b86b1e52d40901677f50b049d18947384bd7b55",
+  "mode": "calibrate",
+  "projection": {
+    "disk_bytes": 1073741824,
+    "exposure": {
+      "attempts": 249984,
+      "search": 4194304,
+      "slots": 262144,
+      "transfer": 41728,
+      "work": 17350787072
+    },
+    "extra_gpu_s": 148.66414763403642,
+    "full_seconds": 982,
+    "limit_seconds": 2700,
+    "median_attempts_per_s": 574.6341583080028,
+    "passed": true,
+    "seconds_by_shape": 341.139361664,
+    "setup_s": 45.92275047302246,
+    "verification_s": 114.547513088
+  },
+  "raw": {
+    "bytes": 18420680,
+    "sha256": "08edf19bccf3bc973f5b0c1b7ccc7c85f60c14047cf3a303c2510420307adea9"
+  },
+  "revision": "590fef380bec122ba927b52981c2233a5a044e22",
+  "samples": [
+    {
+      "analysis": "5acbee4c730cdd311566696fd80f68d4d5caa5f19a14adeb20374044393726e7",
+      "attempts_per_s": 911.7174692301827,
+      "bytes_per_attempt": 669.7517361111111,
+      "copy_bytes": 217406208,
+      "evidence_bytes": 2700439,
+      "exposure": {
+        "attempts": 4032,
+        "search": 81920,
+        "slots": 5120,
+        "transfer": 5216,
+        "work": 356909056
+      },
+      "peak": {
+        "active_episode_lanes": 8192,
+        "arena_request_bytes": 6123776,
+        "batch": 8,
+        "estimated_attributable_peak_bytes": 570425344,
+        "free_min_bytes": 24071110656,
+        "largest_host_copy_batch_bytes": 7809152,
+        "live_payload_bytes": 4949212,
+        "nvcc": "13.5.79",
+        "peak_reserved_bytes": 33554432,
+        "pool_used_high_bytes": 6123776
+      },
+      "seconds": 4.422422665,
+      "seconds_by_stage": {
+        "backend_and_protocol": 1.747623772,
+        "compute": 0.08652112,
+        "copies": 0.167316957,
+        "evidence": 0.348119853,
+        "other_host": 0.8072655979999999,
+        "report": 1.152170731,
+        "restore": 0.113404634
+      },
+      "transfer_wall_s": 1.163897939,
+      "work": 4715209,
+      "work_per_second": 1066204
+    },
+    {
+      "analysis": "c87c9229c128a92df048e44109cceda69b3661b11ac7d978bd96a560f8684cbf",
+      "attempts_per_s": 573.2838902341988,
+      "bytes_per_attempt": 1039.0330687830688,
+      "copy_bytes": 201787904,
+      "evidence_bytes": 3142036,
+      "exposure": {
+        "attempts": 3024,
+        "search": 65536,
+        "slots": 4096,
+        "transfer": 5216,
+        "work": 289800192
+      },
+      "peak": {
+        "active_episode_lanes": 8192,
+        "arena_request_bytes": 6123776,
+        "batch": 8,
+        "estimated_attributable_peak_bytes": 570425344,
+        "free_min_bytes": 24071110656,
+        "largest_host_copy_batch_bytes": 7809152,
+        "live_payload_bytes": 5318060,
+        "nvcc": "13.5.79",
+        "peak_reserved_bytes": 33554432,
+        "pool_used_high_bytes": 6123776
+      },
+      "seconds": 5.274873499,
+      "seconds_by_stage": {
+        "backend_and_protocol": 1.8111292490000002,
+        "compute": 0.357520448,
+        "copies": 0.160335291,
+        "evidence": 0.344812318,
+        "other_host": 0.7923012509999996,
+        "report": 1.66722846,
+        "restore": 0.141546482
+      },
+      "transfer_wall_s": 1.387791454,
+      "work": 41726679,
+      "work_per_second": 7910460
+    },
+    {
+      "analysis": "c87c9229c128a92df048e44109cceda69b3661b11ac7d978bd96a560f8684cbf",
+      "attempts_per_s": 574.6341583080028,
+      "bytes_per_attempt": 1039.0281084656085,
+      "copy_bytes": 201787904,
+      "evidence_bytes": 3142021,
+      "exposure": {
+        "attempts": 3024,
+        "search": 65536,
+        "slots": 4096,
+        "transfer": 5216,
+        "work": 289800192
+      },
+      "peak": {
+        "active_episode_lanes": 8192,
+        "arena_request_bytes": 6123776,
+        "batch": 8,
+        "estimated_attributable_peak_bytes": 570425344,
+        "free_min_bytes": 24071110656,
+        "largest_host_copy_batch_bytes": 7809152,
+        "live_payload_bytes": 5318060,
+        "nvcc": "13.5.79",
+        "peak_reserved_bytes": 33554432,
+        "pool_used_high_bytes": 6123776
+      },
+      "seconds": 5.262478668,
+      "seconds_by_stage": {
+        "backend_and_protocol": 1.7769561379999999,
+        "compute": 0.350454274,
+        "copies": 0.154108341,
+        "evidence": 0.337323852,
+        "other_host": 0.7961089189999999,
+        "report": 1.708926348,
+        "restore": 0.138600796
+      },
+      "transfer_wall_s": 1.381544677,
+      "work": 41726679,
+      "work_per_second": 7929092
+    },
+    {
+      "analysis": "c87c9229c128a92df048e44109cceda69b3661b11ac7d978bd96a560f8684cbf",
+      "attempts_per_s": 578.3700003006147,
+      "bytes_per_attempt": 1039.021164021164,
+      "copy_bytes": 201787904,
+      "evidence_bytes": 3142000,
+      "exposure": {
+        "attempts": 3024,
+        "search": 65536,
+        "slots": 4096,
+        "transfer": 5216,
+        "work": 289800192
+      },
+      "peak": {
+        "active_episode_lanes": 8192,
+        "arena_request_bytes": 6123776,
+        "batch": 8,
+        "estimated_attributable_peak_bytes": 570425344,
+        "free_min_bytes": 24071110656,
+        "largest_host_copy_batch_bytes": 7809152,
+        "live_payload_bytes": 5318060,
+        "nvcc": "13.5.79",
+        "peak_reserved_bytes": 33554432,
+        "pool_used_high_bytes": 6123776
+      },
+      "seconds": 5.228486952,
+      "seconds_by_stage": {
+        "backend_and_protocol": 1.709204218,
+        "compute": 0.354980063,
+        "copies": 0.155495104,
+        "evidence": 0.336214799,
+        "other_host": 0.8334562600000002,
+        "report": 1.701516054,
+        "restore": 0.137620454
+      },
+      "transfer_wall_s": 1.360191781,
+      "work": 41726679,
+      "work_per_second": 7980641
+    },
+    {
+      "analysis": "c87c9229c128a92df048e44109cceda69b3661b11ac7d978bd96a560f8684cbf",
+      "attempts_per_s": 581.1008380733138,
+      "bytes_per_attempt": 1039.0284391534392,
+      "copy_bytes": 201787904,
+      "evidence_bytes": 3142022,
+      "exposure": {
+        "attempts": 3024,
+        "search": 65536,
+        "slots": 4096,
+        "transfer": 5216,
+        "work": 289800192
+      },
+      "peak": {
+        "active_episode_lanes": 8192,
+        "arena_request_bytes": 6123776,
+        "batch": 8,
+        "estimated_attributable_peak_bytes": 570425344,
+        "free_min_bytes": 24071110656,
+        "largest_host_copy_batch_bytes": 7809152,
+        "live_payload_bytes": 5318060,
+        "nvcc": "13.5.79",
+        "peak_reserved_bytes": 33554432,
+        "pool_used_high_bytes": 6123776
+      },
+      "seconds": 5.203916088,
+      "seconds_by_stage": {
+        "backend_and_protocol": 1.7065027360000005,
+        "compute": 0.353354815,
+        "copies": 0.156765074,
+        "evidence": 0.347219954,
+        "other_host": 0.7932297769999996,
+        "report": 1.701848372,
+        "restore": 0.14499536
+      },
+      "transfer_wall_s": 1.388758471,
+      "work": 41726679,
+      "work_per_second": 8018322
+    },
+    {
+      "analysis": "c87c9229c128a92df048e44109cceda69b3661b11ac7d978bd96a560f8684cbf",
+      "attempts_per_s": 567.3223959146067,
+      "bytes_per_attempt": 1039.0294312169312,
+      "copy_bytes": 201787904,
+      "evidence_bytes": 3142025,
+      "exposure": {
+        "attempts": 3024,
+        "search": 65536,
+        "slots": 4096,
+        "transfer": 5216,
+        "work": 289800192
+      },
+      "peak": {
+        "active_episode_lanes": 8192,
+        "arena_request_bytes": 6123776,
+        "batch": 8,
+        "estimated_attributable_peak_bytes": 570425344,
+        "free_min_bytes": 24071110656,
+        "largest_host_copy_batch_bytes": 7809152,
+        "live_payload_bytes": 5318060,
+        "nvcc": "13.5.79",
+        "peak_reserved_bytes": 33554432,
+        "pool_used_high_bytes": 6123776
+      },
+      "seconds": 5.330302526,
+      "seconds_by_stage": {
+        "backend_and_protocol": 1.7058048029999997,
+        "compute": 0.357499488,
+        "copies": 0.155887464,
+        "evidence": 0.338522839,
+        "other_host": 0.847081781,
+        "report": 1.789804892,
+        "restore": 0.135701259
+      },
+      "transfer_wall_s": 1.38712877,
+      "work": 41726679,
+      "work_per_second": 7828200
+    }
+  ],
+  "schema": "algo-evolve.slot-priority-report/1",
+  "status": "complete",
+  "worker_rss_bytes": 467562496
+}
