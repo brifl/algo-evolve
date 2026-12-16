@@ -1,26 +1,32 @@
 """Structural and oracle checks for Checkpoint 10. No VM dispatch."""
 
 from collections import Counter
+import gzip
+import json
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 from checkpoint10 import Ledger, MAX64, add, answers
-from checkpoint5_summary import read, sha
+from checkpoint5_summary import canonical, read, sha
 from dictionary_engine import ROOT, program
 from replacement_plan import (
     COUNTS,
     DEVELOPMENT,
+    FRESH,
+    FRESH_IDS,
     PROPOSALS,
     apply,
     base_programs,
+    cases,
     development,
     generated,
     identities,
     material,
     reads,
 )
+from replacement_review import LOCK, RESULTS, challenge
 
 
 def structure():
@@ -144,6 +150,105 @@ def check_selection(lock):
     print("PASS independent edit replay and cost/bytes/hash selection")
 
 
+def predict(name, ports):
+    """Post-study model of the two readers, their interventions and branch costs."""
+    block, variant = name.split("/")
+    pair = variant.startswith("pair")
+    added = 2 if pair else int(variant.endswith("_only"))
+    guard = not variant.endswith("disabled")
+    memory = [0] * 16
+    outputs, writes = [], []
+    work, touched = 0, 0
+    for op, k, v, _ in ports:
+        old = memory[0]
+        key = memory[2 if block == "14" else 1]
+        match = k == key
+        if op == 0:
+            outputs.append(old if match else 0)
+        if block == "14":
+            # Two comparisons may skip the new rows and the load. Every
+            # frame writes a key and value, even a GET.
+            work += 15 if key < k else 17 if k < key else 18 + added
+            redirect = int(guard and old != 0)
+            if match and (pair or variant == "consumer_only"):
+                source = op if pair else key
+                redirect = int(source < redirect)
+            touched |= 5 | (5 << redirect)
+            memory[redirect], memory[2 + redirect] = v + op, k
+        else:
+            # A matching non-GET with both edits jumps directly to ADD.
+            touched = 3
+            work += 8 if key < k else 10
+            work += added if match else 0
+            bypass = match and pair and op != 0
+            if bypass:
+                work += 5
+            else:
+                work += int(match) + 2 + 6 * int(not guard or old == 0)
+            if bypass or not guard or old == 0:
+                memory[0], memory[1] = v + op, k
+        if op == 1:
+            writes.append(memory.copy())
+    return outputs, writes[:4], work, touched
+
+
+def check_saved(folder):
+    seal = read(LOCK)
+    assert seal == read(folder / "selection.json")
+    names = {}
+    report = read(folder / "challenge.json")
+    for name, result in report["results"].items():
+        names[result["sha256"]] = name
+    fresh = [c for i in FRESH_IDS for c in cases(FRESH, i)]
+    check_oracle(fresh)
+    compared = Counter()
+
+    class Audit(Ledger):
+        def evaluate(self, programs, panel, tag=None):
+            rows = super().evaluate(programs, panel, tag)
+            if "id" in panel[0]:
+                for row in rows:
+                    name = names[row["sha256"]]
+                    for j, (c, t) in enumerate(zip(panel, row["trials"], strict=True)):
+                        outputs, writes, work, touched = predict(name, c["ports"])
+                        assert t["status"] == "COMPLETE" and t["outputs"] == outputs
+                        assert t["after_put"] == (writes if j >= 12 else [])
+                        assert t["work"] == work and t["touched"] == touched
+                        assert t["bill"] == work + touched.bit_count() * c["ports"][0][3]
+                        compared[name] += 1
+            return rows
+
+    ledger = Audit(folder, None)
+    replay = challenge(ledger, seal)
+    assert canonical(replay) == canonical(report)
+    assert ledger.dispatched == 0 and compared == Counter(dict.fromkeys(names.values(), 5376))
+    if (RESULTS / "challenge.json").exists():
+        assert report == read(RESULTS / "challenge.json")
+    print(
+        "PASS branch models, outputs, recorded memory and tariffs on",
+        sum(compared.values()),
+        "traces",
+    )
+    # Sum actual VM responses once, excluding reuse for rank and controls.
+    counts = Counter()
+    for i in range(ledger.calls):
+        _, rows = json.loads(gzip.decompress(ledger.file(i).read_bytes()))
+        for row in rows:
+            for trial in row["trials"]:
+                counts[trial["status"]] += 1
+                counts["work"] += trial["work"]
+                counts["bill"] += trial["bill"]
+    assert counts == Counter(
+        COMPLETE=1251139, FAULT=105099, FRAME_LIMIT=69637, work=141066304, bill=151630572
+    )
+    assert report["traces"] == counts["COMPLETE"] + counts["FAULT"] + counts["FRAME_LIMIT"]
+    short = report["results"]["14/consumer_only"]
+    first = ledger.lookup("gate", short["sha256"])
+    assert [t["outputs"] for t in first] == [[8, 0, 0, 0], [43, 0, 0, 0]]
+    assert short["fork"]["changes"] == [1, 1] and short["one"]["changes"] == [-1, 1]
+    print("PASS physical trace count and charges", counts)
+
+
 if __name__ == "__main__":
     assert identities() == read(ROOT / "docs/fixtures/replacement-v1.json")
     structure()
@@ -153,4 +258,6 @@ if __name__ == "__main__":
     check_oracle(panel)
     if len(sys.argv) == 2:
         check_selection(read(Path(sys.argv[1]) / "selection.json"))
+        if (Path(sys.argv[1]) / "challenge.json").exists():
+            check_saved(Path(sys.argv[1]))
     print("PASS instruction sets, consumer aliases, branch targets, bounds and development oracle")

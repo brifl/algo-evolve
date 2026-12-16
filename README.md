@@ -16,6 +16,8 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 9](docs/checkpoint-9-review.md)** found a one-edit lead for each child on two hand-written repair routes. Both shortest repairs passed the birth panel and failed on fresh keys. Both full readers passed all 6,912 one-key traces each, then returned stale values on every update. [Frozen comparison](docs/repair-v1.md) · [Evidence](docs/results/checkpoint-9/study.json) · [Why one shortcut beat a full reader on 896 panels](docs/key-role-probe.md) · [Checkpoint 10 handoff](docs/checkpoint-10-handoff.md)
 
+**[Checkpoint 10](docs/checkpoint-10-review.md)** automatically found two-edit repairs for both supplied readers. Each passed 4,608/4,608 fresh retention, update and one-key traces. Both still failed live deletion and retrieval of the second key. [Frozen protocol](docs/replacement-v1.md) · [Selected programs](docs/results/checkpoint-10/selection.json) · [Fresh results](docs/results/checkpoint-10/challenge.json) · [Design review](docs/checkpoint-10-review.md#recommendation-for-design-review)
+
 [Measurement contract](docs/checkpoint-5-handoff.md) · [Recovery results](docs/checkpoint-4-review.md) · [Generation results, extracted child and replay](docs/checkpoint-3-review.md) · [RTX 4090 results](docs/checkpoint-2-review.md) · [Reference review](docs/checkpoint-1-review.md) · [Research design](DESIGN.md) · [Platform contract](docs/platform-v1.md)
 
 ## Run the reference checks
