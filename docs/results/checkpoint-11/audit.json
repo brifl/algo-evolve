@@ -1,0 +1,257 @@
+{
+  "additional": {
+    "bill": 277756941,
+    "traces": 1595136,
+    "work": 144348457
+  },
+  "controls": [
+    {
+      "bill": 31046,
+      "by_group": {
+        "early_keep": 16,
+        "early_update": 16,
+        "late_keep": 16,
+        "late_update": 16,
+        "ordinary": 16,
+        "repeated": 16
+      },
+      "delete": 0,
+      "required": 96,
+      "second": 0,
+      "work": 14406
+    },
+    {
+      "bill": 19542,
+      "by_group": {
+        "early_keep": 16,
+        "early_update": 16,
+        "late_keep": 16,
+        "late_update": 16,
+        "ordinary": 16,
+        "repeated": 16
+      },
+      "delete": 0,
+      "required": 96,
+      "second": 0,
+      "work": 11222
+    }
+  ],
+  "initial": {
+    "early_cheaper": 62,
+    "early_dearer": 194,
+    "early_surviving_families": 8,
+    "late_cheaper": 224,
+    "late_dearer": 32,
+    "late_surviving_families": 198
+  },
+  "initial_pairs": {
+    "lose/lose_blocks": 32,
+    "lose/lose_delta": 0,
+    "win/lose_blocks": 162,
+    "win/lose_delta": 1064,
+    "win/win_blocks": 62,
+    "win/win_delta": 161
+  },
+  "lineage": {
+    "changes": [
+      [
+        2,
+        16,
+        [
+          "DROP_DEF",
+          0
+        ]
+      ],
+      [
+        3,
+        8,
+        [
+          "INSERT",
+          8,
+          [
+            "IN",
+            4,
+            0
+          ]
+        ]
+      ],
+      [
+        4,
+        25,
+        [
+          "DROP_DEF",
+          4
+        ]
+      ],
+      [
+        5,
+        21,
+        [
+          "DROP_DEF",
+          1
+        ]
+      ],
+      [
+        6,
+        22,
+        [
+          "DROP_DEF",
+          2
+        ]
+      ],
+      [
+        7,
+        7,
+        [
+          "DROP_DEF",
+          3
+        ]
+      ],
+      [
+        13,
+        52,
+        [
+          "FACTOR",
+          15
+        ]
+      ],
+      [
+        14,
+        58,
+        [
+          "DELETE",
+          18
+        ]
+      ]
+    ],
+    "slots": [
+      63,
+      0,
+      16,
+      8,
+      25,
+      21,
+      22,
+      7,
+      0,
+      0,
+      55,
+      0,
+      0,
+      52,
+      58,
+      0
+    ]
+  },
+  "passes": [
+    {
+      "block": 132,
+      "cell": "14/consumer_only/late/P",
+      "delete": false,
+      "g": 15,
+      "kind": "final",
+      "known": false,
+      "original": {
+        "bill": 30393,
+        "by_group": {
+          "early_keep": 16,
+          "early_update": 16,
+          "late_keep": 16,
+          "late_update": 16,
+          "ordinary": 16,
+          "repeated": 16
+        },
+        "delete": 0,
+        "required": 96,
+        "second": 0,
+        "work": 13753
+      },
+      "passed": true,
+      "prior": "e53d0180bc2b5b2ad769c182b007e5e54e2afb2834e4f2c23b8be866f54118e0",
+      "reversion": {
+        "bill": 31209,
+        "by_group": {
+          "early_keep": 16,
+          "early_update": 16,
+          "late_keep": 16,
+          "late_update": 16,
+          "ordinary": 16,
+          "repeated": 16
+        },
+        "delete": 0,
+        "required": 96,
+        "second": 0,
+        "work": 14569
+      },
+      "reverted": true,
+      "second": false,
+      "sha256": "68176fad39055ce36123265d2dcf0583f427a1ad2842a972e3834a08b009a548",
+      "slot": 0,
+      "supplied_line": true
+    },
+    {
+      "block": 132,
+      "cell": "14/consumer_only/late/P",
+      "delete": false,
+      "g": 3,
+      "kind": "first",
+      "known": false,
+      "original": {
+        "bill": 31209,
+        "by_group": {
+          "early_keep": 16,
+          "early_update": 16,
+          "late_keep": 16,
+          "late_update": 16,
+          "ordinary": 16,
+          "repeated": 16
+        },
+        "delete": 0,
+        "required": 96,
+        "second": 0,
+        "work": 14569
+      },
+      "passed": true,
+      "prior": "781b2349f9daeff0dda419ebb9447bc1d5f843cc6152a070cd3e1bce6e8cdb41",
+      "reversion": {
+        "bill": 28634,
+        "by_group": {
+          "early_keep": 2,
+          "early_update": 14,
+          "late_keep": 2,
+          "ordinary": 2
+        },
+        "delete": 0,
+        "required": 20,
+        "second": 0,
+        "work": 13916
+      },
+      "reverted": false,
+      "second": false,
+      "sha256": "fe3bd8a29f5dd4035897e34ac9e8e8728da975519b933c1f988df02e6560929b",
+      "slot": 8,
+      "supplied_line": true
+    }
+  ],
+  "summary_sha256": "68d2ef85b6c957543ce55db058f574b01d4923234ed693c8529ca5e9a70f0a0c",
+  "totals": {
+    "14_first": 4,
+    "14_marked_origin": 4,
+    "56_first": 81,
+    "56_marked_origin": 0,
+    "bill": 12788145326,
+    "complete": 67825888,
+    "copies": 827064,
+    "distinct_first": 15,
+    "final_delete": 833,
+    "final_sealed": 6144,
+    "final_second": 0,
+    "first_delete": 0,
+    "first_sealed": 85,
+    "first_second": 0,
+    "neutral_pairs": 1536,
+    "rejected": 19274,
+    "reversions_passing": 1,
+    "work": 6443893741
+  }
+}
