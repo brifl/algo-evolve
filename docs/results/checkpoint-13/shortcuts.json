@@ -1,0 +1,614 @@
+{
+  "choices": [
+    {
+      "C": 11,
+      "K": 5,
+      "R": 30,
+      "S": 0.005327380952380952,
+      "before": {
+        "bill": 47762,
+        "confirmation": 48,
+        "confirmed": false,
+        "gate": false,
+        "original": 84,
+        "work": 22802,
+        "zero": 16
+      },
+      "birth": [
+        1,
+        4
+      ],
+      "block": 94,
+      "cell": "consumer_only/late/FF",
+      "corrections": [],
+      "draws": [
+        [
+          1,
+          44
+        ],
+        [
+          3,
+          44
+        ],
+        [
+          4,
+          42
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          5,
+          36
+        ],
+        [
+          5,
+          37
+        ],
+        [
+          5,
+          46
+        ],
+        [
+          5,
+          51
+        ],
+        [
+          6,
+          35
+        ]
+      ],
+      "edited_copy": {
+        "bill": 47762,
+        "confirmation": 64,
+        "confirmed": true,
+        "gate": true,
+        "original": 96,
+        "work": 22802,
+        "zero": 32
+      },
+      "edited_sha256": "1d500fde709383570e10c269b30ff610e3b1179f61a585a67fc72c6ecdddf0a7",
+      "local": "1/2100",
+      "original": "3835db6e3cd379102b75e83c0a055b0f57907a30888cb12a52747b8cf9f66bee",
+      "panels": [
+        {
+          "copies": 1,
+          "correct": 48,
+          "edited": 48,
+          "elite": "held",
+          "exposed": false,
+          "g": 1,
+          "proposals": 1,
+          "tournament_losses": {},
+          "transmitted": 1
+        },
+        {
+          "copies": 1,
+          "correct": 48,
+          "edited": 48,
+          "elite": "held",
+          "exposed": false,
+          "g": 2,
+          "proposals": 0,
+          "tournament_losses": {},
+          "transmitted": 1
+        },
+        {
+          "copies": 1,
+          "correct": 48,
+          "edited": 48,
+          "elite": "held",
+          "exposed": false,
+          "g": 3,
+          "proposals": 1,
+          "tournament_losses": {},
+          "transmitted": 1
+        },
+        {
+          "copies": 1,
+          "correct": 48,
+          "edited": 48,
+          "elite": "held",
+          "exposed": false,
+          "g": 4,
+          "proposals": 1,
+          "tournament_losses": {},
+          "transmitted": 2
+        },
+        {
+          "copies": 2,
+          "correct": 48,
+          "edited": 48,
+          "elite": "size",
+          "exposed": false,
+          "g": 5,
+          "proposals": 7,
+          "tournament_losses": {},
+          "transmitted": 1
+        },
+        {
+          "copies": 1,
+          "correct": 48,
+          "edited": 48,
+          "elite": "size",
+          "exposed": false,
+          "g": 6,
+          "proposals": 1,
+          "tournament_losses": {},
+          "transmitted": 0
+        }
+      ],
+      "q": "179/369600",
+      "row": 8,
+      "whole_row": "1/123200"
+    },
+    {
+      "C": 11,
+      "K": 5,
+      "R": 30,
+      "S": 0.005327380952380952,
+      "before": {
+        "bill": 47762,
+        "confirmation": 48,
+        "confirmed": false,
+        "gate": false,
+        "original": 84,
+        "work": 22802,
+        "zero": 16
+      },
+      "birth": [
+        1,
+        4
+      ],
+      "block": 94,
+      "cell": "consumer_only/late/FW",
+      "corrections": [],
+      "draws": [
+        [
+          1,
+          44
+        ],
+        [
+          3,
+          44
+        ],
+        [
+          4,
+          42
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          5,
+          36
+        ],
+        [
+          5,
+          37
+        ],
+        [
+          5,
+          46
+        ],
+        [
+          5,
+          51
+        ],
+        [
+          6,
+          35
+        ]
+      ],
+      "edited_copy": {
+        "bill": 47762,
+        "confirmation": 64,
+        "confirmed": true,
+        "gate": true,
+        "original": 96,
+        "work": 22802,
+        "zero": 32
+      },
+      "edited_sha256": "1d500fde709383570e10c269b30ff610e3b1179f61a585a67fc72c6ecdddf0a7",
+      "local": "1/2100",
+      "original": "3835db6e3cd379102b75e83c0a055b0f57907a30888cb12a52747b8cf9f66bee",
+      "panels": [
+        {
+          "copies": 1,
+          "correct": 48,
+          "edited": 48,
+          "elite": "held",
+          "exposed": false,
+          "g": 1,
+          "proposals": 1,
+          "tournament_losses": {},
+          "transmitted": 1
+        },
+        {
+          "copies": 1,
+          "correct": 48,
+          "edited": 48,
+          "elite": "held",
+          "exposed": false,
+          "g": 2,
+          "proposals": 0,
+          "tournament_losses": {},
+          "transmitted": 1
+        },
+        {
+          "copies": 1,
+          "correct": 48,
+          "edited": 48,
+          "elite": "held",
+          "exposed": false,
+          "g": 3,
+          "proposals": 1,
+          "tournament_losses": {},
+          "transmitted": 1
+        },
+        {
+          "copies": 1,
+          "correct": 48,
+          "edited": 48,
+          "elite": "held",
+          "exposed": false,
+          "g": 4,
+          "proposals": 1,
+          "tournament_losses": {},
+          "transmitted": 2
+        },
+        {
+          "copies": 2,
+          "correct": 48,
+          "edited": 48,
+          "elite": "size",
+          "exposed": false,
+          "g": 5,
+          "proposals": 7,
+          "tournament_losses": {},
+          "transmitted": 1
+        },
+        {
+          "copies": 1,
+          "correct": 48,
+          "edited": 48,
+          "elite": "size",
+          "exposed": false,
+          "g": 6,
+          "proposals": 1,
+          "tournament_losses": {},
+          "transmitted": 0
+        }
+      ],
+      "q": "179/369600",
+      "row": 8,
+      "whole_row": "1/123200"
+    },
+    {
+      "C": 5,
+      "K": 5,
+      "R": 26,
+      "S": 0.002794080919080919,
+      "before": {
+        "bill": 47548,
+        "confirmation": 48,
+        "confirmed": false,
+        "gate": false,
+        "original": 84,
+        "work": 22588,
+        "zero": 16
+      },
+      "birth": [
+        5,
+        8
+      ],
+      "block": 268,
+      "cell": "consumer_only/late/FF",
+      "corrections": [],
+      "draws": [
+        [
+          6,
+          29
+        ],
+        [
+          6,
+          58
+        ],
+        [
+          6,
+          61
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          8,
+          30
+        ]
+      ],
+      "edited_copy": {
+        "bill": 47548,
+        "confirmation": 64,
+        "confirmed": true,
+        "gate": true,
+        "original": 96,
+        "work": 22588,
+        "zero": 32
+      },
+      "edited_sha256": "c2b0870de21f5de9375d41ef8fc1ea358b34daff5073db66e179f88a44e7ddc0",
+      "local": "1/1820",
+      "original": "6add5463ed4a14f76c7ad710aab7519e079156ff3566eaced735dc50c40ffd0d",
+      "panels": [
+        {
+          "copies": 1,
+          "correct": 48,
+          "edited": 48,
+          "elite": "held",
+          "exposed": false,
+          "g": 5,
+          "proposals": 0,
+          "tournament_losses": {},
+          "transmitted": 1
+        },
+        {
+          "copies": 1,
+          "correct": 48,
+          "edited": 48,
+          "elite": "held",
+          "exposed": false,
+          "g": 6,
+          "proposals": 3,
+          "tournament_losses": {},
+          "transmitted": 1
+        },
+        {
+          "copies": 1,
+          "correct": 48,
+          "edited": 48,
+          "elite": "size",
+          "exposed": false,
+          "g": 7,
+          "proposals": 1,
+          "tournament_losses": {},
+          "transmitted": 1
+        },
+        {
+          "copies": 1,
+          "correct": 48,
+          "edited": 48,
+          "elite": "expense",
+          "exposed": false,
+          "g": 8,
+          "proposals": 1,
+          "tournament_losses": {},
+          "transmitted": 0
+        }
+      ],
+      "q": "179/320320",
+      "row": 9,
+      "whole_row": "3/320320"
+    },
+    {
+      "C": 5,
+      "K": 5,
+      "R": 26,
+      "S": 0.002794080919080919,
+      "before": {
+        "bill": 47548,
+        "confirmation": 48,
+        "confirmed": false,
+        "gate": false,
+        "original": 84,
+        "work": 22588,
+        "zero": 16
+      },
+      "birth": [
+        5,
+        8
+      ],
+      "block": 268,
+      "cell": "consumer_only/late/WF",
+      "corrections": [],
+      "draws": [
+        [
+          6,
+          29
+        ],
+        [
+          6,
+          58
+        ],
+        [
+          6,
+          61
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          8,
+          30
+        ]
+      ],
+      "edited_copy": {
+        "bill": 47548,
+        "confirmation": 64,
+        "confirmed": true,
+        "gate": true,
+        "original": 96,
+        "work": 22588,
+        "zero": 32
+      },
+      "edited_sha256": "c2b0870de21f5de9375d41ef8fc1ea358b34daff5073db66e179f88a44e7ddc0",
+      "local": "1/1820",
+      "original": "6add5463ed4a14f76c7ad710aab7519e079156ff3566eaced735dc50c40ffd0d",
+      "panels": [
+        {
+          "copies": 1,
+          "correct": 48,
+          "edited": 48,
+          "elite": "held",
+          "exposed": false,
+          "g": 5,
+          "proposals": 0,
+          "tournament_losses": {},
+          "transmitted": 1
+        },
+        {
+          "copies": 1,
+          "correct": 48,
+          "edited": 48,
+          "elite": "held",
+          "exposed": false,
+          "g": 6,
+          "proposals": 3,
+          "tournament_losses": {},
+          "transmitted": 1
+        },
+        {
+          "copies": 1,
+          "correct": 48,
+          "edited": 48,
+          "elite": "size",
+          "exposed": false,
+          "g": 7,
+          "proposals": 1,
+          "tournament_losses": {},
+          "transmitted": 1
+        },
+        {
+          "copies": 1,
+          "correct": 48,
+          "edited": 48,
+          "elite": "expense",
+          "exposed": false,
+          "g": 8,
+          "proposals": 1,
+          "tournament_losses": {},
+          "transmitted": 0
+        }
+      ],
+      "q": "179/320320",
+      "row": 9,
+      "whole_row": "3/320320"
+    },
+    {
+      "C": 0,
+      "K": 6,
+      "R": 27,
+      "S": 0.0,
+      "before": {
+        "bill": 46284,
+        "confirmation": 48,
+        "confirmed": false,
+        "gate": false,
+        "original": 84,
+        "work": 21324,
+        "zero": 16
+      },
+      "birth": [
+        15,
+        53
+      ],
+      "block": 346,
+      "cell": "consumer_only/late/FF",
+      "corrections": [],
+      "draws": [],
+      "edited_copy": {
+        "bill": 46284,
+        "confirmation": 64,
+        "confirmed": true,
+        "gate": true,
+        "original": 96,
+        "work": 21324,
+        "zero": 32
+      },
+      "edited_sha256": "65556792e666205f9e2dfd645fedd74b4eab3cf981669af65b0449d588b35d03",
+      "local": "1/2268",
+      "original": "ef3523a94656733c4c3844958ace9fd5d4e488e53b24de12cfd99135535812ed",
+      "panels": [
+        {
+          "copies": 1,
+          "correct": 48,
+          "edited": 48,
+          "exposed": false,
+          "g": 15,
+          "proposals": 0
+        }
+      ],
+      "q": "179/399168",
+      "row": 7,
+      "whole_row": "1/133056"
+    },
+    {
+      "C": 0,
+      "K": 6,
+      "R": 27,
+      "S": 0.0,
+      "before": {
+        "bill": 46284,
+        "confirmation": 48,
+        "confirmed": false,
+        "gate": false,
+        "original": 84,
+        "work": 21324,
+        "zero": 16
+      },
+      "birth": [
+        15,
+        53
+      ],
+      "block": 346,
+      "cell": "consumer_only/late/WF",
+      "corrections": [],
+      "draws": [],
+      "edited_copy": {
+        "bill": 46284,
+        "confirmation": 64,
+        "confirmed": true,
+        "gate": true,
+        "original": 96,
+        "work": 21324,
+        "zero": 32
+      },
+      "edited_sha256": "65556792e666205f9e2dfd645fedd74b4eab3cf981669af65b0449d588b35d03",
+      "local": "1/2268",
+      "original": "ef3523a94656733c4c3844958ace9fd5d4e488e53b24de12cfd99135535812ed",
+      "panels": [
+        {
+          "copies": 1,
+          "correct": 48,
+          "edited": 48,
+          "exposed": false,
+          "g": 15,
+          "proposals": 0
+        }
+      ],
+      "q": "179/399168",
+      "row": 7,
+      "whole_row": "1/133056"
+    }
+  ],
+  "distinct_draws": 16,
+  "distinct_weight": 0.008121461871461871
+}

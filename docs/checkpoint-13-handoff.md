@@ -1,5 +1,7 @@
 # Checkpoint 13 · How often was a useful edit within reach?
 
+**Complete and awaiting design review.** The [results and recommendation](checkpoint-13-review.md) and [read-only reproduction procedure](checkpoint-13-run.md) use the original Checkpoint 12 archive. No new population or transfer was opened.
+
 **Accept [Checkpoint 12](checkpoint-12-review.md) for its measured opportunity effect.** The [new probe](library-access.md) separates a fortunate draw from the chance of success on a fresh draw. Use the existing archive to determine whether competition mainly preserved more parents or also changed the odds of a repair per proposal. Check separately whether the three payload shortcuts survived long enough to offer an easier route.
 
 This is an exploratory, CPU-only analysis. Keep the pinned checkout and archive on robot1-x read-only. No new populations, GPU runs, transfer, change to mutation or promotion of edited controls. Preserve the [existing roadmap](evolution-experiments.md#implementation-and-review-boundaries).

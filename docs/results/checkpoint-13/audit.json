@@ -1,0 +1,219 @@
+{
+  "binding": {
+    "freeze": "33027294245def598a0d6fc4baf8562001242d8c54550413e4156a153f2cbd4b",
+    "inputs": "d75d45a08b431ed59e7bd0e29c86b1afb2edcc82fe642a061647a354a09ae614",
+    "inventory": {
+      "bytes": 752854611,
+      "sha256": "5c535dacb8037af713cd1dbc5c5ba976bfb45c2fb38221f8452f01f997bf0659"
+    },
+    "manifest": "c12837626bebf4080bbbc389c1406a02289766995628d9994d6010ade892d8f6",
+    "revision": "aaaf07009bf57b3f56a0a8e466445c5d9a858bf7",
+    "seal": "a55117c54b25c3e00874ba50e43ca9cdd580c0b68b1bad02d4e37602dcce3c8f",
+    "summary": "2911f79afba23bf55a3045a97fff4a11e02995aff2d95bc810a195223952d4bc",
+    "tables": {
+      "audit.json": "9a5124eb09cc846cd2bd70a97aee303b3492a7c042fce523c1e02fcdebb20e51",
+      "blocks.csv": "f6fc64c1ee0d8e1795d140cc0fb8d9e03d1e47991f3e868a5d821561ac2b1276",
+      "experiment.json": "14049c4166641b61eef32de6caf4a1f03d77cb90542959efe6b310eec324b1a6",
+      "generations.csv": "e07b9d3b578aa5dddd2ac4af3b5fba319f147cf33d9a5e2518d44f26bf800950"
+    }
+  },
+  "counts": {
+    "reference_samples": 22,
+    "rejected": 38611,
+    "verified_materials": 155647,
+    "worlds": 12288
+  },
+  "destinations": {
+    "early/FF": {
+      "absent_from_pair": 16463,
+      "expense": 467,
+      "family_gone": 82593,
+      "lost_opening": 330750,
+      "only_changed_main": 20853,
+      "selected": 457,
+      "size": 1
+    },
+    "early/FW": {
+      "absent_from_pair": 16463,
+      "expense": 467,
+      "family_gone": 83286,
+      "lost_opening": 330750,
+      "only_changed_main": 20160,
+      "selected": 457,
+      "size": 1
+    },
+    "early/WF": {
+      "absent_from_pair": 16463,
+      "expense": 467,
+      "family_gone": 82593,
+      "lost_opening": 330750,
+      "only_changed_main": 20853,
+      "selected": 457,
+      "size": 1
+    },
+    "early/WW": {
+      "absent_from_pair": 16463,
+      "expense": 467,
+      "family_gone": 83286,
+      "lost_opening": 330750,
+      "only_changed_main": 20160,
+      "selected": 457,
+      "size": 1
+    },
+    "late/FF": {
+      "absent_from_pair": 176257,
+      "expense": 1513,
+      "family_gone": 42210,
+      "lost_opening": 56448,
+      "only_changed_main": 160083,
+      "priority": 29,
+      "selected": 14821,
+      "service": 2,
+      "size": 221
+    },
+    "late/FW": {
+      "absent_from_pair": 67367,
+      "expense": 1410,
+      "family_gone": 214452,
+      "lost_opening": 56448,
+      "only_changed_main": 108990,
+      "priority": 2,
+      "selected": 2891,
+      "service": 2,
+      "size": 22
+    },
+    "late/WF": {
+      "absent_from_pair": 104283,
+      "expense": 984,
+      "family_gone": 24381,
+      "lost_opening": 221382,
+      "only_changed_main": 91476,
+      "priority": 21,
+      "selected": 8913,
+      "service": 1,
+      "size": 143
+    },
+    "late/WW": {
+      "absent_from_pair": 38303,
+      "expense": 864,
+      "family_gone": 127197,
+      "lost_opening": 221382,
+      "only_changed_main": 62244,
+      "priority": 1,
+      "selected": 1582,
+      "service": 1,
+      "size": 10
+    }
+  },
+  "direct_events": [
+    {
+      "block": 94,
+      "cells": [
+        "consumer_only/late/FF",
+        "consumer_only/late/FW"
+      ],
+      "child": "3835db6e3cd379102b75e83c0a055b0f57907a30888cb12a52747b8cf9f66bee",
+      "destination": 4,
+      "g": 0,
+      "kind": "payload",
+      "parent": "6ee92a2f39c94e7dd548f40818f5187cdd9f26a8793f1dc2244007cc358228c4",
+      "row": 8,
+      "sealed": [
+        [
+          "consumer_only/late/FF",
+          "first"
+        ],
+        [
+          "consumer_only/late/FW",
+          "first"
+        ]
+      ]
+    },
+    {
+      "block": 229,
+      "cells": [
+        "consumer_only/late/FF"
+      ],
+      "child": "3a44537f3dd4fe220ab9ed415e07f16a7b60116366d0dc8665f3922fb7b88e60",
+      "destination": 39,
+      "g": 4,
+      "kind": "operation",
+      "parent": "403147a33d0571c6402d006e11f1ccd3563323ecc2c26d2caa7c2b9eed0b075b",
+      "row": 9,
+      "sealed": [
+        [
+          "consumer_only/late/FF",
+          "first"
+        ]
+      ]
+    },
+    {
+      "block": 268,
+      "cells": [
+        "consumer_only/late/FF",
+        "consumer_only/late/WF"
+      ],
+      "child": "6add5463ed4a14f76c7ad710aab7519e079156ff3566eaced735dc50c40ffd0d",
+      "destination": 8,
+      "g": 4,
+      "kind": "payload",
+      "parent": "61899f041123192933da39d257ffb5eb0b9fa13b84b3f6e4ab2352aae502882c",
+      "row": 9,
+      "sealed": [
+        [
+          "consumer_only/late/FF",
+          "first"
+        ],
+        [
+          "consumer_only/late/WF",
+          "first"
+        ]
+      ]
+    }
+  ],
+  "distinct_parents": 2090,
+  "draw": {
+    "block": 229,
+    "destination": 39,
+    "generation": 4,
+    "parents": [
+      {
+        "N": 35,
+        "body": 4,
+        "pos": 2,
+        "q": "3/107800",
+        "row": "ADD"
+      },
+      {
+        "N": 32,
+        "body": 4,
+        "pos": 0,
+        "q": "3/98560",
+        "row": "ADD"
+      },
+      {
+        "N": 29,
+        "body": -1,
+        "pos": 14,
+        "q": "3/89320",
+        "row": "IN 4,0"
+      },
+      {
+        "N": 30,
+        "body": -1,
+        "pos": 9,
+        "q": "1/30800",
+        "row": "IN 4,0"
+      }
+    ],
+    "shared_execution": {
+      "bill": 43898,
+      "confirmation": 4,
+      "confirmed": false,
+      "gate": false,
+      "original": 20,
+      "work": 21552,
+      "zero": 4
+    }
+  }
+}
