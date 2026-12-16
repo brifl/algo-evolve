@@ -52,6 +52,10 @@ Each panel below completed 12/12 with all 24 absent answers correct. Cells give 
 
 **Measure the probability of acquiring each confirmed repair through ordinary reproduction.** For each legal order compute the actual proposal probability of both insertions, including kind, site, operands and jump target. Then compare how often the intermediate earns a second mutation opportunity under the current tournaments versus matched neutral parent choice. Report completions per starting lineage under a fixed opportunity budget, separating proposal rarity from intermediate survival. Block 14's favorable first step depends on the query mix. Counting passing programs alone misses that dependency.
 
+## Independent design review
+
+The [proposal calculation](repair-access.md) found two legal insertion orders per confirmed repair. Reproducing either exact target in two guaranteed consecutive mutation draws is rare. A separate timing check moved one read across the second write. In reader 14 this changed the SLT intermediate's advantage from 13 of 16 development panels to 2 of 16. [Checkpoint 11](checkpoint-11-handoff.md) will use matched GPU populations to test whether that difference persists through reproduction.
+
 ## Verification
 
 The [protocol](https://github.com/brifl/algo-evolve/commit/cfe19410e90d4fd8aa7e34c2bf6ac3da0f28db82) preceded enumeration. The [selection lock](https://github.com/brifl/algo-evolve/commit/f21c4bb392b5e52b7bcb438397cb3409be1a5207) preceded fresh generation. Both original readers, disabled guards, zero and all three shortcuts failed the first pair. The scan passed at 338 and 274 credits and matched all 64 ample-credit development checks. Mask 3583 returned 7 instead of 8 on key zero.
