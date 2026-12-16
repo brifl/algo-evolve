@@ -56,6 +56,12 @@ After 0→0 then 0→65,535, both protected readers still returned 1 instead of 
 
 **Isolate conditional replacement next.** Use paired histories that differ only in whether the second PUT targets the stored key. Require the new value on a match and the old value otherwise, with missing queries on both sides of the key and value thresholds. The same protection that preserved 96/96 old answers blocked 96/96 updates. The birth panels also rewarded two cheaper ways to avoid equality. Resolve those two issues in a diagnostic before considering another population run. No follow-up treatment has started.
 
+## Independent design review
+
+The [key-role probe](key-role-probe.md) uncovered another shortcut. One variant saved one credit per trace and outscored the complete block 56 reader on every existing one-key development panel. None wrote key zero, where it fails. Changing the key roles exposed the shortcuts at the same query budget. Some corrective edits still lost rank before the improvement appeared.
+
+[Checkpoint 10](checkpoint-10-handoff.md) adopts the paired replacement diagnostic. A bounded program will enumerate edits to each complete reader, leaving the choice of repair open. The original population and ranking rules stay fixed.
+
 ## Audit and reproduction
 
 The [freeze](https://github.com/brifl/algo-evolve/commit/c115e1ed73cf059b54d88f19c7e294db0a35a288) preceded enumeration. The [runner and selection digest](https://github.com/brifl/algo-evolve/commit/439ea1492670c70af0086ebf9900c545466e5c5a) were pushed before challenge. All four original hashes and own-panel ranks matched, including parent expenses 1,314 and 894. Diagnostic bills matched at 232/228 and 176/260 with guards on/off. Zero and the supplied reader split the classes in opposite directions. Restoring the scan recovered 20 present answers on each panel at the same 6,216 rank expense and 6,146 actual credits.
