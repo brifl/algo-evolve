@@ -1,0 +1,101 @@
+{
+  "analysis_sha256": "56dfefbcbac31e66b86048cf6b462612a81034b210d9e9d2c30ba8eeb61d536a",
+  "binary_sha256": "97d75ae1b4c0f3172a611f7a5f2d8ac2c161a1d909f453bce2de4e81f7656504",
+  "blocks": 1,
+  "compiler": "13.3.0",
+  "context": {
+    "before_bytes": 6119489536,
+    "delta_bytes": 94371840,
+    "during_bytes": 6025117696
+  },
+  "device": {
+    "peaks": {
+      "arena_request_bytes": 934912,
+      "estimated_attributable_peak_bytes": 570425344,
+      "live_payload_bytes": 926064,
+      "peak_reserved_bytes": 33554432,
+      "pool_used_high_bytes": 934912,
+      "reserved_bytes": 33554432,
+      "traffic_bytes": 887184
+    },
+    "totals": {
+      "blocking_copy_ns": 68651148,
+      "collect_us": 8706,
+      "compute_and_breed_ns": 1780501400,
+      "download_bytes": 16305408,
+      "upload_bytes": 18597632,
+      "upload_us": 59963
+    }
+  },
+  "driver": "621.47",
+  "elapsed_s": 115.10797929763794,
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "gpu_seconds": {
+    "challenge": 0.014110144,
+    "selection": 1.766391256
+  },
+  "host_peak_bytes": 1227173888,
+  "image_id": "sha256:d4d41f53b7cf00b37b34bc4ee2253a21eaa252f3bf45bed78cc64ac13e97b2f2",
+  "input_sha256": "de3a7d97c82dd24e2b0ef9aef7b638fe4bc1f928778aa3daa0eddadc39630a95",
+  "inventory": {
+    "bytes": 1290255,
+    "sha256": "2f4cb8c3c3f2986cef23c5e61eb29292bd4712775458bf1a4c0cb66e9b9a56dc"
+  },
+  "nvcc": "13.5.79",
+  "physical": {
+    "backend": "cuda",
+    "batch_cap": 1,
+    "disk_quota_bytes": 8589934592,
+    "external_headroom_bytes": 1073741824,
+    "host_ceiling_bytes": 4294967296,
+    "pinned_staging_bytes": 134217728,
+    "slice_work": 64,
+    "vram_ceiling_bytes": 4294967296
+  },
+  "proposals_per_s": 197.032387662333,
+  "revision": "0f6ee2fc62ab8a421cce453f66bd5c6b795c2bb7",
+  "rss_bytes": 471379968,
+  "setup_s": 111.95298314094543,
+  "tests": 22,
+  "timing": {
+    "challenge": [
+      {
+        "evidence_s": 0.02599418899626471,
+        "seconds": 0.3268827709980542
+      }
+    ],
+    "engine_ns": 2737689206,
+    "selection": [
+      {
+        "audit_s": 0.05433869500120636,
+        "evidence_s": 0.04696974899707129,
+        "parse_ns": 11683549,
+        "reconstruct_ns": 184623234,
+        "roundtrip_ns": 2444183403,
+        "seconds": 2.548778869000671,
+        "work": 24879849
+      }
+    ],
+    "verification": {
+      "additional_traces": 18688,
+      "additional_work": 1796731,
+      "controls": [
+        {
+          "delete": false,
+          "passed": true,
+          "second": false
+        },
+        {
+          "delete": false,
+          "passed": true,
+          "second": false
+        }
+      ],
+      "per_block": [
+        0.08430073499766877
+      ],
+      "selection_work": 24879849,
+      "verify_s": 0.08771046499896329
+    }
+  }
+}

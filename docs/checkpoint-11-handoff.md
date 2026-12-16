@@ -1,5 +1,7 @@
 # Checkpoint 11 · Will competition keep a useful first edit alive?
 
+The [frozen protocol](opportunity-v1.md) admits 256 blocks. Use the [tested operator command and return procedure](checkpoint-11-run.md) on robot1-x. The measured run awaits the operator.
+
 **Run a scaled, matched GPU experiment.** The [Checkpoint 10 review](checkpoint-10-review.md) found two repairs by enumeration. A reference replay of [64779e8](https://github.com/brifl/algo-evolve/commit/64779e8620542306b620c41cc26e96f7904e6c74) reproduced both committed files byte for byte across 669,348 proposals and 1,425,875 traces. The independent checks passed on all 64,512 fresh traces. The first [proposal and timing check](repair-access.md) suggests a much cheaper way to estimate the opportunity for each repair than waiting for two rare insertions to coincide.
 
 **Hypothesis.** With all reads after the second write, selection gives reader 14's SLT intermediate more subsequent chances to reproduce than when one read occurs earlier. This effect should exceed the corresponding difference under neutral reproduction. Track reader 56, both IN intermediates and alternative solutions separately. The supplied readers already have hand-written key comparisons. This is a study of adaptation from known programs.
