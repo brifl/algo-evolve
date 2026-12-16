@@ -1,0 +1,210 @@
+{
+  "analysis_sha256": "2ccf8ff8c45d9be2887be163b854d3d85c692c6091bb755da1dbcc0ee4887fdd",
+  "binary_sha256": "d84e53f7fc372752b43e5b6b8e102f50a464aff1fe8169939d1c63f2a265abb8",
+  "blocks": 6,
+  "compiler": "13.3.0",
+  "context": {
+    "before_bytes": 25186795520,
+    "delta_bytes": 402653184,
+    "during_bytes": 24784142336
+  },
+  "device": {
+    "peaks": {
+      "arena_request_bytes": 23808256,
+      "estimated_attributable_peak_bytes": 570425344,
+      "live_payload_bytes": 23603960,
+      "peak_reserved_bytes": 33554432,
+      "pool_used_high_bytes": 23808256,
+      "reserved_bytes": 33554432,
+      "traffic_bytes": 8302080
+    },
+    "totals": {
+      "blocking_copy_ns": 173949339,
+      "collect_us": 55812,
+      "compute_and_breed_ns": 593752160,
+      "download_bytes": 226176768,
+      "upload_bytes": 244106400,
+      "upload_us": 118297
+    }
+  },
+  "driver": "621.47",
+  "elapsed_s": 63.93639540672302,
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "gpu_seconds": {
+    "challenge": 0.027143328,
+    "selection": 0.566608832
+  },
+  "host_peak_bytes": 1786978304,
+  "image_id": "sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b",
+  "input_sha256": "d75d45a08b431ed59e7bd0e29c86b1afb2edcc82fe642a061647a354a09ae614",
+  "inventory": {
+    "bytes": 9236319,
+    "sha256": "9d57c1cd96510fe5c3e910da387d4442e309198428abd956716e26b66707de3d"
+  },
+  "nvcc": "13.5.79",
+  "physical": {
+    "backend": "cuda",
+    "batch_cap": 24,
+    "disk_quota_bytes": 137438953472,
+    "external_headroom_bytes": 1073741824,
+    "host_ceiling_bytes": 8589934592,
+    "pinned_staging_bytes": 268435456,
+    "slice_work": 64,
+    "vram_ceiling_bytes": 21474836480
+  },
+  "proposals_per_s": 2128.365215685759,
+  "revision": "ac0447c7729f52e64ec2c0f025463b328613674f",
+  "rss_bytes": 475922432,
+  "setup_s": 56.788047075271606,
+  "tests": 24,
+  "timing": {
+    "challenge": [
+      {
+        "evidence_s": 0.01999227400028758,
+        "seconds": 0.4548129320000953
+      },
+      {
+        "evidence_s": 0.020173311000235117,
+        "seconds": 0.45137868600022557
+      },
+      {
+        "evidence_s": 0.020789579000393132,
+        "seconds": 0.45490866799991636
+      },
+      {
+        "evidence_s": 0.0209213989996897,
+        "seconds": 0.4655247050000071
+      },
+      {
+        "evidence_s": 0.02018137199956982,
+        "seconds": 0.44722314199998436
+      },
+      {
+        "evidence_s": 0.020068779999746766,
+        "seconds": 0.46246021500019197
+      }
+    ],
+    "engine_ns": 4782756593,
+    "selection": [
+      {
+        "audit_s": 0.09230300500030353,
+        "evidence_s": 0.04785151099986251,
+        "parse_ns": 10136057,
+        "reconstruct_ns": 196866809,
+        "roundtrip_ns": 514368518,
+        "seconds": 0.6560412859998905,
+        "work": 27173187
+      },
+      {
+        "audit_s": 0.0873388929999237,
+        "evidence_s": 0.044339283000226715,
+        "parse_ns": 9764274,
+        "reconstruct_ns": 198360275,
+        "roundtrip_ns": 407967419,
+        "seconds": 0.5410460809998767,
+        "work": 27737196
+      },
+      {
+        "audit_s": 0.09283700700007103,
+        "evidence_s": 0.049237649999668065,
+        "parse_ns": 8353055,
+        "reconstruct_ns": 179829309,
+        "roundtrip_ns": 377827633,
+        "seconds": 0.5213737369999762,
+        "work": 27782454
+      },
+      {
+        "audit_s": 0.08887579200018081,
+        "evidence_s": 0.05132226100022308,
+        "parse_ns": 8269667,
+        "reconstruct_ns": 194995738,
+        "roundtrip_ns": 408686256,
+        "seconds": 0.5502874460003113,
+        "work": 28234283
+      },
+      {
+        "audit_s": 0.08918728199978432,
+        "evidence_s": 0.05200425000020914,
+        "parse_ns": 8687961,
+        "reconstruct_ns": 184496706,
+        "roundtrip_ns": 391069930,
+        "seconds": 0.5336467770002855,
+        "work": 27906792
+      },
+      {
+        "audit_s": 0.09095906199991077,
+        "evidence_s": 0.04898601000013514,
+        "parse_ns": 8300373,
+        "reconstruct_ns": 205756978,
+        "roundtrip_ns": 414465184,
+        "seconds": 0.5559511930000554,
+        "work": 28479062
+      }
+    ],
+    "verification": {
+      "additional_traces": 273984,
+      "additional_work": 27381676,
+      "controls": {
+        "14": {
+          "bill": 47594,
+          "confirmation": 64,
+          "confirmed": true,
+          "gate": true,
+          "original": 96,
+          "work": 22634,
+          "zero": 32
+        },
+        "56": {
+          "bill": 30138,
+          "confirmation": 64,
+          "confirmed": true,
+          "gate": true,
+          "original": 96,
+          "work": 17658,
+          "zero": 32
+        },
+        "final": {
+          "bill": 46567,
+          "confirmation": 64,
+          "confirmed": true,
+          "gate": true,
+          "original": 96,
+          "work": 21607,
+          "zero": 32
+        },
+        "first": {
+          "bill": 47831,
+          "confirmation": 64,
+          "confirmed": true,
+          "gate": true,
+          "original": 96,
+          "work": 22871,
+          "zero": 32
+        },
+        "payload": {
+          "bill": 47831,
+          "confirmation": 48,
+          "confirmed": false,
+          "gate": false,
+          "original": 84,
+          "work": 22871,
+          "zero": 16
+        }
+      },
+      "fresh_traces": 222144,
+      "fresh_work": 22253470,
+      "parent_traces": 51840,
+      "parent_work": 5128206,
+      "per_block": [
+        0.14936922100014272,
+        0.14487463700015724,
+        0.16278323799997452,
+        0.1430601619999834,
+        0.15453921000016635,
+        0.156719313999929
+      ],
+      "selection_work": 167312974,
+      "verify_s": 0.9151336790000641
+    }
+  }
+}
