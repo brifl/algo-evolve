@@ -149,7 +149,7 @@ assert limits(512)["selection_traces"] == 150994944
 with TemporaryDirectory() as tmp:
     root = Path(tmp)
     spec = manifest(120005, 1)
-    execute(root, exe, preset, spec, 3)
+    execute(root, exe, preset, spec, 3, backend=backend)
     blocks, stats = verify(root, spec)
     assert stats["additional_traces"] < spec["bounds"]["additional_traces"]
     result = analyze(blocks)["effects"]

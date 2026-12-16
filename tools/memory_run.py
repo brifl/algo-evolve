@@ -348,12 +348,12 @@ def verify(root, spec):
     return blocks, dict(**totals, controls=tests, verify_s=clock() - start, per_block=times)
 
 
-def execute(root, exe, preset, spec, width):
+def execute(root, exe, preset, spec, width, *, backend="cuda"):
     seed, n = spec["seed"], spec["bounds"]["blocks"]
     bank = founders()
     save(root / "manifest.json", spec)
     seal, selection, challenges = [], [], []
-    with Engine(exe, preset, "cuda") as engine:
+    with Engine(exe, preset, backend) as engine:
         for b in range(n):
             h, t = select(engine, root, seed, b, width, bank)
             seal.append(h)
