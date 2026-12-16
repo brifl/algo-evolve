@@ -139,9 +139,14 @@ Json receipt(const Birth& b) {
 }
 
 #include "opportunity.inc"
+#include "access.inc"
 
 Json request(const Json& q, const Json& physical) {
     auto action = q.at("action");
+    if (action == "replay_edits")
+        return replay_edits(q);
+    if (action == "edit_access")
+        return edit_access(q);
     if (action == "contest")
         return contest(q, physical);
     if (action == "fingerprint")
