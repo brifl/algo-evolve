@@ -1,0 +1,142 @@
+{
+  "analysis_sha256": "0afb64899b96b5a94bbabb6b6150e328f5ffa0b3d083cd444a988fc454909212",
+  "binary_sha256": "f68e60d05c3d1f1e8a57ff836c2e6c2c5fc4165212814696bdd3001bb8be9088",
+  "blocks": 10,
+  "compiler": "13.3.0",
+  "context": {
+    "before_bytes": 5752487936,
+    "delta_bytes": 89128960,
+    "during_bytes": 5663358976
+  },
+  "device": {
+    "peaks": {
+      "arena_request_bytes": 992512,
+      "estimated_attributable_peak_bytes": 570425344,
+      "live_payload_bytes": 983816,
+      "peak_reserved_bytes": 33554432,
+      "pool_used_high_bytes": 992512,
+      "reserved_bytes": 33554432,
+      "traffic_bytes": 878800
+    },
+    "totals": {
+      "blocking_copy_ns": 312816037,
+      "collect_us": 45027,
+      "compute_and_breed_ns": 1508683421,
+      "download_bytes": 91223440,
+      "upload_bytes": 93771280,
+      "upload_us": 267953
+    }
+  },
+  "driver": "621.47",
+  "elapsed_s": 145.4162290096283,
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "gpu_seconds": {
+    "challenge": 0.08838256,
+    "selection": 1.420300861
+  },
+  "host_peak_bytes": 1506582528,
+  "image_id": "sha256:d4d41f53b7cf00b37b34bc4ee2253a21eaa252f3bf45bed78cc64ac13e97b2f2",
+  "input_sha256": "d9b2baccd49fbdce2cbeb6b8650f689dd5a60cc3007e1d7eea4ac153e9150867",
+  "inventory": {
+    "bytes": 1546375,
+    "sha256": "1b2918d588c75064c0bdd622af4db1f1a2cc29316ec3a526bacfbf41920835ab"
+  },
+  "nvcc": "13.5.79",
+  "physical": {
+    "backend": "cuda",
+    "batch_cap": 1,
+    "disk_quota_bytes": 8589934592,
+    "external_headroom_bytes": 1073741824,
+    "host_ceiling_bytes": 4294967296,
+    "pinned_staging_bytes": 134217728,
+    "slice_work": 64,
+    "vram_ceiling_bytes": 4294967296
+  },
+  "proposals_per_s": 129.97173787767935,
+  "revision": "309aa39164193ccd8ce1f6adb33cca02ebf086e9",
+  "rss_bytes": 467795968,
+  "setup_s": 140.58466792106628,
+  "tests": 27,
+  "timing": {
+    "challenge": [
+      {
+        "evidence_s": 0.03799750699545257,
+        "seconds": 1.7441935579990968
+      }
+    ],
+    "engine_ns": 3872864614,
+    "selection": [
+      {
+        "evidence_s": 0.10407125600613654,
+        "parse_ns": 13856008,
+        "reconstruct_ns": 250691594,
+        "roundtrip_ns": 2235448790,
+        "seconds": 2.3547287359979236
+      }
+    ],
+    "verification": {
+      "additional_bill": 8307413,
+      "additional_traces": 38880,
+      "additional_work": 4029993,
+      "controls": {
+        "14": {
+          "bill": 47572,
+          "confirmation": 64,
+          "confirmed": true,
+          "gate": true,
+          "original": 96,
+          "work": 22612,
+          "zero": 32
+        },
+        "56": {
+          "bill": 30116,
+          "confirmation": 64,
+          "confirmed": true,
+          "gate": true,
+          "original": 96,
+          "work": 17636,
+          "zero": 32
+        },
+        "final": {
+          "bill": 46534,
+          "confirmation": 64,
+          "confirmed": true,
+          "gate": true,
+          "original": 96,
+          "work": 21574,
+          "zero": 32
+        },
+        "first": {
+          "bill": 47798,
+          "confirmation": 64,
+          "confirmed": true,
+          "gate": true,
+          "original": 96,
+          "work": 22838,
+          "zero": 32
+        },
+        "payload": {
+          "bill": 47798,
+          "confirmation": 48,
+          "confirmed": false,
+          "gate": false,
+          "original": 84,
+          "work": 22838,
+          "zero": 16
+        }
+      },
+      "fresh_bill": 6720425,
+      "fresh_traces": 31680,
+      "fresh_work": 3316605,
+      "parent_bill": 1586988,
+      "parent_traces": 7200,
+      "parent_work": 713388,
+      "per_batch": [
+        0.447954966002726
+      ],
+      "selection_bill": 49959921,
+      "selection_work": 23221190,
+      "verify_s": 0.4555791510065319
+    }
+  }
+}
