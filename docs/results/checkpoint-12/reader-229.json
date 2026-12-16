@@ -1,0 +1,762 @@
+{
+  "block": 229,
+  "cell": "consumer_only/late/FF",
+  "choices": {
+    "final": {
+      "bill": 2790,
+      "branch": [
+        2,
+        60,
+        "a5225c067433cb5df0a051ba3ded8ff16cc8bfe7f37a45d3865f21a43be8f786"
+      ],
+      "bytes": 164,
+      "changes": 7,
+      "comparison": 2790,
+      "edits": [
+        [
+          2,
+          60,
+          "drop",
+          3
+        ],
+        [
+          3,
+          31,
+          "drop",
+          1
+        ],
+        [
+          4,
+          57,
+          "insert in definition 4",
+          2,
+          [
+            "ADD",
+            0,
+            0,
+            1
+          ]
+        ],
+        [
+          5,
+          39,
+          "insert in main",
+          9,
+          [
+            "IN",
+            4,
+            0
+          ]
+        ],
+        [
+          6,
+          58,
+          "drop",
+          4
+        ],
+        [
+          9,
+          46,
+          "drop",
+          0
+        ],
+        [
+          12,
+          19,
+          "drop",
+          2
+        ]
+      ],
+      "founder": false,
+      "g": 15,
+      "gain": {
+        "after": [
+          24,
+          48,
+          12
+        ],
+        "before": [
+          12,
+          36,
+          12
+        ],
+        "child_cost": [
+          1266,
+          2826
+        ],
+        "g": 5,
+        "parent": "403147a33d0571c6402d006e11f1ccd3563323ecc2c26d2caa7c2b9eed0b075b",
+        "parent_cost": [
+          1188,
+          2358
+        ],
+        "slot": 39
+      },
+      "intervention": {
+        "edit": [
+          9,
+          [
+            "IN",
+            4,
+            0
+          ],
+          [
+            "IN",
+            4,
+            2
+          ]
+        ],
+        "outcome": {
+          "bill": 47548,
+          "confirmation": 48,
+          "confirmed": false,
+          "gate": false,
+          "original": 84,
+          "work": 22588,
+          "zero": 16
+        },
+        "sha256": "42701e53e6d5508c6e573dbecb8f1385e6d1f98ad49d43c940f9fcd0f8f59f09"
+      },
+      "outcome": {
+        "bill": 47548,
+        "confirmation": 64,
+        "confirmed": true,
+        "gate": true,
+        "original": 96,
+        "work": 22588,
+        "zero": 32
+      },
+      "prior": "ba0f438b1346a079e042d88e87c418f7e95512677f5abe5181cc47edb8b474d6",
+      "prior_bytes": 184,
+      "program": {
+        "definitions": {},
+        "main": [
+          [
+            "IN",
+            1,
+            1
+          ],
+          [
+            "LD",
+            0,
+            3
+          ],
+          [
+            "SLT",
+            0,
+            3,
+            0
+          ],
+          [
+            "IMM",
+            2,
+            2
+          ],
+          [
+            "LD",
+            4,
+            2
+          ],
+          [
+            "SLT",
+            5,
+            4,
+            1
+          ],
+          [
+            "JNZ",
+            5,
+            12
+          ],
+          [
+            "SLT",
+            5,
+            1,
+            4
+          ],
+          [
+            "JNZ",
+            5,
+            12
+          ],
+          [
+            "IN",
+            4,
+            0
+          ],
+          [
+            "SLT",
+            0,
+            4,
+            0
+          ],
+          [
+            "LD",
+            7,
+            3
+          ],
+          [
+            "IN",
+            3,
+            2
+          ],
+          [
+            "OUT",
+            7
+          ],
+          [
+            "IN",
+            6,
+            0
+          ],
+          [
+            "ADD",
+            3,
+            3,
+            6
+          ],
+          [
+            "ADD",
+            2,
+            2,
+            0
+          ],
+          [
+            "ST",
+            2,
+            1
+          ],
+          [
+            "ST",
+            0,
+            3
+          ],
+          [
+            "MUL",
+            5,
+            4,
+            6
+          ]
+        ]
+      },
+      "reversion": {
+        "bill": 47548,
+        "confirmation": 64,
+        "confirmed": true,
+        "gate": true,
+        "original": 96,
+        "work": 22588,
+        "zero": 32
+      },
+      "root_slot": 63,
+      "sha256": "7ab005dace2aaed9b9c16f3d5b4c1d79871fffeff3893fb355851d3d78200603",
+      "slot": 0,
+      "slots": [
+        63,
+        0,
+        60,
+        31,
+        57,
+        39,
+        58,
+        0,
+        26,
+        46,
+        6,
+        0,
+        19,
+        0,
+        0,
+        0
+      ],
+      "source": "seeded",
+      "supplied_line": true,
+      "work": 1230
+    },
+    "first": {
+      "bill": 2826,
+      "branch": [
+        2,
+        60,
+        "a5225c067433cb5df0a051ba3ded8ff16cc8bfe7f37a45d3865f21a43be8f786"
+      ],
+      "bytes": 232,
+      "changes": 4,
+      "comparison": 2826,
+      "edits": [
+        [
+          2,
+          60,
+          "drop",
+          3
+        ],
+        [
+          3,
+          31,
+          "drop",
+          1
+        ],
+        [
+          4,
+          57,
+          "insert in definition 4",
+          2,
+          [
+            "ADD",
+            0,
+            0,
+            1
+          ]
+        ],
+        [
+          5,
+          39,
+          "insert in main",
+          9,
+          [
+            "IN",
+            4,
+            0
+          ]
+        ]
+      ],
+      "founder": false,
+      "g": 5,
+      "gain": {
+        "after": [
+          24,
+          48,
+          12
+        ],
+        "before": [
+          12,
+          36,
+          12
+        ],
+        "child_cost": [
+          1266,
+          2826
+        ],
+        "g": 5,
+        "parent": "403147a33d0571c6402d006e11f1ccd3563323ecc2c26d2caa7c2b9eed0b075b",
+        "parent_cost": [
+          1188,
+          2358
+        ],
+        "slot": 39
+      },
+      "intervention": {
+        "edit": [
+          9,
+          [
+            "IN",
+            4,
+            0
+          ],
+          [
+            "IN",
+            4,
+            2
+          ]
+        ],
+        "outcome": {
+          "bill": 47548,
+          "confirmation": 48,
+          "confirmed": false,
+          "gate": false,
+          "original": 84,
+          "work": 22588,
+          "zero": 16
+        },
+        "sha256": "cff71e2a3ebec04d34759a54059f9f16652482768fce573505f5cf7f0d5cba92"
+      },
+      "outcome": {
+        "bill": 47548,
+        "confirmation": 64,
+        "confirmed": true,
+        "gate": true,
+        "original": 96,
+        "work": 22588,
+        "zero": 32
+      },
+      "prior": "403147a33d0571c6402d006e11f1ccd3563323ecc2c26d2caa7c2b9eed0b075b",
+      "prior_bytes": 224,
+      "program": {
+        "definitions": {
+          "0": [
+            [
+              "LD",
+              0,
+              1
+            ],
+            [
+              "SLT",
+              0,
+              1,
+              0
+            ]
+          ],
+          "2": [
+            [
+              "MUL",
+              0,
+              1,
+              2
+            ],
+            [
+              "MUL",
+              3,
+              0,
+              2
+            ]
+          ],
+          "4": [
+            [
+              "MUL",
+              0,
+              1,
+              2
+            ],
+            [
+              "MUL",
+              3,
+              0,
+              2
+            ],
+            [
+              "ADD",
+              0,
+              0,
+              1
+            ]
+          ]
+        },
+        "main": [
+          [
+            "IN",
+            1,
+            1
+          ],
+          [
+            "LD",
+            0,
+            3
+          ],
+          [
+            "SLT",
+            0,
+            3,
+            0
+          ],
+          [
+            "IMM",
+            2,
+            2
+          ],
+          [
+            "LD",
+            4,
+            2
+          ],
+          [
+            "SLT",
+            5,
+            4,
+            1
+          ],
+          [
+            "JNZ",
+            5,
+            12
+          ],
+          [
+            "SLT",
+            5,
+            1,
+            4
+          ],
+          [
+            "JNZ",
+            5,
+            12
+          ],
+          [
+            "IN",
+            4,
+            0
+          ],
+          [
+            "SLT",
+            0,
+            4,
+            0
+          ],
+          [
+            "LD",
+            7,
+            3
+          ],
+          [
+            "IN",
+            3,
+            2
+          ],
+          [
+            "OUT",
+            7
+          ],
+          [
+            "IN",
+            6,
+            0
+          ],
+          [
+            "ADD",
+            3,
+            3,
+            6
+          ],
+          [
+            "ADD",
+            2,
+            2,
+            0
+          ],
+          [
+            "ST",
+            2,
+            1
+          ],
+          [
+            "ST",
+            0,
+            3
+          ],
+          [
+            "MUL",
+            5,
+            4,
+            6
+          ]
+        ]
+      },
+      "reversion": {
+        "bill": 43898,
+        "confirmation": 4,
+        "confirmed": false,
+        "gate": false,
+        "original": 20,
+        "work": 21552,
+        "zero": 4
+      },
+      "root_slot": 63,
+      "sha256": "3a44537f3dd4fe220ab9ed415e07f16a7b60116366d0dc8665f3922fb7b88e60",
+      "slot": 39,
+      "slots": [
+        63,
+        0,
+        60,
+        31,
+        57,
+        39
+      ],
+      "source": "seeded",
+      "supplied_line": true,
+      "work": 1266
+    }
+  },
+  "late": {
+    "FF": {
+      "contenders": [
+        60,
+        0
+      ],
+      "family": [
+        1,
+        3,
+        7,
+        13,
+        7,
+        10,
+        10,
+        19,
+        20,
+        31,
+        38,
+        40,
+        42,
+        39,
+        35,
+        39
+      ],
+      "opening": 3,
+      "parent": 0,
+      "service": [
+        [
+          12,
+          24,
+          12
+        ],
+        [
+          12,
+          24,
+          12
+        ]
+      ],
+      "work_bill": [
+        [
+          1170,
+          2730
+        ],
+        [
+          1176,
+          2346
+        ]
+      ]
+    },
+    "FW": {
+      "contenders": [
+        60,
+        0
+      ],
+      "family": [
+        1,
+        3,
+        1,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "opening": 3,
+      "parent": 60,
+      "service": [
+        [
+          12,
+          24,
+          12
+        ],
+        [
+          12,
+          24,
+          12
+        ]
+      ],
+      "work_bill": [
+        [
+          1170,
+          2730
+        ],
+        [
+          1176,
+          2346
+        ]
+      ]
+    },
+    "WF": {
+      "contenders": [
+        60,
+        0
+      ],
+      "family": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "opening": 0,
+      "parent": 0,
+      "service": [
+        [
+          12,
+          24,
+          12
+        ],
+        [
+          12,
+          24,
+          12
+        ]
+      ],
+      "work_bill": [
+        [
+          1170,
+          2730
+        ],
+        [
+          1170,
+          2730
+        ]
+      ]
+    },
+    "WW": {
+      "contenders": [
+        60,
+        0
+      ],
+      "family": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "opening": 0,
+      "parent": 0,
+      "service": [
+        [
+          12,
+          24,
+          12
+        ],
+        [
+          12,
+          24,
+          12
+        ]
+      ],
+      "work_bill": [
+        [
+          1170,
+          2730
+        ],
+        [
+          1170,
+          2730
+        ]
+      ]
+    }
+  }
+}

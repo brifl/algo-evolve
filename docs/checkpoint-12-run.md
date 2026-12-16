@@ -1,16 +1,35 @@
 # Checkpoint 12 operator run
 
-The [memory-cost protocol](memory-cost-v1.md) and [512-block manifest](../configs/memory-cost-v1.json) are frozen at [aaaf070](https://github.com/brifl/algo-evolve/commit/aaaf07009bf57b3f56a0a8e466445c5d9a858bf7). At handoff only engineering jobs have run. Leave the robot1-x checkout on this revision. The release embeds its commit.
+The [memory-cost protocol](memory-cost-v1.md) and [512-block manifest](../configs/memory-cost-v1.json) are frozen at [aaaf070](https://github.com/brifl/algo-evolve/commit/aaaf07009bf57b3f56a0a8e466445c5d9a858bf7). **Completed and verified. Do not relaunch.** See the [review and recommendation](checkpoint-12-review.md). Leave the robot1-x checkout on this revision. The release embeds its commit.
 
-## Run once on robot1-x
+## Completed run on robot1-x
 
-Sign in to Windows, start Docker Desktop and run this in the usual Ubuntu WSL shell. Keep the machine awake and Docker running. The temporary Docker Desktop instance used for engineering has been stopped.
+Container `ae-cp12-45058b5b3421` exited zero. The clean source, 118 input hashes, binary, image, manifest and freeze digest matched the pins below. The worker log recorded all 24 tests passing. Raw evidence stays on robot1-x under `~/algo-evolve-cp12-R4aCSyj4/experiment/evidence/raw`.
+
+| Measured interval or quantity | Result |
+| --- | --- |
+| Hardware and build | RTX 4090, driver 621.47, nvcc 13.5.79, g++ 13.3.0, width 24, slice 64 |
+| Container including original summary | 2026-12-16 08:08:16–08:18:46 UTC, 629.90 s, 18,435 proposals/s |
+| Through worker exit including 65.12 s setup | 541.96 s, 21,426 proposals/s |
+| Selection including reconstruction and writes | 285.58 s, 40,662 proposals/s |
+| Selection cost | 14,331,176,006 primitives and 17,798,747,375 first-touch credits, 32,129,923,381 credits total |
+| Selection completions | 144,522,990 of 150,994,944 traces |
+| Parent comparisons, challenges, controls and replays | 101.34 s, 6,302,532 traces, 636,137,033 primitives, 1,413,873,632 credits |
+| Worker verification | 85.90 s |
+| Steady live GPU payload and arena in all 512 selection batches | 23,603,960 and 23,808,256 bytes including both banks, ledger, temporary state and checkpoints |
+| Reserved and peak reserved | 32 MiB each, 384 MiB measured context delta, 544 MiB estimated peak with allowance |
+| Host peak and worker RSS through worker exit | 1,755,701,248 and 475,779,072 bytes against 8 GiB |
+| Raw evidence | 752,854,611 bytes against 17 GiB |
+
+The workload stayed far below the 18–20 GiB full-load target. [Measured timers](results/checkpoint-12/experiment.json) include 52.07 s CUDA compute and breeding, 19.86 s blocking copies, 4.41 s parsing selection requests, 100.80 s reconstructing receipts and 28.54 s writing selection and challenge records. These overlap the phase totals.
+
+## Recorded launch (already consumed)
 
 ```sh
 cd ~/algo-evolve-cp12-R4aCSyj4/source && python3 -B tools/checkpoint12.py launch --machine desktop --mode experiment --seconds 3600 --revision aaaf07009bf57b3f56a0a8e466445c5d9a858bf7 --image-id sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b --binary-sha256 33378cd21dfe9f95c40f75ef2113e77d8cb1c3e119e227a8fb67073de508fc70 --out "$HOME/algo-evolve-cp12-R4aCSyj4/experiment"
 ```
 
-Expect `Started ae-cp12-45058b5b3421`, a summary path and a wait command. The container detaches. It builds from an isolated read-only checkout, runs the tests and checks the executable pin before selection. The supervisor reserves 180 seconds inside the one-hour limit. A successful job exits zero and writes `experiment/evidence/summary.md` with 512 complete matched blocks. Preserve partial evidence on any failure. Do not retry or resize.
+The detached job used an isolated read-only checkout, a one-hour hard limit and a 180-second reserve. The output directory is occupied.
 
 ## Admission and limits
 
@@ -45,7 +64,7 @@ The [laptop smoke](results/checkpoint-12/laptop.json) at width one and [desktop 
 
 All five checksums survived offline regeneration on the laptop, calibration and both desktop smokes. The second desktop digest list hashed to `e47b7b2bd57c4ca58c57bde1ecb2b9e90de25799c827ece24f89e577fc043da9`. The experiment arguments passed freeze validation with the launch call intercepted. The destination was unused at handoff.
 
-## Verify on return
+## Offline verification
 
 Inspect the container status, `experiment/evidence/summary.md`, `status.json` and provenance first. Wait for completion before touching the summary. For a complete archive, preserve the original files and regenerate offline in the pinned environment.
 
@@ -60,10 +79,23 @@ sha256sum -c summary.sha256 &&
 echo "$digest" | sha256sum -c -
 ```
 
-Check the inventory, launch, input hashes, binary, freeze file, budgets and tests. Verify all 512 selection archives preceded `raw/seal.json`, the challenge manifest binds that seal and the controls preceded challenge batches. Compare the rebuilt outputs with the original files. Treat any divergence or missing block as incomplete.
+All [five checksums](results/checkpoint-12/summary.sha256) passed before and after regeneration. The files and digest list matched the copies in `~/algo-evolve-cp12-R4aCSyj4/return-AgViG5iN` byte for byte. The list hashes to `2911f79afba23bf55a3045a97fff4a11e02995aff2d95bc810a195223952d4bc`. The original raw inventory hashes to `5c535dacb8037af713cd1dbc5c5ba976bfb45c2fb38221f8452f01f997bf0659`.
 
-Recompute the within-block SLT-only late minus early values from parent links. Check the 4,096 whole-block resamples and both diagnostic sums through WF and FW. Only a strictly positive lower 95% endpoint for D(FF) − D(WW) supports the primary hypothesis. Inspect opening switches, extinction, the three descent masks and actual versus comparison costs across starts. Use `report.json` and `raw/counts.gz` first. Follow specific choices back through `raw/selection-NNN.gz` and `raw/challenge-NNN.gz`. Check the first service gain, original and stricter gates, last distinct parent, slice-seven replay, intervention and common origins. Exclude supplied materials. Keep raw data on robot1-x.
+The [archive audit](../tools/checkpoint12_review.py) verified file order and all 512 commitments. The selection files preceded the seal, the challenge manifest bound it and the controls preceded the challenge batches. It independently followed parent links, reconciled all three masks, repeated all nine paired estimates with 4,096 whole-block resamples on seed 120099 and checked both paths in every block. It rebuilt challenge answers from ports and checked all 12,314 choices, last distinct parents, first service gains and recorded interventions. The five compact outputs matched their copies in `~/algo-evolve-cp12-R4aCSyj4/review-TFo19yND`.
 
-## Resume prompt
+To reproduce those outputs from the updated repository, run the following in Bash with SSH access to robot1-x. It reads the pinned tools and archive and writes a new review directory outside the evidence.
 
-> Pull main in brifl/algo-evolve. Follow AGENTS.md, docs/checkpoint-12-handoff.md and docs/checkpoint-12-run.md. I started the frozen Checkpoint 12 run on robot1-x. Check the container and ~/algo-evolve-cp12-R4aCSyj4/experiment/evidence first. Preserve the pinned checkout. Verify the archive and regenerate the summary offline. Audit the paired D(FF) − D(WW) contrast, both opening-only and later-only paths, ancestry, controls, passes, last-change reversions and interventions. Commit and push the compact review and one recommendation. Keep raw data local. Do not relaunch, resize, tune or open transfer. Stop for design review.
+```sh
+{
+  echo 'set -e'
+  echo 'cd ~/algo-evolve-cp12-R4aCSyj4/experiment/evidence'
+  echo 'out=$(mktemp -d ../../review-XXXXXXXX)'
+  echo 'echo "$out"'
+  echo "PYTHONPATH=../source/tools python3 -B - . \"\$out\" <<'CODE'"
+  cat tools/checkpoint12_review.py
+  echo
+  echo CODE
+  echo 'sha256sum "$out"/*'
+} | ssh -T -o BatchMode=yes robot1-x
+sha256sum docs/results/checkpoint-12/{audit.json,blocks.csv,experiment.json,generations.csv,reader-229.json}
+```

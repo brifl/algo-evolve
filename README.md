@@ -20,6 +20,8 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 11](docs/checkpoint-11-review.md)** found that delaying the first read gave one supplied intermediate 4.785 more mutation opportunities on average. A mutation let one lineage update a value when its key matched. A later edit saved one primitive per frame. Both passing choices shared that origin. [Paired results](docs/results/checkpoint-11/blocks.csv) · [Archive verification](docs/checkpoint-11-run.md) · [Why the winning family survived](docs/first-touch-probe.md) · [Checkpoint 12 GPU experiment](docs/checkpoint-12-handoff.md)
 
+**[Checkpoint 12](docs/checkpoint-12-review.md)** found that rewarding memory savings increased the late-read advantage by 3.408 mutation opportunities per population. Both the opening and later contests mattered. One family repaired updates after three changes to unused code. [Paired results](docs/results/checkpoint-12/blocks.csv) · [Passing lineage](docs/results/checkpoint-12/reader-229.json) · [Archive verification](docs/checkpoint-12-run.md)
+
 [Measurement contract](docs/checkpoint-5-handoff.md) · [Recovery results](docs/checkpoint-4-review.md) · [Generation results, extracted child and replay](docs/checkpoint-3-review.md) · [RTX 4090 results](docs/checkpoint-2-review.md) · [Reference review](docs/checkpoint-1-review.md) · [Research design](DESIGN.md) · [Platform contract](docs/platform-v1.md)
 
 ## Run the reference checks

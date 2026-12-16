@@ -1,0 +1,200 @@
+{
+  "additional": {
+    "fresh_bill": 1062624089,
+    "fresh_traces": 4730304,
+    "fresh_work": 484465895,
+    "parent_bill": 351249543,
+    "parent_traces": 1572228,
+    "parent_work": 151671138
+  },
+  "controls": {
+    "14": {
+      "bill": 47548,
+      "confirmation": 64,
+      "confirmed": true,
+      "gate": true,
+      "original": 96,
+      "work": 22588,
+      "zero": 32
+    },
+    "56": {
+      "bill": 30092,
+      "confirmation": 64,
+      "confirmed": true,
+      "gate": true,
+      "original": 96,
+      "work": 17612,
+      "zero": 32
+    },
+    "final": {
+      "bill": 46498,
+      "confirmation": 64,
+      "confirmed": true,
+      "gate": true,
+      "original": 96,
+      "work": 21538,
+      "zero": 32
+    },
+    "first": {
+      "bill": 47762,
+      "confirmation": 64,
+      "confirmed": true,
+      "gate": true,
+      "original": 96,
+      "work": 22802,
+      "zero": 32
+    },
+    "payload": {
+      "bill": 47762,
+      "confirmation": 48,
+      "confirmed": false,
+      "gate": false,
+      "original": 84,
+      "work": 22802,
+      "zero": 16
+    }
+  },
+  "first_materials": {
+    "3835db6e3cd379102b75e83c0a055b0f57907a30888cb12a52747b8cf9f66bee": {
+      "block": 94,
+      "cells": [
+        "consumer_only/late/FF",
+        "consumer_only/late/FW"
+      ],
+      "confirmation": 48,
+      "original": 84
+    },
+    "3a44537f3dd4fe220ab9ed415e07f16a7b60116366d0dc8665f3922fb7b88e60": {
+      "block": 229,
+      "cells": [
+        "consumer_only/late/FF"
+      ],
+      "confirmation": 64,
+      "original": 96
+    },
+    "6add5463ed4a14f76c7ad710aab7519e079156ff3566eaced735dc50c40ffd0d": {
+      "block": 268,
+      "cells": [
+        "consumer_only/late/FF",
+        "consumer_only/late/WF"
+      ],
+      "confirmation": 48,
+      "original": 84
+    },
+    "816dc32a8104b2419260e928d41953a76eced4724ab6631f2355e99e3a7f505d": {
+      "block": 394,
+      "cells": [
+        "consumer_only/late/FF",
+        "consumer_only/late/WF"
+      ],
+      "confirmation": 16,
+      "original": 21
+    },
+    "ea50ab8f64b7328241caa5f55bedd2b1b9c2db399ec04bec7b383613d2b52224": {
+      "block": 185,
+      "cells": [
+        "start/early/FF",
+        "start/early/WF",
+        "start/early/FW",
+        "start/early/WW",
+        "input_only/early/FF",
+        "input_only/early/WF",
+        "input_only/early/FW",
+        "input_only/early/WW",
+        "consumer_only/early/FF",
+        "consumer_only/early/WF",
+        "consumer_only/early/FW",
+        "consumer_only/early/WW"
+      ],
+      "confirmation": 6,
+      "original": 28
+    },
+    "edf767e157ee9ef61be7a0e37166c5a2c9620ba6d1e1bc5f4d58ffa78af5dd57": {
+      "block": 256,
+      "cells": [
+        "consumer_only/late/FF"
+      ],
+      "confirmation": 16,
+      "original": 21
+    },
+    "ef3523a94656733c4c3844958ace9fd5d4e488e53b24de12cfd99135535812ed": {
+      "block": 346,
+      "cells": [
+        "consumer_only/late/FF",
+        "consumer_only/late/WF"
+      ],
+      "confirmation": 48,
+      "original": 84
+    },
+    "f6d476f3a28e59afe90d8feeae4792876964267e68df4382af1857d28dda2d94": {
+      "block": 191,
+      "cells": [
+        "consumer_only/late/FF",
+        "consumer_only/late/WF",
+        "consumer_only/late/FW",
+        "consumer_only/late/WW"
+      ],
+      "confirmation": 16,
+      "original": 21
+    }
+  },
+  "late_openings": [
+    {
+      "blocks": 64,
+      "elite": 0,
+      "primary_sum": 0,
+      "touch_saved": 0,
+      "tournaments": 0,
+      "work_open_family_lost": 64,
+      "work_saved": -42
+    },
+    {
+      "blocks": 188,
+      "elite": 188,
+      "primary_sum": 999,
+      "touch_saved": 390,
+      "tournaments": 358,
+      "work_open_family_lost": 185,
+      "work_saved": -6
+    },
+    {
+      "blocks": 260,
+      "elite": 0,
+      "primary_sum": 746,
+      "touch_saved": 390,
+      "tournaments": 0,
+      "work_open_family_lost": 0,
+      "work_saved": 18
+    }
+  ],
+  "seal_sha256": "a55117c54b25c3e00874ba50e43ca9cdd580c0b68b1bad02d4e37602dcce3c8f",
+  "selection": {
+    "bill": 32129923381,
+    "complete": 144522990,
+    "copies": 1658448,
+    "final": 12288,
+    "final_delete": 6,
+    "final_gain": 465,
+    "final_reader_only": 4096,
+    "final_resident": 7566,
+    "final_second": 0,
+    "final_seeded": 626,
+    "first": 26,
+    "first_delete": 0,
+    "first_gain": 24,
+    "first_reader_only": 4,
+    "first_resident": 8,
+    "first_second": 0,
+    "first_seeded": 14,
+    "rejected": 38611,
+    "reversion_passes": 1,
+    "work": 14331176006
+  },
+  "stale_payload_errors": {
+    "confirmation": 16,
+    "early_update": 4,
+    "late_update": 4,
+    "repeated": 4
+  },
+  "summary_sha256": "2911f79afba23bf55a3045a97fff4a11e02995aff2d95bc810a195223952d4bc"
+}
