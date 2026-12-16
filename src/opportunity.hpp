@@ -32,12 +32,30 @@ struct Schedule {
     Track initial;
     u32 id, neutral;
     Trace panels[turns][selection];
+    u64 initial_main;
+    u32 priced, work_mask;
 };
+
+// Checkpoint 12 extension, separate from the original Checkpoint 11 wire format.
+// Each receipt packs actual work, bill, present, absent and stop in 11/13/2/2/4 bits.
+struct Costs {
+    u32 trials[selection], execution, same_main;
+};
+struct Ledger {
+    Costs slots[64];
+    u64 main;
+};
+static_assert(sizeof(Ledger) == 3592);
 struct Contest {
     World w;
     Schedule input;
     Turn history[turns];
+    Ledger ledger[turns];
 };
+
+MATCH_FN bool work_only(const Schedule &input, u32 g) {
+    return g + 1 < turns && (input.work_mask & (g ? 2u : 1u));
+}
 
 MATCH_FN u32 encoded(Row row) {
     return u32(row.op) | (u32(row.x) << 8) | (u32(row.y) << 16) | (u32(row.z) << 24);
@@ -71,6 +89,29 @@ MATCH_FN bool identical(const Program &p, const Program &q) {
         }
     }
     return true;
+}
+
+MATCH_FN bool same_main(const Program &p, const Program &q) {
+    if (p.main_length != q.main_length)
+        return false;
+    for (u32 i = 0; i < p.main_length; ++i)
+        if (encoded(p.main[i]) != encoded(q.main[i]) || p.main[i].k != q.main[i].k)
+            return false;
+    return true;
+}
+
+MATCH_FN void charges(Costs &out, const World &w, u32 s) {
+    u32 hash = 2166136261u;
+    for (u32 i = 0; i < selection; ++i) {
+        const auto &t = w.trials[s][i];
+        auto bill = w.panel[i].opening - t.left;
+        out.trials[i] =
+            t.work | (bill << 11) | (t.present << 24) | (t.absent << 26) | (u32(t.status) << 28);
+        hash = (hash ^ (t.mask | (t.valid << 16) | (t.completed << 24))) * 16777619u;
+        for (int q = 0; q < 4; ++q)
+            hash = (hash ^ t.outputs[q]) * 16777619u;
+    }
+    out.execution = hash;
 }
 
 constexpr u32 unchanged = 32, exact = 64;
@@ -119,6 +160,23 @@ MATCH_FN void record_slot(Contest &c, Settings cfg, u32 s, const Program *parent
     }
     if (cfg.generation + 1 < turns)
         edge(r, w.births[s], parents[w.births[s].receipt.parent], children[s], c.input.target);
+    if (c.input.priced) {
+        auto &cost = c.ledger[cfg.generation].slots[s];
+        charges(cost, w, s);
+        cost.same_main = cfg.generation + 1 < turns && same_main(parents[r.parent], children[s]);
+    }
+}
+
+MATCH_FN void advance_main(Contest &c, u32 g, u32 first) {
+    if (!c.input.priced)
+        return;
+    u64 prev = g == first ? c.input.initial_main : c.ledger[g - 1].main;
+    auto &l = c.ledger[g];
+    l.main = g + 1 == turns ? prev : 0;
+    if (g + 1 < turns)
+        for (u32 s = 0; s < slots; ++s)
+            if (l.slots[s].same_main && ((prev >> c.history[g].records[s].parent) & 1))
+                l.main |= 1ull << s;
 }
 
 // Single ordered reduction per population. Neither mask is read by selection.

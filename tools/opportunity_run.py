@@ -155,10 +155,10 @@ def select(engine, root, seed, block, width, bank):
 
 
 def score(engine, programs, cases, width, slice=64):
-    check(0 < len(programs) <= 48, "challenge width")
-    panels = [dict(id=i, programs=programs, panel=cases[i : i + 16]) for i in range(0, 128, 16)]
+    check(0 < len(programs) <= 48 and len(cases)%16==0, "challenge width")
+    panels = [dict(id=i, programs=programs, panel=cases[i : i + 16]) for i in range(0, len(cases), 16)]
     trials = [[] for p in programs]
-    for i in range(0, 8, width):
+    for i in range(0, len(panels), width):
         result = engine.evaluate(panels[i : i + width], policy="P", slice=slice, breed=False)
         for rows in result["worlds"]:
             for p, row, log in zip(programs, rows, trials, strict=True):

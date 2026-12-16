@@ -103,7 +103,8 @@ DICT_FN void observe(Trial& t, const Trace& c, u32 f, Status status, u32 work, u
     }
 }
 
-DICT_FN Rank score(const World& w, u32 slot, u32 count, const Program& p, bool deferred = false) {
+DICT_FN Rank score(const World& w, u32 slot, u32 count, const Program& p, bool deferred = false,
+                   bool work_only = false) {
     Rank r{};
     r.deferred = deferred;
     for (u32 i = 0; i < count && i < selection; ++i) {
@@ -112,7 +113,8 @@ DICT_FN Rank score(const World& w, u32 slot, u32 count, const Program& p, bool d
         r.absent += t.absent;
         bool complete = t.status == Status::Complete;
         r.complete += complete;
-        r.expense += w.panel[i].opening - (complete ? t.left : 0);
+        r.expense += !complete ? w.panel[i].opening
+                              : work_only ? t.work : w.panel[i].opening - t.left;
     }
     r.bytes = lab::genome_bytes(p);
     return r;

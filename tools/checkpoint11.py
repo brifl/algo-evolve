@@ -1,6 +1,9 @@
 """Checkpoint 11. Launch pinned containers and verify sealed archives without simulation."""
 
 import argparse
+from dataclasses import dataclass
+from functools import partial
+from types import ModuleType
 import math
 from pathlib import Path
 import re
@@ -9,27 +12,52 @@ from checkpoint5 import EXE, OUT, ROOT, launch
 from checkpoint5_summary import canonical, check, inventory, publish, read, save, sha
 from checkpoint6 import RAW, prepare, supervise
 from dictionary_cases import panel_id
-from opportunity import ENGINEERING, MEASURED
-from opportunity_run import (
-    CAL_BLOCKS,
-    SCALES,
-    archive,
-    execute,
-    limits,
-    manifest,
-    plan_summary,
-    verify,
+import opportunity_run
+import opportunity_stats
+from opportunity_run import archive, plan_summary
+
+
+@dataclass(frozen=True)
+class Study:
+    number: int
+    script: str
+    name: str
+    run: ModuleType
+    stats: ModuleType
+    tests: int
+    primary: str
+    match: str
+    controls: str
+    extra: tuple = ()
+
+    @property
+    def calibration(self):
+        return ROOT / f"docs/results/checkpoint-{self.number}/calibration.json"
+
+    @property
+    def freeze(self):
+        return ROOT / f"configs/{self.name}-v1.json"
+
+
+LEGACY = Study(
+    11,
+    __file__,
+    "opportunity",
+    opportunity_run,
+    opportunity_stats,
+    22,
+    "14/consumer_only",
+    "neutral identity",
+    "Both evaluator controls passed required service.",
 )
-from opportunity_stats import analyze
-
-FREEZE = ROOT / "configs/opportunity-v1.json"
-CAL = ROOT / "docs/results/checkpoint-11/calibration.json"
+FREEZE, CAL = LEGACY.freeze, LEGACY.calibration
 
 
-def inputs():
+def inputs(study=LEGACY):
     paths = [
         ROOT / "CMakeLists.txt",
-        ROOT / "docs/opportunity-v1.md",
+        ROOT / f"docs/{study.name}-v1.md",
+        *study.extra,
         ROOT / "docs/results/checkpoint-8/audit.json",
         ROOT / "docs/results/checkpoint-9/study.json",
         ROOT / "docs/results/checkpoint-10/selection.json",
@@ -46,7 +74,7 @@ def inputs():
     return {p.relative_to(ROOT).as_posix(): sha(p.read_bytes()) for p in paths}
 
 
-def projection(cal):
+def projection(cal, study=LEGACY):
     # Double-count the observed kernel time before adding cap-scaled compute.
     # Use the slowest observed block per phase and a second independent verification.
     t = cal["timing"]
@@ -54,16 +82,16 @@ def projection(cal):
     phase = [max(r["seconds"] for r in t[key]) for key in ("selection", "challenge")]
     verify_s = max(v["per_block"])
     gpu = cal["gpu_seconds"]
-    worst = limits(CAL_BLOCKS)
+    worst = study.run.limits(study.run.CAL_BLOCKS)
     check(v["additional_traces"] == worst["additional_traces"], "unfilled calibration")
     extra = (
         gpu["selection"] * worst["selection_work"] / v["selection_work"]
         + gpu["challenge"] * worst["additional_work"] / v["additional_work"]
-    ) / CAL_BLOCKS
+    ) / study.run.CAL_BLOCKS
     per_block = sum(phase) + 2 * verify_s + extra
     setup = math.ceil(cal["setup_s"] * 1.3 + 30)
-    estimates = {str(n): math.ceil(setup + 1.35 * per_block * n + 180) for n in SCALES}
-    size = next((n for n in SCALES if estimates[str(n)] < 2700), None)
+    estimates = {str(n): math.ceil(setup + 1.35 * per_block * n + 180) for n in study.run.SCALES}
+    size = next((n for n in study.run.SCALES if estimates[str(n)] < 2700), None)
     return dict(
         passed=bool(size),
         blocks=size,
@@ -77,52 +105,54 @@ def projection(cal):
     )
 
 
-def frozen(cal, image):
-    plan = projection(cal)
+def frozen(cal, image, study=LEGACY):
+    plan = projection(cal, study)
     check(
         plan["passed"]
         and cal["image_id"] == image
-        and cal["input_sha256"] == panel_id(inputs())
-        and cal["blocks"] == CAL_BLOCKS
+        and cal["input_sha256"] == panel_id(inputs(study))
+        and cal["blocks"] == study.run.CAL_BLOCKS
         and "4090" in cal["gpu"],
         "calibration mismatch",
     )
     return dict(
-        schema="algo-evolve.opportunity/1",
-        calibration_sha256=sha(CAL.read_bytes()),
+        schema=f"algo-evolve.{study.name}/1",
+        calibration_sha256=sha(study.calibration.read_bytes()),
         source=cal["revision"],
         input_sha256=cal["input_sha256"],
         image_id=image,
         projection=plan,
-        manifest=manifest(MEASURED, plan["blocks"]),
+        manifest=study.run.manifest(study.run.MEASURED, plan["blocks"]),
     )
 
 
-def validate(image):
-    spec = frozen(read(CAL), image)
-    check(read(FREEZE) == spec, "freeze mismatch")
+def validate(image, study=LEGACY):
+    spec = frozen(read(study.calibration), image, study)
+    check(read(study.freeze) == spec, "freeze mismatch")
     return spec
 
 
-def worker():
+def worker(study=LEGACY):
     job = read(OUT / "launch.json")
     mode = job["mode"]
     width = 24 if job["machine"] == "desktop" else 1
     bounds = None
     if mode == "experiment":
-        freeze = validate(job["image_id"])
+        freeze = validate(job["image_id"], study)
         spec = freeze["manifest"]
         bounds = dict(**spec["bounds"], full_seconds=freeze["projection"]["full_seconds"])
     else:
-        spec = manifest(ENGINEERING, CAL_BLOCKS if mode == "calibrate" else 1)
-    prepare(mode, width, inputs, FREEZE, bounds, 22)
+        spec = study.run.manifest(
+            study.run.ENGINEERING, study.run.CAL_BLOCKS if mode == "calibrate" else 1
+        )
+    prepare(mode, width, partial(inputs, study), study.freeze, bounds, study.tests)
     identity = read(RAW / "identity.json")
     if "binary_sha256" in job or mode == "experiment":
         check(identity["binary_sha256"] == job["binary_sha256"], "binary pin mismatch")
-    execute(RAW, EXE, RAW / "preset.json", spec, width)
+    study.run.execute(RAW, EXE, RAW / "preset.json", spec, width)
 
 
-def rebuild(out, status):
+def rebuild(out, status, study=LEGACY):
     root = out / "raw"
     identity = read(root / "identity.json")
     launch_info = read(out / "launch.json")
@@ -134,26 +164,28 @@ def rebuild(out, status):
         "launch or inventory",
     )
     check(
-        identity["tests"] >= 22
-        and inputs() == read(root / "inputs.json")
-        and identity["input_sha256"] == panel_id(inputs()),
+        identity["tests"] >= study.tests
+        and inputs(study) == read(root / "inputs.json")
+        and identity["input_sha256"] == panel_id(inputs(study)),
         "source or tests",
     )
     if mode == "experiment":
-        spec = validate(launch_info["image_id"])["manifest"]
+        spec = validate(launch_info["image_id"], study)["manifest"]
         check(
-            identity["freeze_sha256"] == sha(FREEZE.read_bytes())
+            identity["freeze_sha256"] == sha(study.freeze.read_bytes())
             and identity["binary_sha256"] == launch_info["binary_sha256"],
             "experiment identity",
         )
     else:
-        spec = manifest(ENGINEERING, CAL_BLOCKS if mode == "calibrate" else 1)
+        spec = study.run.manifest(
+            study.run.ENGINEERING, study.run.CAL_BLOCKS if mode == "calibrate" else 1
+        )
     check(
         read(root / "manifest.json") == spec
         and status["raw"]["bytes"] <= spec["bounds"]["disk_bytes"],
         "manifest or storage",
     )
-    blocks, v = verify(root, spec)
+    blocks, v = study.run.verify(root, spec)
     check(blocks == archive(root / "counts.gz"), "count reconstruction")
     t = read(root / "timing.json")
     check(
@@ -193,7 +225,7 @@ def rebuild(out, status):
         tests=identity["tests"],
         proposals_per_s=spec["bounds"]["proposals"] / status["elapsed_s"],
     )
-    analysis = analyze(blocks)
+    analysis = study.stats.analyze(blocks)
     report = dict(
         status="complete",
         mode=mode,
@@ -203,16 +235,16 @@ def rebuild(out, status):
         bounds=spec["bounds"],
     )
     if mode == "calibrate":
-        report["projection"] = projection(evidence)
+        report["projection"] = projection(evidence, study)
     save(out / "report.json", report)
     save(out / "evidence.json", evidence)
-    effect = analysis["effects"]["14/consumer_only"]
+    effect = analysis["effects"][study.primary]
     lines = [
-        "# Checkpoint 11 · " + mode,
+        f"# Checkpoint {study.number} · " + mode,
         "",
-        f"{len(blocks)} complete matched blocks with neutral identity.",
+        f"{len(blocks)} complete matched blocks with {study.match}.",
         f"Selection used {v['selection_work']:,} primitives. Challenges used {v['additional_traces']:,} traces and {v['additional_work']:,} primitives.",
-        "Both evaluator controls passed required service.",
+        study.controls,
         f"Worker elapsed {status['elapsed_s']:.2f} seconds including setup. {evidence['proposals_per_s']:.1f} proposals/s.",
         f"Inventory SHA-256 `{status['raw']['sha256']}`.",
     ]
@@ -231,11 +263,11 @@ def rebuild(out, status):
     return report
 
 
-def summarize(out):
+def summarize(out, study=LEGACY):
     status = read(out / "status.json")
     if status["status"] == "complete":
         try:
-            return rebuild(out, status)
+            return rebuild(out, status, study)
         except Exception as e:
             publish(out / "summary.md", f"Incomplete verification. {e}\n".encode())
             raise
@@ -243,8 +275,10 @@ def summarize(out):
     return status
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(study=LEGACY):
+    parser = argparse.ArgumentParser(
+        description=f"Checkpoint {study.number}. Launch a pinned run or verify its archive offline."
+    )
     sub = parser.add_subparsers(dest="cmd", required=True)
     run = sub.add_parser("launch")
     run.add_argument("--mode", choices=["calibrate", "smoke", "experiment"], required=True)
@@ -267,17 +301,20 @@ def main():
                 and re.fullmatch("[0-9a-f]{64}", args.binary_sha256 or ""),
                 "desktop hour and binary pin required",
             )
-            validate(args.image_id)
-        launch(args, checkpoint=11)
+            validate(args.image_id, study)
+        launch(args, checkpoint=study.number)
     elif args.cmd == "worker":
-        worker()
+        worker(study)
     elif args.cmd == "supervise":
-        return supervise(__file__, summarize)
+        return supervise(study.script, partial(summarize, study=study))
     elif args.cmd == "freeze":
-        check(not FREEZE.exists(), "freeze exists")
-        save(FREEZE, frozen(read(CAL), read(CAL)["image_id"]))
+        check(not study.freeze.exists(), "freeze exists")
+        save(
+            study.freeze,
+            frozen(read(study.calibration), read(study.calibration)["image_id"], study),
+        )
     else:
-        return int(summarize(args.path)["status"] != "complete")
+        return int(summarize(args.path, study)["status"] != "complete")
 
 
 if __name__ == "__main__":

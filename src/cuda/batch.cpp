@@ -508,6 +508,10 @@ Json DeviceBatch::compete(std::span<dict::Contest> worlds, std::span<const gpu::
         read_device(worlds[i].history + cfg.generation,
                     base + l.dictionary + offsetof(dict::Contest,history) + cfg.generation*sizeof(dict::Turn),
                     (end - cfg.generation) * sizeof(dict::Turn));
+        if (worlds[i].input.priced)
+            read_device(worlds[i].ledger + cfg.generation,
+                        base + l.dictionary + offsetof(dict::Contest,ledger) + cfg.generation*sizeof(dict::Ledger),
+                        (end - cfg.generation) * sizeof(dict::Ledger));
     }
     auto collect = elapsed_us(start);
     auto report = plan();

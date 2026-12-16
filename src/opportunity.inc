@@ -18,11 +18,11 @@ std::string hex_log(std::span<const Byte> bytes) {
     return out;
 }
 
-void load_prefix(Contest &c, const Json &src, Word n) {
-    if (!n)
-        return;
-    auto bytes = log_bytes(c, n);
-    const auto &hex = src.at("history").get_ref<const std::string &>();
+std::span<Byte> ledger_bytes(Contest &c, Word end) {
+    return {reinterpret_cast<Byte *>(c.ledger), end * sizeof(Ledger)};
+}
+
+void decode_log(std::span<Byte> bytes, const std::string &hex) {
     require(hex.size() == 2 * bytes.size(), "prefix length");
     auto digit = [](char x) {
         require((x >= '0' && x <= '9') || (x >= 'a' && x <= 'f'), "prefix encoding");
@@ -30,7 +30,42 @@ void load_prefix(Contest &c, const Json &src, Word n) {
     };
     for (size_t i = 0; i < bytes.size(); ++i)
         bytes[i] = digit(hex[2 * i]) * 16 + digit(hex[2 * i + 1]);
-    require(sha256(bytes) == src.at("digest").get<std::string>(), "corrupt contest prefix");
+}
+
+std::string checkpoint_digest(Contest &c, Word n, const std::string &digest, Count seed) {
+    auto binding = Json::array({digest, sha256(ledger_bytes(c, n)), c.input.work_mask, c.input.id,
+                                c.input.target, seed, n})
+                       .dump();
+    return sha256({reinterpret_cast<const Byte *>(binding.data()), binding.size()});
+}
+
+void load_prefix(Contest &c, const Json &src, Word n, Count seed) {
+    if (!n)
+        return;
+    auto bytes = log_bytes(c, n);
+    decode_log(bytes, src.at("history").get_ref<const std::string &>());
+    auto digest = sha256(bytes);
+    require(digest == src.at("digest").get<std::string>(), "corrupt contest prefix");
+    if (c.input.priced) {
+        decode_log(ledger_bytes(c, n), src.at("ledger").get_ref<const std::string &>());
+        require(checkpoint_digest(c, n, digest, seed) == src.at("checkpoint").get<std::string>(),
+                "corrupt cost checkpoint");
+    }
+}
+
+// Material on changed edges only. Receipts give the full path, including copies.
+void ancestry(Json &choice, const Contest &c, const Bank11 *banks) {
+    Word s = choice.at("slot").get<Word>();
+    Json edits = Json::array();
+    for (Word g = choice.at("g").get<Word>(); g; --g) {
+        auto &r = c.history[g - 1].records[s];
+        if (!(r.flags & unchanged))
+            edits.push_back({{"g", g}, {"slot", s}, {"program", assembly(unpack(banks[g][s]))}});
+        s = r.parent;
+    }
+    std::reverse(edits.begin(), edits.end());
+    choice["origin"] = s;
+    choice["edits"] = std::move(edits);
 }
 
 void retain(Json &out, const char *key, const gpu::Program &p, const gpu::Program &prior, Word g,
@@ -47,7 +82,7 @@ void retain(Json &out, const char *key, const gpu::Program &p, const gpu::Progra
 // local operand and failed edit paths. The Python reader separately checks rankings,
 // tournaments, ancestry and the stopped counter directly from this binary archive.
 void reconstruct(Contest &c, Settings cfg, Word end, std::span<gpu::Program> bank, const Json &src,
-                 Json &out, Bank11 &prior) {
+                 Json &out, Bank11 &prior, Bank11 *banks) {
     World &w = c.w;
     w.id = c.input.id;
     Bank11 next, next_prior;
@@ -56,6 +91,8 @@ void reconstruct(Contest &c, Settings cfg, Word end, std::span<gpu::Program> ban
     for (; cfg.generation < end; ++cfg.generation) {
         auto g = cfg.generation;
         auto &t = c.history[g];
+        if (banks)
+            std::copy(bank.begin(), bank.end(), banks[g].begin());
         prioritize(w, cfg, slots);
         require(t.priority_draws == w.priority_draws && t.priority_draws != UINT32_MAX,
                 "priority cursor");
@@ -88,6 +125,9 @@ void reconstruct(Contest &c, Settings cfg, Word end, std::span<gpu::Program> ban
             require(birth.receipt.result != Result::DrawLimit &&
                         !std::memcmp(&expected, &r, sizeof(r)),
                     "birth receipt or child mismatch");
+            if (banks)
+                require(c.ledger[g].slots[s].same_main == same_main(bank[r.parent], next[s]),
+                        "main continuity mismatch");
             next_prior[s] = (r.flags & unchanged) ? prior[r.parent] : bank[r.parent];
             if (r.flags & exact)
                 require(material_hash(unpack(next[s])) ==
@@ -119,6 +159,8 @@ Json contest(const Json &q, const Json &physical) {
     require(begin <= end && end && cfg.slice, "contest bounds");
     std::vector<Contest> worlds(input.size());
     std::vector<Bank11> prior(input.size());
+    bool priced = q.value("pricing", false);
+    std::vector<Bank11> banks(priced ? input.size() * turns : 0);
     std::vector<gpu::Program> initial(slots * input.size());
     Json report = {{"worlds", Json::array()}};
     for (size_t i = 0; i < input.size(); ++i) {
@@ -134,18 +176,42 @@ Json contest(const Json &q, const Json &physical) {
         x.target = natural(src.at("target"));
         x.id = natural(src.at("id"), UINT32_MAX);
         x.neutral = src.at("neutral").get<bool>();
+        if (priced) {
+            auto mode = src.at("schedule").get<std::string>();
+            require(!x.neutral && (mode == "FF" || mode == "FW" || mode == "WF" || mode == "WW"),
+                    "expense schedule");
+            x.priced = 1;
+            x.work_mask = (mode[0] == 'W') + 2 * (mode[1] == 'W');
+            x.initial_main = x.initial.marked;
+            for (auto slot : {0u, slots - 1})
+                for (Word j = 0; j < bank[slot].main_length; ++j)
+                    require(bank[slot].main[j].op != Op::Call, "supplied main calls a definition");
+        }
         Json choices = Json::object();
-        load_prefix(c, src, begin);
+        load_prefix(c, src, begin, cfg.seed);
         std::copy(bank.begin(), bank.end(), prior[i].begin());
-        reconstruct(c, cfg, begin, bank, src, choices, prior[i]);
-        if (begin)
+        reconstruct(c, cfg, begin, bank, src, choices, prior[i],
+                    priced ? &banks[i * turns] : nullptr);
+        if (begin) {
             x.initial = c.history[begin - 1].after;
+            if (priced)
+                x.initial_main = c.ledger[begin - 1].main;
+        }
         report["worlds"].push_back(std::move(choices));
         for (Word g = begin; g < end; ++g) {
             auto &panel = src.at("panels").at(g);
             require(panel.size() == selection, "contest trace count");
-            for (Word e = 0; e < selection; ++e)
+            for (Word e = 0; e < selection; ++e) {
                 x.panels[g][e] = decode_trace(panel[e]);
+                if (priced) {
+                    auto &trace = x.panels[g][e];
+                    Word present = 0, absent = 0;
+                    for (Word f = 0; f < trace.length; ++f)
+                        if (!trace.ports[f][0])
+                            trace.answers[f] ? ++present : ++absent;
+                    require(trace.length == 6 && present == 2 && absent == 2, "cost trace bounds");
+                }
+            }
         }
     }
     cfg.generation = begin;
@@ -174,12 +240,14 @@ Json contest(const Json &q, const Json &physical) {
                     settings.generation = g;
                     settings.breed = g + 1 < turns;
                     std::copy_n(c.input.panels[g], selection, w.panel);
-                    scalar(w, bank, next, selection, settings, states, false, c.input.neutral);
+                    scalar(w, bank, next, selection, settings, states, false, c.input.neutral,
+                           work_only(c.input, g));
                     for (Word s = 0; s < slots; ++s)
                         record_slot(c, settings, s, bank.data(), next.data());
                     auto &t = c.history[g];
                     t.priority_draws = w.priority_draws;
                     advance_track(t, track, g);
+                    advance_main(c, g, begin);
                     track = t.after;
                     bank.swap(next);
                 }
@@ -189,11 +257,20 @@ Json contest(const Json &q, const Json &physical) {
     for (size_t i = 0; i < input.size(); ++i) {
         auto &out = report["worlds"][i];
         auto &c = worlds[i];
+        auto paths = priced ? &banks[i * turns] : nullptr;
         reconstruct(c, cfg, end, std::span(initial).subspan(i * slots, slots), input[i], out,
-                    prior[i]);
+                    prior[i], paths);
         auto bytes = log_bytes(c, end);
         out["digest"] = sha256(bytes);
         out["history"] = hex_log(bytes);
+        if (priced) {
+            out["ledger"] = hex_log(ledger_bytes(c, end));
+            out["checkpoint"] =
+                checkpoint_digest(c, end, out.at("digest").get<std::string>(), cfg.seed);
+            for (auto key : {"first", "final"})
+                if (out.contains(key))
+                    ancestry(out[key], c, paths);
+        }
     }
     report["reconstruct_ns"] =
         std::chrono::duration_cast<std::chrono::nanoseconds>(Clock11::now() - start).count();

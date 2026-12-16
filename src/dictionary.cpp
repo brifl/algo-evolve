@@ -71,7 +71,8 @@ Json evidence(const Trace& trace, const Trial& t) {
 }
 
 void scalar(World& w, std::span<const gpu::Program> parents, std::span<gpu::Program> children,
-            Word count, Settings cfg, Json& states, bool audit, bool neutral_pair = false) {
+            Word count, Settings cfg, Json& states, bool audit, bool neutral_pair = false,
+            bool work_only = false) {
     for (Word s = 0; s < parents.size(); ++s) {
         auto material = unpack(parents[s]);
         for (Word i = 0; i < count; ++i) {
@@ -100,7 +101,7 @@ void scalar(World& w, std::span<const gpu::Program> parents, std::span<gpu::Prog
             if (audit)
                 states.push_back(logical(v));
         }
-        w.ranks[s] = score(w, s, count, parents[s], cfg.deferred);
+        w.ranks[s] = score(w, s, count, parents[s], cfg.deferred, work_only);
     }
     if (cfg.permuted)
         prioritize(w, cfg, parents.size());

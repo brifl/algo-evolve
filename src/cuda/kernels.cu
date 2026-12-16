@@ -267,7 +267,9 @@ __global__ void dictionary_slots(Batch b,dict::Settings cfg,bool breed,bool matc
         auto programs=reinterpret_cast<const Program*>(a.world+b.active_bank);
         if(!breed) {
             if(!a.slot && cfg.permuted) dict::prioritize(w,cfg,b.layout.population);
-            w.ranks[a.slot]=dict::score(w,a.slot,b.layout.episodes,programs[a.slot],cfg.deferred);
+            bool work = matched && dict::work_only(reinterpret_cast<dict::Contest*>(&w)->input,
+                                                    cfg.generation);
+            w.ranks[a.slot]=dict::score(w,a.slot,b.layout.episodes,programs[a.slot],cfg.deferred,work);
         } else {
             auto dest=reinterpret_cast<Program*>(a.world+b.layout.offspring-b.active_bank);
             auto scratch=reinterpret_cast<lab::Scratch*>(a.world+b.layout.scratch);
@@ -298,6 +300,7 @@ __global__ void matched_turn(Batch b, dict::Settings cfg, bool finish, u32 first
         t.priority_draws = c.w.priority_draws;
         t.reserved = 0;
         dict::advance_track(t, g == first ? c.input.initial : c.history[g-1].after, g);
+        dict::advance_main(c,g,first);
     }
 }
 

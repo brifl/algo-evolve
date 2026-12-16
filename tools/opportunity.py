@@ -168,7 +168,8 @@ def audit(w, result, pairs, priorities=None):
             bill += r[9]
             complete += r[4]
             check(
-                max(r[2:4]) <= 24 and r[4] <= 12 and r[8] <= r[9] <= r[5] <= 27300, "score bounds"
+                max(r[2:4]) <= 24 and r[4] <= 12 and r[8] <= r[9] <= 27300
+                and (r[8] if "schedule" in w else r[9]) <= r[5] <= 27300, "score bounds"
             )
             if not first and r[2:5] == (24, 24, 12) and r[0] not in founders:
                 first = (g, s)
