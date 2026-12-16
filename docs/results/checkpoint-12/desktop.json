@@ -1,0 +1,140 @@
+{
+  "analysis_sha256": "a6b07d4d25a46509fc4b1ae08574c9440b7ff7f642dcae0c3e3740012ed2d51e",
+  "binary_sha256": "33378cd21dfe9f95c40f75ef2113e77d8cb1c3e119e227a8fb67073de508fc70",
+  "blocks": 1,
+  "compiler": "13.3.0",
+  "context": {
+    "before_bytes": 25186795520,
+    "delta_bytes": 402653184,
+    "during_bytes": 24784142336
+  },
+  "device": {
+    "peaks": {
+      "arena_request_bytes": 23808256,
+      "estimated_attributable_peak_bytes": 570425344,
+      "live_payload_bytes": 23603960,
+      "peak_reserved_bytes": 33554432,
+      "pool_used_high_bytes": 23808256,
+      "reserved_bytes": 33554432,
+      "traffic_bytes": 8302080
+    },
+    "totals": {
+      "blocking_copy_ns": 30638097,
+      "collect_us": 9845,
+      "compute_and_breed_ns": 107393952,
+      "download_bytes": 41865168,
+      "upload_bytes": 44909040,
+      "upload_us": 20822
+    }
+  },
+  "driver": "621.47",
+  "elapsed_s": 62.66615009307861,
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "gpu_seconds": {
+    "challenge": 0.004974496,
+    "selection": 0.102419456
+  },
+  "host_peak_bytes": 1476263936,
+  "image_id": "sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b",
+  "input_sha256": "d75d45a08b431ed59e7bd0e29c86b1afb2edcc82fe642a061647a354a09ae614",
+  "inventory": {
+    "bytes": 1668584,
+    "sha256": "2d24df82a8ca208310275b8bfcfe7142aa1f8181954f2e56fa0a64efe63b7a89"
+  },
+  "nvcc": "13.5.79",
+  "physical": {
+    "backend": "cuda",
+    "batch_cap": 24,
+    "disk_quota_bytes": 137438953472,
+    "external_headroom_bytes": 1073741824,
+    "host_ceiling_bytes": 8589934592,
+    "pinned_staging_bytes": 268435456,
+    "slice_work": 64,
+    "vram_ceiling_bytes": 21474836480
+  },
+  "proposals_per_s": 361.9178769768557,
+  "revision": "aaaf07009bf57b3f56a0a8e466445c5d9a858bf7",
+  "rss_bytes": 475799552,
+  "setup_s": 61.25165939331055,
+  "tests": 24,
+  "timing": {
+    "challenge": [
+      {
+        "evidence_s": 0.01839273099994898,
+        "seconds": 0.4408536890000505
+      }
+    ],
+    "engine_ns": 926052226,
+    "selection": [
+      {
+        "audit_s": 0.09334242499971879,
+        "evidence_s": 0.04908945700026379,
+        "parse_ns": 9694263,
+        "reconstruct_ns": 201865396,
+        "roundtrip_ns": 539230934,
+        "seconds": 0.6834130330003063,
+        "work": 27173187
+      }
+    ],
+    "verification": {
+      "additional_traces": 46464,
+      "additional_work": 4078396,
+      "controls": {
+        "14": {
+          "bill": 47594,
+          "confirmation": 64,
+          "confirmed": true,
+          "gate": true,
+          "original": 96,
+          "work": 22634,
+          "zero": 32
+        },
+        "56": {
+          "bill": 30138,
+          "confirmation": 64,
+          "confirmed": true,
+          "gate": true,
+          "original": 96,
+          "work": 17658,
+          "zero": 32
+        },
+        "final": {
+          "bill": 46567,
+          "confirmation": 64,
+          "confirmed": true,
+          "gate": true,
+          "original": 96,
+          "work": 21607,
+          "zero": 32
+        },
+        "first": {
+          "bill": 47831,
+          "confirmation": 64,
+          "confirmed": true,
+          "gate": true,
+          "original": 96,
+          "work": 22871,
+          "zero": 32
+        },
+        "payload": {
+          "bill": 47831,
+          "confirmation": 48,
+          "confirmed": false,
+          "gate": false,
+          "original": 84,
+          "work": 22871,
+          "zero": 16
+        }
+      },
+      "fresh_traces": 37824,
+      "fresh_work": 3233494,
+      "parent_traces": 8640,
+      "parent_work": 844902,
+      "per_block": [
+        0.1507242400002724
+      ],
+      "selection_work": 27173187,
+      "verify_s": 0.15484006399992722
+    }
+  }
+}
