@@ -138,6 +138,8 @@ def rows(log, g):
 
 
 def audit(w, result, pairs, priorities=None):
+    width = w.get("tournament")
+    check(width in (None, 2, 4), "tournament width")
     log = bytes.fromhex(result["history"])
     check(len(log) == 16 * TURN and sha(log) == result["digest"], "contest archive")
     initial = [fingerprint(w["start"])] * 64
@@ -174,16 +176,23 @@ def audit(w, result, pairs, priorities=None):
             if not first and r[2:5] == (24, 24, 12) and r[0] not in founders:
                 first = (g, s)
             if g == 15:
+                check(not r[1] and not any(r[10:]), "terminal birth")
                 continue
             parent, a, b, flags = r[10:14]
             if s:
-                check((a, b) == pairs[g][s - 1] and r[21] == 2, "matched contestants")
+                draw = pairs[g][s - 1]
+                check((a, b) == draw[:2] and r[21] == (width or 2), "matched contestants")
                 expected = a if w["neutral"] or ranks[a] <= ranks[b] else b
+                if width:
+                    proof = draw[2] | (draw[3] << 6) | (expected << 12)
+                    check(r[27] == (proof if width == 4 else 0), "extra contestants")
+                    if width == 4:
+                        expected = min(draw, key=ranks.__getitem__)
                 rejected += r[19] > 2
                 copies += r[14] == 0
             else:
                 expected = elite
-                check(r[14] == 7 and r[19] == 2 and r[21] == 0, "elite")
+                check(r[14] == 7 and r[19] == 2 and r[21] == 0 and not r[27], "elite")
             check(parent == expected, "parent choice")
             same, hit = r[1] == current[parent], r[1] == w["target"]
             check(

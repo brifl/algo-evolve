@@ -160,6 +160,8 @@ def review(w, result, pairs, priorities, seed):
     costs = bytes.fromhex(result["ledger"])
     mask = (w["schedule"][0] == "W") + 2 * (w["schedule"][1] == "W")
     binding = [result["digest"], sha(costs), mask, w["id"], w["target"], seed, 16]
+    if "tournament" in w:
+        binding.append(w["tournament"])
     check(
         len(costs) == 16 * LEDGER and sha(canonical(binding)) == result["checkpoint"],
         "cost checkpoint",

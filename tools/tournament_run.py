@@ -1,0 +1,437 @@
+"""Checkpoint 14. Batch independent pairs, seal the complete selection and audit offline."""
+
+from collections import Counter
+from math import ceil
+from time import perf_counter as clock
+
+from checkpoint5_summary import GIB, MIB, canonical, check, read, save, sha
+from checkpoint10 import add
+from dictionary_engine import Engine
+from memory_cost import challenge_cases, controls
+from memory_run import (
+    CASES,
+    assess,
+    check_gains,
+    gain_requests,
+    intervention,
+    parent_scores,
+)
+from opportunity import founders, TURN
+from opportunity_run import archive, load_block, save_block, score, write_archive
+from replacement_plan import material
+from memory_cost import LEDGER
+from tournament import (
+    BOOT,
+    CELLS,
+    ENGINEERING,
+    KEYS,
+    MEASURED as MEASURED,
+    check_pair,
+    panels,
+    worlds,
+)
+import tournament_stats
+
+SCALES = (5120, 2560, 1280)
+BATCH = 10
+CAL_BLOCKS = 6 * BATCH
+DESKTOP_WIDTH = 2 * BATCH
+SMOKE_BLOCKS = BATCH
+
+
+def projection(cal):
+    t = cal["timing"]
+    v = t["verification"]
+    worst = limits(CAL_BLOCKS)
+    batches = worst["batches"]
+    device = cal["device"]["peaks"]
+    physical = cal["physical"]
+    check(
+        cal["blocks"] == CAL_BLOCKS
+        and physical["batch_cap"] == DESKTOP_WIDTH
+        and v["additional_traces"] == worst["additional_traces"]
+        and len(t["selection"]) == len(t["challenge"]) == len(v["per_batch"]) == batches,
+        "incomplete engineering workload",
+    )
+    check(
+        device["traffic_bytes"] <= worst["staging_bytes"] <= physical["pinned_staging_bytes"]
+        and device["estimated_attributable_peak_bytes"] <= physical["vram_ceiling_bytes"]
+        and cal["host_peak_bytes"] + 2 * GIB <= physical["host_ceiling_bytes"]
+        and limits(SCALES[0])["disk_bytes"] <= physical["disk_quota_bytes"],
+        "calibration resource ceiling",
+    )
+    phase = [max(row["seconds"] for row in t[k]) for k in ("selection", "challenge")]
+    verify = max(v["per_batch"])
+    extra = (
+        sum(
+            cal["gpu_seconds"][name] * worst[field] / v[field]
+            for name, field in (
+                ("selection", "selection_work"),
+                ("challenge", "additional_work"),
+            )
+        )
+        / batches
+    )
+    # Retain observed compute, evidence and checks. Add capped compute a second
+    # time plus two manifest builds, two verifications and full-size analysis.
+    per_batch = sum(phase) + 2 * verify + extra + 2 * t["manifest_s"] / batches
+    setup = ceil(1.3 * cal["setup_s"] + 30)
+    analysis = ceil(1.35 * t["analysis_5120_s"])
+    estimates = {
+        str(n): ceil(setup + analysis + 1.35 * per_batch * limits(n)["batches"] + 180)
+        for n in SCALES
+    }
+    n = next((size for size in SCALES if estimates[str(size)] < 2700), None)
+    return dict(
+        passed=bool(n),
+        blocks=n,
+        estimates_s=estimates,
+        setup_s=setup,
+        analysis_s=analysis,
+        phases_s=phase,
+        verify_s=verify,
+        extra_compute_s=extra,
+        per_batch_s=per_batch,
+        full_seconds=estimates[str(n)] if n else None,
+    )
+
+
+def limits(n):
+    check(0 < n <= SCALES[0], "pair count")
+    batches = ceil(n / BATCH)
+    selection = 2 * n * 16 * 64 * 12
+    parents = 4 * n * 15 * 12
+    fresh = (4 * n * 4 + 5) * CASES
+    ledger = 2 * n * 16 * (TURN + LEDGER)
+    bounds = dict(
+        blocks=n,
+        pairs=n,
+        batches=batches,
+        populations=n * 2,
+        slots=selection // 12,
+        proposals=2 * n * 15 * 63,
+        selection_traces=selection,
+        parent_traces=parents,
+        fresh_traces=fresh,
+        additional_traces=parents + fresh,
+        selection_work=selection * 1536,
+        parent_work=parents * 1536,
+        fresh_work=fresh * 4096,
+        additional_work=parents * 1536 + fresh * 4096,
+        selection_bill=selection // 12 * 27300,
+        parent_bill=parents // 12 * 27300,
+        fresh_bill=fresh * 5120,
+        additional_bill=parents // 12 * 27300 + fresh * 5120,
+        replay_edges=n * 2 * 15 * 64,
+        path_edges=n * 4 * 15,
+        snapshots=batches * 2,
+        history_and_ledger_bytes=ledger,
+        staged_history_bytes=2 * BATCH * 16 * (TURN + LEDGER),
+        staging_bytes=256 * MIB,
+        disk_bytes=GIB + batches * 32 * MIB,
+    )
+    return {k: add(0, v) for k, v in bounds.items()}
+
+
+def manifest(seed, n):
+    bounds = limits(n)
+    bank = founders()
+    cases = challenge_cases(seed)
+    ports = {canonical(c["ports"]) for c in cases}
+    check(len(ports) == len(cases) == CASES, "duplicate fresh cases")
+    digests = []
+    for b in range(n):
+        inputs = panels(seed, b)
+        check(
+            all(canonical(c["ports"]) not in ports for p in inputs for c in p),
+            "selection overlap",
+        )
+        digests.append(sha(canonical(inputs)))
+    return dict(
+        seed=seed,
+        challenge_seeds=[seed + 1, seed + 2],
+        analysis_seed=BOOT,
+        bootstrap=4096,
+        exact_alpha=0.05,
+        cells=list(map(list, CELLS)),
+        widths=[2, 4],
+        schedule="FF",
+        slice=64,
+        replay_slice=7,
+        batch_pairs=BATCH,
+        bounds=bounds,
+        panel_sha256=digests,
+        challenge_sha256=sha(canonical(cases)),
+        starts={k: sha(material(bank["14/" + k])) for k in ("start", "consumer_only")},
+        target_sha256=sha(material(bank["14/pair"])),
+        controls={k: sha(material(p)) for k, p in controls(bank).items()},
+    )
+
+
+def batches(n):
+    for i in range(0, n, BATCH):
+        yield i // BATCH, range(i, min(n, i + BATCH))
+
+
+def choices(records):
+    return [
+        dict(cell=k, kind=kind, **r[kind])
+        for k, r in zip(KEYS, records, strict=True)
+        for kind in ("final", "first")
+        if kind in r
+    ]
+
+
+def commitment(spec, b, records):
+    return sha(canonical([spec["seed"], b, spec["panel_sha256"][b], spec["widths"], records]))
+
+
+def select(engine, root, spec, index, ids, width, bank):
+    start = clock()
+    seed = spec["seed"]
+    inputs = []
+    for b in ids:
+        p = panels(seed, b)
+        check(sha(canonical(p)) == spec["panel_sha256"][b], "panel drift")
+        inputs.extend(worlds(bank, seed, b, p))
+    outputs = []
+    timing = Counter()
+    before = engine.elapsed_ns
+    for i in range(0, len(inputs), width):
+        result = engine.request(
+            "contest",
+            pricing=True,
+            seed=seed,
+            begin=0,
+            end=16,
+            slice=64,
+            worlds=inputs[i : i + width],
+        )
+        outputs.extend(result.pop("worlds"))
+        timing.update(result)
+    timing["roundtrip_ns"] = engine.elapsed_ns - before
+    check(len(outputs) == len(inputs), "population count")
+    records = [outputs[i : i + 2] for i in range(0, len(outputs), 2)]
+    write = clock()
+    digests = [commitment(spec, b, pair) for b, pair in zip(ids, records, strict=True)]
+    save_block(root, "selection", index, records)
+    return digests, dict(seconds=clock() - start, evidence_s=clock() - write, **timing)
+
+
+def read_selection(root, spec, index, ids, seal, bank):
+    records = load_block(root, "selection", index)
+    inputs, selected, requests, sizes = {}, [], [], []
+    for b, pair in zip(ids, records, strict=True):
+        check(commitment(spec, b, pair) == seal[b], "broken selection seal")
+        inputs[b] = panels(spec["seed"], b)
+        found = choices(pair)
+        selected.extend(found)
+        jobs = gain_requests(found, bank, spec["seed"] == ENGINEERING, ("late",), 4)
+        sizes.append(len(jobs))
+        requests.extend([((b, g), job) for ((_, g), job) in jobs])
+    return records, inputs, selected, requests, sizes
+
+
+def challenge(engine, root, spec, index, ids, width, bank, seal, cases):
+    start = clock()
+    pad = spec["seed"] == ENGINEERING
+    _, inputs, selected, requests, _ = read_selection(root, spec, index, ids, seal, bank)
+    parents = parent_scores(engine, requests, inputs, width)
+    if pad:
+        selected += [selected[0]] * (4 * len(ids) - len(selected))
+    original = score(engine, [c["program"] for c in selected], cases, width)
+    prior = score(engine, [c["prior"] for c in selected], cases, width)
+    gated = [i for i, t in enumerate(original) if pad or assess(cases, t)["gate"]]
+    replay = (
+        score(engine, [selected[i]["program"] for i in gated], cases, width, 7) if gated else []
+    )
+    check(replay == [original[i] for i in gated], "challenge replay")
+    altered = (
+        score(
+            engine,
+            [intervention(selected[i]["program"])[0] for i in gated],
+            cases,
+            width,
+        )
+        if gated
+        else []
+    )
+    write = clock()
+    save_block(
+        root,
+        "challenge",
+        index,
+        dict(
+            original=original,
+            prior=prior,
+            replay=replay,
+            altered=altered,
+            parents=parents,
+        ),
+    )
+    return dict(seconds=clock() - start, evidence_s=clock() - write)
+
+
+def fresh_scores(spec, cases, archive_data, selected, count, totals):
+    pad = spec["seed"] == ENGINEERING
+    original, prior, replay, altered = (
+        archive_data[k] for k in ("original", "prior", "replay", "altered")
+    )
+    check(
+        len(original) == len(prior) == (4 * count if pad else len(selected)),
+        "fresh count",
+    )
+    outcomes = [assess(cases, t) for t in original]
+    gated = [i for i, t in enumerate(outcomes) if pad or t["gate"]]
+    check(
+        replay == [original[i] for i in gated] and len(altered) == len(gated),
+        "replay or edit",
+    )
+    reversions = [assess(cases, t) for t in prior]
+    edited = {i: assess(cases, t) for i, t in zip(gated, altered, strict=True)}
+    for scores in (
+        outcomes,
+        reversions,
+        list(edited.values()),
+        [outcomes[i] for i in gated],
+    ):
+        charge(spec, totals, scores)
+    for i, c in enumerate(selected):
+        out = dict(outcome=outcomes[i], reversion=reversions[i])
+        if outcomes[i]["gate"]:
+            modified, edit = intervention(c["program"])
+            out["intervention"] = dict(edit=edit, sha256=sha(material(modified)), outcome=edited[i])
+        yield out
+
+
+def charge(spec, totals, scores):
+    for k, v in (
+        ("fresh_traces", len(scores) * CASES),
+        ("fresh_work", sum(t["work"] for t in scores)),
+        ("fresh_bill", sum(t["bill"] for t in scores)),
+    ):
+        totals[k] = add(totals[k], v, spec["bounds"][k])
+
+
+def verify(root, spec):
+    start = clock()
+    seed, bounds = spec["seed"], spec["bounds"]
+    n = bounds["pairs"]
+    bank, cases = founders(), challenge_cases(seed)
+    seal = read(root / "seal.json")
+    check(
+        len(seal) == n
+        and read(root / "challenge.json") == dict(cases=cases, seal=sha(canonical(seal))),
+        "seal or challenge manifest",
+    )
+    tests = {
+        k: assess(cases, t)
+        for k, t in zip(controls(bank), archive(root / "controls.gz"), strict=True)
+    }
+    check(
+        all(t["confirmed"] for k, t in tests.items() if k != "payload")
+        and not tests["payload"]["gate"]
+        and [tests["payload"][k] for k in ("original", "confirmation", "zero")] == [84, 48, 16],
+        "controls",
+    )
+    totals = Counter()
+    charge(spec, totals, list(tests.values()))
+    blocks, times = [], []
+    for index, ids in batches(n):
+        begin = clock()
+        records, inputs, selected, requests, sizes = read_selection(
+            root, spec, index, ids, seal, bank
+        )
+        logs = load_block(root, "challenge", index)
+        check(len(requests) == len(logs["parents"]), "ancestor count")
+        outcomes = iter(fresh_scores(spec, cases, logs, selected, len(ids), totals))
+        cursor = 0
+        for b, pair, size in zip(ids, records, sizes, strict=True):
+            arms = check_pair(bank, seed, b, inputs[b], pair)
+            batch = slice(cursor, cursor + size)
+            chosen = choices(pair)
+            count, work = check_gains(
+                chosen, arms, pair, requests[batch], logs["parents"][batch], CELLS
+            )
+            cursor += size
+            for k, v in (
+                ("parent_traces", count),
+                ("parent_work", work),
+                ("parent_bill", sum(r[3] for group in logs["parents"][batch] for r in group)),
+                ("selection_work", sum(r["work"] for r in arms.values())),
+                ("selection_bill", sum(r["bill"] for r in arms.values())),
+            ):
+                totals[k] = add(totals[k], v, bounds[k])
+            for c in chosen:
+                out = arms[c["cell"]]["choices"][c["kind"]]
+                check(
+                    out["founder"] == (c["sha256"] in spec["starts"].values()),
+                    "supplied choice",
+                )
+                out.update(next(outcomes))
+            blocks.append(arms)
+        check(next(outcomes, None) is None, "unassigned fresh scores")
+        times.append(clock() - begin)
+    for field in ("work", "traces", "bill"):
+        totals["additional_" + field] = add(
+            totals["parent_" + field],
+            totals["fresh_" + field],
+            bounds["additional_" + field],
+        )
+    check(
+        len(blocks) == n
+        and sum(len(list(root.glob(k + "-*.gz"))) for k in ("selection", "challenge"))
+        == bounds["snapshots"],
+        "archive completeness",
+    )
+    return blocks, dict(**totals, controls=tests, verify_s=clock() - start, per_batch=times)
+
+
+def execute(root, exe, preset, spec, width, *, backend="cuda"):
+    bounds = spec["bounds"]
+    n, seed = bounds["pairs"], spec["seed"]
+    save(root / "manifest.json", spec)
+    bank = founders()
+    seal, selection, challenges = [], [], []
+    with Engine(exe, preset, backend) as engine:
+        for index, ids in batches(n):
+            digests, t = select(engine, root, spec, index, ids, width, bank)
+            seal.extend(digests)
+            selection.append(t)
+            print("selected", index, t, flush=True)
+        save(root / "seal.json", seal)
+        check(len(seal) == n and read(root / "seal.json") == seal, "seal persistence")
+        cases = challenge_cases(seed)
+        save(root / "challenge.json", dict(cases=cases, seal=sha(canonical(seal))))
+        w = min(8, width)
+        write_archive(root / "controls.gz", score(engine, list(controls(bank).values()), cases, w))
+        for index, ids in batches(n):
+            t = challenge(engine, root, spec, index, ids, w, bank, seal, cases)
+            challenges.append(t)
+            check(
+                sum(
+                    (root / f"{name}-{index:03d}.gz").stat().st_size
+                    for name in ("selection", "challenge")
+                )
+                <= 32 * MIB,
+                "batch evidence quota",
+            )
+            print("challenged", index, t, flush=True)
+        write_archive(root / "plans.gz", engine.plans)
+    blocks, stats = verify(root, spec)
+    write_archive(root / "counts.gz", blocks)
+    timing = dict(
+        selection=selection,
+        challenge=challenges,
+        verification=stats,
+        engine_ns=engine.elapsed_ns,
+    )
+    if n == CAL_BLOCKS and seed == ENGINEERING:
+        start = clock()
+        check(manifest(seed, n) == spec, "engineering manifest")
+        timing["manifest_s"] = clock() - start
+        # Measure full-size resampling and aggregation on repeated engineering pairs only.
+        start = clock()
+        tournament_stats.analyze((blocks * ceil(SCALES[0] / n))[: SCALES[0]])
+        timing["analysis_5120_s"] = clock() - start
+    save(root / "timing.json", timing)

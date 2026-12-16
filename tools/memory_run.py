@@ -163,9 +163,9 @@ def assess(cases, trials):
     )
 
 
-def gain_requests(selected, bank, pad):
+def gain_requests(selected, bank, pad, timings=TIMES, capacity=24):
     # One parent per changed step. The child already has a score on this panel.
-    requests = {(t, g): [] for t in TIMES for g in range(1, 16)}
+    requests = {(t, g): [] for t in timings for g in range(1, 16)}
     for i, c in enumerate(selected):
         name, t, _ = c["cell"].split("/")
         parent = bank["14/" + (name if c["origin"] == 63 else "start")]
@@ -174,7 +174,7 @@ def gain_requests(selected, bank, pad):
             parent = edit["program"]
     if pad:
         for batch in requests.values():
-            batch.extend([(None, 0, bank["14/start"])] * (24 - len(batch)))
+            batch.extend([(None, 0, bank["14/start"])] * (capacity - len(batch)))
     return [(key, batch) for key, batch in requests.items() if batch]
 
 
@@ -235,8 +235,8 @@ def challenge(engine, root, b, spec, seal, cases, width, bank):
     return dict(seconds=clock() - start, evidence_s=clock() - write)
 
 
-def check_gains(selected, block, records, requests, scores):
-    logs = {"/".join(k): bytes.fromhex(r["history"]) for k, r in zip(CELLS, records, strict=True)}
+def check_gains(selected, block, records, requests, scores, cells=CELLS):
+    logs = {"/".join(k): bytes.fromhex(r["history"]) for k, r in zip(cells, records, strict=True)}
     work = count = 0
     for ((_, g), batch), results in zip(requests, scores, strict=True):
         for (i, slot, p), (digest, rank, w, bill) in zip(batch, results, strict=True):

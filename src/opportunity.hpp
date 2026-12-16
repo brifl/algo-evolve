@@ -33,7 +33,7 @@ struct Schedule {
     u32 id, neutral;
     Trace panels[turns][selection];
     u64 initial_main;
-    u32 priced, work_mask;
+    u32 priced, work_mask, tournament;
 };
 
 // Checkpoint 12 extension, separate from the original Checkpoint 11 wire format.
@@ -138,6 +138,7 @@ MATCH_FN void edge(Record &r, const Birth &b, const Program &parent, const Progr
     r.field = u32(l.field);
     r.before = l.before;
     r.after = l.after;
+    r.reserved = b.extra;
 }
 
 MATCH_FN void record_slot(Contest &c, Settings cfg, u32 s, const Program *parents,

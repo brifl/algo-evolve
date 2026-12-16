@@ -33,9 +33,11 @@ void decode_log(std::span<Byte> bytes, const std::string &hex) {
 }
 
 std::string checkpoint_digest(Contest &c, Word n, const std::string &digest, Count seed) {
-    auto binding = Json::array({digest, sha256(ledger_bytes(c, n)), c.input.work_mask, c.input.id,
-                                c.input.target, seed, n})
-                       .dump();
+    auto fields = Json::array({digest, sha256(ledger_bytes(c, n)), c.input.work_mask, c.input.id,
+                               c.input.target, seed, n});
+    if (c.input.tournament)
+        fields.push_back(c.input.tournament);
+    auto binding = fields.dump();
     return sha256({reinterpret_cast<const Byte *>(binding.data()), binding.size()});
 }
 
@@ -85,6 +87,7 @@ void reconstruct(Contest &c, Settings cfg, Word end, std::span<gpu::Program> ban
                  Json &out, Bank11 &prior, Bank11 *banks) {
     World &w = c.w;
     w.id = c.input.id;
+    cfg.four = c.input.tournament == 4;
     Bank11 next, next_prior;
     const auto start = pack(assemble(src.at("start")), {});
     const auto founder = src.contains("marked") ? pack(assemble(src.at("marked")), {}) : start;
@@ -139,6 +142,38 @@ void reconstruct(Contest &c, Settings cfg, Word end, std::span<gpu::Program> ban
     }
 }
 
+// Export only parents that received a proposal while the main mark was live.
+// Recompute access on the reconstructed bytes without consuming any stream.
+Json tournament_profiles(const Contest &c, const Bank11 *banks, Word end) {
+    Json parents = Json::object();
+    auto mask = 1ull << 63;
+    for (Word g = 0; g < end && g + 1 < turns && mask; ++g) {
+        const auto &t = c.history[g];
+        u64 seen = 0;
+        for (Word s = 1; s < slots; ++s) {
+            auto slot = t.records[s].parent;
+            auto bit = 1ull << slot;
+            if (!(mask & bit) || (seen & bit))
+                continue;
+            seen |= bit;
+            const auto &p = banks[g][slot];
+            require(same_main(p, banks[0][63]), "discontinuous tournament parent");
+            auto key = std::to_string(t.records[slot].material);
+            if (parents.contains(key))
+                continue;
+            lab::Scratch scratch{};
+            Program dest{};
+            Proposal e{};
+            Json counts = Json::array();
+            for (int op = 1; op <= 6; ++op)
+                counts.push_back(sites(p, Edit(op), dest, scratch, -1, e));
+            parents[key] = {{"program", assembly(unpack(p))}, {"sites", counts}};
+        }
+        mask = c.ledger[g].main;
+    }
+    return parents;
+}
+
 Json contest(const Json &q, const Json &physical) {
     static_assert(std::endian::native == std::endian::little);
     const auto &input = q.at("worlds");
@@ -186,6 +221,12 @@ Json contest(const Json &q, const Json &physical) {
             for (auto slot : {0u, slots - 1})
                 for (Word j = 0; j < bank[slot].main_length; ++j)
                     require(bank[slot].main[j].op != Op::Call, "supplied main calls a definition");
+        }
+        if (src.contains("tournament")) {
+            x.tournament = natural(src.at("tournament"), 4);
+            require(priced && !x.work_mask && src.contains("marked") &&
+                        (x.tournament == 2 || x.tournament == 4),
+                    "tournament requires FF and width two or four");
         }
         Json choices = Json::object();
         load_prefix(c, src, begin, cfg.seed);
@@ -235,6 +276,7 @@ Json contest(const Json &q, const Json &physical) {
                 std::copy_n(initial.data() + i * slots, slots, bank.begin());
                 Track track = c.input.initial;
                 auto settings = cfg;
+                settings.four = c.input.tournament == 4;
                 Json states;
                 for (Word g = begin; g < end; ++g) {
                     settings.generation = g;
@@ -265,6 +307,8 @@ Json contest(const Json &q, const Json &physical) {
         out["history"] = hex_log(bytes);
         if (priced) {
             out["ledger"] = hex_log(ledger_bytes(c, end));
+            if (c.input.tournament)
+                out["profiles"] = tournament_profiles(c, paths, end);
             out["checkpoint"] =
                 checkpoint_digest(c, end, out.at("digest").get<std::string>(), cfg.seed);
             for (auto key : {"first", "final"})

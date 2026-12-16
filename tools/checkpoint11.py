@@ -29,6 +29,8 @@ class Study:
     match: str
     controls: str
     extra: tuple = ()
+    desktop_width: int = 24
+    smoke_blocks: int = 1
 
     @property
     def calibration(self):
@@ -75,6 +77,8 @@ def inputs(study=LEGACY):
 
 
 def projection(cal, study=LEGACY):
+    if hasattr(study.run, "projection"):
+        return study.run.projection(cal)
     # Double-count the observed kernel time before adding cap-scaled compute.
     # Use the slowest observed block per phase and a second independent verification.
     t = cal["timing"]
@@ -135,7 +139,7 @@ def validate(image, study=LEGACY):
 def worker(study=LEGACY):
     job = read(OUT / "launch.json")
     mode = job["mode"]
-    width = 24 if job["machine"] == "desktop" else 1
+    width = study.desktop_width if job["machine"] == "desktop" else 1
     bounds = None
     if mode == "experiment":
         freeze = validate(job["image_id"], study)
@@ -143,7 +147,7 @@ def worker(study=LEGACY):
         bounds = dict(**spec["bounds"], full_seconds=freeze["projection"]["full_seconds"])
     else:
         spec = study.run.manifest(
-            study.run.ENGINEERING, study.run.CAL_BLOCKS if mode == "calibrate" else 1
+            study.run.ENGINEERING, study.run.CAL_BLOCKS if mode == "calibrate" else study.smoke_blocks
         )
     prepare(mode, width, partial(inputs, study), study.freeze, bounds, study.tests)
     identity = read(RAW / "identity.json")
@@ -178,7 +182,7 @@ def rebuild(out, status, study=LEGACY):
         )
     else:
         spec = study.run.manifest(
-            study.run.ENGINEERING, study.run.CAL_BLOCKS if mode == "calibrate" else 1
+            study.run.ENGINEERING, study.run.CAL_BLOCKS if mode == "calibrate" else study.smoke_blocks
         )
     check(
         read(root / "manifest.json") == spec
@@ -189,13 +193,16 @@ def rebuild(out, status, study=LEGACY):
     check(blocks == archive(root / "counts.gz"), "count reconstruction")
     t = read(root / "timing.json")
     check(
-        all(t["verification"][k] == v[k] for k in v if k not in ("verify_s", "per_block")),
+        all(t["verification"][k] == v[k] for k in v if k not in ("verify_s", "per_block", "per_batch")),
         "work or controls",
     )
     plans = archive(root / "plans.gz")
     physical = identity["physical"]
     device = plan_summary(plans, physical)
-    split = len(blocks) * 24 // physical["batch_cap"]
+    split = spec["bounds"]["populations"] // physical["batch_cap"]
+    check(len(blocks) == spec["bounds"]["blocks"]
+          and sum(p["batch"] for p in plans[:split]) == spec["bounds"]["populations"],
+          "selection batch count")
     gpu = {
         name: sum(p["measurement"]["compute_and_breed_ns"] for p in group) / 1e9
         for name, group in (("selection", plans[:split]), ("challenge", plans[split:]))
@@ -238,7 +245,6 @@ def rebuild(out, status, study=LEGACY):
         report["projection"] = projection(evidence, study)
     save(out / "report.json", report)
     save(out / "evidence.json", evidence)
-    effect = analysis["effects"][study.primary]
     lines = [
         f"# Checkpoint {study.number} · " + mode,
         "",
@@ -248,7 +254,10 @@ def rebuild(out, status, study=LEGACY):
         f"Worker elapsed {status['elapsed_s']:.2f} seconds including setup. {evidence['proposals_per_s']:.1f} proposals/s.",
         f"Inventory SHA-256 `{status['raw']['sha256']}`.",
     ]
-    if mode == "experiment":
+    if mode == "experiment" and hasattr(study.stats, "summary"):
+        lines.append(study.stats.summary(analysis))
+    elif mode == "experiment":
+        effect = analysis["effects"][study.primary]
         lines.append(
             f"Primary mean {effect['mean']:.4f} with paired SE {effect['paired_se']:.4f} and 95% interval {effect['interval']}."
         )

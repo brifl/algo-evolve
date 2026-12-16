@@ -38,13 +38,14 @@ struct Local {
 struct Birth {
     lab::Receipt receipt;
     Local local;
-    u32 first_draw, edit_draws, parent_draws;
+    u32 first_draw, edit_draws, parent_draws, extra;
     bool fallback, structural;
 };
 struct Settings {
     u64 seed;
     u32 generation, slice, frame, lifetime;
     bool eligible, breed, one_slice, pressure, local, deferred, permuted;
+    bool four = false;
 };
 struct World {
     Trace panel[traces];
@@ -273,6 +274,23 @@ DICT_FN void breed(World& w, const Program* parents, Program& dest, lab::Scratch
     auto& r = birth.receipt;
     if (!neutral_pair) {
         r = lab::select(w.ranks, population, pick, nullptr, false, cfg.permuted ? w.priority : nullptr);
+        if (slot && cfg.four) {
+            // Continue this destination's stream. Store the T2 winner and both extra slots.
+            birth.extra = r.parent << 12;
+            for (int i = 0; i < 2; ++i) {
+                auto rival = pick.uniform(population);
+                birth.extra |= rival << (6 * i);
+                int order = compare(w.ranks[rival], w.ranks[r.parent]);
+                if (order < 0) {
+                    r.parent = rival;
+                    r.tie = false;
+                } else if (!order && rival != r.parent) {
+                    r.tie = true;
+                    if (w.priority[rival] < w.priority[r.parent])
+                        r.parent = rival;
+                }
+            }
+        }
     } else if (slot) {
         r.parent = r.pair[0] = pick.uniform(population);
         r.pair[1] = pick.uniform(population);

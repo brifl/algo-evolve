@@ -274,6 +274,7 @@ __global__ void dictionary_slots(Batch b,dict::Settings cfg,bool breed,bool matc
             auto dest=reinterpret_cast<Program*>(a.world+b.layout.offspring-b.active_bank);
             auto scratch=reinterpret_cast<lab::Scratch*>(a.world+b.layout.scratch);
             bool neutral=matched && reinterpret_cast<dict::Contest*>(&w)->input.neutral;
+            cfg.four = matched && reinterpret_cast<dict::Contest*>(&w)->input.tournament == 4;
             dict::breed(w,programs,dest[a.slot],scratch[a.slot],cfg,a.slot,b.layout.population,neutral);
         }
     }
