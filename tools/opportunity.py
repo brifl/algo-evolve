@@ -23,6 +23,8 @@ ODDS = {
 }
 ROW, STATE = Struct("<QQ26I"), Struct("<QQ6I")
 TURN = 64 * ROW.size + STATE.size
+# Raw receipt fields are present hits, absent hits and completed traces.
+PERFECT_SERVICE = (24, 24, 12)
 
 
 def fingerprint(p):
@@ -173,7 +175,7 @@ def audit(w, result, pairs, priorities=None):
                 max(r[2:4]) <= 24 and r[4] <= 12 and r[8] <= r[9] <= 27300
                 and (r[8] if "schedule" in w else r[9]) <= r[5] <= 27300, "score bounds"
             )
-            if not first and r[2:5] == (24, 24, 12) and r[0] not in founders:
+            if not first and r[2:5] == PERFECT_SERVICE and r[0] not in founders:
                 first = (g, s)
             if g == 15:
                 check(not r[1] and not any(r[10:]), "terminal birth")

@@ -309,8 +309,17 @@ def receipt(out):
                 reason = text.strip()
         raise ValueError(reason)
     check(marker.read_text() == checksums(out), "damaged summary or receipt")
-    check(read(out / "report.json")["status"] == "complete", "incomplete report")
-    return (out / "summary.md").read_text()
+    report = read(out / "report.json")
+    check(report["status"] == "complete", "incomplete report")
+    text = (out / "summary.md").read_text()
+    if report["freeze"]["launch"]["revision"] == "b8f65483e178952e66e00c2e889335d047bb25b0":
+        text = re.sub(
+            r"^Perfect on the final selection panel .*?$",
+            "Selection panel count unavailable in this export. Run the campaign audit.",
+            text,
+            flags=re.MULTILINE,
+        )
+    return text
 
 
 def checksums(out):
@@ -325,13 +334,24 @@ def main():
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("launch").add_argument("name")
     sub.add_parser("read").add_argument("name")
+    audit = sub.add_parser("audit", help="recover panel counts from saved selections only")
+    audit.add_argument("name")
+    audit.add_argument("--json", action="store_true")
     sub.add_parser("worker")
     sub.add_parser("supervise")
     args = p.parse_args()
-    if args.command == "read":
+    if args.command in ("read", "audit"):
         try:
-            print(receipt(destination(args.name) / "evidence"), end="")
-        except (ValueError, OSError) as e:
+            out = destination(args.name) / "evidence"
+            text = receipt(out)
+            if args.command == "read":
+                print(text, end="")
+            else:
+                from panel_audit import audit_campaign, format_audit
+
+                result = audit_campaign(out, args.name)
+                print(canonical(result).decode() if args.json else format_audit(result))
+        except (ValueError, OSError, KeyError, EOFError, TypeError) as e:
             p.error(str(e))
     elif args.command == "worker":
         worker()

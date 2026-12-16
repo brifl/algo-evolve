@@ -162,6 +162,9 @@ def reduce_pairs(path, event=None, limit=5):
                 "shortcut_panels",
                 "exposed",
             ):
+                # The unversioned writer compared absent hits with total queries.
+                if key == "perfect_final" and "panel_maxima" not in m:
+                    continue
                 out = "selection_perfect_final" if key == "perfect_final" else key
                 result[out] = [m["totals"][a][key] for a in arms]
     if event:

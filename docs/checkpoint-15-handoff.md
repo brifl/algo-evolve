@@ -1,10 +1,12 @@
 # Checkpoint 15 · Does varying examples within a generation produce more reliable winners?
 
-**Run one fresh experiment on robot1-x.** The [Checkpoint 14 brief](results/checkpoint-14/brief.md) shows why. Of 74 T4 final winners with perfect selection scores, 36 passed the independent screen. In 10 of 11 T4 populations where a confirming first choice gave way to a failing winner, undoing the last change restored the behavior. A cheaper program could get every training answer right and still lose a capability.
+**Completed on robot1-x. Do not relaunch.** See the [result and offline correction](checkpoint-15-review.md). The [Checkpoint 14 brief](results/checkpoint-14/brief.md) shows why. Of 74 T4 final winners with perfect selection scores, 36 passed the independent screen. In 10 of 11 T4 populations where a confirming first choice gave way to a failing winner, undoing the last change restored the behavior. A cheaper program could get every training answer right and still lose a capability.
 
-The [runner](../tools/campaign.py) builds, tests, calibrates, admits or declines the full sample, executes once and writes a short report unattended. The reference and synthetic checks have passed. The first real Docker/CUDA campaign is pending. No previous measured study needs to be executed again.
+The [runner](../tools/campaign.py) builds, tests, calibrates, admits or declines the full sample, executes once and writes a short report unattended. The reference and synthetic checks have passed. The first Docker/CUDA campaign completed on the desktop. No previous measured study needs to be executed again.
 
 ## Operator on the 4090
+
+The following launch instructions are historical. Use the [read-only audit](checkpoint-15-review.md#correct-one-diagnostic-from-disk) for the completed campaign.
 
 Use a clean, current `main` checkout in WSL on robot1-x with Docker running and the [Checkpoint 14 image](checkpoint-14-run.md) still installed. Keep the old evidence checkout pinned. Allow at least **102 GiB free** on the filesystem backing `$HOME` after setup, plus room for the source copy and calibration. Keep the machine awake. At the repo root run once.
 
@@ -20,7 +22,7 @@ After Docker exits successfully, run the following command from the same repo an
 python3 -B tools/campaign.py read panel-diversity
 ```
 
-Return that output alone for initial design review. If the container is still active, leave it alone. A failed command, admission refusal, timeout or absent completion receipt means **no result**. Keep `$HOME/algo-evolve-runs/panel-diversity` intact. The launcher refuses to reuse it. Check the container exit code, `evidence/summary.md`, `evidence/status.json`, then the last 15 lines of `evidence/worker.log` if necessary. Report the failing check and last completed phase. There is no automatic resume or relaunch. Preserve sealed batches for diagnosis.
+The original selection-panel counter was defective. Use the audit above for that field. If the container is still active, leave it alone. A failed command, admission refusal, timeout or absent completion receipt means **no result**. Keep `$HOME/algo-evolve-runs/panel-diversity` intact. The launcher refuses to reuse it. Check the container exit code, `evidence/summary.md`, `evidence/status.json`, then the last 15 lines of `evidence/worker.log` if necessary. Report the failing check and last completed phase. There is no automatic resume or relaunch. Preserve sealed batches for diagnosis.
 
 ## Frozen comparison
 

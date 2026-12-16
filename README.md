@@ -28,7 +28,7 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 14](docs/checkpoint-14-review.md)** confirmed repairs in 47 of 2,560 populations with four contestants and 9 with two. In ten cases a cheaper final winner lost behavior its parent had already mastered. [Paired results](docs/results/checkpoint-14/pairs.csv) · [CPU replay](docs/checkpoint-14-run.md) · [Elapsed time and scale limits](docs/checkpoint-14-scale.md)
 
-**[Checkpoint 15 · ready for desktop validation](docs/checkpoint-15-handoff.md)** asks whether spreading the same examples across generations helps a population finish with a working repair. One detached 4090 job calibrates on engineering seeds, checks the six-hour limit, then attempts 32,000 fresh pairs. Read the [519-byte Checkpoint 14 brief](docs/results/checkpoint-14/brief.md) or [launch and read the new study](docs/checkpoint-15-handoff.md#operator-on-the-4090).
+**[Checkpoint 15](docs/checkpoint-15-review.md)** found 919 confirmed final winners under Spread versus 457 under Repeat in 32,000 fresh pairs. The same examples appeared on different schedules. [Recover a reporting diagnostic offline](docs/checkpoint-15-review.md#correct-one-diagnostic-from-disk) · [Checkpoint 16 throughput and progress](docs/checkpoint-16-handoff.md)
 
 ## Run the reference checks
 

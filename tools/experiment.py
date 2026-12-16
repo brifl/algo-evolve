@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 
 from checkpoint5_summary import canonical, check, publish, read, save, sha
 from dictionary_engine import ROOT
+from opportunity import PERFECT_SERVICE
 from paired_protocol import validate
 from paired_results import SCHEMA, brief, digest, fields, reduce_pairs
 import tournament_run as run
@@ -58,7 +59,10 @@ def export(spec, out, consume, *, scope):
             writer.writerow(fields(names))
             trace = csv.writer(log, lineterminator="\n")
             trace.writerow(
-                "block arm choice root generation slot sha256 confirmed service confirmation prior bill delete second".split()
+                (
+                    "block arm choice root generation slot sha256 confirmed service confirmation prior "
+                    "bill delete second panel_present panel_absent panel_complete"
+                ).split()
             )
 
             def emit(block, arms):
@@ -92,11 +96,12 @@ def export(spec, out, consume, *, scope):
                                     o["bill"],
                                     o.get("delete", 0),
                                     o.get("second", 0),
+                                    *c["service"],
                                 ]
                             )
                     t = totals[name]
                     final = choices["final"]
-                    t["perfect_final"] += final["service"] == [24, 48, 12]
+                    t["perfect_final"] += tuple(final["service"]) == PERFECT_SERVICE
                     t["working_prior_failed_final"] += (
                         final["reversion"]["confirmed"] and not flags[-1]
                     )
@@ -129,6 +134,7 @@ def export(spec, out, consume, *, scope):
             recipe_sha256=spec["recipe_sha256"],
             manifest_sha256=sha(canonical(spec)),
             choices_sha256=digest(detail),
+            panel_maxima=list(PERFECT_SERVICE),
             totals=totals,
         )
         save(stage / "study.json", meta)

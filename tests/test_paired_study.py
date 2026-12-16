@@ -1,5 +1,6 @@
 """No measured simulation. Check design, engineering pipeline and large synthetic reduction."""
 
+from collections import Counter
 from copy import deepcopy
 import gzip
 from io import BytesIO
@@ -14,6 +15,7 @@ from checkpoint5 import launch
 from checkpoint5_summary import canonical, read, save, sha
 from dictionary_engine import ROOT
 import experiment
+import panel_audit
 import paired_results as report
 from paired_protocol import validate
 from tournament import panels, worlds
@@ -224,16 +226,95 @@ with TemporaryDirectory() as tmp:
 
     r = experiment.export(spec, out, consume, scope="engineering")
     assert not (raw / "counts.gz").exists() and r["pairs"] == 2
-    assert r["selection_work"] and r["selection_perfect_final"] == [0, 0]
+    # Same final program in block 1, perfect only under Repeat. Both miss on fresh cases.
+    assert r["selection_work"] and r["selection_perfect_final"] == [1, 0]
+    assert r["confirmed"]["final"] == [0, 0]
+    assert r["sha256"] == "f482789f2ed9718bc1bd4fcfbbb69f0c9f77f6b3c4219082507392d32fa5ab9a"
+    same = run.load_block(raw, "selection", 0)[1]
+    assert same[0]["final"]["sha256"] == same[1]["final"]["sha256"]
     with patch.object(run, "execute", side_effect=AssertionError("no rerun")):
         rebuilt = experiment.compact(raw, root / "rebuilt")
         assert dict(rebuilt, scope=r["scope"]) == r
         assert (out / "pairs.csv").read_bytes() == (root / "rebuilt/pairs.csv").read_bytes()
+        assert panel_audit.recount(raw, out, r)["perfect"] == [1, 0]
+        # A pre-fix study has only the old choice columns and a known bad aggregate.
+        details = out / "choices.csv.gz"
+        lines = gzip.decompress(details.read_bytes()).splitlines()
+        details.write_bytes(
+            gzip.compress(b"".join(line.rsplit(b",", 3)[0] + b"\n" for line in lines))
+        )
+        meta = read(out / "study.json")
+        del meta["panel_maxima"]
+        meta["choices_sha256"] = report.digest(details)
+        meta["totals"]["Repeat"]["perfect_final"] = 0
+        save(out / "study.json", meta)
+        assert "selection_perfect_final" not in report.reduce_pairs(out)
+        legacy = dict(r, selection_perfect_final=[0, 0])
+        old_key = report.digest(details)
+        assert panel_audit.recount(raw, out, legacy)["perfect"] == [1, 0]
+        assert report.digest(details) == old_key
+        # Drive the same CLI the operator uses against a temporary legacy archive.
+        folder = root / "pilot/evidence"
+        (folder / "raw").mkdir(parents=True)
+        (folder / "raw/study").symlink_to(raw)
+        (raw / "results").symlink_to(out)
+        job = dict(revision="b8f65483e178952e66e00c2e889335d047bb25b0", campaign="pilot")
+        save(folder / "launch.json", job)
+        save(folder / "status.json", dict(status="complete"))
+        save(
+            folder / "report.json",
+            dict(
+                status="complete",
+                study=legacy,
+                freeze=dict(launch=job, manifest_sha256=legacy["manifest_sha256"]),
+                resources=dict(host_peak_bytes=100),
+                device=device.summary(),
+                selection_s=123,
+                challenge_s=100,
+                verify_s=51,
+            ),
+        )
+        (folder / "summary.md").write_text(report.brief(legacy))
+        (folder / "summary.sha256").write_text(campaign.checksums(folder))
+        assert "unavailable" in campaign.receipt(folder)
+        with patch.object(campaign, "destination", return_value=folder.parent), patch.object(
+            sys, "argv", ["campaign.py", "audit", "pilot"]
+        ), patch("builtins.print") as printed:
+            campaign.main()
+            assert "Perfect final panel 1 / 0" in printed.call_args.args[0]
+        seal = read(raw / "seal.json")
+        save(raw / "seal.json", list(reversed(seal)))
+        rejects(panel_audit.recount, raw, out, legacy)
     save(root / "status.json", dict(status="incomplete", error="deadline"))
     save(root / "launch.json", {})
     assert campaign.summarize(root)["status"] == "incomplete"
     assert not (root / "summary.sha256").exists()
     assert "deadline" in (root / "summary.md").read_text()
+
+# Synthetic line of descent, parallel copy and a success first observed in the final bank.
+history = bytearray(panel_audit.TURN * 16)
+for g, s, parent in ((13, 7, 0), (13, 9, 7), (15, 3, 0)):
+    fields = [0] * 28
+    fields[2:5] = [24, 24, 12]
+    fields[10] = parent
+    panel_audit.ROW.pack_into(history, g * panel_audit.TURN + s * panel_audit.ROW.size, *fields)
+record = dict(
+    history=history.hex(),
+    final=dict(g=15, slot=3, sha256="end"),
+    first=dict(g=13, slot=7, sha256="start"),
+)
+for parent in (8, 9):
+    fields = [0] * 28
+    fields[10] = parent
+    panel_audit.ROW.pack_into(history, 14 * panel_audit.TURN + 3 * panel_audit.ROW.size, *fields)
+    record["history"] = history.hex()
+    counts = Counter()
+    panel_audit.observe(record, (1, 1), False, counts)
+    assert counts["earlier_and_final"] == 1 and counts["direct_descent"] == (parent == 9)
+    assert counts["same_material"] == 0
+counts = Counter()
+panel_audit.observe(dict(record, first=record["final"]), (1, 1), False, counts)
+assert counts["first_at_final"] == 1 and not counts["earlier"]
 
 # Inspect the fully assembled detached launch without calling Git or Docker.
 with TemporaryDirectory() as tmp:
