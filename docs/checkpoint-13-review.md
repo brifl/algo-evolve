@@ -56,4 +56,31 @@ On separate copies, changing the payload port to the operation port raised each 
 
 **Test four contestants against two in fresh late FF populations.** Keep the first two draws matched, give both arms the same proposal budget, and hold founders, mutation, prices and evaluation fixed. A wider tournament could put a surviving intermediate in more contests. It could also let a cheaper rival displace it faster. Measure both losses and compare confirmed repair origins per block, with S as a diagnostic.
 
-Target 5,120 matched pairs subject to calibration. That gives ten times the independent blocks with 10,240 populations, fewer than the previous 24-arm run. If the observed exposure scales linearly, the control arm would still have a summed direct insertion weight of only 4.85. A sparse result would still leave repair rates uncertain. This proposal awaits review.
+Target 5,120 matched pairs subject to calibration. That gives ten times the independent blocks with 10,240 populations, fewer than the previous 24-arm run. If the observed exposure scales linearly, the control arm would still have a summed direct insertion weight of only 4.85. A sparse result would still leave repair rates uncertain. The follow-up below adopts that scale subject to calibration.
+
+## Independent design review
+
+**Accept the archive result and test four contestants against two.** All 4,096 block rows reconciled with the Checkpoint 12 exact counts, generation totals and source table hashes. The profile counts independently reproduced the summed probabilities. The 36 paired estimates and bootstrap intervals, pooled odds interval and 16 distinct shortcut draws checked out. All 13 CPU tests passed. The [full archive reproduction](checkpoint-13-run.md) remains on robot1-x.
+
+An eligible parent was a descendant of the supplied intermediate whose main code had never changed. In late FF at generations 1–14, the original two contestants included at least one such parent in 16,586 tournaments. An eligible parent won 14,821 of them (89.4%). What would happen if two more contestants entered those same contests, including the draws that missed an eligible parent?
+
+### Holding the population fixed
+
+The [reference probe](../tools/tournament_probe.py) replayed all 512 original late FF populations and matched each block's proposal counts, edit weights and hits, plus the aggregate loss categories. It retained the first two draws in each contest and averaged over all 4,096 ordered extra pairs with replacement. With rank zero best and priority breaking ties, exactly (64 − j)² − (63 − j)² extra pairs have best rank j. Such a pair replaces the old winner only if j ranks higher. The elite is unchanged.
+
+| Selection of parents with continuously unchanged main code | Proposals |
+| --- | ---: |
+| Recorded with two contestants | 14,821 |
+| Expected gains from extra contestants | +11,500.89 |
+| Expected losses to extra contestants | −1,648.78 |
+| Expected total with four on those same banks | 24,673.12 |
+
+That is a **66.5% immediate increase** on the recorded banks. In 374 of 3,061 banks containing an eligible parent, widening the draw instead decreased the expected count. This calculation never bred from the alternate winners. A change in selection can also reshape future banks and eliminate those parents earlier. [Checkpoint 14](checkpoint-14-handoff.md) measures both effects.
+
+At 5,120 matched pairs, scaling the control's recorded exposure tenfold would give a summed direct insertion weight of 4.85 after the opening or 5.09 including it. The trial may still leave repair rates unresolved. For example, even five pairs favoring one width and none favoring the other give a two-sided exact p of 0.0625. The decision rests on confirmed behavior. The access measurements help explain it.
+
+Run the [CPU build](../README.md#run-the-reference-checks) and then run the following from the repository root. The probe requires no desktop archive and creates no new experimental populations.
+
+```sh
+python3 -B tools/tournament_probe.py build/algo-evolve
+```

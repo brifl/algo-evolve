@@ -1,6 +1,6 @@
 # Checkpoint 13 · How often was a useful edit within reach?
 
-**Complete and awaiting design review.** The [results and recommendation](checkpoint-13-review.md) and [read-only reproduction procedure](checkpoint-13-run.md) use the original Checkpoint 12 archive. No new population or transfer was opened.
+**Reviewed.** The [independent checks](checkpoint-13-review.md#independent-design-review) support a [matched GPU comparison](checkpoint-14-handoff.md). The [results and recommendation](checkpoint-13-review.md) and [read-only reproduction procedure](checkpoint-13-run.md) use the original Checkpoint 12 archive. No new population or transfer was opened.
 
 **Accept [Checkpoint 12](checkpoint-12-review.md) for its measured opportunity effect.** The [new probe](library-access.md) separates a fortunate draw from the chance of success on a fresh draw. Use the existing archive to determine whether competition mainly preserved more parents or also changed the odds of a repair per proposal. Check separately whether the three payload shortcuts survived long enough to offer an easier route.
 
