@@ -9,7 +9,7 @@ from random import Random
 from statistics import mean, stdev
 
 from checkpoint5_summary import canonical, check, inventory, publish, read, save, sha
-from opportunity import CELLS, ODDS, fingerprint, founders, rows
+from opportunity import CELLS, MEASURED, ODDS, fingerprint, founders, roles, rows
 from opportunity_run import archive, load_block
 from replacement_plan import apply, material
 
@@ -40,7 +40,7 @@ def recount(log, record, marked, target):
         record["counts"] == [sum(attempts[1:]), sum(attempts), 0, 0] and not record["events"],
         "opportunities",
     )
-    return initial
+    return initial, attempts
 
 
 def challenge(trials, cases):
@@ -182,6 +182,33 @@ def paired(table, analysis):
     return vectors[PRIMARY]
 
 
+def first_choices(cases, trials, choice, outcome, block, first):
+    # Descriptive check of an observed failure pattern. Count material once across matched arms.
+    errors = []
+    wrong = Counter()
+    for case, (status, _, _, actual) in zip(cases, trials, strict=True):
+        check(status == "COMPLETE", "incomplete first choice")
+        if case["group"] in ("delete", "second") or actual == case["expected"]:
+            continue
+        errors.append((case["id"], case["group"]))
+        wrong.update((x, y) for x, y in zip(actual, case["expected"], strict=True) if x != y)
+    zero_updates = [
+        (i, g) for i in (8, 10, 12, 14) for g in ("late_update", "early_update", "repeated")
+    ]
+    stale = errors == zero_updates and wrong == {(65536, 1): 24}
+    detail = dict(
+        block=block,
+        reader=choice["cell"][:2],
+        required=outcome["required"],
+        stale_only_on_zero_updates=stale,
+    )
+    h = choice["sha256"]
+    if h not in first:
+        first[h] = dict(**detail, selections=0)
+    check(all(first[h][k] == v for k, v in detail.items()), "inconsistent shared choice")
+    first[h]["selections"] += 1
+
+
 def review(folder, out):
     root = folder / "raw"
     sums = folder / "summary.sha256"
@@ -204,7 +231,21 @@ def review(folder, out):
     seals = read(root / "seal.json")
     summary, initial, origin = Counter(), Counter(), Counter()
     fresh, lineage = [], None
-    first_hashes = set()
+    first = {}
+    tariff = Counter()
+    by_generation = {f"{t}/{a}": [0] * 15 for t in ("late", "early") for a in ("P", "neutral")}
+    opening = {"randomized": [], "endpoints": []}
+    neutral_survival = Counter()
+    for i in (8, 10, 12, 14):
+        for case in cases[8 * i : 8 * i + 8]:
+            if case["group"] in ("late_update", "early_update", "repeated"):
+                writes = [p for p in case["ports"] if p[0] == 1]
+                check(
+                    (writes[0][2], writes[-1][2]) == (65535, 0)
+                    and writes[0][1] == writes[-1][1]
+                    and writes[0][3] == 1,
+                    "zero update schedule",
+                )
     extra = Counter()
 
     def charge(logs):
@@ -225,10 +266,27 @@ def review(folder, out):
             data = block[key]
             log = bytes.fromhex(r["history"])
             check(sha(log) == data["digest"] == r["digest"], "history")
-            start = recount(log, data, name != "start", fingerprint(bank[reader + "/pair"]))
+            start, attempts = recount(
+                log, data, name != "start", fingerprint(bank[reader + "/pair"])
+            )
+            if key.startswith(PRIMARY):
+                series = by_generation[f"{t}/{arm}"]
+                for g, count in enumerate(attempts):
+                    series[g] += count
+                if arm == "neutral":
+                    neutral_survival[t] += data["changed"][-1] > 0
             if key.startswith(PRIMARY) and arm == "P":
                 resident, mutant = start[0], start[63]
-                check(resident[2:5] == mutant[2:5] and resident[5] != mutant[5], "initial service")
+                check(
+                    resident[2:5] == mutant[2:5] and resident[4] == 12 and resident[5] != mutant[5],
+                    "initial service",
+                )
+                # Both complete all trials, so rank expense is the billed amount.
+                check(resident[9] == resident[5] and mutant[9] == mutant[5], "opening bills")
+                work = resident[8] - mutant[8]
+                bill = resident[9] - mutant[9]
+                key_zero = roles(MEASURED, b, 0)[0] == 0
+                tariff[t, key_zero, work, bill - work] += 1
                 win = mutant[5] < resident[5]
                 check((start[0][10] == 63) == win, "elite")
                 wins.append(win)
@@ -245,6 +303,7 @@ def review(folder, out):
         tag = "/".join("win" if x else "lose" for x in wins)
         origin[tag + "_blocks"] += 1
         origin[tag + "_delta"] += delta[b]
+        opening["randomized" if b % 16 < 8 else "endpoints"].append(delta[b])
         values = [
             block[f"{PRIMARY}/{t}/{arm}"]["counts"]
             for arm in ("P", "neutral")
@@ -277,7 +336,7 @@ def review(folder, out):
             summary[kind + "_second"] += choice["second"]
             summary["reversions_passing"] += choice["reverted"]
             if kind == "first":
-                first_hashes.add(c["sha256"])
+                first_choices(cases, t, c, result, b, first)
                 summary[key[:2] + "_first"] += 1
                 summary[key[:2] + "_marked_origin"] += choice["supplied_line"]
             if choice["passed"]:
@@ -312,7 +371,7 @@ def review(folder, out):
                 passes, bytes.fromhex(records[8]["history"]), bank[PRIMARY], bank["14/pair"]
             )
     check(len(fresh) == 2 and lineage, "two related passes")
-    summary["distinct_first"] = len(first_hashes)
+    summary["distinct_first"] = len(first)
     timing = evidence.pop("timing")
     for field in ("traces", "work"):
         check(extra[field] == timing["verification"]["additional_" + field], "challenge totals")
@@ -325,6 +384,21 @@ def review(folder, out):
         **{k: v for k, v in timing["verification"].items() if k not in ("per_block", "controls")},
     )
     out.mkdir(exist_ok=True, parents=True)
+    save(
+        out / "diagnostics.json",
+        dict(
+            initial_savings=[
+                dict(timing=t, key_zero=z, primitives=w, first_touch_credits=f, blocks=n)
+                for (t, z, w, f), n in sorted(tariff.items())
+            ],
+            primary_by_opening={
+                k: dict(blocks=len(v), mean=mean(v), sum=sum(v)) for k, v in opening.items()
+            },
+            neutral_surviving_families=neutral_survival,
+            proposals_from_mark_by_generation=by_generation,
+            first_perfect=first,
+        ),
+    )
     publish(out / "blocks.csv", ("\n".join(csv) + "\n").encode())
     save(
         out / "audit.json",

@@ -1,6 +1,6 @@
 # Checkpoint 11 · Will competition keep a useful first edit alive?
 
-The [frozen protocol](opportunity-v1.md) admits 256 blocks. Use the [tested operator command and return procedure](checkpoint-11-run.md) on robot1-x. The measured run awaits the operator.
+**Completed and verified.** The [review](checkpoint-11-review.md) reports +4.785 subsequent opportunities for reader 14 SLT-first, with a 95% interval of [4.184, 5.430]. Both passing choices came from one lineage in block 132. The [archive](checkpoint-11-run.md) stays on robot1-x. Do not relaunch. The original assignment below is preserved for provenance. Work has stopped for design review.
 
 **Run a scaled, matched GPU experiment.** The [Checkpoint 10 review](checkpoint-10-review.md) found two repairs by enumeration. A reference replay of [64779e8](https://github.com/brifl/algo-evolve/commit/64779e8620542306b620c41cc26e96f7904e6c74) reproduced both committed files byte for byte across 669,348 proposals and 1,425,875 traces. The independent checks passed on all 64,512 fresh traces. The first [proposal and timing check](repair-access.md) suggests a much cheaper way to estimate the opportunity for each repair than waiting for two rare insertions to coincide.
 
@@ -54,6 +54,6 @@ Use separate engineering streams and the desktop preset to calibrate. Select the
 
 Provide one tested detached command and a resume prompt. End the session while the operator runs it. On return verify the archive, rebuild the summary without simulating again, push compact evidence and recommend one next step. Stop for design review before changing mutation, ranking, composition or scale again.
 
-## Copy-ready prompt
+## Original launch request (completed)
 
 > Pull main in brifl/algo-evolve. Follow AGENTS.md and docs/checkpoint-11-handoff.md. Implement and verify the matched GPU experiment. Calibrate on engineering inputs and freeze the largest listed scale that fits. Give me one tested detached Docker command for robot1-x with a one-hour cap and a resume prompt. End the session while I run it. On return verify and push the compact results and your recommendation. Stop for design review.
