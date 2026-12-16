@@ -1,5 +1,8 @@
 #include "frontier.hpp"
 #include "dictionary_rules.hpp"
+#include "opportunity.hpp"
+#include <chrono>
+#include <cstring>
 #ifdef AE_CUDA
 #include "cuda/batch.hpp"
 #endif
@@ -68,12 +71,13 @@ Json evidence(const Trace& trace, const Trial& t) {
 }
 
 void scalar(World& w, std::span<const gpu::Program> parents, std::span<gpu::Program> children,
-            Word count, Settings cfg, Json& states, bool audit) {
+            Word count, Settings cfg, Json& states, bool audit, bool neutral_pair = false) {
     for (Word s = 0; s < parents.size(); ++s) {
         auto material = unpack(parents[s]);
         for (Word i = 0; i < count; ++i) {
             const auto& c = w.panel[i];
             auto& t = w.trials[s][i];
+            t = {};
             Count wallet = c.opening;
             Vm vm(material, 16, {cfg.frame, cfg.lifetime});
             const auto& v = vm.state();
@@ -103,7 +107,7 @@ void scalar(World& w, std::span<const gpu::Program> parents, std::span<gpu::Prog
     if (cfg.breed)
         for (Word s = 0; s < parents.size(); ++s) {
             lab::Scratch scratch{};
-            breed(w, parents.data(), children[s], scratch, cfg, s, parents.size());
+            breed(w, parents.data(), children[s], scratch, cfg, s, parents.size(), neutral_pair);
         }
 }
 
@@ -133,8 +137,14 @@ Json receipt(const Birth& b) {
     return record;
 }
 
+#include "opportunity.inc"
+
 Json request(const Json& q, const Json& physical) {
     auto action = q.at("action");
+    if (action == "contest")
+        return contest(q, physical);
+    if (action == "fingerprint")
+        return fingerprint(pack(assemble(q.at("program")), {}));
     if (action == "founders") {
         require(!q.contains("founders") && !q.contains("library"),
                 "founders must be empty-library lab-v1");
@@ -280,7 +290,12 @@ void dictionary_service(const Json& physical) {
     std::string line;
     while (std::getline(std::cin, line)) {
         require(line.size() <= 16 * 1024 * 1024, "dictionary input too large");
-        auto response = request(Json::parse(line), physical);
+        auto start = std::chrono::steady_clock::now();
+        auto input = Json::parse(line);
+        auto parsed = std::chrono::steady_clock::now();
+        auto response = request(input, physical);
+        if (input.at("action") == "contest")
+            response["parse_ns"] = std::chrono::duration_cast<std::chrono::nanoseconds>(parsed-start).count();
         std::cout << response.dump() << std::endl;
     }
 }

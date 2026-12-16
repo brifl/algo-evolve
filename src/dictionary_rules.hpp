@@ -263,13 +263,23 @@ DICT_FN Proposal eligible(lab::Stream& rng, const Program& p, Program& dest, lab
 }
 
 DICT_FN void breed(World& w, const Program* parents, Program& dest, lab::Scratch& scratch, Settings cfg,
-                   u32 slot, u32 population) {
+                   u32 slot, u32 population, bool neutral_pair = false) {
     lab::Stream pick{cfg.seed, w.id, cfg.generation, slot, 3},
         edit{cfg.seed, w.id, cfg.generation, slot, 4}, local{cfg.seed, w.id, cfg.generation, slot, 7};
     auto& birth = w.births[slot];
     birth = {};
     auto& r = birth.receipt;
-    r = lab::select(w.ranks, population, pick, nullptr, false, cfg.permuted ? w.priority : nullptr);
+    if (!neutral_pair) {
+        r = lab::select(w.ranks, population, pick, nullptr, false, cfg.permuted ? w.priority : nullptr);
+    } else if (slot) {
+        r.parent = r.pair[0] = pick.uniform(population);
+        r.pair[1] = pick.uniform(population);
+    } else {
+        r.edit.op = Edit::Elite;
+        for (u32 i = 0; i < population; ++i)
+            if (!w.priority[i])
+                r.parent = i;
+    }
     const auto& parent = parents[r.parent];
     if (slot) {
         birth.first_draw = edit.uniform(7);

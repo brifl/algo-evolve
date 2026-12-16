@@ -481,6 +481,43 @@ Generation DeviceBatch::collect(Count world, bool newborn) {
     return g;
 }
 
+Json DeviceBatch::compete(std::span<dict::Contest> worlds, std::span<const gpu::Program> parents,
+                          dict::Settings cfg, Word end) {
+    const auto& l = batch.layout;
+    require(l.dictionary && l.population == dict::slots && l.episodes == dict::selection &&
+            world_count == worlds.size() && parents.size() == world_count * dict::slots, "contest shape");
+    auto start = Clock::now();
+    for (Count i = 0; i < world_count; ++i) {
+        auto base = batch.worlds + i * l.world_bytes;
+        write_device(base, &parents[i * dict::slots], dict::slots * sizeof(gpu::Program));
+        write_device(base + l.dictionary + offsetof(dict::Contest,input), &worlds[i].input,
+                     sizeof(dict::Schedule));
+        // Live fixed-capacity structures, including both banks, scratch and the receipt log.
+        material_bytes[i] = dict::slots * 2 * sizeof(gpu::Program);
+        population_bytes[i] = sizeof(dict::Contest) + dict::slots * sizeof(lab::Scratch);
+    }
+    auto upload = elapsed_us(start);
+    Interval interval;
+    interval.begin();
+    gpu::compete(batch, cfg, end);
+    cuda_check(cudaGetLastError(), "matched kernels");
+    auto ns = interval.finish_ns();
+    start = Clock::now();
+    for (Count i = 0; i < world_count; ++i) {
+        auto base = batch.worlds + i * l.world_bytes;
+        read_device(worlds[i].history + cfg.generation,
+                    base + l.dictionary + offsetof(dict::Contest,history) + cfg.generation*sizeof(dict::Turn),
+                    (end - cfg.generation) * sizeof(dict::Turn));
+    }
+    auto collect = elapsed_us(start);
+    auto report = plan();
+    report["layout_bytes"]["dictionary"] = sizeof(dict::Contest);
+    report["layout_bytes"]["identity_and_padding"] = l.world_bytes - l.replicate - sizeof(dict::Contest);
+    report["measurement"] = {
+        {"upload_us", upload}, {"compute_and_breed_ns", ns}, {"collect_us", collect}};
+    return report;
+}
+
 Json DeviceBatch::dictionary(std::span<dict::World> worlds, std::span<const gpu::Program> parents,
                              std::span<gpu::Program> children, dict::Settings settings) {
     const auto& l = batch.layout;

@@ -1,5 +1,6 @@
 #include "../lab_kernels.hpp"
 #include "../dictionary_rules.hpp"
+#include "../opportunity.hpp"
 #include "layout.hpp"
 #include <cuda_runtime.h>
 
@@ -234,6 +235,7 @@ __global__ void dictionary_kernel(Batch b,dict::Settings cfg) {
         const auto& p=*reinterpret_cast<const Program*>(material(b,a));
         const auto& trace=w.panel[e];
         auto& t=w.trials[a.slot][e];
+        t={};
         u64 wallet=trace.opening;
         for(u32 f=0;f<trace.length;++f) {
             start_frame(s,cfg.frame,trace.ports[f]);
@@ -257,20 +259,45 @@ __global__ void dictionary_kernel(Batch b,dict::Settings cfg) {
     }
 }
 
-__global__ void dictionary_slots(Batch b,dict::Settings cfg,bool breed) {
+__global__ void dictionary_slots(Batch b,dict::Settings cfg,bool breed,bool matched=false) {
     for(u64 i=u64(blockIdx.x)*blockDim.x+threadIdx.x;i<b.count/b.layout.episodes;
         i+=u64(gridDim.x)*blockDim.x) {
         auto a=locate(b,i*b.layout.episodes);
         auto& w=*reinterpret_cast<dict::World*>(a.world+b.layout.dictionary);
-        auto programs=reinterpret_cast<const Program*>(a.world);
+        auto programs=reinterpret_cast<const Program*>(a.world+b.active_bank);
         if(!breed) {
             if(!a.slot && cfg.permuted) dict::prioritize(w,cfg,b.layout.population);
             w.ranks[a.slot]=dict::score(w,a.slot,b.layout.episodes,programs[a.slot],cfg.deferred);
         } else {
-            auto dest=reinterpret_cast<Program*>(a.world+b.layout.offspring);
+            auto dest=reinterpret_cast<Program*>(a.world+b.layout.offspring-b.active_bank);
             auto scratch=reinterpret_cast<lab::Scratch*>(a.world+b.layout.scratch);
-            dict::breed(w,programs,dest[a.slot],scratch[a.slot],cfg,a.slot,b.layout.population);
+            bool neutral=matched && reinterpret_cast<dict::Contest*>(&w)->input.neutral;
+            dict::breed(w,programs,dest[a.slot],scratch[a.slot],cfg,a.slot,b.layout.population,neutral);
         }
+    }
+}
+
+__global__ void matched_turn(Batch b, dict::Settings cfg, bool finish, u32 first) {
+    auto base = b.worlds + blockIdx.x * b.layout.world_bytes;
+    auto& c = *reinterpret_cast<dict::Contest*>(base + b.layout.dictionary);
+    auto g = cfg.generation;
+    auto s = threadIdx.x;
+    if (!finish) {
+        if (!s)
+            c.w.id = c.input.id;
+        if (s < dict::selection)
+            c.w.panel[s] = c.input.panels[g][s];
+        return;
+    }
+    auto parents = reinterpret_cast<const Program*>(base + b.active_bank);
+    auto children = reinterpret_cast<const Program*>(base + b.layout.offspring - b.active_bank);
+    dict::record_slot(c, cfg, s, parents, children);
+    __syncthreads();
+    if (!s) {
+        auto& t = c.history[g];
+        t.priority_draws = c.w.priority_draws;
+        t.reserved = 0;
+        dict::advance_track(t, g == first ? c.input.initial : c.history[g-1].after, g);
     }
 }
 
@@ -457,6 +484,22 @@ void dictionary(Batch b,dict::Settings cfg) {
     auto n=blocks((b.count/b.layout.episodes+threads-1)/threads);
     dictionary_slots<<<n,threads>>>(b,cfg,false);
     if(cfg.breed) dictionary_slots<<<n,threads>>>(b,cfg,true);
+}
+
+void compete(Batch b, dict::Settings cfg, u32 end) {
+    auto first = cfg.generation;
+    auto worlds = unsigned(b.count / (dict::slots * dict::selection));
+    auto n = blocks((worlds * dict::slots + threads - 1) / threads);
+    for (; cfg.generation < end; ++cfg.generation) {
+        reset(b, cfg.lifetime);
+        matched_turn<<<worlds, dict::slots>>>(b, cfg, false, first);
+        dictionary_kernel<<<grid(b), threads>>>(b, cfg);
+        dictionary_slots<<<n, threads>>>(b, cfg, false, true);
+        if (cfg.generation + 1 < dict::turns)
+            dictionary_slots<<<n, threads>>>(b, cfg, true, true);
+        matched_turn<<<worlds, dict::slots>>>(b, cfg, true, first);
+        b.active_bank = b.layout.offspring - b.active_bank;
+    }
 }
 
 void warm_kernels() {
