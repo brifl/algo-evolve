@@ -1,6 +1,6 @@
 # Checkpoint 12 · When does the memory price matter?
 
-**Complete.** The [review](checkpoint-12-review.md) and [archive verification](checkpoint-12-run.md) cover all 512 blocks. Preserve the dedicated checkout at [aaaf070](https://github.com/brifl/algo-evolve/commit/aaaf07009bf57b3f56a0a8e466445c5d9a858bf7) and the original evidence on robot1-x. The experiment is closed pending design review.
+**Complete.** The [review](checkpoint-12-review.md) and [archive verification](checkpoint-12-run.md) cover all 512 blocks. Preserve the dedicated checkout at [aaaf070](https://github.com/brifl/algo-evolve/commit/aaaf07009bf57b3f56a0a8e466445c5d9a858bf7) and the original evidence on robot1-x. The [design review](checkpoint-12-review.md#independent-design-review) accepted the measured opportunity effect. The [next study](checkpoint-13-handoff.md) uses the closed archive.
 
 **Accept [Checkpoint 11](checkpoint-11-review.md).** At [ae21aa5](https://github.com/brifl/algo-evolve/commit/ae21aa5741e383bee6fd7888239782850089ce0f) the review verified the pinned inputs and manifest, recomputed the primary comparison and block bootstrap, passed 11 reference tests and reproduced the first-perfect choices and the one successful family. The full archive and independent receipt audit remain on [robot1-x](checkpoint-11-run.md). Preserve them and the original experiment.
 

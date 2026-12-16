@@ -67,3 +67,13 @@ One of 12,288 final choices and one of 26 first-perfect choices passed both gate
 **Measure access to the functional edit on the archived, unchanged main programs.** Late FF yielded 14,821 proposals from parents with continuously unchanged main code, including 2,223 with wholly unchanged material. Late WW yielded 1,582 and 478. A library edit can change mutation odds even when the program calls no definitions. No population produced the locked repair bytes by any route. The frozen exact-target estimates remain specific to that material.
 
 For a bounded offline follow-up, reconstruct those parents and compute the existing mutation rule’s probability of inserting the operation read on either side of the jump. Contrast the corresponding payload reads and compare the paired totals across schedules. This would distinguish a larger pool of surviving parents from a higher chance of a useful edit per proposal. It would also test how much the exact count overlooks without inferring a repair rate from one family. No additional population run or transfer is open.
+
+## Independent design review
+
+**Accept the opportunity result.** The nine estimates and their intervals reproduced from 512 paired rows with the frozen resampling rule. The [generation totals](results/checkpoint-12/generations.csv) reconcile with the proposal counts and bills. The pinned revision reproduced all 118 input hashes and the manifest. CPU replay of the eight blocks containing the 26 first-perfect choices reproduced their material hashes and scores, the controls, block 229's family histories across schedules, and both winning paths, reversions and port substitutions. The original raw archive audit remains on robot1-x.
+
+The two stages reinforced each other. The post-hoc interaction D(FF) − D(WF) − D(FW) + D(WW) averaged **1.057 additional proposals** beyond the sum of the two single-stage effects relative to WW. The paired bootstrap interval was [0.838, 1.297]. This is exploratory. One successful origin cannot establish a change in the probability of repair.
+
+[Targeted replays](library-access.md) reproduced both the Checkpoint 11 and 12 repairs. In block 229, adding an unused row made this particular next draw succeed while making a fresh successful insertion slightly less likely. The [Checkpoint 13 archive study](checkpoint-13-handoff.md) adopts the proposed accounting and separately measures chances to correct three near misses.
+
+A CPU-only build revealed that the archive test unconditionally requested CUDA for its last engineering block. Passing the selected backend to the test workload restored all 12 reference checks. The production default remains CUDA. The archived run and pinned source are unchanged.
