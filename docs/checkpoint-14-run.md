@@ -1,0 +1,73 @@
+# Checkpoint 14 operator run
+
+**Frozen at 2,560 matched pairs.** The [protocol](tournament-v1.md) and [manifest](../configs/tournament-v1.json) are pinned at [e01cbdf](https://github.com/brifl/algo-evolve/commit/e01cbdfa3a2bd2e51cc03b69ce87bbeffe182070). The operator owns the only measured launch. Keep the robot1-x source checkout at that commit because the release embeds its revision.
+
+## Operator command
+
+Run once in Bash under WSL on robot1-x with Docker Desktop running. The launcher creates a fresh read-only source mount and starts a detached job named `ae-cp14-cbe92d091433`. It prints the container ID, summary location and wait command. Keep the machine awake until the container exits. The Docker timeout caps the run at one hour, including a 180-second worker reserve. Leave any partial output in place. No extension, resizing, retuning or transfer.
+
+```sh
+cd ~/algo-evolve-cp14-QsJy1dcF/source && python3 -B tools/checkpoint14.py launch --machine desktop --mode experiment --seconds 3600 --revision e01cbdfa3a2bd2e51cc03b69ce87bbeffe182070 --image-id sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b --binary-sha256 ec226e123449792961515403624de22db8427637baad6abd8c82c963f114362a --out "$HOME/algo-evolve-cp14-QsJy1dcF/experiment"
+```
+
+## Why 2,560 pairs
+
+[Calibration](results/checkpoint-14/calibration.json) used [309aa39](https://github.com/brifl/algo-evolve/commit/309aa39164193ccd8ce1f6adb33cca02ebf086e9) on robot1-x with the image pinned in the command, RTX 4090, driver 621.47, nvcc 13.5.79 and g++ 13.3.0. Container `ae-cp14-ff71d92773e2` ran from 19:32:33 to 19:33:58 UTC on December 16, 2026. Six batches of ten matched engineering pairs used width 20, slice 64 and every parent and fresh evaluation slot. The same 60 pairs repeated to length 5,120 supplied a full-size timing check for the analysis.
+
+| Engineering interval or resource | Observed |
+| --- | --- |
+| Worker through exit, including 64.20 s setup | 82.83 s, 1,369 nonelite proposals/s |
+| Selection including reconstruction and writes | 2.696 s, 113,400 proposals, 42,060 proposals/s |
+| Selection costs | 1,474,560 traces, 140,360,876 primitives, 303,207,143 credits |
+| Ancestors, controls, challenges, reversions, replays and interventions | 2.866 s, 228,480 traces, 22,772,631 primitives, 46,872,257 credits |
+| Worker verification and full-size analysis | 1.492 s and 11.316 s |
+| Live GPU payload and arena at width 20 | 19,675,256 and 19,845,376 bytes including both banks, scratch, receipts and checkpoint state |
+| Steady and peak GPU reservation | 32 MiB each, estimated 544 MiB with allowance against 20 GiB |
+| Context delta and largest combined transfer | 384 MiB and 7,030,400 bytes against 256 MiB staging for transfers |
+| Host peak and worker RSS | 1,453,531,136 and 467,591,168 bytes against 8 GiB |
+| Raw calibration files | 8,357,029 bytes |
+
+The batch size leaves the device well below the 18–20 GiB full-load target. Overlapping timers include 0.647 s in GPU computation and breeding, 0.315 s in blocking copies, 1.013 s in host reconstruction and 0.441 s writing batch evidence.
+
+The [frozen calculation](../configs/tournament-v1.json) uses the slowest selection and challenge batches, two slowest-batch verifications and two manifest builds. It adds another 1.908 s per batch by scaling observed GPU time to the primitive caps. The resulting 3.501 s per batch gets a 35% margin. Add 114 s for setup, 16 s for analysis and 180 s reserve.
+
+| Matched pairs | Selection batches | Projected seconds | Admission below 2,700 s |
+| ---: | ---: | ---: | --- |
+| 5,120 | 512 | 2,730 | Exceeds limit by 30 s |
+| 2,560 | 256 | 1,520 | Largest admitted |
+| 1,280 | 128 | 915 | Smaller |
+
+The freeze covers 5,120 populations, 5,242,880 scored slots, 4,838,400 proposals and 62,914,560 selection traces capped at 96,636,764,160 primitives. Reconstruction checks 4,915,200 edges and up to 153,600 changed path steps. The 1,843,200 parent and 7,865,280 fresh trace ceilings allow 35,047,342,080 additional primitives. Budget 512 batch snapshots and 9 GiB of raw evidence plus 1 GiB free.
+
+## Engineering checks
+
+The [tests](../tests/test_tournament.py) compare complete reference and CUDA receipts with reversed order, regrouped batches, width one and restarts after generations 1 and 8 with changed slices. The T2 engineering fixture matches both Checkpoint 12 archive hashes. Tests cover duplicates, priority and deferral, an extra winner, extinction, two direct insertions and a later correction. They reject wrong widths and keys, a changed extra slot or parent and a broken selection seal. All 27 tests passed with `ctest --test-dir /tmp/build --output-on-failure -j2` on the laptop and in the detached builds.
+
+Exact test fixtures include no discordances, five and six unanimous discordances, 7 vs 3, and a balanced 5,120. Direct binomial sums checked 861 tables up to 40 discordances. A separate calculation resampled the 60 calibration pairs 4,096 times and reproduced both endpoints for the later opportunity difference. The two locked repairs and both block 132 controls passed 96 and 64. The payload control scored 84 and 48 and failed both gates.
+
+The [laptop smoke](results/checkpoint-14/laptop.json) at width one and [desktop smoke](results/checkpoint-14/desktop.json) at width 20 produced byte-identical selection, challenge, control, count and seal files. The [pinned desktop smoke](results/checkpoint-14/pinned.json) repeated this with the exact executable and 3,600-second cap. Container `ae-cp14-a4b092bc7151` exited zero. All five summary checksums survived offline regeneration on a separate copy in `~/algo-evolve-cp14-QsJy1dcF/return-MUfB1tDK`. The checksum list hashes to `35992ded37639a6c5bd2bdbdb24fff107915ccfc2f2c67e7bfe510ec3caf460a`.
+
+The 132 inputs hash to `d9b2baccd49fbdce2cbeb6b8650f689dd5a60cc3007e1d7eea4ac153e9150867`. The freeze file hashes to `1840feda22421cda3d8610b90e5f2f316b14d6b8a968c66044c798e0d6c0e5a8`. The experiment arguments passed freeze validation with the Docker launch intercepted. The destination was unused at handoff.
+
+## Verify on return
+
+Read the container status and the compact files under `~/algo-evolve-cp14-QsJy1dcF/experiment/evidence` first. If still running, wait for exit. On failure preserve the archive and inspect the worker log. For a completed run, check provenance against the pinned source, image and executable, verify the five checksums and make a fresh copy for offline regeneration. Keep the original archive untouched.
+
+```sh
+set -e
+cd ~/algo-evolve-cp14-QsJy1dcF/experiment/evidence
+test "$(docker inspect --format '{{.State.Status}} {{.State.ExitCode}}' ae-cp14-cbe92d091433)" = 'exited 0'
+sha256sum -c summary.sha256
+review=$(mktemp -d ../../return-XXXXXXXX)
+echo "$review"
+cp -a --reflink=auto . "$review/"
+python3 -B ../source/tools/checkpoint14.py summarize "$review"
+(cd "$review" && sha256sum -c summary.sha256)
+cmp summary.sha256 "$review/summary.sha256"
+```
+
+Check 2,560 pair seals in order, 256 complete selection and challenge batches, all resource totals, controls and the paired decision before interpretation. Report the two fixed-bank paths separately from confirmed yield. Keep raw histories on robot1-x.
+
+## Resume prompt
+
+Pull main in brifl/algo-evolve. Follow AGENTS.md, docs/checkpoint-14-handoff.md and docs/checkpoint-14-run.md. I started the frozen 2,560-pair Checkpoint 14 run on robot1-x. Check its status, preserve the originals, verify completeness, pair matches, budgets and seals, and regenerate the summary offline. Audit confirmed yield and exact inference, first and final choices, shared origins, both fixed-bank paths, opportunity accounting, shortcuts, controls, reversions and interventions. Commit and push compact evidence, costs and one recommendation. Keep raw data local. Do not relaunch, resize, tune or open transfer. Stop for design review.
