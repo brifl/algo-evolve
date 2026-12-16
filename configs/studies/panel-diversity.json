@@ -1,0 +1,12 @@
+{
+  "schema": "algo-evolve.dictionary-pair/1",
+  "name": "panel-diversity",
+  "primary": "final",
+  "engineering_seed": 150001,
+  "measurement_seed": 150011,
+  "target_pairs": 32000,
+  "arms": [
+    {"name": "Repeat", "width": 4, "offsets": [0, 0, 0, 0, 0, 0]},
+    {"name": "Spread", "width": 4, "offsets": [0, 8, 1, 9, 2, 10]}
+  ]
+}

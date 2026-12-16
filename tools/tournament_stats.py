@@ -1,62 +1,22 @@
 """Population-level exact paired decision and descriptive whole-pair contrasts."""
 
 from collections import Counter
-from math import exp, fsum, lgamma, log, log1p, sqrt
+from math import sqrt
 from random import Random
 from statistics import mean, stdev
 
 from checkpoint5_summary import check
 from memory_stats import discoveries
+from paired_stats import paired as exact_pair
 from opportunity_stats import DRAWS, quantiles
 from tournament import BOOT, KEYS, decompose
 
 
-def lower(k, n):
-    """Invert P_p(X >= k) = .025 for the Clopper-Pearson lower limit."""
-    if not k:
-        return 0.0
-    logs = [lgamma(n + 1) - lgamma(i + 1) - lgamma(n - i + 1) for i in range(k, n + 1)]
-    lo, hi = 0.0, 1.0
-    for _ in range(52):
-        p = (lo + hi) / 2
-        a, b = log(p), log1p(-p)
-        tail = fsum(exp(c + i * a + (n - i) * b) for i, c in enumerate(logs, k))
-        if tail < 0.025:
-            lo = p
-        else:
-            hi = p
-    return (lo + hi) / 2
-
-
 def paired(neither, both, t2_only, t4_only):
-    check(min(neither, both, t2_only, t4_only) >= 0, "negative table")
-    n = t2_only + t4_only
-    pairs = n + neither + both
-    check(pairs > 0, "no pairs")
-    term = tail = 1
-    for j in range(1, min(t2_only, t4_only) + 1):
-        term = term * (n + 1 - j) // j
-        tail += term
-    denominator = 1 << n
-    numerator = min(denominator, 2 * tail)
-    favors = None
-    if 20 * numerator <= denominator:
-        favors = "T4" if t4_only > t2_only else "T2"
-    return dict(
-        neither=neither,
-        both=both,
-        t2_only=t2_only,
-        t4_only=t4_only,
-        pairs=pairs,
-        discordant=n,
-        t2_rate=(both + t2_only) / pairs,
-        t4_rate=(both + t4_only) / pairs,
-        per_1000=1000 * (t4_only - t2_only) / pairs,
-        p=numerator / denominator,
-        t4_share=t4_only / n if n else None,
-        interval=[lower(t4_only, n), 1 - lower(t2_only, n)] if n else None,
-        favors=favors,
-    )
+    # Preserve the original frozen report's field names and numeric results.
+    result = exact_pair(neither, both, t2_only, t4_only)
+    result["favors"] = {"left": "T2", "right": "T4", None: None}[result["favors"]]
+    return {k.replace("left_", "t2_").replace("right_", "t4_"): v for k, v in result.items()}
 
 
 def outcome(blocks, kinds):

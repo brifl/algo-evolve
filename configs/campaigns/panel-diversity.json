@@ -1,0 +1,6 @@
+{
+  "schema": "algo-evolve.campaign/1",
+  "recipe_sha256": "a70985b3fc0035022dc43c8b19b66777063f99567176bc247066764cfab3420b",
+  "image_id": "sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b",
+  "seconds": 21600
+}

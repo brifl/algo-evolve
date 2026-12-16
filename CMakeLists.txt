@@ -84,6 +84,8 @@ if(BUILD_TESTING)
       list(APPEND recovery_backends cuda)
     endif()
     foreach(backend IN LISTS recovery_backends)
+      add_test(NAME paired_study_${backend} COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_paired_study.py"
+        "$<TARGET_FILE:algo-evolve>" "${backend}")
       add_test(NAME tournament_${backend} COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_tournament.py"
         "$<TARGET_FILE:algo-evolve>" "${backend}")
       add_test(NAME memory_cost_${backend} COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_memory_cost.py"

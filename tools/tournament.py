@@ -9,6 +9,7 @@ from checkpoint13 import summarize
 from dictionary_cases import Stream, philox
 from library_access import weight
 from memory_cost import continuity, review
+from paired_protocol import assign
 from opportunity import fingerprint, panel, rank, rows
 from replacement_plan import material
 
@@ -18,13 +19,15 @@ KEYS = ["/".join(k) for k in CELLS]
 ORIGINAL = weight(5, 35, 11)
 
 
-def panels(seed, block):
-    return [panel(seed, block, g, False) for g in range(16)]
+def panels(seed, block, recipe=None):
+    base = [panel(seed, block, g, False) for g in range(16)]
+    return base if recipe is None else assign(base, recipe)
 
 
-def worlds(bank, seed, block, inputs):
+def worlds(bank, seed, block, inputs, recipe=None):
     target = bank["14/pair"]
-    for width in (2, 4):
+    widths = (2, 4) if recipe is None else [a["width"] for a in recipe["arms"]]
+    for i, width in enumerate(widths):
         yield dict(
             id=block,
             neutral=False,
@@ -32,7 +35,7 @@ def worlds(bank, seed, block, inputs):
             tournament=width,
             start=bank["14/start"],
             marked=bank["14/consumer_only"],
-            panels=inputs,
+            panels=inputs if recipe is None else inputs[i],
             target=fingerprint(target),
             target_sha256=sha(material(target)),
         )
@@ -134,10 +137,11 @@ def diagnostics(w, record, data, draws):
         row = Counter(main=len(main), exact=data["curve"][g], family=original["family"])
         row["shortcut_slots"] = len(shortcuts)
         if shortcuts:
-            ops = w["panels"][g][1]["ports"]
-            zero = ops[0][2] != 0 and ops[1][2] == 0
+            updates = [c["ports"] for c in w["panels"][g][1::2]]
+            zero = any(ops[0][2] != 0 and ops[1][2] == 0 for ops in updates)
             check(
-                ops[0][1] == ops[1][1] and all((bank[s][2] < 24) == zero for s in shortcuts),
+                all(ops[0][1] == ops[1][1] for ops in updates)
+                and all((bank[s][2] < 24) == zero for s in shortcuts),
                 "shortcut exposure",
             )
             row.update(shortcut_panels=1, exposed=int(zero))
@@ -208,14 +212,22 @@ def diagnostics(w, record, data, draws):
     )
 
 
-def match(histories):
+def match(histories, inputs=None):
     # Equal materials in equal slots on a shared panel imply equal execution.
     # Equal selected materials imply equal edits, including rejected and local paths.
     (ea, ba), (eb, bb) = histories
     for g in range(16):
+        common = list(range(12)) if inputs is None else [
+            i for i, (a, b) in enumerate(zip(inputs[0][g], inputs[1][g], strict=True)) if a == b
+        ]
+        check(common[:2] == [0, 1], "missing matched case")
         for x, y in zip(ea[g], eb[g], strict=True):
-            if not g or x[0] == y[0]:
-                check(x == y, "matched execution")
+            check(x[1] == y[1] and (g or x[0] == y[0]), "priority or founder")
+            if x[0] == y[0]:
+                if len(common) == 12:
+                    check(x == y, "matched execution")
+                else:
+                    check(all(x[2][i] == y[2][i] for i in common), "matched trials")
         if g == 15:
             break
         for (h, x), (k, y) in zip(ba[g], bb[g], strict=True):
@@ -248,16 +260,19 @@ def decompose(left, right):
     )
 
 
-def check_pair(bank, seed, block, inputs, records):
+def check_pair(bank, seed, block, inputs, records, recipe=None):
     draws, priorities = streams(seed, block)
     arms, histories = {}, []
-    for key, w, r in zip(KEYS, worlds(bank, seed, block, inputs), records, strict=True):
+    keys = KEYS if recipe is None else ["consumer_only/late/" + a["name"] for a in recipe["arms"]]
+    for key, w, r in zip(keys, worlds(bank, seed, block, inputs, recipe), records, strict=True):
         data, history = review(w, r, draws, priorities, seed)
         arms[key] = diagnostics(w, r, data, draws)
         histories.append(history)
-    match(histories)
+    match(histories, inputs if recipe else None)
+    if recipe and [a["width"] for a in recipe["arms"]] != [2, 4]:
+        return arms
     for g in range(15):
-        change = decompose(*(arms[k]["generations"][g] for k in KEYS))
+        change = decompose(*(arms[k]["generations"][g] for k in keys))
         if not g:
             check(change["history2"] == change["history4"] == 0, "opening banks")
     return arms

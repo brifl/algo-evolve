@@ -35,6 +35,10 @@ For a resource or throughput claim, identify the commit, workload, run configura
 
 Use short checks in an agent session. For a scaled run, provide one tested local command that can finish unattended and summarize its own results, with a one-hour ceiling unless the operator specifies otherwise. End the session while the operator runs it. On return, start with compact statistics, provenance, misses and failures. Read detailed traces only to answer a specific question. Keep raw data locally and make summaries reproducible without another simulation. [Checkpoint 5 workflow](docs/checkpoint-5-handoff.md#5b-make-longer-runs-inexpensive-to-supervise)
 
+For [paired studies](docs/checkpoint-15-handoff.md), reuse the recipe, campaign runner and reducer. Reserve agent time for design, failures and interpretation. Run only small engineering fixtures in-session. Leave the fixed, fresh measurement to the operator’s detached job. The panel-diversity campaign has an explicit six-hour ceiling. Stop when its sample is complete. Never keep an agent polling the job.
+
+On return, read the verified short summary first. Use the compact JSON or a bounded case filter for a specific question. Keep required in-run checks. Rebuild tables from saved evidence only when needed. Replay a candidate only to investigate a concrete discrepancy or mechanism. Avoid duplicate measured runs, blanket CPU replay and raw logs in the review context. Keep large artifacts on the operator’s SSD.
+
 ## Evaluate scientific claims
 
 - Before a discovery run, specify the hypothesis, comparison, search budget, success threshold, and held-out evaluation cases. Keep reference learners and hidden answers on the evaluator side of a de novo experiment. Preserve the configuration, seeds, lineage, and executable candidate needed for replay. Version a scoring or budget change and rerun the comparison it affects.

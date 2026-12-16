@@ -25,11 +25,12 @@ def program(*rows):
 
 
 class Engine:
-    def __init__(self, exe, preset, backend):
+    def __init__(self, exe, preset, backend, *, device_log=None):
         self.exe = Path(exe).resolve()
         self.args = [self.exe, "dictionary", "--config", preset, "--backend", backend]
         self.backend = backend
         self.plans = []
+        self.record_device = self.plans.append if device_log is None else device_log
         self.elapsed_ns = 0
 
     def __enter__(self):
@@ -51,7 +52,7 @@ class Engine:
         check(data, "dictionary backend stopped")
         response = json.loads(data)
         if isinstance(response, dict) and "device" in response:
-            self.plans.append(response.pop("device"))
+            self.record_device(response.pop("device"))
         self.elapsed_ns += time.monotonic_ns() - start
         return response
 

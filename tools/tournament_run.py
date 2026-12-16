@@ -1,4 +1,4 @@
-"""Checkpoint 14. Batch independent pairs, seal the complete selection and audit offline."""
+"""Batch paired dictionary populations, seal all selections and audit offline."""
 
 from collections import Counter
 from math import ceil
@@ -20,11 +20,11 @@ from opportunity import founders, TURN
 from opportunity_run import archive, load_block, save_block, score, write_archive
 from replacement_plan import material
 from memory_cost import LEDGER
+from paired_protocol import recipe_digest, validate
 from tournament import (
     BOOT,
     CELLS,
     ENGINEERING,
-    KEYS,
     MEASURED as MEASURED,
     check_pair,
     panels,
@@ -96,8 +96,8 @@ def projection(cal):
     )
 
 
-def limits(n):
-    check(0 < n <= SCALES[0], "pair count")
+def limits(n, *, maximum=SCALES[0]):
+    check(0 < n <= maximum, "pair count")
     batches = ceil(n / BATCH)
     selection = 2 * n * 16 * 64 * 12
     parents = 4 * n * 15 * 12
@@ -133,17 +133,24 @@ def limits(n):
     return {k: add(0, v) for k, v in bounds.items()}
 
 
-def manifest(seed, n):
-    bounds = limits(n)
+def manifest(seed, n, recipe=None):
+    cells = validate(recipe) if recipe is not None else list(map(list, CELLS))
+    if recipe is not None:
+        check(seed in (recipe["engineering_seed"], recipe["measurement_seed"]), "undeclared seed")
+        check(seed != recipe["measurement_seed"] or n == recipe["target_pairs"], "fixed sample")
+    widths = [a["width"] for a in recipe["arms"]] if recipe is not None else [2, 4]
+    bounds = limits(n, maximum=recipe["target_pairs"] if recipe is not None else SCALES[0])
     bank = founders()
     cases = challenge_cases(seed)
     ports = {canonical(c["ports"]) for c in cases}
     check(len(ports) == len(cases) == CASES, "duplicate fresh cases")
     digests = []
     for b in range(n):
-        inputs = panels(seed, b)
+        inputs = panels(seed, b, recipe)
+        # Both arms are permutations of the same traces within each economic cell.
+        base = inputs[0] if recipe is not None else inputs
         check(
-            all(canonical(c["ports"]) not in ports for p in inputs for c in p),
+            all(canonical(c["ports"]) not in ports for p in base for c in p),
             "selection overlap",
         )
         digests.append(sha(canonical(inputs)))
@@ -151,10 +158,11 @@ def manifest(seed, n):
         seed=seed,
         challenge_seeds=[seed + 1, seed + 2],
         analysis_seed=BOOT,
-        bootstrap=4096,
+        bootstrap=4096 if recipe is None else 0,
         exact_alpha=0.05,
-        cells=list(map(list, CELLS)),
-        widths=[2, 4],
+        cells=cells,
+        widths=widths,
+        **({"recipe": recipe, "recipe_sha256": recipe_digest(recipe)} if recipe is not None else {}),
         schedule="FF",
         slice=64,
         replay_slice=7,
@@ -173,17 +181,20 @@ def batches(n):
         yield i // BATCH, range(i, min(n, i + BATCH))
 
 
-def choices(records):
+def choices(records, cells=CELLS):
     return [
         dict(cell=k, kind=kind, **r[kind])
-        for k, r in zip(KEYS, records, strict=True)
+        for k, r in zip(map("/".join, cells), records, strict=True)
         for kind in ("final", "first")
         if kind in r
     ]
 
 
 def commitment(spec, b, records):
-    return sha(canonical([spec["seed"], b, spec["panel_sha256"][b], spec["widths"], records]))
+    parts = [spec["seed"], b, spec["panel_sha256"][b], spec["widths"], records]
+    if "recipe" in spec:
+        parts.append(spec["recipe_sha256"])
+    return sha(canonical(parts))
 
 
 def select(engine, root, spec, index, ids, width, bank):
@@ -191,9 +202,9 @@ def select(engine, root, spec, index, ids, width, bank):
     seed = spec["seed"]
     inputs = []
     for b in ids:
-        p = panels(seed, b)
+        p = panels(seed, b, spec.get("recipe"))
         check(sha(canonical(p)) == spec["panel_sha256"][b], "panel drift")
-        inputs.extend(worlds(bank, seed, b, p))
+        inputs.extend(worlds(bank, seed, b, p, spec.get("recipe")))
     outputs = []
     timing = Counter()
     before = engine.elapsed_ns
@@ -223,18 +234,37 @@ def read_selection(root, spec, index, ids, seal, bank):
     inputs, selected, requests, sizes = {}, [], [], []
     for b, pair in zip(ids, records, strict=True):
         check(commitment(spec, b, pair) == seal[b], "broken selection seal")
-        inputs[b] = panels(spec["seed"], b)
-        found = choices(pair)
+        recipe = spec.get("recipe")
+        panels_b = panels(spec["seed"], b, recipe)
+        check(sha(canonical(panels_b)) == spec["panel_sha256"][b], "panel drift")
+        found = choices(pair, spec["cells"])
         selected.extend(found)
-        jobs = gain_requests(found, bank, spec["seed"] == ENGINEERING, ("late",), 4)
-        sizes.append(len(jobs))
-        requests.extend([((b, g), job) for ((_, g), job) in jobs])
+        first = len(requests)
+        if recipe:
+            # The parent of a changed child must face that child's exact panel.
+            # Indices into the pair's sealed choices stay global across the arms.
+            for i, cell in enumerate(spec["cells"]):
+                inputs[b, i] = panels_b[i]
+                ids_here = [j for j, c in enumerate(found) if c["cell"] == "/".join(cell)]
+                jobs = gain_requests([found[j] for j in ids_here], bank, padded(spec), ("late",), 2)
+                for (_, g), job in jobs:
+                    mapped = [(ids_here[j] if j is not None else None, s, p) for j, s, p in job]
+                    requests.append((((b, i), g), mapped))
+        else:
+            inputs[b] = panels_b
+            jobs = gain_requests(found, bank, padded(spec), ("late",), 4)
+            requests.extend([((b, g), job) for ((_, g), job) in jobs])
+        sizes.append(len(requests) - first)
     return records, inputs, selected, requests, sizes
+
+
+def padded(spec):
+    return spec["seed"] == spec.get("recipe", {}).get("engineering_seed", ENGINEERING)
 
 
 def challenge(engine, root, spec, index, ids, width, bank, seal, cases):
     start = clock()
-    pad = spec["seed"] == ENGINEERING
+    pad = padded(spec)
     _, inputs, selected, requests, _ = read_selection(root, spec, index, ids, seal, bank)
     parents = parent_scores(engine, requests, inputs, width)
     if pad:
@@ -273,7 +303,7 @@ def challenge(engine, root, spec, index, ids, width, bank, seal, cases):
 
 
 def fresh_scores(spec, cases, archive_data, selected, count, totals):
-    pad = spec["seed"] == ENGINEERING
+    pad = padded(spec)
     original, prior, replay, altered = (
         archive_data[k] for k in ("original", "prior", "replay", "altered")
     )
@@ -313,7 +343,7 @@ def charge(spec, totals, scores):
         totals[k] = add(totals[k], v, spec["bounds"][k])
 
 
-def verify(root, spec):
+def verify(root, spec, *, emit=None):
     start = clock()
     seed, bounds = spec["seed"], spec["bounds"]
     n = bounds["pairs"]
@@ -337,6 +367,11 @@ def verify(root, spec):
     totals = Counter()
     charge(spec, totals, list(tests.values()))
     blocks, times = [], []
+    if "recipe" in spec:
+        recipe = spec["recipe"]
+        check(recipe_digest(recipe) == spec["recipe_sha256"] and spec["cells"] == validate(recipe)
+              and spec["widths"] == [a["width"] for a in recipe["arms"]], "recipe mismatch")
+    verified = 0
     for index, ids in batches(n):
         begin = clock()
         records, inputs, selected, requests, sizes = read_selection(
@@ -347,11 +382,13 @@ def verify(root, spec):
         outcomes = iter(fresh_scores(spec, cases, logs, selected, len(ids), totals))
         cursor = 0
         for b, pair, size in zip(ids, records, sizes, strict=True):
-            arms = check_pair(bank, seed, b, inputs[b], pair)
+            recipe = spec.get("recipe")
+            pair_inputs = [inputs[b, i] for i in range(2)] if recipe is not None else inputs[b]
+            arms = check_pair(bank, seed, b, pair_inputs, pair, recipe)
             batch = slice(cursor, cursor + size)
-            chosen = choices(pair)
+            chosen = choices(pair, spec["cells"])
             count, work = check_gains(
-                chosen, arms, pair, requests[batch], logs["parents"][batch], CELLS
+                chosen, arms, pair, requests[batch], logs["parents"][batch], spec["cells"]
             )
             cursor += size
             for k, v in (
@@ -369,7 +406,11 @@ def verify(root, spec):
                     "supplied choice",
                 )
                 out.update(next(outcomes))
-            blocks.append(arms)
+            if emit is None:
+                blocks.append(arms)
+            else:
+                emit(b, arms)
+            verified += 1
         check(next(outcomes, None) is None, "unassigned fresh scores")
         times.append(clock() - begin)
     for field in ("work", "traces", "bill"):
@@ -379,7 +420,7 @@ def verify(root, spec):
             bounds["additional_" + field],
         )
     check(
-        len(blocks) == n
+        verified == n
         and sum(len(list(root.glob(k + "-*.gz"))) for k in ("selection", "challenge"))
         == bounds["snapshots"],
         "archive completeness",
@@ -387,13 +428,13 @@ def verify(root, spec):
     return blocks, dict(**totals, controls=tests, verify_s=clock() - start, per_batch=times)
 
 
-def execute(root, exe, preset, spec, width, *, backend="cuda"):
+def execute(root, exe, preset, spec, width, *, backend="cuda", emit=None, device_log=None):
     bounds = spec["bounds"]
     n, seed = bounds["pairs"], spec["seed"]
     save(root / "manifest.json", spec)
     bank = founders()
     seal, selection, challenges = [], [], []
-    with Engine(exe, preset, backend) as engine:
+    with Engine(exe, preset, backend, device_log=device_log) as engine:
         for index, ids in batches(n):
             digests, t = select(engine, root, spec, index, ids, width, bank)
             seal.extend(digests)
@@ -417,16 +458,18 @@ def execute(root, exe, preset, spec, width, *, backend="cuda"):
                 "batch evidence quota",
             )
             print("challenged", index, t, flush=True)
-        write_archive(root / "plans.gz", engine.plans)
-    blocks, stats = verify(root, spec)
-    write_archive(root / "counts.gz", blocks)
+        if device_log is None:
+            write_archive(root / "plans.gz", engine.plans)
+    blocks, stats = verify(root, spec, emit=emit)
+    if emit is None:
+        write_archive(root / "counts.gz", blocks)
     timing = dict(
         selection=selection,
         challenge=challenges,
         verification=stats,
         engine_ns=engine.elapsed_ns,
     )
-    if n == CAL_BLOCKS and seed == ENGINEERING:
+    if "recipe" not in spec and n == CAL_BLOCKS and seed == ENGINEERING:
         start = clock()
         check(manifest(seed, n) == spec, "engineering manifest")
         timing["manifest_s"] = clock() - start

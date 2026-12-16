@@ -64,8 +64,13 @@ def preflight(physical, observed, disk, vram):
     )
 
 
-def launch(args, checkpoint=5):
-    check(120 <= args.seconds <= 3600, "budget must be 120..3600 seconds")
+def launch(args, checkpoint=5, *, campaign=None):
+    limit = 3600
+    if campaign is not None:
+        check(checkpoint == 15 and args.machine == "desktop" and args.mode == "experiment",
+              "paired campaign requires desktop")
+        limit = 21600
+    check(120 <= args.seconds <= limit, f"budget must be 120..{limit} seconds")
     check(
         args.mode == "smoke" or args.machine == "desktop",
         "full matrix requires robot1-x desktop preset",
@@ -107,6 +112,7 @@ def launch(args, checkpoint=5):
             machine=args.machine,
             mode=args.mode,
             container=name,
+            **({"campaign": campaign} if campaign is not None else {}),
             seconds=args.seconds,
             deadline=time.time() + args.seconds,
             **(
@@ -141,7 +147,7 @@ def launch(args, checkpoint=5):
         str(args.seconds - 5),
         "python3",
         "-B",
-        f"tools/checkpoint{checkpoint}.py",
+        "tools/campaign.py" if campaign is not None else f"tools/checkpoint{checkpoint}.py",
         "supervise",
     )
     print(f"Started {name} ({cid[:12]})\n{data}/summary.md\nExit status: docker wait {name}")
