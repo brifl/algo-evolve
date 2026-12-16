@@ -1,4 +1,4 @@
-"""CPU-only checks for repair-v1. No population, challenge scoring or VM calls."""
+"""CPU-only checks for repair-v1. Optionally audit local evidence without VM calls."""
 
 import sys
 from collections import Counter
@@ -7,9 +7,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
-from checkpoint9 import Ledger, answers
-from checkpoint5_summary import read
-from dictionary_engine import ROOT
+from checkpoint9 import Ledger, answers, run
+from checkpoint5_summary import canonical, read
+from dictionary_engine import ROOT, order
 from repair_paths import apply, layout, paths
 from repair_plan import FULL, MAX_TRACES, STORE, challenges, identities, origins
 
@@ -85,8 +85,85 @@ def check_cases():
             assert answers(a).count(0) == 2 and a["wallet"] == b["wallet"]
 
 
+def predict(block, guard, mask, ports):
+    """Post-study explanations of the selected programs, independent of the VM."""
+    key = word = 0
+    outputs = []
+    for op, k, v, _ in ports:
+        if mask in (0, 1) or not mask & STORE:
+            match = False
+        elif mask == FULL:
+            match = k == key
+        elif block == 14:
+            assert mask == 4071
+            match = k >= key
+        else:
+            assert mask == 1339
+            match = k <= word
+        if op == 0:
+            outputs.append(word if match else 0)
+        if not guard or not word:
+            increment = int(word < k) if block == 56 and mask == 1339 else op
+            key, word = k, v + increment
+    return outputs
+
+
+def check_saved(folder):
+    study = read(ROOT / "docs/results/checkpoint-9/study.json")
+    assert study == read(folder / "study.json")
+    names, dev, compared, charges = {}, {}, Counter(), Counter()
+    for b, r in study["blocks"].items():
+        for name in r["challenges"]:
+            condition, mask = name.split("/")
+            digest = r[condition]["witness_steps"][mask]["sha256"]
+            names[int(b), digest] = (condition == "protected", int(mask))
+
+    class Audit(Ledger):
+        def evaluate(self, block, programs, panel):
+            rows = super().evaluate(block, programs, panel)
+            for p, row in zip(programs, rows, strict=True):
+                for t in row["trials"]:
+                    charges.update(work=t["work"], bill=t["bill"])
+                    charges[t["status"]] += 1
+                if "id" not in panel[0]:
+                    dev[canonical(p)] = order(row, deferred=True)
+                    continue
+                key = block, row["sha256"]
+                guard, mask = names[key]
+                for case, t in zip(panel, row["trials"], strict=True):
+                    assert t["status"] == "COMPLETE"
+                    assert predict(block, guard, mask, case["ports"]) == t["outputs"]
+                    compared[key] += 1
+            return rows
+
+    ledger = Audit(folder, None)
+    run(ledger, "all")
+    assert ledger.dispatched == 0 and compared == Counter(dict.fromkeys(names, 7584))
+    assert charges == Counter(work=22484420, bill=40295747, COMPLETE=354176, CREDIT_LIMIT=8)
+    for pair in origins():
+        # Check the supplied order S,A,...,K and every step away from the shortcut.
+        def score(m):
+            return dev[canonical(layout(pair, True, m)[0])]
+
+        path = [score((1 << j) - 1) for j in range(13)]
+        assert len(set(path[:-1])) == 1 and path[-1] < path[0]
+        summary = study["blocks"][str(pair["child"]["id"][0])]["protected"]
+        short = summary["child"]["shortest"]["mask"]
+        assert score(short) < path[-1]
+        for j in range(12):
+            if not short & (1 << j):
+                assert score(short) < score(short | (1 << j))
+    print(
+        "PASS full paths, shortcut costs and output predictions on",
+        sum(compared.values()),
+        "traces",
+    )
+
+
 if __name__ == "__main__":
     check_paths()
     check_material()
     check_cases()
     print("PASS repair-v1 paths, budgets, rebasing, frozen inputs and fork symmetry")
+    if len(sys.argv) == 2:
+        check_saved(Path(sys.argv[1]))

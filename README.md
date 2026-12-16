@@ -14,6 +14,8 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 8](docs/checkpoint-8-review.md)** found two ways to protect a first value across later writes. Both arose under shuffled slot priority, in 2 of 64 starts versus 0 of 64 with fixed priority. Neither program used the value to answer a query. [Frozen analysis plan](docs/slot-priority-v1.md) · [Verification and costs](docs/checkpoint-8-run.md#completed-run) · [Why a one-edit read scored worse](docs/retention-probe.md) · [Checkpoint 9 handoff](docs/checkpoint-9-handoff.md)
 
+**[Checkpoint 9](docs/checkpoint-9-review.md)** found a one-edit lead for each child on two hand-written repair routes. Both shortest repairs passed the birth panel and failed on fresh keys. Both full readers passed all 6,912 one-key traces each, then returned stale values on every update. [Frozen comparison](docs/repair-v1.md) · [Evidence](docs/results/checkpoint-9/study.json) · [Design review](docs/checkpoint-9-review.md#recommendation-for-design-review)
+
 [Measurement contract](docs/checkpoint-5-handoff.md) · [Recovery results](docs/checkpoint-4-review.md) · [Generation results, extracted child and replay](docs/checkpoint-3-review.md) · [RTX 4090 results](docs/checkpoint-2-review.md) · [Reference review](docs/checkpoint-1-review.md) · [Research design](DESIGN.md) · [Platform contract](docs/platform-v1.md)
 
 ## Run the reference checks
