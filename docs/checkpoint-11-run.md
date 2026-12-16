@@ -4,7 +4,7 @@ The [protocol](opportunity-v1.md) and [256-block manifest](../configs/opportunit
 
 ## Completed run on robot1-x
 
-Container `ae-cp11-acb242709557` exited zero. All 22 tests passed. Source, 110 input hashes, image, release binary and manifest matched the freeze. Keep the pinned checkout, raw evidence and original outputs on robot1-x. The [results and recommendation](checkpoint-11-review.md) await design review. Do not relaunch.
+Container `ae-cp11-acb242709557` exited zero. All 22 tests passed. Source, 110 input hashes, image, release binary and manifest matched the freeze. Keep the pinned checkout, raw evidence and original outputs on robot1-x. The [review](checkpoint-11-review.md) and [independent checks](first-touch-probe.md) are complete. Do not relaunch.
 
 | Measured on the RTX 4090 | Result |
 | --- | --- |

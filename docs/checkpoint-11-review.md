@@ -60,4 +60,12 @@ The table gives **modeled direct completions per trillion independent initial pr
 
 ## Recommendation for design review
 
-**Test whether rewarding first-touch savings keeps the intermediate alive.** Pair P with an arm that subtracts first-touch charges from the expense tie-break on completed traces only. Continue debiting every wallet in full and preserve penalties for stopped traces, byte tie-breaks, priorities and mutation streams. Compare the late-minus-early effect on unchanged opportunities between arms. A smaller gap would implicate the ranking reward for memory savings. The current experiment cannot separate that reward from differences in primitive work and later service. This proposal awaits review.
+**Test whether rewarding first-touch savings keeps the intermediate alive.** Pair P with an arm that subtracts first-touch charges from the expense tie-break on completed traces only. Continue debiting every wallet in full and preserve penalties for stopped traces, byte tie-breaks, priorities and mutation streams. Compare the late-minus-early effect on unchanged opportunities between arms. A smaller gap would implicate the ranking reward for memory savings. The current experiment cannot separate that reward from differences in primitive work and later service. The follow-up design below tests this proposal.
+
+## Independent design review
+
+**Accept the opportunity result.** The 256 block contrasts and their bootstrap interval reproduce from the committed data. We checked all 110 frozen inputs at the pinned revision and replayed the 85 first-perfect choices on the CPU. The raw desktop archive remains on robot1-x.
+
+In a [post-hoc replay](first-touch-probe.md), holding the original opening draws fixed and counting only work in the expense comparison switched the elite in 98 late blocks and no early blocks. In 96 of those 98, including block 132, the supplied family would have had no offspring. [Checkpoint 12](checkpoint-12-handoff.md) will test the opening and later effects separately on fresh blocks.
+
+The same replay separated operation identity from payload. Substituting the payload input in the first successful program broke all 72 tests of updates to zero. The reciprocal edit fixed all 72 in a near miss. Preserve both [successful programs](results/checkpoint-11/reader-132.json) as evaluator controls. Count them as one origin. The effect on the probability of completing a repair remains open.
