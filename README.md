@@ -26,7 +26,7 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 [Measurement contract](docs/checkpoint-5-handoff.md) · [Recovery results](docs/checkpoint-4-review.md) · [Generation results, extracted child and replay](docs/checkpoint-3-review.md) · [RTX 4090 results](docs/checkpoint-2-review.md) · [Reference review](docs/checkpoint-1-review.md) · [Research design](DESIGN.md) · [Platform contract](docs/platform-v1.md)
 
-**[Checkpoint 14](docs/tournament-v1.md)** tests whether four contestants increase confirmed repairs compared with two. The [operator handoff](docs/checkpoint-14-run.md) records the frozen 2,560-pair scale, engineering checks and offline verification.
+**[Checkpoint 14](docs/checkpoint-14-review.md)** confirmed repairs in 47 of 2,560 populations with four contestants and 9 with two. In ten cases a cheaper final winner lost behavior its parent had already mastered. [Paired results](docs/results/checkpoint-14/pairs.csv) · [CPU replay](docs/checkpoint-14-run.md) · [Elapsed time and scale limits](docs/checkpoint-14-scale.md)
 
 ## Run the reference checks
 

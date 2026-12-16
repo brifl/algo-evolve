@@ -1,10 +1,10 @@
 # Checkpoint 14 operator run
 
-**Frozen at 2,560 matched pairs.** The [protocol](tournament-v1.md) and [manifest](../configs/tournament-v1.json) are pinned at [e01cbdf](https://github.com/brifl/algo-evolve/commit/e01cbdfa3a2bd2e51cc03b69ce87bbeffe182070). The operator owns the only measured launch. Keep the robot1-x source checkout at that commit because the release embeds its revision.
+**Completed and verified. Do not relaunch.** The [protocol](tournament-v1.md) and [2,560-pair manifest](../configs/tournament-v1.json) are pinned at [e01cbdf](https://github.com/brifl/algo-evolve/commit/e01cbdfa3a2bd2e51cc03b69ce87bbeffe182070). Keep the robot1-x source checkout there. See the [results and recommendation](checkpoint-14-review.md) and [measured time and scale limits](checkpoint-14-scale.md).
 
-## Operator command
+## Recorded operator command
 
-Run once in Bash under WSL on robot1-x with Docker Desktop running. The launcher creates a fresh read-only source mount and starts a detached job named `ae-cp14-cbe92d091433`. It prints the container ID, summary location and wait command. Keep the machine awake until the container exits. The Docker timeout caps the run at one hour, including a 180-second worker reserve. Leave any partial output in place. No extension, resizing, retuning or transfer.
+Container `ae-cp14-cbe92d091433` exited zero on robot1-x in 393.27 s under the one-hour cap. The image, executable, clean source, input hashes, manifest and freeze digest matched the pins. All 27 tests passed. The destination is occupied.
 
 ```sh
 cd ~/algo-evolve-cp14-QsJy1dcF/source && python3 -B tools/checkpoint14.py launch --machine desktop --mode experiment --seconds 3600 --revision e01cbdfa3a2bd2e51cc03b69ce87bbeffe182070 --image-id sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b --binary-sha256 ec226e123449792961515403624de22db8427637baad6abd8c82c963f114362a --out "$HOME/algo-evolve-cp14-QsJy1dcF/experiment"
@@ -49,9 +49,9 @@ The [laptop smoke](results/checkpoint-14/laptop.json) at width one and [desktop 
 
 The 132 inputs hash to `d9b2baccd49fbdce2cbeb6b8650f689dd5a60cc3007e1d7eea4ac153e9150867`. The freeze file hashes to `1840feda22421cda3d8610b90e5f2f316b14d6b8a968c66044c798e0d6c0e5a8`. The experiment arguments passed freeze validation with the Docker launch intercepted. The destination was unused at handoff.
 
-## Verify on return
+## Verify the completed archive
 
-Read the container status and the compact files under `~/algo-evolve-cp14-QsJy1dcF/experiment/evidence` first. If still running, wait for exit. On failure preserve the archive and inspect the worker log. For a completed run, check provenance against the pinned source, image and executable, verify the five checksums and make a fresh copy for offline regeneration. Keep the original archive untouched.
+The raw evidence stays on robot1-x. Verify the original checksums and regenerate in a separate copy.
 
 ```sh
 set -e
@@ -66,8 +66,54 @@ python3 -B ../source/tools/checkpoint14.py summarize "$review"
 cmp summary.sha256 "$review/summary.sha256"
 ```
 
-Check 2,560 pair seals in order, 256 complete selection and challenge batches, all resource totals, controls and the paired decision before interpretation. Report the two fixed-bank paths separately from confirmed yield. Keep raw histories on robot1-x.
+All 2,560 pair seals and 512 batch files checked out. The last selection snapshot preceded the seal, followed by the bound challenge manifest, controls and the first challenge snapshot. The [original checksum list](results/checkpoint-14/summary.sha256) hashes to `a2ca0e999c440325155457ebafae35099963318620c5e782e1664a500c915d13`. The raw inventory hashes to `a88a65a48da8bee61fd685bf54896d2fd1fd1a38b8d735472714e7fd29fdda59`. Regeneration took 96.28 s on the separate WSL copy `~/algo-evolve-cp14-QsJy1dcF/return-MnMkbAZG`. All five files and the digest list matched byte for byte. This return check is outside the original elapsed time.
 
-## Resume prompt
+## Reproduce the independent checks
 
-Pull main in brifl/algo-evolve. Follow AGENTS.md, docs/checkpoint-14-handoff.md and docs/checkpoint-14-run.md. I started the frozen 2,560-pair Checkpoint 14 run on robot1-x. Check its status, preserve the originals, verify completeness, pair matches, budgets and seals, and regenerate the summary offline. Audit confirmed yield and exact inference, first and final choices, shared origins, both fixed-bank paths, opportunity accounting, shortcuts, controls, reversions and interventions. Commit and push compact evidence, costs and one recommendation. Keep raw data local. Do not relaunch, resize, tune or open transfer. Stop for design review.
+Use Bash in the updated repository with SSH access to robot1-x. Run the [review tools from ca8934b](https://github.com/brifl/algo-evolve/commit/ca8934b33cc9ff2efe35486aa82ebadf7bff570b) with the pinned modules from the experiment. The [archive reader](../tools/checkpoint14_review.py) checks the first two slots and all four recorded contestants on both banks, independently follows the three masks, reconstructs fresh answers from ports and checks all choice paths and same-panel gains. It repeats the exact tails, substitutes the interval endpoints back into the binomial and resamples both diagnostic paths with the frozen 4,096 whole-pair draws. The eight file hashes matched the outputs in `~/algo-evolve-cp14-QsJy1dcF/review-cg7U39m1/results`.
+
+```sh
+set -eo pipefail
+{
+  echo 'set -e'
+  echo 'cd ~/algo-evolve-cp14-QsJy1dcF/experiment/evidence'
+  echo 'out=$(mktemp -d ../../review-XXXXXXXX)/results'
+  echo 'echo "$out"'
+  echo "PYTHONPATH=../source/tools python3 -B - . \"\$out\" <<'CODE'"
+  cat tools/checkpoint14_review.py
+  echo
+  echo CODE
+  echo 'sha256sum "$out"/*'
+} | ssh -T -o BatchMode=yes robot1-x
+(cd docs/results/checkpoint-14 && sha256sum audit.json generations.csv losses.csv pairs.csv passes.csv programs.json routes.csv summary.sha256)
+```
+
+For [independent CPU replay](../tools/checkpoint14_replay.py), build the original source on Linux with g++ 13.3.0 and send that executable to a fresh directory. The following keeps the raw archive and its source unchanged.
+
+```sh
+set -e
+work=$(mktemp -d ~/cp14-review-XXXXXXXX)
+git clone -q --no-hardlinks --no-checkout "$PWD" "$work/source"
+git -C "$work/source" checkout -q --detach e01cbdfa3a2bd2e51cc03b69ce87bbeffe182070
+cpu="$work/cpu"
+cmake -S "$work/source" -B "$cpu" -DALGO_EVOLVE_CUDA=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build "$cpu" --parallel 4
+ctest --test-dir "$cpu" --output-on-failure -j2
+set -eo pipefail
+{
+  echo 'set -e'
+  echo 'cd ~/algo-evolve-cp14-QsJy1dcF/experiment/evidence'
+  echo 'work=$(mktemp -d ../../replay-XXXXXXXX)'
+  echo 'echo "$work"'
+  echo "base64 -d <<'BIN' | tar xzf - -C \"\$work\""
+  tar -C "$cpu" -czf - algo-evolve | base64
+  echo BIN
+  echo "PYTHONPATH=../source/tools python3 -B - \"\$work/algo-evolve\" raw <<'CODE'"
+  cat tools/checkpoint14_replay.py
+  echo
+  echo CODE
+  echo 'sha256sum -c summary.sha256'
+} | ssh -T -o BatchMode=yes robot1-x
+```
+
+All 14 CPU tests passed. Binary SHA-256 `f9d649b7b6e44231dad5e1b98e2bf73b216fea1b03eaa1065f19be6c4eb08925` ran under `~/algo-evolve-cp14-QsJy1dcF/replay-Nll7jJhk`. Applying saved edits without breeding checked 4,915,200 edges, 63,869 saved material comparisons and 301,337 eligible proposals across 26,290 distinct programs. The reference VM at slice seven matched the 2,064,192 archived fresh trials, including outputs, completion, work and bills, plus the 639,852 parent traces at the stored rank and aggregate cost level. All five checksums still passed. No new population, challenge panel or transfer was opened.
