@@ -86,6 +86,7 @@ The terminal view shows the winner and population means for each generation. JSO
 - **Computation and algorithm execution.** Evolve procedures that apply stored knowledge to new inputs, or that interpret and execute another procedure supplied as data.
 - **Knowledge transformation (long term).** Study whether lineages or individual programs reorganize existing knowledge to make later computation cheaper or more adaptable. A further question is whether they can evolve reusable ways of discovering better representations. [Future experiment](docs/knowledge-transformation.md)
 - **[Hierarchical composition and evolvability](docs/hierarchical-composition.md)** (long term). Can inherited components make useful future mutations more likely? In an [offline probe](docs/vocabulary-probe.md), changing an unused argument left current performance intact but changed which mutations could double an input.
+- **[Evolving environments](docs/environment-search.md)** (long term). Can small tournaments identify pressures and schedules that help fresh populations discover useful algorithms at larger scales?
 - **Strategic learning.** Discover when to request information, update a belief, or act using what has already been learned.
 - **Reproduction, resource use, and competition.** Study digital organisms that construct viable descendants and compete for the resources needed to keep a lineage alive.
 

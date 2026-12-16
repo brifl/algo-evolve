@@ -97,6 +97,10 @@ Can a population discover ways of changing how existing knowledge is represented
 
 Treat representational adaptability as a future experiment. Ordinary resource scarcity, changing demand and opportunities for reuse can make an investment worthwhile. Keep the candidate's primitives and rewards independent of our ideas about how it might transform knowledge. Attribute a mechanism through lineage reconstruction, matched lifetime replays and interventions, including the cost of making the change. [Research questions and causal tests](docs/knowledge-transformation.md)
 
+## Long-term objective — evolving training environments
+
+A slower search could vary conditions across populations and across generations within a run. Compare environments by how often fresh populations discover a target capability under a common evaluation and budget. Test whether small trials predict large runs before using them to eliminate settings. Keep tuning separate from fixed experiments and reserve unseen task families for confirmation. [Environment tournaments and scale tests](docs/environment-search.md)
+
 ## Calibration experiment — learning a hidden boundary
 
 1. **Start a lifetime.** Reset working memory, sample a new line in two dimensions, and randomly assign the two class labels to its sides. Keep the line and random-generator state private to the world.
