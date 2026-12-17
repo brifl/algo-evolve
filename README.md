@@ -32,6 +32,8 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 16](docs/checkpoint-16-review.md)** overlapped CPU verification with GPU challenges. Verified throughput rose 23.45% and 23.09% on the RTX 4090, with identical engineering results. [Benchmark and live status commands](docs/checkpoint-16-review.md#reproduce-the-engineering-check) · [Hardware report](docs/results/checkpoint-16/benchmark.json)
 
+**[Checkpoint 17 · next](docs/checkpoint-17-handoff.md)** will look for working programs that lost the final election. Reconstruct all 64 slots from each saved population and compare both selection rules on the same candidates. [Analysis configuration](configs/analyses/final-banks-v1.json)
+
 ## Run the reference checks
 
 From the repository root on Linux or Ubuntu under WSL2, use a C++20 compiler, CMake 3.24 or newer, and the OpenSSL development package. CMake uses an installed nlohmann_json 3.11 package or fetches a hash-pinned release. Python 3 enables additional CLI regression checks in CTest.

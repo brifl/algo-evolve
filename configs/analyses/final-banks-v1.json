@@ -1,0 +1,31 @@
+{
+  "schema": "algo-evolve.final-banks/1",
+  "source": {
+    "campaign": "panel-diversity",
+    "revision": "b8f65483e178952e66e00c2e889335d047bb25b0",
+    "recipe_sha256": "a70985b3fc0035022dc43c8b19b66777063f99567176bc247066764cfab3420b",
+    "pair_sha256": "98e3f9429be459c0904be49aece5e8e084e28824c3f86c0a6bd28b06868a626c",
+    "archive_sha256": "70a6c64cc8a865b0b43142f46f272bfb737a9f0b639a3256fde08a24b2196ac3",
+    "pairs": 32000,
+    "batch_pairs": 10,
+    "generation": 15,
+    "slots": 64,
+    "arms": ["Repeat", "Spread"]
+  },
+  "engineering": {
+    "panel_seed": 170000,
+    "challenge_seed": 170001,
+    "required_cases_sha256": "3dcee2566bcc7015fa53aa9f04f0c1f1b8c7d5d4eccaec7017719011c6978d98"
+  },
+  "analysis": {
+    "panel_seed": 170011,
+    "challenge_seed": 170021,
+    "required_cases_sha256": "f4441b2aad4171f74e30eb2700212d5565483c15b698703a978ac70b5792b73a",
+    "elections": ["Repeat", "Spread"],
+    "primary": "any_eligible_confirmed_in_final_bank",
+    "test": "two_sided_exact_paired",
+    "alpha": 0.05,
+    "service_cases": 96,
+    "confirmation_cases": 64
+  }
+}

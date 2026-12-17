@@ -41,7 +41,8 @@ Both arms confirmed in 223 pairs, Repeat alone in 234, Spread alone in 696 and n
 
 ## Next scientific question
 
-How much of Spread's lead survives a common final election? After the [engineering checkpoint](checkpoint-16-handoff.md), first assess whether the sealed histories can reconstruct both generation-15 banks exactly. If so, use an offline exploratory comparison. Verify reconstructed material against the logged fingerprints and original winners. Freeze a new common election panel, rank both banks under identical costs and ties, then confirm the selected programs on separate unseen cases. Keep the matched pair as the unit and count every population. This could reuse the existing evolutionary work. It would test the quality of the available final populations, without by itself measuring every discovery along the way.
+How much of Spread's lead survives a common final election? [Checkpoint 17](checkpoint-17-handoff.md) will measure whether each final population contained a working program, then compare both schedules as final judges on identical candidates. The archived edits provide the path to reconstruct those candidates. The design keeps the original winners and confirms all three choices against the same new cases.
+
 
 ## Correct one diagnostic from disk
 
