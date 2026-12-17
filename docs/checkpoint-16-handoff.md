@@ -1,5 +1,7 @@
 # Checkpoint 16 · Overlap CPU verification with GPU evaluation
 
+**Completed through engineering verification.** [Review, recommendation and operator commands](checkpoint-16-review.md) · [Verified Docker report](results/checkpoint-16/benchmark.json). Both comparisons selected overlap. The next scientific experiment awaits design review.
+
 **Engineering only.** Compare the serial campaign with one bounded pipeline on robot1-x. Add progress reporting. Keep the current scientific protocol and the completed campaign intact. The [Checkpoint 15 audit](checkpoint-15-review.md) is complete. Use its [compact data](results/checkpoint-15/operator-summary.json). Skip archive scans, replay and measured seeds.
 
 ## Why start here

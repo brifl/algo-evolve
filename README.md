@@ -30,6 +30,8 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 15](docs/checkpoint-15-review.md)** found 919 confirmed final winners under Spread versus 457 under Repeat in 32,000 fresh pairs. Among final winners with a perfect selection score, 99.78% passed fresh cases under Spread versus 52.17% under Repeat. [Ancestry audit](docs/checkpoint-15-review.md#what-survived-an-earlier-success) · [Checkpoint 16 throughput and progress](docs/checkpoint-16-handoff.md)
 
+**[Checkpoint 16](docs/checkpoint-16-review.md)** overlapped CPU verification with GPU challenges. Verified throughput rose 23.45% and 23.09% on the RTX 4090, with identical engineering results. [Benchmark and live status commands](docs/checkpoint-16-review.md#reproduce-the-engineering-check) · [Hardware report](docs/results/checkpoint-16/benchmark.json)
+
 ## Run the reference checks
 
 From the repository root on Linux or Ubuntu under WSL2, use a C++20 compiler, CMake 3.24 or newer, and the OpenSSL development package. CMake uses an installed nlohmann_json 3.11 package or fetches a hash-pinned release. Python 3 enables additional CLI regression checks in CTest.
