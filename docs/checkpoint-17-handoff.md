@@ -1,6 +1,6 @@
 # Checkpoint 17 · Did Spread produce better candidates or pick better winners?
 
-**Version 2 is ready for operator launch.** [Recovery command and validation amendment](checkpoint-17-run.md) · [Recovery receipt](results/checkpoint-17/recovery.json). The first run stopped before validation. Retain all 590 completed election pairs.
+**Version 2 completed all 32,000 pairs.** [Results and recommendation](checkpoint-17-review.md) · [Validation amendment](checkpoint-17-run.md) · [Recovery receipt](results/checkpoint-17/recovery.json). The first run stopped before validation. All 590 completed election pairs were retained.
 
 **Use the saved Checkpoint 15 populations once.** All 32,000 pairs are already on robot1-x. Reconstruct the programs present at generation 15, give the same populations two fresh final elections and check which programs work on independent cases. This is an exploratory follow-up to [the audit](checkpoint-15-review.md). The archive predates this question. No new evolution is needed.
 

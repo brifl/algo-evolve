@@ -1,10 +1,10 @@
 # Checkpoint 17 · Final-bank analysis on robot1-x
 
-**Ready for the first v2 invocation.** The original run stopped after 590 pairs. The corrected copy preserves those elections. Allow about **35 minutes** at the engineering rate. A more conservative planning estimate is **74 minutes**, so budget for a possible second invocation. Each invocation has a hard one-hour ceiling. The fixed sample stays at 32,000 matched pairs.
+**Complete.** The corrected run verified 32,000 pairs in 35 min 56 s including the 590 previously committed election pairs. [Read the review](checkpoint-17-review.md) · [Inspect the checksummed report](results/checkpoint-17/report.json). The launch instructions below document the completed run. No restart is needed.
 
 ## Operator command
 
-Run this once in Ubuntu on **robot1-x**. This checkout is already present at the tested [implementation revision](https://github.com/brifl/algo-evolve/commit/6f2c39127f1aa9d36cd6bbfdad0ad5a8b9cfd309). It uses the pinned image and starts Docker detached.
+The operator used this command once in Ubuntu on **robot1-x** at the tested [implementation revision](https://github.com/brifl/algo-evolve/commit/6f2c39127f1aa9d36cd6bbfdad0ad5a8b9cfd309). It uses the pinned image and starts Docker detached.
 
 ```sh
 cd ~/algo-evolve-runs/final-banks-v2/source && python3 -B tools/final_banks.py launch
