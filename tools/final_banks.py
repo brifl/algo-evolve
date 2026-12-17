@@ -44,7 +44,7 @@ SECONDS = 3600
 
 
 def destination(engineering):
-    return campaign.destination("final-banks-engineering" if engineering else "final-banks-v1")
+    return campaign.destination("final-banks-v2-eng" if engineering else "final-banks-v2")
 
 
 def launch(engineering, resume, *, pause_test=False):
@@ -61,6 +61,25 @@ def launch(engineering, resume, *, pause_test=False):
     check(not capture("git", "-C", ROOT, "status", "--porcelain"), "use a clean checkout")
     work = root / "data"
     restore = None
+    recovery = None
+    if not engineering and (root / "recovery.json").is_file():
+        recovery = read(root / "recovery.json")
+        expected = config["recovery"]
+        restore = expected["binary_sha256"]
+        check(
+            recovery["previous"] == expected
+            and recovery["completed"] == expected["pairs"]
+            and recovery["revision"] == rev
+            and recovery["config_sha256"] == rules.CONFIG_KEY
+            and digest(work / "engine") == restore
+            and (work / "banks.sqlite").is_file(),
+            "changed recovery pins",
+        )
+    elif not engineering:
+        check(
+            not campaign.destination("final-banks-v1").exists(),
+            "preserve the interrupted analysis, prepare recovery first",
+        )
     if resume:
         source = root / "source"
         previous = current(root)
@@ -72,6 +91,7 @@ def launch(engineering, resume, *, pause_test=False):
             and job["image_id"] == image
             and job["config_sha256"] == rules.CONFIG_KEY
             and job["seconds"] == SECONDS
+            and job["recovery"] == recovery
             and work.is_dir(),
             "completed or changed pins",
         )
@@ -81,7 +101,9 @@ def launch(engineering, resume, *, pause_test=False):
             "invocation still running",
         )
         attempt = job["attempt"] + 1
-        if (work / "binary.json").is_file():
+        if recovery:
+            check(job["restore_sha256"] == restore, "recovery binary changed")
+        elif (work / "binary.json").is_file():
             first = read(work / "binary.json")["attempt"]
             identity = read(root / f"attempt-{first:04d}/raw/identity.json")
             restore = identity["binary_sha256"]
@@ -91,6 +113,14 @@ def launch(engineering, resume, *, pause_test=False):
             )
         else:
             check(not (work / "banks.sqlite").exists(), "missing engine pin")
+    elif recovery:
+        check(
+            not (root / "current.json").exists()
+            and digest(work / "banks.sqlite") == recovery["database_sha256"],
+            "already started or changed recovery database",
+        )
+        source = root / "source"
+        attempt = 1
     else:
         root.mkdir(parents=True, exist_ok=False)
         source = pin_checkout(root, rev)
@@ -110,6 +140,7 @@ def launch(engineering, resume, *, pause_test=False):
         mode="engineering" if engineering else "archive",
         attempt=attempt,
         restore_sha256=restore,
+        recovery=recovery,
         pause_test=pause_test,
         seconds=SECONDS,
         deadline=time.time() + SECONDS,
@@ -207,7 +238,10 @@ def analyze(job, identity, live, engineering):
                     stage.rename(root)
                 source = rules.Source(root, fixture_pairs=PAIRS)
             else:
-                source = rules.Source(ARCHIVE)
+                source = rules.Source(
+                    ARCHIVE,
+                    progress=lambda done, n: live.step("input preflight", done, n, devices.peaks),
+                )
             pins = dict(
                 revision=job["revision"],
                 image_id=job["image_id"],
@@ -229,6 +263,10 @@ def analyze(job, identity, live, engineering):
                 reserve_s=RESERVE,
                 disk_bytes=DISK,
             )
+            if job["recovery"]:
+                check(
+                    rules.key(pins) == job["recovery"]["pins_sha256"], "recovery identity mismatch"
+                )
             save(RAW / "pins.json", pins)
             preflight(physical, hardware(), DISK, GIB)
             headroom(OUT, physical)
@@ -258,8 +296,20 @@ def analyze(job, identity, live, engineering):
                 )
 
             path = WORK / "banks.sqlite"
+            if job["recovery"]:
+                check(path.exists(), "missing recovery database")
             store = bank_store.Store(path, pins)
             with closing(store.db):
+                if job["recovery"]:
+                    check(
+                        store.get("import")
+                        == dict(
+                            completed=job["recovery"]["completed"],
+                            programs=job["recovery"]["programs"],
+                            previous_pins=job["recovery"]["previous"]["pins_sha256"],
+                        ),
+                        "missing recovery provenance",
+                    )
                 costs = bank_store.run(store, engine, source, progress, admit)
                 reduction = time.perf_counter()
                 report = bank_report.reduce(store, RAW / "pairs.csv.gz", progress, admit)

@@ -10,6 +10,8 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 import bank_report as report
+import bank_preflight as preflight
+import bank_recovery
 import bank_rules as r
 import bank_store as store
 import campaign
@@ -45,6 +47,34 @@ def geometry():
                 base = r.panel(spec["panel_seed"], b, g, False)
                 assert group[2 * i : 2 * i + 2] == base[2 * i : 2 * i + 2]
     rejects(lambda: r.required(dict(spec, required_cases_sha256="bad")))
+
+
+def precheck():
+    recipe = campaign.configuration("panel-diversity")[1]
+    seed = recipe["engineering_seed"]
+    s = r.configuration()["engineering"]
+    first = s["challenge_seed"]
+    original = preflight.validation(first)
+    cases = deepcopy(original)
+    cases[-1]["ports"] = r.panel(seed, 1, 15, False)[0]["ports"]
+
+    def inject(n):
+        return cases if n == first else original
+
+    # Even a collision in the last pair must prevent the first election.
+    with patch.object(preflight, "validation", inject):
+        args = (recipe, seed, s["panel_seed"], 2)
+        rejects(lambda: preflight.scan(*args, [first]))
+        proof, _, _ = preflight.scan(*args, [first, first + 3])
+        assert proof["challenge_seed"] == first + 3 and proof["rejected"][0]["case_indices"] == [
+            159
+        ]
+        cases[-1]["ports"] = original[0]["ports"]
+        rejects(lambda: preflight.scan(*args, [first]))
+        cases[-1]["ports"] = r.challenge_cases(seed)[0]["ports"]
+        rejects(lambda: preflight.scan(*args, [first]))
+        cases[-1]["ports"] = r.elections(s["panel_seed"], 1, recipe)[1][3]["ports"]
+        rejects(lambda: preflight.scan(*args, [first]))
 
 
 def synthetic():
@@ -176,8 +206,9 @@ def resume(source, root, engine):
         straight = store.run(uninterrupted, engine, source, progress, proceed)
         expected = report.reduce(uninterrupted, root / "straight.gz", progress, proceed)
     path = root / "resume"
+    old = dict(test=0)
     for phase in ("election", "validation"):
-        db = store.Store(path, pins)
+        db = store.Store(path, old if phase == "election" else pins)
         with closing(db.db):
 
             def stop(where, count, plan):
@@ -194,6 +225,20 @@ def resume(source, root, engine):
                 assert not db.get("seal") and not db.get("controls")
             else:
                 assert db.get("controls") and db.get("seal") == straight["seal"]
+        if phase == "election":
+            original = digest(path)
+            imported = root / "imported"
+            imported.write_bytes(path.read_bytes())
+            rejects(lambda: bank_recovery.migrate(imported, source, old, pins, 9))
+            fresh = deepcopy(source.fresh)
+            fresh[0][0] = "wrong"
+            with patch.object(source, "fresh", fresh):
+                rejects(lambda: bank_recovery.migrate(imported, source, old, pins, 10))
+            coverage = bank_recovery.migrate(imported, source, old, pins, 10)
+            assert coverage["completed"] == 10 and digest(path) == original
+            path = imported
+        else:
+            rejects(lambda: bank_recovery.migrate(path, source, pins, old, 10))
     rejects(lambda: store.Store(path, dict(test=2)))
     db = store.Store(path, pins)
     with closing(db.db):
@@ -256,10 +301,35 @@ def launcher(root):
         assert first != last and read(last / "launch.json")["attempt"] == 2
         (last / "summary.sha256").touch()
         rejects(lambda: runner.launch(False, True))
+        with patch.object(Path, "home", return_value=root / "new"):
+            archive = campaign.destination("panel-diversity") / "evidence"
+            archive.mkdir(parents=True)
+            (archive / "summary.sha256").touch()
+            work = runner.destination(False)
+            (work / "data").mkdir(parents=True)
+            (work / "source").symlink_to(ROOT, target_is_directory=True)
+            (work / "data/engine").write_bytes(b"original")
+            (work / "data/banks.sqlite").write_bytes(b"prefix")
+            cfg = r.configuration()
+            cfg["recovery"]["binary_sha256"] = sha(b"original")
+            prepared = dict(
+                previous=cfg["recovery"],
+                completed=590,
+                revision="fixture",
+                config_sha256=r.CONFIG_KEY,
+                database_sha256=sha(b"prefix"),
+            )
+            save(work / "recovery.json", prepared)
+            with patch.object(r, "configuration", return_value=cfg):
+                runner.launch(False, False)
+                rejects(lambda: runner.launch(False, False))
+                runner.launch(False, True)
+                assert read(runner.current(work) / "launch.json")["recovery"] == prepared
 
 
 def main(exe, backend):
     geometry()
+    precheck()
     synthetic()
     with TemporaryDirectory() as tmp:
         root = Path(tmp)

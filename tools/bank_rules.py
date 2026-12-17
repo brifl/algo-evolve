@@ -4,17 +4,18 @@ from collections import Counter, defaultdict
 from time import perf_counter
 
 import campaign
+import bank_preflight as preflight
 from checkpoint5_summary import canonical, check, read, sha
 from dictionary_engine import ROOT
 from memory_cost import challenge_cases, controls, ledger_rows, reconcile
-from opportunity import founders, panel, rank, rows
-from paired_protocol import assign
+from opportunity import founders, panel as panel, rank, rows
+from bank_preflight import elections
 from paired_results import digest
 from replacement_plan import material
 import tournament_run as run
 
-CONFIG = ROOT / "configs/analyses/final-banks-v1.json"
-CONFIG_KEY = "c41b14ac753f1871f44cff615c029fb876582562fe7487abdf0637f2f93d8e84"
+CONFIG = ROOT / "configs/analyses/final-banks-v2.json"
+CONFIG_KEY = "e6a73f1d5c928f3a441edac6990479a588f393bc7ac9963c3d42bd1a2b9dd314"
 WIDTH = 8
 FIRST = 4
 
@@ -24,23 +25,21 @@ def key(obj):
 
 
 def configuration():
-    config = read(CONFIG)
-    check(key(config) == CONFIG_KEY, "unrecognized final-bank protocol")
+    amendment = read(CONFIG)
+    config = read(preflight.V1)
+    check(
+        key(amendment) == CONFIG_KEY
+        and key(config) == amendment["base_sha256"] == preflight.V1_KEY,
+        "unrecognized final-bank protocol",
+    )
+    config.update(amendment)
+    for field in ("challenge_seed", "required_cases_sha256"):
+        config["analysis"][field] = amendment["preflight"][field]
     return config
 
 
-def elections(seed, block, recipe):
-    base = [panel(seed, block, g, False) for g in range(16)]
-    g = (block // 16 - block) % 16
-    return [series[g] for series in assign(base, recipe)]
-
-
 def required(settings):
-    cases = [
-        c
-        for c in challenge_cases(settings["challenge_seed"])
-        if c["group"] not in ("delete", "second")
-    ]
+    cases = preflight.validation(settings["challenge_seed"])
     ports = {canonical(c["ports"]) for c in cases}
     check(
         len(ports) == len(cases) == 160
@@ -88,7 +87,7 @@ def source_receipt(out, expected, config):
 
 
 class Source:
-    def __init__(self, folder, *, fixture_pairs=None):
+    def __init__(self, folder, *, fixture_pairs=None, progress=None):
         config = configuration()
         source = config["source"]
         campaign_config, recipe = campaign.configuration(source["campaign"])
@@ -104,7 +103,7 @@ class Source:
         self.seals = read(self.root / "seal.json")
         previous = challenge_cases(seed)
         # Check static fields, including both founders, using the original manifest builder.
-        # Regenerate the variable panel digests only as each batch is consumed.
+        # The full input pass below binds every panel, including any recovered prefix.
         expected = run.manifest(recipe["engineering_seed"], 1, recipe)
         expected.update(
             seed=seed,
@@ -121,6 +120,25 @@ class Source:
             "archive identity or seal",
         )
         self.disjoint(previous)
+        if fixture:
+            proof, training, fresh = preflight.scan(
+                recipe,
+                seed,
+                self.settings["panel_seed"],
+                self.n,
+                [self.settings["challenge_seed"]],
+                progress=progress,
+            )
+        else:
+            proof, training, fresh = preflight.corrected(progress=progress)
+            check(proof == config["preflight"], "frozen preflight drift")
+        check(
+            training == self.spec["panel_sha256"]
+            and proof["previous_sha256"] == key(previous)
+            and proof["required_cases_sha256"] == key(self.cases),
+            "panel or case drift",
+        )
+        self.fresh = fresh
 
     def disjoint(self, cases):
         check(all(canonical(c["ports"]) not in self.ports for c in cases), "validation overlap")
@@ -132,12 +150,8 @@ class Source:
                 len(pair) == 2 and run.commitment(self.spec, b, pair) == self.seals[b],
                 f"source selection seal {b}",
             )
-            original = run.panels(self.spec["seed"], b, self.recipe)
-            check(key(original) == self.spec["panel_sha256"][b], "source panel")
-            # Spread merely permutes the same traces in each price/wallet cell.
-            for group in original[0]:
-                self.disjoint(group)
             fresh = elections(self.settings["panel_seed"], b, self.recipe)
+            check(list(map(key, fresh)) == self.fresh[b], "election panel drift")
             for group in fresh:
                 self.disjoint(group)
             yield b, pair, fresh

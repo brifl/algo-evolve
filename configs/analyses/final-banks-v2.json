@@ -1,0 +1,44 @@
+{
+  "schema": "algo-evolve.final-banks/2",
+  "base_sha256": "c41b14ac753f1871f44cff615c029fb876582562fe7487abdf0637f2f93d8e84",
+  "preflight": {
+    "challenge_seed": 170024,
+    "election_inputs": 768000,
+    "election_panels_sha256": "a57853c6a3bfd1975e26b5ec9e91f02e0845bf0ba6201489bdab98e8faf9bdac",
+    "pairs": 32000,
+    "panel_seed": 170011,
+    "previous_cases": 192,
+    "previous_sha256": "6d5d7913d93a57134ae0effce33437810df1552b10ee9a81b9cece8fb27ca2af",
+    "recipe_sha256": "a70985b3fc0035022dc43c8b19b66777063f99567176bc247066764cfab3420b",
+    "rejected": [
+      {
+        "case_indices": [
+          61
+        ],
+        "challenge_seed": 170021,
+        "counts": {
+          "selection": 6
+        },
+        "first": [
+          "selection",
+          61,
+          595,
+          7,
+          1
+        ],
+        "required_cases_sha256": "f4441b2aad4171f74e30eb2700212d5565483c15b698703a978ac70b5792b73a"
+      }
+    ],
+    "required_cases_sha256": "eb495a02bf9c821ec9880411f1b87a945750e080570721ec30e089bb9e5bb1a2",
+    "selection_occurrences": 12288000,
+    "selection_panels_sha256": "f5b849164e02566a81e186b0e3f5f999dac59a4783e4ec6db46dda2c359ad1b9",
+    "selection_seed": 150011
+  },
+  "recovery": {
+    "revision": "44f0cf070370b937d528e5d34ac31b05db10988e",
+    "pins_sha256": "683e8fb326efd5bf2d5231d5cabb2498d71560194774bb10557d32b8479f6779",
+    "database_sha256": "3f03f64ff718af2ad25dd5ef486c5e009e87dae4924b0af16ce40b38255454a3",
+    "binary_sha256": "758110e3ee68bff6a2cf07458df2057cb1096af0edf5eb3c66cbc256e483ac4d",
+    "pairs": 590
+  }
+}
