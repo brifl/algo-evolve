@@ -1,6 +1,6 @@
 # Checkpoint 19 · Did Spread help populations find repairs or keep them?
 
-**Ready for the operator.** [Detached command, estimates and restart instructions](checkpoint-19-run.md) · [Engineering verification](results/checkpoint-19/engineering.json). The full analysis has not been launched.
+**Completed and verified.** [Study and recommendation](checkpoint-19-review.md) · [Run record](checkpoint-19-run.md) · [Verified totals](results/checkpoint-19/report.json)
 
 **Keep Spread and full pricing.** A different final choice could rescue at most one available bank on the [fresh Spread panel](checkpoint-18-review.md). But **31,081 of 32,000** Spread populations finished without a verified repair. How many had one earlier? Find out from saved births. No new evolution, election or change to the reader.
 

@@ -1,0 +1,1682 @@
+{
+  "charges": {
+    "bank_slots": 65536000,
+    "bill": 9616970387,
+    "cache_hits": 7676623,
+    "calls": 61072,
+    "excluded_intermediate_slots": 909040,
+    "historical_hits": 7686511,
+    "intermediate_slots": 57344000,
+    "new": 18102873,
+    "nonelite_proposals": 60480000,
+    "rejected": 198540,
+    "replay_s": 726.8597262350104,
+    "reused_intermediate_slots": 38332087,
+    "skipped_cases": 2813084128,
+    "traces": 83375552,
+    "unique_batch": 33466007,
+    "verdict_s": 1616.9520385299998,
+    "work": 7922503534
+  },
+  "device": {
+    "calls": 61072,
+    "nvcc": "13.5.79",
+    "peaks": {
+      "arena_request_bytes": 4970752,
+      "estimated_attributable_peak_bytes": 570425344,
+      "live_payload_bytes": 3718908,
+      "peak_reserved_bytes": 33554432,
+      "pool_used_high_bytes": 4970752,
+      "reserved_bytes": 33554432,
+      "traffic_bytes": 7243904
+    },
+    "totals": {
+      "blocking_copy_ns": 224643239283,
+      "collect_us": 59520590,
+      "compute_and_breed_ns": 131528362399,
+      "download_bytes": 128182004680,
+      "upload_bytes": 149088961320,
+      "upload_us": 165457497
+    }
+  },
+  "freeze": {
+    "launch": {
+      "attempt": 1,
+      "config_sha256": "674ad7c42f2aa4595f0f814d7e559f53055df8ce4cde45ae34d8620ca867c3f4",
+      "container": "ae-cp19-1711a5d218cf",
+      "deadline": 1797516249.6661966,
+      "host": "robot1-x",
+      "image_id": "sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b",
+      "machine": "desktop",
+      "mode": "archive",
+      "revision": "7f85a0252f6abb657589c66b43473d2bd74a118e",
+      "seconds": 21600
+    },
+    "pins": {
+      "batch": 10,
+      "config_sha256": "674ad7c42f2aa4595f0f814d7e559f53055df8ce4cde45ae34d8620ca867c3f4",
+      "disk_bytes": 103079215104,
+      "driver": "621.47",
+      "evaluator": "758110e3ee68bff6a2cf07458df2057cb1096af0edf5eb3c66cbc256e483ac4d",
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "image_id": "sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b",
+      "mode": "archive",
+      "nvcc": "13.5.79",
+      "pairs": 32000,
+      "physical": {
+        "backend": "cuda",
+        "batch_cap": 8,
+        "disk_quota_bytes": 137438953472,
+        "external_headroom_bytes": 1073741824,
+        "host_ceiling_bytes": 8589934592,
+        "pinned_staging_bytes": 268435456,
+        "slice_work": 64,
+        "vram_ceiling_bytes": 21474836480
+      },
+      "replay": "2362fce63d5d0dbe0429bfb4d423b81a91d19021ce3766d4cc5cd3c35735c3f8",
+      "reserve_s": 300,
+      "revision": "7f85a0252f6abb657589c66b43473d2bd74a118e",
+      "seconds": 21600,
+      "source": {
+        "cases": "a5be320b7df67b7c845d2e76dbe3496e1ba15b3f045b4de4e05f8949eaa62d24",
+        "flags": "f5f05b6d4df67f0f96d2da05a97fc41ffe8d8e2b690fcb3a7b1697adad828d59",
+        "manifest": "5e1aca816037c136f784526fcf83192f57e2648bf093caa948e4b81396c00ce9",
+        "seal": "70db9b5f9214cb7b566178c9055c26fd2ae9a5160f5c17cc4942f55e22463353",
+        "store": "2dddbe94aa3a586e0bec8d0a35458c0b0c2e94e227fa0645bc117fb69591f9a3",
+        "validation": "eb495a02bf9c821ec9880411f1b87a945750e080570721ec30e089bb9e5bb1a2"
+      },
+      "source_report": "21ee8f601ea30a3a9c7be22e21836c9c8bdd3f28553b6c98f626ead38d1614a8",
+      "validation_chunk": 4096
+    }
+  },
+  "index_sha256": "3b18aa1ade13ff7c9ef52a508808f6011a177b4b83d10cf2d2e1189b3c773f7e",
+  "resources": {
+    "elapsed_s": 2775.761944293976,
+    "error": null,
+    "host_peak_bytes": 8589934592,
+    "launch_sha256": "965e39014fc8b29a4297d24f704746ff36cd87d6ac380d79609a9b58d4b6e4b8",
+    "monitor": {
+      "cgroup_peak_bytes": 8589934592,
+      "cpu_cores": 0.9729442731805784,
+      "gpu_percent": 0,
+      "gpu_used_mib": 1218,
+      "host_peak_bytes": 8589934592,
+      "tree_peak_bytes": 1215590400,
+      "tree_rss_bytes": 29097984
+    },
+    "raw": {
+      "bytes": 4343365,
+      "sha256": "7ae7c6b3e387a801332e63b8009f624f5e2bfb1ea0dca0fa5a2ec82892cd955b"
+    },
+    "status": "complete",
+    "worker_rss_bytes": 1010913280
+  },
+  "science_sha256": "b898cd882e2836bd7c0daee08407bb50df10e7240700f964710d82a01e28ffc6",
+  "status": "complete",
+  "store_bytes": 6087266304,
+  "store_sha256": "28146df9c8ae4f5e219faf4a9288fce6e537f3a10e4738626ddf76eb4e6ffe2c",
+  "study": {
+    "arms": {
+      "Repeat": {
+        "ever": 597,
+        "final": 595,
+        "follow_up": {
+          "1": {
+            "1": {
+              "any": 7,
+              "continuous": 7,
+              "family": 7,
+              "n": 7,
+              "outside": 0,
+              "unchanged": 7
+            },
+            "10": {
+              "any": 46,
+              "continuous": 46,
+              "family": 46,
+              "n": 46,
+              "outside": 0,
+              "unchanged": 45
+            },
+            "11": {
+              "any": 45,
+              "continuous": 45,
+              "family": 45,
+              "n": 45,
+              "outside": 0,
+              "unchanged": 45
+            },
+            "12": {
+              "any": 42,
+              "continuous": 42,
+              "family": 42,
+              "n": 43,
+              "outside": 0,
+              "unchanged": 41
+            },
+            "13": {
+              "any": 64,
+              "continuous": 64,
+              "family": 64,
+              "n": 64,
+              "outside": 0,
+              "unchanged": 63
+            },
+            "14": {
+              "any": 76,
+              "continuous": 76,
+              "family": 76,
+              "n": 76,
+              "outside": 0,
+              "unchanged": 76
+            },
+            "2": {
+              "any": 9,
+              "continuous": 9,
+              "family": 9,
+              "n": 9,
+              "outside": 0,
+              "unchanged": 9
+            },
+            "3": {
+              "any": 23,
+              "continuous": 23,
+              "family": 23,
+              "n": 23,
+              "outside": 0,
+              "unchanged": 23
+            },
+            "4": {
+              "any": 18,
+              "continuous": 18,
+              "family": 18,
+              "n": 18,
+              "outside": 0,
+              "unchanged": 18
+            },
+            "5": {
+              "any": 36,
+              "continuous": 35,
+              "family": 35,
+              "n": 36,
+              "outside": 1,
+              "unchanged": 35
+            },
+            "6": {
+              "any": 30,
+              "continuous": 30,
+              "family": 30,
+              "n": 30,
+              "outside": 0,
+              "unchanged": 30
+            },
+            "7": {
+              "any": 46,
+              "continuous": 46,
+              "family": 46,
+              "n": 46,
+              "outside": 0,
+              "unchanged": 46
+            },
+            "8": {
+              "any": 44,
+              "continuous": 44,
+              "family": 44,
+              "n": 44,
+              "outside": 0,
+              "unchanged": 44
+            },
+            "9": {
+              "any": 53,
+              "continuous": 53,
+              "family": 53,
+              "n": 53,
+              "outside": 0,
+              "unchanged": 52
+            }
+          },
+          "4": {
+            "1": {
+              "any": 7,
+              "continuous": 7,
+              "family": 7,
+              "n": 7,
+              "outside": 0,
+              "unchanged": 2
+            },
+            "10": {
+              "any": 46,
+              "continuous": 46,
+              "family": 46,
+              "n": 46,
+              "outside": 0,
+              "unchanged": 17
+            },
+            "11": {
+              "any": 45,
+              "continuous": 45,
+              "family": 45,
+              "n": 45,
+              "outside": 0,
+              "unchanged": 15
+            },
+            "2": {
+              "any": 9,
+              "continuous": 9,
+              "family": 9,
+              "n": 9,
+              "outside": 0,
+              "unchanged": 0
+            },
+            "3": {
+              "any": 23,
+              "continuous": 23,
+              "family": 23,
+              "n": 23,
+              "outside": 0,
+              "unchanged": 3
+            },
+            "4": {
+              "any": 18,
+              "continuous": 18,
+              "family": 18,
+              "n": 18,
+              "outside": 0,
+              "unchanged": 3
+            },
+            "5": {
+              "any": 35,
+              "continuous": 35,
+              "family": 35,
+              "n": 36,
+              "outside": 0,
+              "unchanged": 6
+            },
+            "6": {
+              "any": 30,
+              "continuous": 30,
+              "family": 30,
+              "n": 30,
+              "outside": 0,
+              "unchanged": 5
+            },
+            "7": {
+              "any": 46,
+              "continuous": 46,
+              "family": 46,
+              "n": 46,
+              "outside": 0,
+              "unchanged": 11
+            },
+            "8": {
+              "any": 44,
+              "continuous": 44,
+              "family": 44,
+              "n": 44,
+              "outside": 0,
+              "unchanged": 11
+            },
+            "9": {
+              "any": 53,
+              "continuous": 53,
+              "family": 53,
+              "n": 53,
+              "outside": 0,
+              "unchanged": 15
+            }
+          },
+          "8": {
+            "1": {
+              "any": 7,
+              "continuous": 7,
+              "family": 7,
+              "n": 7,
+              "outside": 0,
+              "unchanged": 0
+            },
+            "2": {
+              "any": 9,
+              "continuous": 9,
+              "family": 9,
+              "n": 9,
+              "outside": 0,
+              "unchanged": 0
+            },
+            "3": {
+              "any": 23,
+              "continuous": 23,
+              "family": 23,
+              "n": 23,
+              "outside": 0,
+              "unchanged": 0
+            },
+            "4": {
+              "any": 18,
+              "continuous": 18,
+              "family": 18,
+              "n": 18,
+              "outside": 0,
+              "unchanged": 0
+            },
+            "5": {
+              "any": 35,
+              "continuous": 35,
+              "family": 35,
+              "n": 36,
+              "outside": 0,
+              "unchanged": 0
+            },
+            "6": {
+              "any": 30,
+              "continuous": 30,
+              "family": 30,
+              "n": 30,
+              "outside": 0,
+              "unchanged": 0
+            },
+            "7": {
+              "any": 46,
+              "continuous": 46,
+              "family": 46,
+              "n": 46,
+              "outside": 0,
+              "unchanged": 1
+            }
+          }
+        },
+        "generation": [
+          {
+            "complete_losses": 0,
+            "cumulative": 0,
+            "cumulative_rate": 0.0,
+            "g": 0,
+            "new": 0,
+            "occupied": 0,
+            "passing_slots": {
+              "any": 0,
+              "continuous": 0,
+              "family": 0,
+              "outside": 0,
+              "unchanged": 0
+            },
+            "proposals": 0,
+            "returns": 0,
+            "searching": 32000
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 7,
+            "cumulative_rate": 0.00021875,
+            "g": 1,
+            "new": 7,
+            "occupied": 7,
+            "passing_slots": {
+              "any": 7,
+              "continuous": 7,
+              "family": 7,
+              "outside": 0,
+              "unchanged": 7
+            },
+            "proposals": 63,
+            "returns": 0,
+            "searching": 32000
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 16,
+            "cumulative_rate": 0.0005,
+            "g": 2,
+            "new": 9,
+            "occupied": 16,
+            "passing_slots": {
+              "any": 30,
+              "continuous": 30,
+              "family": 30,
+              "outside": 0,
+              "unchanged": 18
+            },
+            "proposals": 126,
+            "returns": 0,
+            "searching": 31993
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 39,
+            "cumulative_rate": 0.00121875,
+            "g": 3,
+            "new": 23,
+            "occupied": 39,
+            "passing_slots": {
+              "any": 111,
+              "continuous": 111,
+              "family": 111,
+              "outside": 0,
+              "unchanged": 46
+            },
+            "proposals": 189,
+            "returns": 0,
+            "searching": 31984
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 57,
+            "cumulative_rate": 0.00178125,
+            "g": 4,
+            "new": 18,
+            "occupied": 57,
+            "passing_slots": {
+              "any": 311,
+              "continuous": 311,
+              "family": 311,
+              "outside": 0,
+              "unchanged": 70
+            },
+            "proposals": 252,
+            "returns": 0,
+            "searching": 31961
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 93,
+            "cumulative_rate": 0.00290625,
+            "g": 5,
+            "new": 36,
+            "occupied": 93,
+            "passing_slots": {
+              "any": 704,
+              "continuous": 704,
+              "family": 704,
+              "outside": 0,
+              "unchanged": 90
+            },
+            "proposals": 315,
+            "returns": 0,
+            "searching": 31943
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 123,
+            "cumulative_rate": 0.00384375,
+            "g": 6,
+            "new": 30,
+            "occupied": 123,
+            "passing_slots": {
+              "any": 1367,
+              "continuous": 1366,
+              "family": 1366,
+              "outside": 1,
+              "unchanged": 121
+            },
+            "proposals": 378,
+            "returns": 0,
+            "searching": 31907
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 169,
+            "cumulative_rate": 0.00528125,
+            "g": 7,
+            "new": 46,
+            "occupied": 169,
+            "passing_slots": {
+              "any": 2318,
+              "continuous": 2317,
+              "family": 2317,
+              "outside": 1,
+              "unchanged": 163
+            },
+            "proposals": 441,
+            "returns": 0,
+            "searching": 31877
+          },
+          {
+            "complete_losses": 1,
+            "cumulative": 213,
+            "cumulative_rate": 0.00665625,
+            "g": 8,
+            "new": 44,
+            "occupied": 212,
+            "passing_slots": {
+              "any": 3312,
+              "continuous": 3312,
+              "family": 3312,
+              "outside": 0,
+              "unchanged": 182
+            },
+            "proposals": 504,
+            "returns": 0,
+            "searching": 31831
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 266,
+            "cumulative_rate": 0.0083125,
+            "g": 9,
+            "new": 53,
+            "occupied": 265,
+            "passing_slots": {
+              "any": 4493,
+              "continuous": 4492,
+              "family": 4493,
+              "outside": 0,
+              "unchanged": 205
+            },
+            "proposals": 567,
+            "returns": 0,
+            "searching": 31787
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 312,
+            "cumulative_rate": 0.00975,
+            "g": 10,
+            "new": 46,
+            "occupied": 311,
+            "passing_slots": {
+              "any": 5931,
+              "continuous": 5931,
+              "family": 5931,
+              "outside": 0,
+              "unchanged": 217
+            },
+            "proposals": 630,
+            "returns": 0,
+            "searching": 31734
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 357,
+            "cumulative_rate": 0.01115625,
+            "g": 11,
+            "new": 45,
+            "occupied": 356,
+            "passing_slots": {
+              "any": 7417,
+              "continuous": 7415,
+              "family": 7417,
+              "outside": 0,
+              "unchanged": 246
+            },
+            "proposals": 693,
+            "returns": 0,
+            "searching": 31688
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 400,
+            "cumulative_rate": 0.0125,
+            "g": 12,
+            "new": 43,
+            "occupied": 399,
+            "passing_slots": {
+              "any": 8949,
+              "continuous": 8945,
+              "family": 8949,
+              "outside": 0,
+              "unchanged": 262
+            },
+            "proposals": 756,
+            "returns": 0,
+            "searching": 31643
+          },
+          {
+            "complete_losses": 1,
+            "cumulative": 464,
+            "cumulative_rate": 0.0145,
+            "g": 13,
+            "new": 64,
+            "occupied": 462,
+            "passing_slots": {
+              "any": 10528,
+              "continuous": 10523,
+              "family": 10528,
+              "outside": 0,
+              "unchanged": 280
+            },
+            "proposals": 819,
+            "returns": 0,
+            "searching": 31600
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 540,
+            "cumulative_rate": 0.016875,
+            "g": 14,
+            "new": 76,
+            "occupied": 538,
+            "passing_slots": {
+              "any": 12104,
+              "continuous": 12100,
+              "family": 12104,
+              "outside": 0,
+              "unchanged": 336
+            },
+            "proposals": 882,
+            "returns": 0,
+            "searching": 31536
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 597,
+            "cumulative_rate": 0.01865625,
+            "g": 15,
+            "new": 57,
+            "occupied": 595,
+            "passing_slots": {
+              "any": 13446,
+              "continuous": 13436,
+              "family": 13444,
+              "outside": 2,
+              "unchanged": 370
+            },
+            "proposals": 945,
+            "returns": 0,
+            "searching": 31460
+          }
+        ],
+        "loss_context": {
+          "by_stage": {
+            "expense": {
+              "no_passing_parent": {
+                "events": 0,
+                "populations": 0
+              },
+              "passing_children_failed": {
+                "events": 1,
+                "populations": 1
+              }
+            },
+            "priority": {
+              "no_passing_parent": {
+                "events": 0,
+                "populations": 0
+              },
+              "passing_children_failed": {
+                "events": 0,
+                "populations": 0
+              }
+            },
+            "service": {
+              "no_passing_parent": {
+                "events": 0,
+                "populations": 0
+              },
+              "passing_children_failed": {
+                "events": 0,
+                "populations": 0
+              }
+            },
+            "size": {
+              "no_passing_parent": {
+                "events": 1,
+                "populations": 1
+              },
+              "passing_children_failed": {
+                "events": 0,
+                "populations": 0
+              }
+            }
+          },
+          "events": 2,
+          "occupied_transitions": 3047,
+          "populations": 2
+        },
+        "lost": 2,
+        "terminal": {
+          "edited_passing_chain": 350,
+          "first_at_final": 57,
+          "lost_all": 2,
+          "never": 31403,
+          "outside_first_family": 0,
+          "recovered_family": 0,
+          "unchanged_chain": 188
+        }
+      },
+      "Spread": {
+        "ever": 919,
+        "final": 919,
+        "follow_up": {
+          "1": {
+            "1": {
+              "any": 7,
+              "continuous": 7,
+              "family": 7,
+              "n": 7,
+              "outside": 0,
+              "unchanged": 7
+            },
+            "10": {
+              "any": 77,
+              "continuous": 77,
+              "family": 77,
+              "n": 77,
+              "outside": 1,
+              "unchanged": 77
+            },
+            "11": {
+              "any": 74,
+              "continuous": 74,
+              "family": 74,
+              "n": 74,
+              "outside": 1,
+              "unchanged": 74
+            },
+            "12": {
+              "any": 75,
+              "continuous": 75,
+              "family": 75,
+              "n": 75,
+              "outside": 0,
+              "unchanged": 75
+            },
+            "13": {
+              "any": 100,
+              "continuous": 100,
+              "family": 100,
+              "n": 100,
+              "outside": 0,
+              "unchanged": 100
+            },
+            "14": {
+              "any": 99,
+              "continuous": 99,
+              "family": 99,
+              "n": 99,
+              "outside": 0,
+              "unchanged": 99
+            },
+            "2": {
+              "any": 12,
+              "continuous": 12,
+              "family": 12,
+              "n": 12,
+              "outside": 0,
+              "unchanged": 12
+            },
+            "3": {
+              "any": 35,
+              "continuous": 35,
+              "family": 35,
+              "n": 35,
+              "outside": 0,
+              "unchanged": 35
+            },
+            "4": {
+              "any": 39,
+              "continuous": 39,
+              "family": 39,
+              "n": 39,
+              "outside": 0,
+              "unchanged": 39
+            },
+            "5": {
+              "any": 52,
+              "continuous": 52,
+              "family": 52,
+              "n": 52,
+              "outside": 1,
+              "unchanged": 52
+            },
+            "6": {
+              "any": 49,
+              "continuous": 49,
+              "family": 49,
+              "n": 49,
+              "outside": 0,
+              "unchanged": 49
+            },
+            "7": {
+              "any": 61,
+              "continuous": 61,
+              "family": 61,
+              "n": 61,
+              "outside": 0,
+              "unchanged": 61
+            },
+            "8": {
+              "any": 80,
+              "continuous": 80,
+              "family": 80,
+              "n": 80,
+              "outside": 0,
+              "unchanged": 80
+            },
+            "9": {
+              "any": 70,
+              "continuous": 70,
+              "family": 70,
+              "n": 70,
+              "outside": 0,
+              "unchanged": 70
+            }
+          },
+          "4": {
+            "1": {
+              "any": 7,
+              "continuous": 7,
+              "family": 7,
+              "n": 7,
+              "outside": 0,
+              "unchanged": 2
+            },
+            "10": {
+              "any": 77,
+              "continuous": 77,
+              "family": 77,
+              "n": 77,
+              "outside": 2,
+              "unchanged": 33
+            },
+            "11": {
+              "any": 74,
+              "continuous": 74,
+              "family": 74,
+              "n": 74,
+              "outside": 2,
+              "unchanged": 25
+            },
+            "2": {
+              "any": 12,
+              "continuous": 12,
+              "family": 12,
+              "n": 12,
+              "outside": 0,
+              "unchanged": 1
+            },
+            "3": {
+              "any": 35,
+              "continuous": 35,
+              "family": 35,
+              "n": 35,
+              "outside": 0,
+              "unchanged": 6
+            },
+            "4": {
+              "any": 39,
+              "continuous": 39,
+              "family": 39,
+              "n": 39,
+              "outside": 0,
+              "unchanged": 8
+            },
+            "5": {
+              "any": 52,
+              "continuous": 52,
+              "family": 52,
+              "n": 52,
+              "outside": 1,
+              "unchanged": 8
+            },
+            "6": {
+              "any": 49,
+              "continuous": 49,
+              "family": 49,
+              "n": 49,
+              "outside": 0,
+              "unchanged": 12
+            },
+            "7": {
+              "any": 61,
+              "continuous": 61,
+              "family": 61,
+              "n": 61,
+              "outside": 0,
+              "unchanged": 14
+            },
+            "8": {
+              "any": 80,
+              "continuous": 80,
+              "family": 80,
+              "n": 80,
+              "outside": 0,
+              "unchanged": 21
+            },
+            "9": {
+              "any": 70,
+              "continuous": 70,
+              "family": 70,
+              "n": 70,
+              "outside": 0,
+              "unchanged": 23
+            }
+          },
+          "8": {
+            "1": {
+              "any": 7,
+              "continuous": 7,
+              "family": 7,
+              "n": 7,
+              "outside": 0,
+              "unchanged": 0
+            },
+            "2": {
+              "any": 12,
+              "continuous": 12,
+              "family": 12,
+              "n": 12,
+              "outside": 0,
+              "unchanged": 0
+            },
+            "3": {
+              "any": 35,
+              "continuous": 35,
+              "family": 35,
+              "n": 35,
+              "outside": 0,
+              "unchanged": 0
+            },
+            "4": {
+              "any": 39,
+              "continuous": 39,
+              "family": 39,
+              "n": 39,
+              "outside": 0,
+              "unchanged": 0
+            },
+            "5": {
+              "any": 52,
+              "continuous": 52,
+              "family": 52,
+              "n": 52,
+              "outside": 1,
+              "unchanged": 0
+            },
+            "6": {
+              "any": 49,
+              "continuous": 49,
+              "family": 49,
+              "n": 49,
+              "outside": 0,
+              "unchanged": 0
+            },
+            "7": {
+              "any": 61,
+              "continuous": 61,
+              "family": 61,
+              "n": 61,
+              "outside": 0,
+              "unchanged": 1
+            }
+          }
+        },
+        "generation": [
+          {
+            "complete_losses": 0,
+            "cumulative": 0,
+            "cumulative_rate": 0.0,
+            "g": 0,
+            "new": 0,
+            "occupied": 0,
+            "passing_slots": {
+              "any": 0,
+              "continuous": 0,
+              "family": 0,
+              "outside": 0,
+              "unchanged": 0
+            },
+            "proposals": 0,
+            "returns": 0,
+            "searching": 32000
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 7,
+            "cumulative_rate": 0.00021875,
+            "g": 1,
+            "new": 7,
+            "occupied": 7,
+            "passing_slots": {
+              "any": 7,
+              "continuous": 7,
+              "family": 7,
+              "outside": 0,
+              "unchanged": 7
+            },
+            "proposals": 63,
+            "returns": 0,
+            "searching": 32000
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 19,
+            "cumulative_rate": 0.00059375,
+            "g": 2,
+            "new": 12,
+            "occupied": 19,
+            "passing_slots": {
+              "any": 33,
+              "continuous": 33,
+              "family": 33,
+              "outside": 0,
+              "unchanged": 21
+            },
+            "proposals": 126,
+            "returns": 0,
+            "searching": 31993
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 54,
+            "cumulative_rate": 0.0016875,
+            "g": 3,
+            "new": 35,
+            "occupied": 54,
+            "passing_slots": {
+              "any": 135,
+              "continuous": 135,
+              "family": 135,
+              "outside": 0,
+              "unchanged": 65
+            },
+            "proposals": 189,
+            "returns": 0,
+            "searching": 31981
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 93,
+            "cumulative_rate": 0.00290625,
+            "g": 4,
+            "new": 39,
+            "occupied": 93,
+            "passing_slots": {
+              "any": 402,
+              "continuous": 402,
+              "family": 402,
+              "outside": 0,
+              "unchanged": 115
+            },
+            "proposals": 252,
+            "returns": 0,
+            "searching": 31946
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 145,
+            "cumulative_rate": 0.00453125,
+            "g": 5,
+            "new": 52,
+            "occupied": 145,
+            "passing_slots": {
+              "any": 986,
+              "continuous": 986,
+              "family": 986,
+              "outside": 0,
+              "unchanged": 158
+            },
+            "proposals": 315,
+            "returns": 0,
+            "searching": 31907
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 194,
+            "cumulative_rate": 0.0060625,
+            "g": 6,
+            "new": 49,
+            "occupied": 194,
+            "passing_slots": {
+              "any": 2061,
+              "continuous": 2060,
+              "family": 2060,
+              "outside": 1,
+              "unchanged": 203
+            },
+            "proposals": 378,
+            "returns": 0,
+            "searching": 31855
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 255,
+            "cumulative_rate": 0.00796875,
+            "g": 7,
+            "new": 61,
+            "occupied": 255,
+            "passing_slots": {
+              "any": 3610,
+              "continuous": 3607,
+              "family": 3607,
+              "outside": 3,
+              "unchanged": 246
+            },
+            "proposals": 441,
+            "returns": 0,
+            "searching": 31806
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 335,
+            "cumulative_rate": 0.01046875,
+            "g": 8,
+            "new": 80,
+            "occupied": 335,
+            "passing_slots": {
+              "any": 5465,
+              "continuous": 5461,
+              "family": 5462,
+              "outside": 3,
+              "unchanged": 294
+            },
+            "proposals": 504,
+            "returns": 0,
+            "searching": 31745
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 405,
+            "cumulative_rate": 0.01265625,
+            "g": 9,
+            "new": 70,
+            "occupied": 405,
+            "passing_slots": {
+              "any": 7504,
+              "continuous": 7496,
+              "family": 7496,
+              "outside": 8,
+              "unchanged": 323
+            },
+            "proposals": 567,
+            "returns": 0,
+            "searching": 31665
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 482,
+            "cumulative_rate": 0.0150625,
+            "g": 10,
+            "new": 77,
+            "occupied": 482,
+            "passing_slots": {
+              "any": 9686,
+              "continuous": 9670,
+              "family": 9670,
+              "outside": 16,
+              "unchanged": 358
+            },
+            "proposals": 630,
+            "returns": 0,
+            "searching": 31595
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 556,
+            "cumulative_rate": 0.017375,
+            "g": 11,
+            "new": 74,
+            "occupied": 556,
+            "passing_slots": {
+              "any": 12036,
+              "continuous": 12010,
+              "family": 12010,
+              "outside": 26,
+              "unchanged": 385
+            },
+            "proposals": 693,
+            "returns": 0,
+            "searching": 31518
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 631,
+            "cumulative_rate": 0.01971875,
+            "g": 12,
+            "new": 75,
+            "occupied": 631,
+            "passing_slots": {
+              "any": 14378,
+              "continuous": 14340,
+              "family": 14343,
+              "outside": 35,
+              "unchanged": 425
+            },
+            "proposals": 756,
+            "returns": 0,
+            "searching": 31444
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 731,
+            "cumulative_rate": 0.02284375,
+            "g": 13,
+            "new": 100,
+            "occupied": 731,
+            "passing_slots": {
+              "any": 17003,
+              "continuous": 16961,
+              "family": 16963,
+              "outside": 40,
+              "unchanged": 485
+            },
+            "proposals": 819,
+            "returns": 0,
+            "searching": 31369
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 830,
+            "cumulative_rate": 0.0259375,
+            "g": 14,
+            "new": 99,
+            "occupied": 830,
+            "passing_slots": {
+              "any": 19333,
+              "continuous": 19283,
+              "family": 19288,
+              "outside": 45,
+              "unchanged": 518
+            },
+            "proposals": 882,
+            "returns": 0,
+            "searching": 31269
+          },
+          {
+            "complete_losses": 0,
+            "cumulative": 919,
+            "cumulative_rate": 0.02871875,
+            "g": 15,
+            "new": 89,
+            "occupied": 919,
+            "passing_slots": {
+              "any": 21796,
+              "continuous": 21727,
+              "family": 21731,
+              "outside": 65,
+              "unchanged": 617
+            },
+            "proposals": 945,
+            "returns": 0,
+            "searching": 31170
+          }
+        ],
+        "loss_context": {
+          "by_stage": {
+            "expense": {
+              "no_passing_parent": {
+                "events": 0,
+                "populations": 0
+              },
+              "passing_children_failed": {
+                "events": 0,
+                "populations": 0
+              }
+            },
+            "priority": {
+              "no_passing_parent": {
+                "events": 0,
+                "populations": 0
+              },
+              "passing_children_failed": {
+                "events": 0,
+                "populations": 0
+              }
+            },
+            "service": {
+              "no_passing_parent": {
+                "events": 0,
+                "populations": 0
+              },
+              "passing_children_failed": {
+                "events": 0,
+                "populations": 0
+              }
+            },
+            "size": {
+              "no_passing_parent": {
+                "events": 0,
+                "populations": 0
+              },
+              "passing_children_failed": {
+                "events": 0,
+                "populations": 0
+              }
+            }
+          },
+          "events": 0,
+          "occupied_transitions": 4737,
+          "populations": 0
+        },
+        "lost": 0,
+        "terminal": {
+          "edited_passing_chain": 539,
+          "first_at_final": 89,
+          "lost_all": 0,
+          "never": 31081,
+          "outside_first_family": 0,
+          "recovered_family": 0,
+          "unchanged_chain": 291
+        }
+      }
+    },
+    "final_pairs": {
+      "Repeat_only": 282,
+      "Spread_only": 606,
+      "both": 313,
+      "neither": 30799
+    },
+    "first_repeat_by_spread_zero_never": [
+      [
+        30798,
+        0,
+        3,
+        12,
+        22,
+        22,
+        28,
+        33,
+        54,
+        48,
+        54,
+        58,
+        60,
+        70,
+        68,
+        73
+      ],
+      [
+        0,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        23,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        17,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        0,
+        0,
+        0,
+        0,
+        30,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        21,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        19,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        27,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        19,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        25,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        31,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        22,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        23,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        23,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        27,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        16,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        29,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        14,
+        0,
+        0,
+        0
+      ],
+      [
+        33,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        30,
+        0,
+        0
+      ],
+      [
+        46,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        29,
+        0
+      ],
+      [
+        41,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        16
+      ]
+    ],
+    "gap": {
+      "ever": 322,
+      "ever_per_1000": 10.0625,
+      "final": 324,
+      "loss_term_per_1000": 0.0625,
+      "lost_repeat_minus_spread": 2
+    },
+    "pairs": 32000,
+    "primary": {
+      "both": 314,
+      "discordant": 888,
+      "favors": "right",
+      "interval": [
+        0.6495313978921949,
+        0.7118727835048259
+      ],
+      "left_only": 283,
+      "left_rate": 0.01865625,
+      "neither": 30798,
+      "p": 1.228356088928422e-27,
+      "pairs": 32000,
+      "per_1000": 10.0625,
+      "right_only": 605,
+      "right_rate": 0.02871875,
+      "right_share": 0.6813063063063063
+    }
+  },
+  "timing": {
+    "analysis_s": 2719.330135019,
+    "longest_interval_s": 1.2957267420006247,
+    "reduction_s": 15.898132160999921,
+    "setup_s": 1.6802244186401367,
+    "verification_s": 38.89690393900037
+  },
+  "verified_pairs": 32000
+}
