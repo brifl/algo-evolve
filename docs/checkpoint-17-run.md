@@ -1,16 +1,16 @@
 # Checkpoint 17 · Final-bank analysis on robot1-x
 
-**Ready for the operator. The full analysis has not started.** Allow about **35 minutes** at the engineering rate. A more conservative planning estimate is **74 minutes**, so budget for a possible second invocation. Each invocation has a hard one-hour ceiling. The fixed sample stays at 32,000 matched pairs.
+**Ready for the first v2 invocation.** The original run stopped after 590 pairs. The corrected copy preserves those elections. Allow about **35 minutes** at the engineering rate. A more conservative planning estimate is **74 minutes**, so budget for a possible second invocation. Each invocation has a hard one-hour ceiling. The fixed sample stays at 32,000 matched pairs.
 
 ## Operator command
 
-Run this once in Ubuntu on **robot1-x**. This checkout is already present at the tested [implementation revision](https://github.com/brifl/algo-evolve/commit/44f0cf070370b937d528e5d34ac31b05db10988e). It uses the pinned image and starts Docker detached.
+Run this once in Ubuntu on **robot1-x**. This checkout is already present at the tested [implementation revision](https://github.com/brifl/algo-evolve/commit/6f2c39127f1aa9d36cd6bbfdad0ad5a8b9cfd309). It uses the pinned image and starts Docker detached.
 
 ```sh
-cd /home/brifl/algo-evolve-cp17-hqy8sNrx/source && python3 -B tools/final_banks.py launch
+cd ~/algo-evolve-runs/final-banks-v2/source && python3 -B tools/final_banks.py launch
 ```
 
-The command mounts `~/algo-evolve-runs/panel-diversity/evidence` read-only, creates `~/algo-evolve-runs/final-banks-v1` separately, and prints a container name and receipt path. A second initial launch refuses to overwrite the directory. Leave the container and its source clone in place.
+The command mounts `~/algo-evolve-runs/panel-diversity/evidence` read-only, uses the prepared `~/algo-evolve-runs/final-banks-v2` directory, and prints a container name and receipt path. Use plain `launch` for this first v2 invocation. It checks the entire input set before continuing at zero-based pair 590. The old v1 directory is retained for reference. Leave the container and its source clone in place.
 
 From the same working directory, check progress without reading outcomes.
 
@@ -35,9 +35,19 @@ python3 -B tools/final_banks.py case 0
 
 Each arm's six flags and counts are availability, original winner pass, fresh Repeat pass, fresh Spread pass, passing slots and distinct passing programs. The three slot numbers and program IDs follow the same winner order. The latest `attempt-XXXX/report.json` includes histograms, paired statistics, work, charges, provenance and checksums. The local SQLite store retains material, bank maps, verdicts and batch timings. Keep all raw files local.
 
+## Validation amendment before opening outcomes
+
+Container `ae-cp17-71111267bd92` stopped at the input disjointness check. Validation case 61 (zero-based) shared its port history with original selection traces in pairs 595 and 13,624. Each match occurred at three wallets in each arm. The previous incremental check had reached only the first collision. No controls, validation verdicts or global election seal had been written.
+
+The [v2 configuration](../configs/analyses/final-banks-v2.json) binds [v1](../configs/analyses/final-banks-v1.json) and replaces the entire validation family. Starting at 170021, the [preflight](../tools/bank_preflight.py) advances by three so the generator's two substreams never overlap another candidate family. It takes the first family with 160 unique port histories disjoint from all training, prior test and fresh election inputs. Selection uses no candidate outcomes. Seed **170024** passed, retaining 96 service and 64 confirmation cases. The sample, archived populations, election seed 170011, ranking and test are unchanged.
+
+Run `python3 -B tools/bank_preflight.py` to reproduce the input certificate without an archive or VM. The scan uses Repeat for training because Spread permutes those same traces. An independent scan checked both arms explicitly, all 32,000 source panel digests, 192 prior test inputs and both elections per pair. No new history matched. The operator worker repeats preflight on every invocation. Allow about half a minute for this step.
+
+The [offline recovery](../tools/bank_recovery.py) has already run on robot1-x. It checked the exact stopped snapshot, original executable, source identity, program bytes, slot maps, winner IDs and original and fresh panel bindings before publishing a separate copy. All 59 batches and 48,318 program rows matched byte for byte. Both verdict tables were empty. The [recovery receipt](results/checkpoint-17/recovery.json) records both database hashes and the revised pins. The original executable passed all 33 tests in the recovery checkout on the RTX 4090. The laptop suite passed 33/33, including imported versus uninterrupted fixture execution. The v2 command was assembled against the prepared files with Docker launch disabled.
+
 ## RTX 4090 engineering estimate
 
-The [original engineering report](results/checkpoint-17/engineering.json) comes from container `ae-cp17-07cbe2a146d3` on robot1-x, NVIDIA driver 621.47, CUDA 13.5.79, GCC 13.3.0, image `sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b`. The report SHA-256 is `01ae00c4d87e5d4da1bd774f382b5eaadfc788a9b8433ae2033b465df1743362`. The engineering command used `launch --engineering` in an isolated home with no archive mount. The full-mode command and read-only mount were checked with a simulated source. Only the operator will exercise them on the original campaign.
+The [original engineering report](results/checkpoint-17/engineering.json) comes from container `ae-cp17-07cbe2a146d3` on robot1-x, NVIDIA driver 621.47, CUDA 13.5.79, GCC 13.3.0, image `sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b`. The report SHA-256 is `01ae00c4d87e5d4da1bd774f382b5eaadfc788a9b8433ae2033b465df1743362`. The engineering command used `launch --engineering` in an isolated home with no archive mount. The full-mode command and read-only mount were checked with a simulated source. These timings precede the added input preflight.
 
 The benchmark used 31 pairs in batches of 10, 10, 10 and 1. It built the fixture from engineering key 150001 and used election key 170000 and validation key 170001. Its outcomes serve only as software checks. Both the RTX 4060 laptop and RTX 4090 passed all 33 CTest checks, including the pinned CPU/CUDA digests.
 
@@ -74,11 +84,11 @@ The [tests](../tests/test_final_banks.py) also interrupt election and validation
 
 ## What the runner checks
 
-The [analysis configuration](../configs/analyses/final-banks-v1.json) fixes the sample, seeds, required-case hashes and sole test. [Source validation](../tools/bank_rules.py) binds the original receipt checksums, launch, binary and input identities, recipe, founders, manifest, pair file and recorded inventory digest. The worker consumes only the selection batches it needs, checking each ordered commitment. It never calls the old audit or performs measured evolution. It checks validation histories against the prior test, original selection and both fresh election panels.
+The [amended configuration](../configs/analyses/final-banks-v2.json) fixes the sample, seeds, required-case hashes and sole test. [Source validation](../tools/bank_rules.py) binds the original receipt checksums, launch, binary and input identities, recipe, founders, manifest, pair file and recorded inventory digest. The worker consumes only the selection batches it needs, checking each ordered commitment. It never calls the old audit or performs measured evolution. It checks validation histories against the prior test, original selection and both fresh election panels.
 
 - **Recovery.** [Recorded edits](../src/access.inc) reconstruct all 64 slots per population, including copies. The worker checks generation-15 ledger totals, independently ranks all archived slots using the stored priority permutation and verifies the winner's exact material. Each pair receives the same fresh Repeat and Spread panels in both arms.
 - **Elections.** Within a ten-pair batch the score cache includes the full panel digest and canonical program identity. Slot priority enters only when ranking candidates. Every slot competes, including supplied material. A supplied winner fails without replacement.
 - **Validation.** [Transactional storage](../tools/bank_store.py) keeps the program table on disk, compares material bytes on reuse, and seals the entire ordered map of slots, priorities, panel hashes and winner IDs before controls or validation. Only the two supplied starts are excluded. Each distinct eligible program faces four cases first, followed by chunks of up to 16 while it survives. Any failure is conclusive. A pass requires normal completion and every correct answer on all 160 cases. All five controls run exhaustively. Requests contain at most eight worlds of 64 programs. The VM uses a separate state per trace.
 - **Reporting.** The [reducer](../tools/bank_report.py) maps verdicts back to each occurrence. It checks winner containment and the availability-plus-misses identity for all three winner rules. The only inferential comparison is the two-sided exact paired availability test at 0.05. The other contrasts describe these same 32,000 pairs. A bank's final contents cannot establish how often evolution invented a repair.
 
-The original campaign's 457 and 919 refer to its own test. Do not combine them with the new validation results. The full archive, source-specific receipt checks and measured case sets remain unopened in this engineering session.
+The original campaign's 457 and 919 refer to its own test. Do not combine them with the new validation results.

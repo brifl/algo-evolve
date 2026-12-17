@@ -32,7 +32,7 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 16](docs/checkpoint-16-review.md)** overlapped CPU verification with GPU challenges. Verified throughput rose 23.45% and 23.09% on the RTX 4090, with identical engineering results. [Benchmark and live status commands](docs/checkpoint-16-review.md#reproduce-the-engineering-check) · [Hardware report](docs/results/checkpoint-16/benchmark.json)
 
-**[Checkpoint 17](docs/checkpoint-17-handoff.md)** is ready for operator launch. Reconstruct all 64 slots from each saved population and compare both selection rules on the same candidates. [Analysis configuration](configs/analyses/final-banks-v1.json) · [Operator command and restart instructions](docs/checkpoint-17-run.md) · [Engineering measurements](docs/results/checkpoint-17/engineering.json)
+**[Checkpoint 17](docs/checkpoint-17-handoff.md)** is ready to continue from 590 saved pairs after replacing a validation set that overlapped training. [Validation amendment](configs/analyses/final-banks-v2.json) · [Operator command and restart instructions](docs/checkpoint-17-run.md) · [Engineering measurements](docs/results/checkpoint-17/engineering.json)
 
 ## Run the reference checks
 

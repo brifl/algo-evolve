@@ -1,10 +1,10 @@
 # Checkpoint 17 · Did Spread produce better candidates or pick better winners?
 
-**Engineering validation complete.** [Operator command, estimates and restart instructions](checkpoint-17-run.md) · [RTX 4090 fixture](results/checkpoint-17/engineering.json). The full archive analysis awaits operator launch.
+**Version 2 is ready for operator launch.** [Recovery command and validation amendment](checkpoint-17-run.md) · [Recovery receipt](results/checkpoint-17/recovery.json). The first run stopped before validation. Retain all 590 completed election pairs.
 
 **Use the saved Checkpoint 15 populations once.** All 32,000 pairs are already on robot1-x. Reconstruct the programs present at generation 15, give the same populations two fresh final elections and check which programs work on independent cases. This is an exploratory follow-up to [the audit](checkpoint-15-review.md). The archive predates this question. No new evolution is needed.
 
-[Analysis configuration](../configs/analyses/final-banks-v1.json) · [Original schedule](../configs/studies/panel-diversity.json) · [Source counts and hashes](results/checkpoint-15/operator-summary.json) · [Engineering review](checkpoint-16-review.md)
+[Validation amendment](../configs/analyses/final-banks-v2.json) · [Base configuration](../configs/analyses/final-banks-v1.json) · [Original schedule](../configs/studies/panel-diversity.json) · [Source counts and hashes](results/checkpoint-15/operator-summary.json) · [Engineering review](checkpoint-16-review.md)
 
 ## Decide what to count before seeing answers
 
