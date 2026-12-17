@@ -48,7 +48,7 @@ FIXTURE = 41
 
 
 def destination(mode):
-    suffix = {"archive": "", "engineering": "-eng", "restart": "-restart"}[mode]
+    suffix = {"archive": "", "engineering": "-check", "restart": "-test"}[mode]
     return campaign.destination("repair-history-v1" + suffix)
 
 
@@ -79,6 +79,11 @@ def launch(mode, resume, hours):
     if resume:
         old = current(root)
         job = read(old / "launch.json")
+        if (old / "paused.json").exists() or (work / "pins.json").exists():
+            check(
+                (work / "history.sqlite").is_file() and (work / "binary.json").is_file(),
+                "missing checkpoint or replay identity",
+            )
         check(
             not (old / "summary.sha256").exists()
             and all(job[k] == v for k, v in pins.items())
@@ -236,7 +241,10 @@ def analyze(job, live, source, pins, evaluator):
     path = WORK / "history.sqlite"
     start = time.perf_counter()
     setup_s = time.time() - job["deadline"] + job["seconds"]
+    if (WORK / "pins.json").exists():
+        check(read(WORK / "pins.json") == pins, "resume pins changed")
     store = hs.History(path, pins)
+    save(WORK / "pins.json", pins)
     longest = 0
     boundary = start
 

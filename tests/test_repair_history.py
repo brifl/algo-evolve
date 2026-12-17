@@ -1,5 +1,6 @@
 """Synthetic lineage cases and the engineering-key paired archive. No measured inputs."""
 
+from collections import Counter
 from contextlib import closing
 from copy import deepcopy
 from pathlib import Path
@@ -12,7 +13,8 @@ from checkpoint5_summary import read, save
 from dictionary_engine import Engine, ROOT
 import history_store as hs
 import lineage
-from opportunity import rows
+from opportunity import rows, rank
+import repair_history as runner
 import tournament_run as run
 
 
@@ -47,6 +49,8 @@ def synthetic(passes, links=(), stage="service"):
 
 
 def hand():
+    for mode in ("archive", "engineering", "restart"):
+        assert runner.destination(mode).parent.name == "algo-evolve-runs"
     never = synthetic({})
     late = synthetic({15: [2]})
     lost = synthetic({14: [1]}, stage="expense")
@@ -57,6 +61,8 @@ def hand():
     replacement = synthetic({14: [1], 15: [2]})
     examples = [never, late, lost, exact, edited, recovered, replacement]
     results = list(map(lineage.follow, examples))
+    for sample, result in zip(examples, results, strict=True):
+        assert result == backtrack(sample)
     assert [r["terminal"] for r in results] == lineage.OUTCOMES
     assert results[3]["counts"][-2:] == [[2, 2, 2, 2, 0], [2, 1, 1, 1, 1]]
     assert results[5]["counts"][-1] == [1, 1, 0, 0, 0]
@@ -96,6 +102,43 @@ def hand():
         n=1, any=1, family=1, continuous=1, unchanged=1, outside=0
     )
     assert "8" not in right["follow_up"]["8"] and "15" not in right["follow_up"]["1"]
+
+
+def backtrack(rec):
+    """Independent oracle. Trace each individual pass backward to its earliest cohort."""
+    edges = bytes.fromhex(rec["edges"])
+    sets = [{s for s in range(64) if mask >> s & 1} for mask in rec["masks"]]
+    first = next((i for i, v in enumerate(sets) if v), None)
+    counts, events = [], []
+    for g, slots in enumerate(sets):
+        family = continuous = unchanged = 0
+        for s in slots:
+            path = exact = True
+            for k in range(g - 1, first - 1, -1):
+                edge = edges[64 * k + s]
+                s = edge % 64
+                path &= s in sets[k]
+                exact &= edge >= 64
+            family += s in sets[first]
+            continuous += path
+            unchanged += path and exact
+        counts.append([len(slots), family, continuous, unchanged, len(slots) - family])
+        if slots and g < 15 and not sets[g + 1]:
+            keys = [rank([0, 0, *r]) for r in rec["ranks"][str(g)]]
+            best, good = min(keys), min(keys[i] for i in slots)
+            assert keys.index(best) == edges[g * 64] % 64
+            stage = next(name for n, name in enumerate(lineage.STEPS, 3) if good[:n] != best[:n])
+            picked = {x % 64 for x in edges[64 * g + 1 : 64 * g + 64]}
+            events.append([g, stage, lineage.ROUTES[bool(picked & slots)]])
+    no, family, continuous, unchanged, outside = counts[-1]
+    index = next(
+        i
+        for i, flag in enumerate(
+            [first is None, first == 15, not no, unchanged, continuous, family, outside]
+        )
+        if flag
+    )
+    return dict(first=first, terminal=lineage.OUTCOMES[index], counts=counts, losses=events)
 
 
 def direct(cpu, source):
@@ -146,6 +189,17 @@ def exercise(root, cpu, engine):
     h = hs.History(path, pins)
     with closing(source.old.db):
         with closing(h.db):
+            # Both exact starts remain excluded even when they reappear alongside a pass.
+            materials = [*source.starts, hs.material(source.bank["14/pair"])]
+            programs = {hs.sha256(v).digest(): v for v in materials}
+            verdicts, entries = h.verdicts(engine, source, programs, set(), Counter())
+            assert sum(verdicts.values()) == 1 and not any(verdicts[k] for k in source.excluded)
+            h.db.executemany(
+                "INSERT INTO cache(hash,raw,ok,n,work,bill) VALUES(?,?,?,?,?,?)", entries
+            )
+            cached, _ = h.verdicts(None, source, programs, set(), Counter())
+            assert cached == verdicts
+            h.db.rollback()
             original = source.seals[0]
             source.seals[0] = "wrong"
             rejects(lambda: h.analyze(cpu, engine, source, noop, noop))
@@ -169,6 +223,10 @@ def exercise(root, cpu, engine):
             assert result["charges"]["rejected"] and result["charges"]["historical_hits"]
             data = next(h.batches("history"))[2][0][1]
             assert [r["masks"] for r in data] == expected
+            for _, _, batch, _, _ in h.batches("history"):
+                for _, arms in batch:
+                    for arm in arms:
+                        assert backtrack(arm) == lineage.follow(arm)
             other = hs.History(root / "uninterrupted.sqlite", pins)
             with closing(other.db):
                 other.analyze(cpu, engine, source, noop, noop)

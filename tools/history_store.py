@@ -306,6 +306,9 @@ class History(Store):
         scored = perf_counter()
         cells = []
         for history, log, bank, outcomes in pending:
+            costs["excluded_intermediate_slots"] += sum(
+                h in source.excluded for generation in history[1:-1] for h in generation
+            )
             entry = evidence(history, log, passed, bank, outcomes)
             lineage.follow(entry)
             cells.append(entry)
@@ -389,7 +392,9 @@ class History(Store):
                 totals[field] == n * multiplier and (not checks or totals[field] == checks[field]),
                 "workload coverage",
             )
-        totals["reused_intermediate_slots"] = totals["intermediate_slots"] - totals["new"]
+        totals["reused_intermediate_slots"] = (
+            totals["intermediate_slots"] - totals["new"] - totals["excluded_intermediate_slots"]
+        )
         totals["skipped_cases"] = 160 * totals["new"] - totals["traces"]
         return dict(
             study=study,
