@@ -195,6 +195,9 @@ Json contest(const Json &q, const Json &physical) {
     std::vector<Contest> worlds(input.size());
     std::vector<Bank11> prior(input.size());
     bool priced = q.value("pricing", false);
+    const bool snapshots = q.value("engineering_snapshots", false);
+    require(!snapshots || (priced && begin == 0 && input.size() <= 2 &&
+                           physical.at("backend") != "cuda"), "scalar snapshot fixture only");
     std::vector<Bank11> banks(priced ? input.size() * turns : 0);
     std::vector<gpu::Program> initial(slots * input.size());
     Json report = {{"worlds", Json::array()}};
@@ -279,6 +282,12 @@ Json contest(const Json &q, const Json &physical) {
                 settings.four = c.input.tournament == 4;
                 Json states;
                 for (Word g = begin; g < end; ++g) {
+                    if (snapshots) {
+                        Json snapshot = Json::array();
+                        for (const auto &p : bank)
+                            snapshot.push_back(material_hash(unpack(p)));
+                        report["worlds"][i]["snapshots"].push_back(std::move(snapshot));
+                    }
                     settings.generation = g;
                     settings.breed = g + 1 < turns;
                     std::copy_n(c.input.panels[g], selection, w.panel);

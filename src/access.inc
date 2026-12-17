@@ -13,6 +13,8 @@ Json replay_edits(const Json& q) {
     static_assert(std::endian::native == std::endian::little);
     const auto& record = q.at("record");
     const bool final_bank = q.value("final_bank", false);
+    const bool lineage = q.value("lineage", false);
+    require(!lineage || !final_bank, "choose one replay export");
     Contest c{};
     decode_log(log_bytes(c, turns), record.at("history").get_ref<const std::string&>());
     decode_log(ledger_bytes(c, turns), record.at("ledger").get_ref<const std::string&>());
@@ -21,6 +23,11 @@ Json replay_edits(const Json& q) {
     Bank11 bank, next, previous, next_previous;
     bank.fill(start);
     bank.back() = marked;
+    // References 0 and 1 denote the supplied materials. Copies reuse their
+    // parent's reference across slots. Only changed edges export bytes.
+    std::array<Word, slots> refs{}, next_refs{};
+    refs.back() = 1;
+    Json generations = Json::array(), changed = Json::array();
     previous = bank;
     u64 family = q.contains("marked") ? 1ull << 63 : 0, exact_mask = family, main = family;
     Json parents = Json::array();
@@ -39,6 +46,8 @@ Json replay_edits(const Json& q) {
         ++saved;
     };
     for (Word g = 0; g < turns; ++g) {
+        if (lineage)
+            generations.push_back(refs);
         const auto& t = c.history[g];
         const auto& l = c.ledger[g];
         for (auto edit : saved_edits[g])
@@ -72,6 +81,13 @@ Json replay_edits(const Json& q) {
             require(fingerprint(child) == r.child && same == bool(r.flags & unchanged) &&
                         body == l.slots[s].same_main,
                     "child or identity mismatch");
+            if (lineage) {
+                next_refs[s] = refs[r.parent];
+                if (!same) {
+                    next_refs[s] = Word(changed.size()) + 2;
+                    changed.push_back(hex_log(encode(unpack(child))));
+                }
+            }
             next_previous[s] = same ? previous[r.parent] : p;
             u64 from = 1ull << r.parent, to = 1ull << s;
             if (family & from)
@@ -81,12 +97,14 @@ Json replay_edits(const Json& q) {
             if (main & from) {
                 if (body)
                     m |= to;
-                if (s && !final_bank)
+                if (s && !final_bank && !lineage)
                     parents.push_back({g, s, bool(exact_mask & from), assembly(unpack(p))});
             }
         }
         if (g + 1 < turns) {
             bank = next;
+            if (lineage)
+                refs = next_refs;
             previous = next_previous;
             family = f;
             main = m;
@@ -96,6 +114,9 @@ Json replay_edits(const Json& q) {
                     !(exact_mask & ~main) && !(main & ~family),
                 "archive continuity masks");
     }
+    if (lineage)
+        return {{"refs", std::move(generations)}, {"changed", std::move(changed)},
+                {"rejected", rejected}, {"verified_materials", saved}};
     if (final_bank) {
         Json programs = Json::array();
         for (const auto& p : bank)
