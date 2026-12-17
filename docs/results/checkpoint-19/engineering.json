@@ -1,0 +1,113 @@
+{
+  "charges": {
+    "bank_slots": 83968,
+    "bill": 20103914,
+    "cache_hits": 2114,
+    "calls": 121,
+    "excluded_intermediate_slots": 1154,
+    "historical_hits": 4510,
+    "intermediate_slots": 73472,
+    "new": 35788,
+    "nonelite_proposals": 77490,
+    "rejected": 265,
+    "replay_s": 0.9174127480000607,
+    "reused_intermediate_slots": 36530,
+    "skipped_cases": 5557116,
+    "traces": 168964,
+    "unique_batch": 42412,
+    "verdict_s": 2.346152670999345,
+    "work": 16193217
+  },
+  "elapsed_s": 32.65648698806763,
+  "fixture_pairs": 41,
+  "gpu": {
+    "calls": 121,
+    "nvcc": "13.5.79",
+    "peaks": {
+      "arena_request_bytes": 4970752,
+      "estimated_attributable_peak_bytes": 570425344,
+      "live_payload_bytes": 1336380,
+      "peak_reserved_bytes": 33554432,
+      "pool_used_high_bytes": 4970752,
+      "reserved_bytes": 33554432,
+      "traffic_bytes": 7243904
+    },
+    "totals": {
+      "blocking_copy_ns": 175796499,
+      "collect_us": 44364,
+      "compute_and_breed_ns": 72030592,
+      "download_bytes": 253633280,
+      "upload_bytes": 295248768,
+      "upload_us": 132033
+    }
+  },
+  "host_peak_bytes": 1596051456,
+  "pins": {
+    "batch": 10,
+    "config_sha256": "674ad7c42f2aa4595f0f814d7e559f53055df8ce4cde45ae34d8620ca867c3f4",
+    "disk_bytes": 103079215104,
+    "driver": "621.47",
+    "evaluator": "758110e3ee68bff6a2cf07458df2057cb1096af0edf5eb3c66cbc256e483ac4d",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "image_id": "sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b",
+    "mode": "engineering",
+    "nvcc": "13.5.79",
+    "pairs": 41,
+    "physical": {
+      "backend": "cuda",
+      "batch_cap": 8,
+      "disk_quota_bytes": 137438953472,
+      "external_headroom_bytes": 1073741824,
+      "host_ceiling_bytes": 8589934592,
+      "pinned_staging_bytes": 268435456,
+      "slice_work": 64,
+      "vram_ceiling_bytes": 21474836480
+    },
+    "replay": "2362fce63d5d0dbe0429bfb4d423b81a91d19021ce3766d4cc5cd3c35735c3f8",
+    "reserve_s": 300,
+    "revision": "7f85a0252f6abb657589c66b43473d2bd74a118e",
+    "seconds": 21600,
+    "source": {
+      "cases": "bc21426988f27d63ef3a5c732a7cf98a88667996283520e065f448e54cb5045b",
+      "flags": "a12c52e57eccefe6f0cf0be9845993d35c98fa4737326fed548aba6c8144fe54",
+      "manifest": "7d58432cc19d72bc21ab6d8f4348bac968414401916c9b4c6dbb3ce5dcb8dbe2",
+      "seal": "59416113ab3fa6c69d88c351a54b2d0529e7e6915aae4d6d5b1d16a62b3d2929",
+      "store": "db7e41d43e7252b4a880a47a5561abcd229e4154acc3989e7f6347b4f49107f5",
+      "validation": "3dcee2566bcc7015fa53aa9f04f0c1f1b8c7d5d4eccaec7017719011c6978d98"
+    },
+    "source_report": "21ee8f601ea30a3a9c7be22e21836c9c8bdd3f28553b6c98f626ead38d1614a8",
+    "validation_chunk": 4096
+  },
+  "projection": {
+    "double_variable_time_seconds": 5566.813471398759,
+    "minimum_free_gib": 97,
+    "pairs_s": 11.85981037213896,
+    "scaled_seconds": 2797.944353740418,
+    "scaled_store_gib": 8.4228515625
+  },
+  "reference_cuda_11_pairs_sha256": "69e9be02ca113a58f8a2565c76c2c49a726d087b00f6c312bd13d94677180280",
+  "report_sha256": "d0109eba6e68c82dbc309cc6bb73982d4c71ea4aa3e6d7209f67dd559805eab1",
+  "restart": {
+    "cache_rows_match": true,
+    "finished_pairs": 41,
+    "first": "ae-cp19-959f2e059f1a",
+    "history_rows_match": true,
+    "paused_pairs": 10,
+    "report_sha256": "136f08583e6749f322375ad887a9b1f38f338e7e98ecf32e5d1b0ff639835196",
+    "resume": "ae-cp19-47d966e8eb6d",
+    "science_sha256": "8d0d1563dd7df30d3a9d51c82aafb8077f460d04f2fbe672dc4922c441543f04",
+    "tables_match": true
+  },
+  "science_sha256": "8d0d1563dd7df30d3a9d51c82aafb8077f460d04f2fbe672dc4922c441543f04",
+  "scope": "engineering only",
+  "store_bytes": 11587584,
+  "target_pairs": 32000,
+  "timing": {
+    "analysis_s": 3.4570535879997806,
+    "longest_interval_s": 0.9502792509997562,
+    "reduction_s": 0.01137306600003285,
+    "setup_s": 29.075236082077026,
+    "verification_s": 0.07918690299993614
+  },
+  "uninterrupted": "ae-cp19-945dde039cac"
+}

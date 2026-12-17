@@ -36,7 +36,7 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 18](docs/checkpoint-18-review.md)** found that removing the final cost tie-breaks rescued 318 passing winners and lost 21 on Repeat panels. Spread panels gained one and lost one, with cheaper winners under full pricing. [Verified brief](docs/results/checkpoint-18/summary.md) · [Offline verification and costs](docs/checkpoint-18-run.md) · [Discovery and survival proposal](docs/checkpoint-18-review.md#recommendation-for-distinguishing-discovery-from-survival)
 
-**[Checkpoint 19 design](docs/checkpoint-19-handoff.md)** asks whether Spread helps more populations find a working repair or helps them keep one. Follow every slot through all 16 saved generations and check the first working families against their descendants.
+**[Checkpoint 19](docs/checkpoint-19-handoff.md)** is ready for the operator. The archive analysis follows every slot through all 16 saved generations to separate discovery from survival. [Launch, progress, resume and results](docs/checkpoint-19-run.md) · [Verified engineering measurements](docs/results/checkpoint-19/engineering.json)
 
 ## Run the reference checks
 
