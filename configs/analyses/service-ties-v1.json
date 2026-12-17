@@ -1,0 +1,38 @@
+{
+  "schema": "algo-evolve.service-ties/1",
+  "source": {
+    "analysis": "final-banks-v2",
+    "report": "docs/results/checkpoint-17/report.json",
+    "report_sha256": "21ee8f601ea30a3a9c7be22e21836c9c8bdd3f28553b6c98f626ead38d1614a8",
+    "pairs": 32000,
+    "slots": 64,
+    "traces_per_panel": 12,
+    "training": ["Repeat", "Spread"],
+    "elections": ["Repeat", "Spread"]
+  },
+  "analysis": {
+    "scope": "all_pairs",
+    "rescore": "available_banks_only",
+    "priority": "archived_slot",
+    "rules": {
+      "full": ["service", "expense", "size", "priority"],
+      "expense": ["service", "expense", "priority"],
+      "priority": ["service", "priority"]
+    },
+    "defer_expense_and_size_at_zero_min_hits": true,
+    "primary": {"election": "Repeat", "from": "full", "to": "priority", "by": "training"},
+    "diagnostics": [["full", "expense"], ["expense", "priority"]],
+    "sensitivity": "uniform_slot_within_final_tie",
+    "cost_scope": "available_banks_only",
+    "inference": "descriptive"
+  },
+  "checks": {
+    "available": {"Repeat": 595, "Spread": 919},
+    "full": {
+      "Repeat": {"Repeat": 450, "Spread": 595},
+      "Spread": {"Repeat": 649, "Spread": 918}
+    },
+    "available_pair_ids": 1201,
+    "max_logical_traces": 2325504
+  }
+}

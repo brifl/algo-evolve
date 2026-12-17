@@ -54,6 +54,8 @@ Both programs had 24 absent hits, completed all 12 traces on every panel and occ
 
 **Recommendation.** Keep Spread as the reader baseline. For the next design review, propose one offline comparison on the same banks and fresh panels. Among programs tied for best service, compare the current expense and size rules with archived priority alone. Keep every slot, measure switches in both directions and report the cost of the selected winners. Freeze the comparison before scoring. This would isolate how often the cost tie-break helps or hurts once a panel treats two programs as equally correct.
 
+[Checkpoint 18](checkpoint-18-handoff.md) freezes this comparison and specifies how to distinguish a lost tie from a panel that ranked every working program lower.
+
 ## Verification and cost
 
 The [amended protocol](checkpoint-17-run.md#validation-amendment-before-opening-outcomes) replaced overlapping validation histories before any verdicts were opened. The [recovery](results/checkpoint-17/recovery.json) preserved 590 completed election pairs. Source [6f2c391](https://github.com/brifl/algo-evolve/commit/6f2c39127f1aa9d36cd6bbfdad0ad5a8b9cfd309) completed the remaining 31,410 elections, sealed all 32,000 pairs and classified the eligible programs. No new evolution was run.

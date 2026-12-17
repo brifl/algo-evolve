@@ -34,6 +34,8 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 17](docs/checkpoint-17-review.md)** found working programs in 919 Spread-trained final banks versus 595 Repeat-trained banks. A fresh Spread election chose a working program in 1,513 of the 1,514 banks containing one. [Verified report](docs/results/checkpoint-17/report.json) · [Validation amendment and run record](docs/checkpoint-17-run.md)
 
+**[Checkpoint 18 design](docs/checkpoint-18-handoff.md)** asks when choosing the cheaper of two equally accurate programs helps or hurts on unseen inputs. Reuse the saved populations and verdicts. Only 1,514 banks need new scores.
+
 ## Run the reference checks
 
 From the repository root on Linux or Ubuntu under WSL2, use a C++20 compiler, CMake 3.24 or newer, and the OpenSSL development package. CMake uses an installed nlohmann_json 3.11 package or fetches a hash-pinned release. Python 3 enables additional CLI regression checks in CTest.
