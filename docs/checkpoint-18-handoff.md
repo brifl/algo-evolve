@@ -1,5 +1,7 @@
 # Checkpoint 18 · When does choosing the cheaper program help?
 
+**Complete.** The single archive pass verified all 32,000 pairs. [Review and recommendation](checkpoint-18-review.md) · [Commands and paired costs](checkpoint-18-run.md) · [Verified totals](results/checkpoint-18/report.json). Stop for design review.
+
 **Keep Spread and full pricing as the reader baseline.** In [Checkpoint 17](checkpoint-17-review.md#the-one-miss-under-fresh-spread), the lone fresh Spread miss saved 390 credits by choosing a shortcut. Would removing the final cost tie-break rescue it? How many good choices would that lose elsewhere? Use the [frozen comparison](../configs/analyses/service-ties-v1.json) on robot1-x. This is an exploratory analysis of already observed outcomes. Leave evolution, resource charges, inputs and verification unchanged.
 
 ## Change only the final choice
