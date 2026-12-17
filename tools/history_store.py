@@ -143,6 +143,7 @@ class Inputs:
             store=report["store_sha256"],
         )
         self.old = Store.readonly(db)
+        self.path = db
         self.old.db.execute("PRAGMA cache_size=-262144")
 
     def endpoint(self, item, b):
@@ -231,9 +232,8 @@ class History(Store):
         self.db.execute("""CREATE TABLE IF NOT EXISTS cache(
             id INTEGER PRIMARY KEY, hash BLOB UNIQUE, raw BLOB, ok INTEGER, n INTEGER, work INTEGER, bill INTEGER)""")
 
-    def verdicts(self, engine, source, programs, required, charges):
-        passed = {h: 0 for h in source.excluded}
-        ids = sorted(programs.keys() - source.excluded)
+    def cached(self, programs, ids):
+        passed = {}
         for start in range(0, len(ids), 512):
             part = ids[start : start + 512]
             query = " IN (" + ",".join("?" for _ in part) + ")"
@@ -242,8 +242,12 @@ class History(Store):
             ):
                 check(programs[h] == raw, "verdict cache bytes")
                 passed[h] = ok
-        charges["cache_hits"] = len(passed) - len(source.excluded)
-        missing = [h.hex() for h in ids if h not in passed]
+        return passed
+
+    @staticmethod
+    def historical(source, programs, ids):
+        passed = {}
+        missing = [h.hex() for h in ids]
         for start in range(0, len(missing), 512):
             part = missing[start : start + 512]
             query = (
@@ -258,28 +262,54 @@ class History(Store):
                     "historical verdict bytes",
                 )
                 passed[h] = ok
-                charges["historical_hits"] += 1
-        check(required <= passed.keys(), "new material at endpoint")
-        todo = [h for h in ids if h not in passed]
-        inserts = []
+        return passed
+
+    @staticmethod
+    def classify(engine, cases, programs, todo):
+        charges = Counter()
+        results = []
         for start in range(0, len(todo), WIDTH):
             part = todo[start : start + WIDTH]
             verdicts, cost = rules.classify(
-                engine, [(h.hex(), decode(programs[h])) for h in part], source.cases
+                engine, [(h.hex(), decode(programs[h])) for h in part], cases
             )
             charges.update(cost)
             for h in part:
                 ok, n, w, b = verdicts[h.hex()]
-                passed[h] = int(ok)
-                inserts.append((h, programs[h], int(ok), n, w, b))
+                results.append((h, int(ok), n, w, b))
+        return results, charges
+
+    @staticmethod
+    def join(programs, passed, todo, results, charges, excluded):
+        inserts = []
+        for h, (key, ok, n, w, b) in zip(todo, results, strict=True):
+            check(h == key and h not in passed, "verdict order or double scoring")
+            passed[h] = ok
+            inserts.append((h, programs[h], ok, n, w, b))
+        ids = programs.keys() - excluded
         charges.update(new=len(inserts), unique_batch=len(ids))
         check(
-            len(ids) == charges["historical_hits"] + charges["cache_hits"] + len(inserts),
+            ids == passed.keys() - excluded
+            and len(ids) == charges["historical_hits"] + charges["cache_hits"] + len(inserts),
             "cache coverage",
         )
         return passed, inserts
 
-    def commit_batch(self, replay, engine, source, start, stop, items):
+    def verdicts(self, engine, source, programs, required, charges):
+        ids = sorted(programs.keys() - source.excluded)
+        passed = self.cached(programs, ids)
+        old = self.historical(source, programs, [h for h in ids if h not in passed])
+        charges.update(cache_hits=len(passed), historical_hits=len(old))
+        passed.update(old)
+        passed.update(dict.fromkeys(source.excluded, 0))
+        check(required <= passed.keys(), "new material at endpoint")
+        todo = [h for h in ids if h not in passed]
+        results, cost = self.classify(engine, source.cases, programs, todo)
+        charges.update(cost)
+        return self.join(programs, passed, todo, results, charges, source.excluded)
+
+    @staticmethod
+    def prepare(replay, source, start, stop, items):
         begin = perf_counter()
         pairs = run.load_block(source.root, "selection", start // run.BATCH)
         programs, required, pending = {}, set(), []
@@ -301,9 +331,17 @@ class History(Store):
                     nonelite_proposals=945,
                     intermediate_slots=896,
                 )
+        costs["replay_s"] = perf_counter() - begin
+        return programs, required, pending, costs
+
+    def commit_batch(self, replay, engine, source, start, stop, items):
+        programs, required, pending, costs = self.prepare(replay, source, start, stop, items)
         recovered = perf_counter()
         passed, inserts = self.verdicts(engine, source, programs, required, costs)
-        scored = perf_counter()
+        costs["verdict_s"] = perf_counter() - recovered
+        self.commit(source, start, stop, pending, passed, inserts, costs)
+
+    def commit(self, source, start, stop, pending, passed, inserts, costs):
         cells = []
         for history, log, bank, outcomes in pending:
             costs["excluded_intermediate_slots"] += sum(
@@ -313,7 +351,6 @@ class History(Store):
             lineage.follow(entry)
             cells.append(entry)
         values = [[b, cells[i : i + 2]] for b, i in enumerate(range(0, len(cells), 2), start)]
-        costs.update(replay_s=recovered - begin, verdict_s=scored - recovered)
         with self.db:
             self.db.executemany(
                 "INSERT INTO cache(hash,raw,ok,n,work,bill) VALUES(?,?,?,?,?,?)", inserts
@@ -351,7 +388,7 @@ class History(Store):
         )
         return end
 
-    def analyze(self, replay, engine, source, progress, admit):
+    def remaining(self, source, progress, admit):
         n = source.n
         done = self.scan(n, lambda i, n: progress("checking", i, n), admit)
         for start, stop, items, _, _ in source.old.batches("election"):
@@ -359,10 +396,14 @@ class History(Store):
                 continue
             check(start == done and stop == min(n, start + run.BATCH), "source batch order")
             admit()
-            self.commit_batch(replay, engine, source, start, stop, items)
+            yield start, stop, items
             done = stop
-            progress("history", done, n)
         check(done == n, "truncated archive")
+
+    def analyze(self, replay, engine, source, progress, admit):
+        for start, stop, items in self.remaining(source, progress, admit):
+            self.commit_batch(replay, engine, source, start, stop, items)
+            progress("history", stop, source.n)
 
     def reduce(self, n, checks, progress, admit):
         totals = Counter()

@@ -34,7 +34,8 @@ from checkpoint5 import (
 from checkpoint5_summary import GIB, MIB, canonical, check, inventory, publish, read, save, sha
 from checkpoint6 import RAW, supervise
 from dictionary_engine import Engine
-from final_banks import DeviceLog, Pause, current, destination as bank_root
+from final_banks import Pause, current, destination as bank_root
+import history_pipeline
 import history_store as hs
 import lineage
 from paired_results import digest
@@ -52,7 +53,16 @@ def destination(mode):
     return campaign.destination("repair-history-v1" + suffix)
 
 
-def launch(mode, resume, hours):
+def worker_count(requested, previous=None):
+    if previous is not None:
+        check(requested in (None, previous), "keep the initial worker count")
+        return previous
+    if requested is not None:
+        return requested
+    return history_pipeline.MAX_WORKERS if len(os.sched_getaffinity(0)) >= 8 else 1
+
+
+def launch(mode, resume, hours, workers=None):
     root = destination(mode)
     selection = campaign.destination("panel-diversity") / "evidence"
     banks = bank_root(False)
@@ -79,6 +89,7 @@ def launch(mode, resume, hours):
     if resume:
         old = current(root)
         job = read(old / "launch.json")
+        workers = worker_count(workers, job.get("workers", 1))
         if (old / "paused.json").exists() or (work / "pins.json").exists():
             check(
                 (work / "history.sqlite").is_file() and (work / "binary.json").is_file(),
@@ -97,6 +108,7 @@ def launch(mode, resume, hours):
         seconds = job["seconds"]
         check(hours is None or hours * 3600 == seconds, "keep the initial time budget")
     else:
+        workers = worker_count(workers)
         root.mkdir(parents=True, exist_ok=False)
         source = pin_checkout(root, rev)
         attempt = 1
@@ -121,6 +133,7 @@ def launch(mode, resume, hours):
         data / "launch.json",
         dict(
             **pins,
+            workers=workers,
             attempt=attempt,
             seconds=seconds,
             deadline=time.time() + seconds,
@@ -170,6 +183,7 @@ def setup(job, live):
         and job["machine"] == "desktop"
         and job["image_id"] == pinned["image_id"]
         and job["config_sha256"] == hs.CONFIG_KEY
+        and 1 <= job["workers"] <= history_pipeline.MAX_WORKERS
         and 3600 <= job["seconds"] <= 21600
         and job["mode"] in ("engineering", "restart", "archive"),
         "worker identity",
@@ -183,7 +197,7 @@ def setup(job, live):
         observed["gpu"] == pinned["gpu"] and observed["driver"] == pinned["driver"], "GPU identity"
     )
     physical = pinned["physical"]
-    preflight(physical, observed, DISK, GIB)
+    preflight(physical, observed, DISK, job["workers"] * GIB)
     check(context_probe()["delta_bytes"] <= 512 * MIB, "context allowance")
     save(RAW / "preset.json", read(current(BANKS) / "raw/preset.json"))
     evaluator = engines(job, pinned["binary"])
@@ -214,6 +228,7 @@ def setup(job, live):
     pins = dict(
         revision=job["revision"],
         mode=job["mode"],
+        workers=job["workers"],
         seconds=job["seconds"],
         image_id=job["image_id"],
         config_sha256=hs.CONFIG_KEY,
@@ -231,20 +246,20 @@ def setup(job, live):
         disk_bytes=DISK,
         reserve_s=RESERVE,
     )
-    preflight(physical, hardware(), DISK, GIB)
+    preflight(physical, hardware(), DISK, job["workers"] * GIB)
     headroom(OUT, physical)
     live.step("ready", 0, source.n, {})
     return source, pins, evaluator
 
 
-def analyze(job, live, source, pins, evaluator):
-    path = WORK / "history.sqlite"
+def analyze(job, live, source, pins, evaluator, *, work=WORK, raw=RAW):
+    path = work / "history.sqlite"
     start = time.perf_counter()
     setup_s = time.time() - job["deadline"] + job["seconds"]
-    if (WORK / "pins.json").exists():
-        check(read(WORK / "pins.json") == pins, "resume pins changed")
+    if (work / "pins.json").exists():
+        check(read(work / "pins.json") == pins, "resume pins changed")
     store = hs.History(path, pins)
-    save(WORK / "pins.json", pins)
+    save(work / "pins.json", pins)
     longest = 0
     boundary = start
 
@@ -261,17 +276,24 @@ def analyze(job, live, source, pins, evaluator):
         if time.time() + 4 * longest >= job["deadline"] - RESERVE:
             raise Pause()
         check(
-            sum(p.stat().st_size for p in WORK.iterdir() if p.is_file()) < DISK - GIB,
+            sum(p.stat().st_size for p in work.iterdir() if p.is_file()) < DISK - GIB,
             "storage reserve",
         )
 
-    with closing(store.db), gzip.open(RAW / "plans.jsonl.gz", "wb", compresslevel=1) as stream:
-        devices = DeviceLog(pins["physical"], stream)
-        with (
-            Engine(EXE, RAW / "preset.json", "reference") as replay,
-            Engine(evaluator, RAW / "preset.json", "cuda", device_log=devices) as engine,
-        ):
-            store.analyze(replay, engine, source, progress, admit)
+    with closing(store.db), gzip.open(raw / "plans.jsonl.gz", "wb", compresslevel=1) as stream:
+        devices = history_pipeline.DeviceLog(pins["physical"], stream, pins["workers"])
+        history_pipeline.analyze(
+            store,
+            source,
+            progress,
+            admit,
+            replay_exe=EXE,
+            evaluator=evaluator,
+            preset=raw / "preset.json",
+            backend="cuda",
+            workers=pins["workers"],
+            device_log=devices,
+        )
         scored = time.perf_counter()
         check(not devices.calls or devices.nvcc == pins["nvcc"], "toolkit changed")
         checks = hs.configuration()["checks"] if job["mode"] == "archive" else None
@@ -283,7 +305,7 @@ def analyze(job, live, source, pins, evaluator):
             store.db.execute("PRAGMA journal_mode=DELETE").fetchone()[0] == "delete", "unsealed WAL"
         )
     live.step("publication", source.n, source.n, devices.peaks)
-    publish(RAW / "batches.sha256", index)
+    publish(raw / "batches.sha256", index)
     report.update(
         verified_pairs=source.n,
         freeze=dict(launch=job, pins=pins),
@@ -298,7 +320,7 @@ def analyze(job, live, source, pins, evaluator):
             longest_interval_s=longest,
         ),
     )
-    save(RAW / "checked.json", report)
+    save(raw / "checked.json", report)
 
 
 def worker():
@@ -417,6 +439,12 @@ def main():
         if name == "launch":
             cmd.add_argument("--resume", action="store_true")
             cmd.add_argument("--hours", type=int, choices=range(1, 7))
+            cmd.add_argument(
+                "--workers",
+                type=int,
+                choices=range(1, history_pipeline.MAX_WORKERS + 1),
+                help="default 6 with at least 8 logical CPUs, otherwise 1. Resume keeps the original count.",
+            )
         if name == "case":
             cmd.add_argument("pair", type=int)
     sub.add_parser("supervise")
@@ -429,7 +457,7 @@ def main():
         return supervise(__file__, issue, monitor=Monitor(OUT, read(OUT / "launch.json")))
     try:
         if args.command == "launch":
-            return launch(args.mode, args.resume, args.hours)
+            return launch(args.mode, args.resume, args.hours, args.workers)
         root = destination(args.mode)
         out = current(root)
         if args.command == "read":

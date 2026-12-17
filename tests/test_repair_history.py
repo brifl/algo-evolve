@@ -12,6 +12,7 @@ import bank_rules as rules
 from checkpoint5_summary import read, save
 from dictionary_engine import Engine, ROOT
 import history_store as hs
+import history_pipeline
 import lineage
 from opportunity import rows, rank
 import repair_history as runner
@@ -49,6 +50,8 @@ def synthetic(passes, links=(), stage="service"):
 
 
 def hand():
+    assert runner.worker_count(None, 4) == runner.worker_count(4, 4) == 4
+    rejects(lambda: runner.worker_count(2, 4))
     for mode in ("archive", "engineering", "restart"):
         assert runner.destination(mode).parent.name == "algo-evolve-runs"
     never = synthetic({})
@@ -235,6 +238,47 @@ def exercise(root, cpu, engine):
                     cold["science_sha256"] == result["science_sha256"]
                     and cold["study"] == result["study"]
                 )
+
+            # Cross-batch duplicates must be claimed exactly once even with both batches in flight.
+            def run_pipeline(fast, progress):
+                history_pipeline.analyze(
+                    fast,
+                    source,
+                    progress,
+                    noop,
+                    replay_exe=cpu.exe,
+                    evaluator=engine.exe,
+                    preset=engine.args[3],
+                    backend=engine.backend,
+                    workers=2,
+                    device_log=noop,
+                )
+
+            fast = hs.History(root / "pipeline.sqlite", pins)
+            with closing(fast.db):
+                run_pipeline(fast, noop)
+                parallel, _ = fast.reduce(11, None, noop, noop)
+                assert parallel["science_sha256"] == result["science_sha256"]
+                assert parallel["study"] == result["study"]
+                assert all(
+                    v == parallel["charges"][k]
+                    for k, v in result["charges"].items()
+                    if not k.endswith("_s")
+                )
+                assert parallel["charges"]["cache_hits"] > 0
+            fast = hs.History(root / "paused.sqlite", pins)
+            with closing(fast.db):
+                try:
+                    run_pipeline(fast, pause)
+                except InterruptedError:
+                    pass
+                assert fast.scan(11, noop, noop) == 10
+            fast = hs.History(root / "paused.sqlite", pins)
+            with closing(fast.db):
+                run_pipeline(fast, noop)
+                resumed, _ = fast.reduce(11, None, noop, noop)
+                assert resumed["science_sha256"] == result["science_sha256"]
+                assert fast.scan(11, noop, noop) == 11
             pair = run.load_block(source.root, "selection", 0)[0]
             history, log, _ = hs.recover(cpu, source, pair[0], {})
             item = source.old.bank(0)
