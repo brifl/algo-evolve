@@ -6,7 +6,7 @@ The [runner](../tools/campaign.py) builds, tests, calibrates, admits or declines
 
 ## Operator on the 4090
 
-The following launch instructions are historical. Use the [read-only audit](checkpoint-15-review.md#correct-one-diagnostic-from-disk) for the completed campaign.
+The following launch instructions are historical. The [read-only audit](checkpoint-15-review.md#correct-one-diagnostic-from-disk) is complete. Its results are already recorded.
 
 Use a clean, current `main` checkout in WSL on robot1-x with Docker running and the [Checkpoint 14 image](checkpoint-14-run.md) still installed. Keep the old evidence checkout pinned. Allow at least **102 GiB free** on the filesystem backing `$HOME` after setup, plus room for the source copy and calibration. Keep the machine awake. At the repo root run once.
 

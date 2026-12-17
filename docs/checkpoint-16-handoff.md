@@ -1,25 +1,38 @@
-# Checkpoint 16 · Tune execution before measuring evolution
+# Checkpoint 16 · Overlap CPU verification with GPU evaluation
 
-**Engineering only.** Preserve the completed [panel-diversity campaign](checkpoint-15-review.md). Use its compact audit once, reusing the operator's output if available. Never relaunch the 32,000 pairs. Keep all raw evidence local. This handoff proposes calibration changes for the next study. The current launcher still uses fixed batch sizes.
+**Engineering only.** Compare the serial campaign with one bounded pipeline on robot1-x. Add progress reporting. Keep the current scientific protocol and the completed campaign intact. The [Checkpoint 15 audit](checkpoint-15-review.md) is complete. Use its [compact data](results/checkpoint-15/operator-summary.json). Skip archive scans, replay and measured seeds.
 
-## 1. Locate the bottleneck
+## Why start here
 
-Read the measured phase and nested device times. Compute and blocking-copy time can fall within a phase. Avoid adding overlapping intervals or interpreting those timers as occupancy. If necessary, sum only the selection reconstruction, parsing and evidence timers in the saved timing JSON. Choose the largest avoidable wall-time cost first.
+In [the current runner](../tools/tournament_run.py), all selection batches finish and are sealed before any challenges. Then 1,249.1 seconds of challenges finish before 1,007.4 seconds of verification begin. A CPU verifier can already check a finished challenge while the next one runs. This is the first schedule to test.
 
-Add an atomic progress file and a read-only status command to the campaign runner. Show phase, finished and planned batches, elapsed time, recent pairs per second, remaining time estimate or insufficient data, deadline margin and resource peaks. Include the CPU verification phase. Keep scientific outcomes sealed until completion. An inactive container with no completion receipt needs an explicit incomplete state.
+- With the other times fixed and perfect overlap, the historical 3,778.0 seconds would become 2,770.6 seconds (46.2 minutes). This optimistic limit ignores startup, drain and contention. A 10% increase in whole-job throughput on that workload would require saving about 343.5 seconds net.
+- All timed GPU compute and breeding combined occupied 373.48 seconds of the recorded intervals. Even halving that time in isolation would save only about 187 seconds. Blocking copies took 416.41 seconds. Keep the 20-population selection and eight-world evaluation limits for this comparison. Defer wider requests and transfer format changes until the overlap result is known.
 
-## 2. Try a small number of physical schedules
+## 1. Preserve the existing audit
 
-Use the existing engineering seed and a short, bounded calibration window. Start with the fixed layout. Compare at most two alternatives chosen from the measured bottleneck. Allow the current layout to win.
+Keep the [campaign entry point](../tools/campaign.py), recipe and [atomic export](../tools/experiment.py). Extract one batch verifier from the current verification loop and use it in both schedules. Use the existing serial path as the reference.
 
-- The [selection interface](../src/opportunity.inc) admits at most 24 populations per request. Current batches hold 20. The [evaluation interface](../src/dictionary.cpp) admits at most eight worlds. Measure these phases separately. Filling 24 slots requires changing how requests are packed. Raising only the preset cap leaves 20 inputs.
-- If selection limits throughput, compare 20 against 24 using the same 60 engineering pairs. Reassemble logical pairs into unchanged ten-pair evidence batches. If transfers or host work dominate, test bounded double buffering or reducing redundant transfer or serialization first. Avoid concurrent mutation of the same evidence.
-- Keep the candidate score independent of fitness. Compare complete verified pairs per wall second for matched work, including staging, parent and fresh challenges, evidence and verification. Use a warmup, alternate order and confirm a material win on a second timing sample. As a proposed default require at least 10% improvement on both samples to switch. Cap incremental tuning at five minutes and retain the baseline on inconclusive timing. A correctness failure blocks admission.
+1. Seal every selection in order. Verify the persisted global seal, fresh case binding and controls before admitting challenge batches to the verifier. Never expose a fresh score to selection.
+2. Keep a single GPU owner. After a challenge snapshot is atomically written and passes its quota check, send the batch index to one CPU-only verifier. Start the verifier safely without inheriting a CUDA context or open engine pipes. Bound pending work to one queued batch plus one being verified. Let the producer wait when full.
+3. Have one owner for ordered counters and staged exports. Prefer small descriptors and compact checked rows over copying histories across processes. Verify saved evidence against seals, ordered IDs, parent and challenge scores, work and bill limits, controls and coverage exactly once. Validate archive completeness after the producer finishes.
+4. Drain the verifier and require success from both sides before publication. On either failure, interruption, stall or deadline, stop the other side, reap children, preserve evidence and withhold the completion receipt. Test a full queue with a failed consumer. A worker failure cannot trigger a silent measured rerun.
 
-## 3. Freeze the winner
+## 2. Tune early using verified throughput
 
-Require identical program bytes, parent choices, histories, ledgers, seals, challenge answers, pair flags and charges on the same engineering inputs despite different physical grouping. Include a partial last request and interrupted publication. Pins, logical IDs, global selection seal, RNG domains, sample size and held-out cases remain unchanged. Record the machine, image, chosen profile, candidates, measurements, reason and resource margins before admitting any measured run. Include calibration time in the deadline. Keep existing VRAM, RAM, staging and disk limits and refuse admission when the fixed sample will not fit.
+Run short **engineering** checks inside the existing Docker workflow. Provide a standalone engineering command with its own output directory that cannot start a measured campaign. No new simulation platform or per-experiment runner is needed.
 
-The goal is useful throughput. Spare VRAM permits a trial. Throughput and correctness decide the winner. Defer any mid-run changes until a separate restart and parity test covers them.
+- Time serial and overlapped execution on the same 60 engineering pairs, six batches of ten. Use a warmup, then alternate order (AB, BA). Measure wall time from selection through fully verified export, including queue waits, process startup and drain. Compare verified pairs per second. Record setup, calibration overhead and phase durations separately. Avoid adding concurrent phase times together.
+- The current engineering key triggers padded challenge work. Keep that stress calibration for resource admission. For choosing a schedule, exercise ordinary gated challenges on engineering data as well. Make workload shape explicit and recorded. Never substitute measurement keys for this test. Check a partial last batch separately.
+- Select overlap only when both representative comparisons show at least 10% higher throughput and all parity and resource checks pass. Default to serial for noisy or inconclusive timing. Fail closed on parity errors. Bound incremental tuning to five minutes, charge it to the deadline and freeze the chosen profile before any future measurement. Use a conservative admission estimate until the new timing model is demonstrated.
+- Keep the existing 8 GiB host ceiling with 2 GiB calibration headroom, 20 GiB VRAM ceiling, 256 MiB staging, storage and deadline gates. Check the combined process tree and cgroup peak. The last host peak of 5,034.9 MiB leaves about 1,109 MiB below the calibration threshold if it recurs. A 32 MiB GPU reservation does not establish host headroom.
 
-**Stop for review** with a compact hardware comparison, the status command, and a recommendation. Leave the next scientific campaign unlaunched.
+## 3. Make progress and failure visible
+
+Publish a small atomic status file outside the sealed evidence. Expose it through a read-only campaign status command. Report phase, selected, challenged and verified counts against plan, elapsed time, recent verified throughput, ETA or insufficient data, deadline margin and resource peaks. Show both challenge and verification progress while they overlap. Distinguish calibration, draining, publication, stale status, confirmed exit without a valid receipt and success. Keep candidate outcomes hidden. Support reading a finished older campaign from its receipt without rewriting it.
+
+## Acceptance and review boundary
+
+Compare program bytes, parent choices, histories, ledgers, seals, challenge answers, charges, candidate IDs and pair flags on identical engineering inputs. Compare decoded scientific records when compression headers or timing differ. Include interrupted publication, malformed evidence, missing or duplicate batches, and a parity regression test using the corrected panel scores.
+
+Commit the implementation, checks, operator command and one compact hardware report. Record revision, image, GPU, toolkit and driver, work size, both timing comparisons, stage overlap, queue stalls, resource peaks, parity and the selected profile or reason for keeping serial. Keep raw evidence local. If the target machine is unavailable, supply the exact standalone command and expected output. **Stop for review with the engineering result.** Leave the next scientific run unlaunched.

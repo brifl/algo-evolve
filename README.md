@@ -28,7 +28,7 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 14](docs/checkpoint-14-review.md)** confirmed repairs in 47 of 2,560 populations with four contestants and 9 with two. In ten cases a cheaper final winner lost behavior its parent had already mastered. [Paired results](docs/results/checkpoint-14/pairs.csv) · [CPU replay](docs/checkpoint-14-run.md) · [Elapsed time and scale limits](docs/checkpoint-14-scale.md)
 
-**[Checkpoint 15](docs/checkpoint-15-review.md)** found 919 confirmed final winners under Spread versus 457 under Repeat in 32,000 fresh pairs. The same examples appeared on different schedules. [Recover a reporting diagnostic offline](docs/checkpoint-15-review.md#correct-one-diagnostic-from-disk) · [Checkpoint 16 throughput and progress](docs/checkpoint-16-handoff.md)
+**[Checkpoint 15](docs/checkpoint-15-review.md)** found 919 confirmed final winners under Spread versus 457 under Repeat in 32,000 fresh pairs. Among final winners with a perfect selection score, 99.78% passed fresh cases under Spread versus 52.17% under Repeat. [Ancestry audit](docs/checkpoint-15-review.md#what-survived-an-earlier-success) · [Checkpoint 16 throughput and progress](docs/checkpoint-16-handoff.md)
 
 ## Run the reference checks
 

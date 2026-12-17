@@ -1,0 +1,40 @@
+{
+  "source": "Transcribed from the operator's campaign read and audit outputs on robot1-x",
+  "campaign": "panel-diversity",
+  "revision": "b8f65483e178952e66e00c2e889335d047bb25b0",
+  "pair_sha256": "98e3f9429be459c0904be49aece5e8e084e28824c3f86c0a6bd28b06868a626c",
+  "archive_sha256": "70a6c64cc8a865b0b43142f46f272bfb737a9f0b639a3256fde08a24b2196ac3",
+  "pairs": 32000,
+  "arms": ["Repeat", "Spread"],
+  "primary": "final",
+  "table": {"neither": 30847, "both": 223, "left_only": 234, "right_only": 696},
+  "confirmed": {"first": [572, 919], "final": [457, 919], "either": [585, 919]},
+  "first_only": [128, 0],
+  "final_only": [13, 0],
+  "working_prior_failed_final": [121, 0],
+  "selection_work": [37001103036, 37411137268],
+  "selection_bill": [79754386264, 78728479409],
+  "audit": {
+    "perfect": [876, 921],
+    "perfect_confirmed": [457, 919],
+    "earlier": [523, 830],
+    "first_at_final": [49, 89],
+    "earlier_and_final": [395, 830],
+    "direct_descent": [395, 825],
+    "same_material": [112, 193],
+    "lost_with_working_prior": [119, 0]
+  },
+  "timing": {
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "proposals": 60480000,
+    "worker_including_setup_and_calibration_s": 3778.0,
+    "selection_s": 1370.2,
+    "challenge_s": 1249.1,
+    "verify_s": 1007.4,
+    "nested_selection_compute_s": 291.18,
+    "nested_challenge_compute_s": 82.30,
+    "nested_blocking_copy_s": 416.41,
+    "peak_reserved_mib": 32.0,
+    "host_peak_mib": 5034.9
+  }
+}
