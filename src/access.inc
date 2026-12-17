@@ -12,6 +12,7 @@ Proposal recorded_edit(const Record& r) {
 Json replay_edits(const Json& q) {
     static_assert(std::endian::native == std::endian::little);
     const auto& record = q.at("record");
+    const bool final_bank = q.value("final_bank", false);
     Contest c{};
     decode_log(log_bytes(c, turns), record.at("history").get_ref<const std::string&>());
     decode_log(ledger_bytes(c, turns), record.at("ledger").get_ref<const std::string&>());
@@ -80,7 +81,7 @@ Json replay_edits(const Json& q) {
             if (main & from) {
                 if (body)
                     m |= to;
-                if (s)
+                if (s && !final_bank)
                     parents.push_back({g, s, bool(exact_mask & from), assembly(unpack(p))});
             }
         }
@@ -94,6 +95,12 @@ Json replay_edits(const Json& q) {
         require(family == t.after.family && main == l.main && exact_mask == t.after.marked &&
                     !(exact_mask & ~main) && !(main & ~family),
                 "archive continuity masks");
+    }
+    if (final_bank) {
+        Json programs = Json::array();
+        for (const auto& p : bank)
+            programs.push_back(assembly(unpack(p)));
+        return {{"bank", std::move(programs)}, {"verified_materials", saved}};
     }
     return {{"parents", parents}, {"rejected", rejected}, {"verified_materials", saved}};
 }

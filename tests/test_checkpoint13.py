@@ -72,6 +72,10 @@ def run(exe):
         assert profile(engine, p, True) == (5, 35, 11, 5, 10, 100)
         assert profile(engine, dict(p, definitions={}), True) == (4, 20, 10, 0, 0, 0)
         result = engine.request("replay_edits", record=rec, start=start, marked=p)
+        restored = engine.request("replay_edits", record=rec, start=start, marked=p, final_bank=True)
+        expected = [start] * 62 + [p, rec["final"]["program"]]
+        assert "parents" not in restored
+        assert list(map(material, restored["bank"])) == list(map(material, expected))
         assert result["rejected"] == 1 and result["verified_materials"] == 4
         parents = [x[:3] for x in result["parents"]]
         assert len(parents) == 17

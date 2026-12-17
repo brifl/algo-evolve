@@ -37,7 +37,7 @@ Trace decode_trace(const Json& c) {
     return t;
 }
 
-Json evidence(const Trace& trace, const Trial& t) {
+Count checked_bill(const Trace& trace, const Trial& t) {
     Count bill = trace.opening - t.left;
     require(sum(t.work, product(std::popcount(t.mask), trace.ports[0][3])) == bill ||
                 !std::all_of(trace.ports, trace.ports + trace.length,
@@ -46,6 +46,11 @@ Json evidence(const Trace& trace, const Trial& t) {
     require(std::accumulate(t.bills, t.bills + 3, Count{}) == bill &&
                 std::accumulate(t.primitives, t.primitives + 3, Count{}) == t.work,
             "ledger subtotals");
+    return bill;
+}
+
+Json evidence(const Trace& trace, const Trial& t) {
+    Count bill = checked_bill(trace, t);
     Json outputs = Json::array(), memory = Json::array();
     Word q = 0;
     for (Word f = 0; f < trace.length; ++f) {
@@ -219,6 +224,9 @@ Json request(const Json& q, const Json& physical) {
     auto n = input.at(0).at("programs").size(), count = input.at(0).at("panel").size();
     require(n && n <= slots && count && count <= traces, "dictionary shape");
     bool audit = q.value("audit", false);
+    const bool compact = q.value("compact", false);
+    require(!compact || (!audit && !cfg.breed && !cfg.one_slice && policy == "D"),
+            "compact evaluation only");
     std::vector<World> worlds(input.size());
     std::vector<gpu::Program> parents(n * input.size()), children(parents.size());
     for (Word i = 0; i < input.size(); ++i) {
@@ -261,6 +269,28 @@ Json request(const Json& q, const Json& physical) {
         Json rows = Json::array();
         for (Word s = 0; s < n; ++s) {
             const auto& r = w.ranks[s];
+            if (compact) {
+                // Use all requested trials for confirmation. Service rank covers only
+                // the first twelve. No slot priority enters this material-level row.
+                Count work = 0, bill = 0;
+                bool pass = true;
+                for (Word e = 0; e < count; ++e) {
+                    const auto& c = w.panel[e];
+                    const auto& t = w.trials[s][e];
+                    work += t.work;
+                    bill += checked_bill(c, t);
+                    pass &= t.status == Status::Complete && t.completed == c.length;
+                    Word index = 0;
+                    for (Word f = 0; f < c.length; ++f)
+                        if (!c.ports[f][0]) {
+                            pass &= (t.valid & (1u << index)) && t.outputs[index] == c.answers[f];
+                            ++index;
+                        }
+                }
+                rows.push_back({material_hash(unpack(parents[i * n + s])), r.present, r.absent,
+                                r.complete, r.expense, r.bytes, work, bill, pass});
+                continue;
+            }
             Json row = {
                 {"sha256", material_hash(unpack(parents[i * n + s]))},
                 {"rank",

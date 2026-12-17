@@ -79,6 +79,7 @@ class Engine:
         lifetime=4096,
         audit=False,
         one_slice=False,
+        compact=False,
     ):
         return self.request(
             "evaluate",
@@ -92,6 +93,7 @@ class Engine:
             breed=breed,
             audit=audit,
             one_slice=one_slice,
+            compact=compact,
         )
 
 

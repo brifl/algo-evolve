@@ -83,27 +83,9 @@ def launch(args, checkpoint=5, *, campaign=None):
     check(image == args.image_id, "Docker image ID differs from pin")
     root = args.out.resolve()
     root.mkdir(parents=True, exist_ok=False)
-    # Separate immutable checkout so edits or a pull cannot affect a detached build.
-    source = root / "source"
-    subprocess.run(
-        ["git", "clone", "--quiet", "--no-hardlinks", "--no-checkout", ROOT, source], check=True
-    )
-    subprocess.run(["git", "-C", source, "checkout", "--quiet", "--detach", revision], check=True)
+    source = pin_checkout(root, revision)
     data = root / "evidence"
     data.mkdir()
-    preset = read(source / f"configs/empty-{args.machine}.json")
-    ceiling = preset["physical"]["host_ceiling_bytes"]
-    device = (
-        ["--gpus", "all"]
-        if args.machine == "desktop"
-        else [
-            "--device=/dev/dxg",
-            "-v",
-            "/usr/lib/wsl:/usr/lib/wsl:ro",
-            "-e",
-            "LD_LIBRARY_PATH=/usr/lib/wsl/lib",
-        ]
-    )
     name = f"ae-cp{checkpoint}-" + sha(os.fsencode(root))[:12]
     save(
         data / "launch.json",
@@ -124,6 +106,36 @@ def launch(args, checkpoint=5, *, campaign=None):
             ),
         ),
     )
+    script = "tools/campaign.py" if campaign is not None else f"tools/checkpoint{checkpoint}.py"
+    start_container(source, data, script)
+
+
+def pin_checkout(root, revision):
+    # Separate immutable checkout so edits or a pull cannot affect a detached build.
+    source = root / "source"
+    subprocess.run(
+        ["git", "clone", "--quiet", "--no-hardlinks", "--no-checkout", ROOT, source], check=True
+    )
+    subprocess.run(["git", "-C", source, "checkout", "--quiet", "--detach", revision], check=True)
+    return source
+
+
+def start_container(source, data, script, mounts=()):
+    job = read(data / "launch.json")
+    name, image, machine = job["container"], job["image_id"], job["machine"]
+    preset = read(source / f"configs/empty-{machine}.json")
+    ceiling = preset["physical"]["host_ceiling_bytes"]
+    device = (
+        ["--gpus", "all"]
+        if machine == "desktop"
+        else [
+            "--device=/dev/dxg",
+            "-v",
+            "/usr/lib/wsl:/usr/lib/wsl:ro",
+            "-e",
+            "LD_LIBRARY_PATH=/usr/lib/wsl/lib",
+        ]
+    )
     cid = capture(
         "docker",
         "run",
@@ -136,6 +148,7 @@ def launch(args, checkpoint=5, *, campaign=None):
         "--memory-swap",
         str(ceiling),
         *device,
+        *mounts,
         "-v",
         f"{source}:/work:ro",
         "-v",
@@ -146,10 +159,10 @@ def launch(args, checkpoint=5, *, campaign=None):
         "timeout",
         "-k",
         "5",
-        str(args.seconds - 5),
+        str(job["seconds"] - 5),
         "python3",
         "-B",
-        "tools/campaign.py" if campaign is not None else f"tools/checkpoint{checkpoint}.py",
+        script,
         "supervise",
     )
     print(f"Started {name} ({cid[:12]})\n{data}/summary.md\nExit status: docker wait {name}")
