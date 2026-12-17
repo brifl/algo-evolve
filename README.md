@@ -4,7 +4,7 @@ Could a population of small programs discover a perceptron if its world supplied
 
 **[Current state](docs/current-state.md) · [Research rotation and backlogs](docs/research-roadmap.md) · [Checkpoint 20 — Algorithm Discovery](docs/checkpoint-20-handoff.md)**
 
-The next milestone is a persistent, unseeded search that produces independently validated programs with evidence of cumulative capability. The controlled laboratory remains available for matched studies. Discovery mode is in design. The proposed first search follows 64 paired starts through 4,096 breeding rounds.
+The next milestone is a persistent, unseeded search that produces independently validated programs with evidence of cumulative capability. The controlled laboratory remains available for matched studies. Discovery mode passed [engineering verification and restart checks](docs/checkpoint-20-run.md). The proposed 64-pair search follows each path for 4,096 births and awaits operator approval.
 
 An experiment can supply an initial instruction library, start with primitives and let a vocabulary evolve, or even let execution order emerge from local updates. Seed instructions can change or disappear in descendants. We want to see which small operations arise independently and whether giving them to a fresh population helps it solve a new task sooner.
 

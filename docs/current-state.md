@@ -2,7 +2,7 @@
 
 **Last completed** · [Checkpoint 19 — Controlled Research](checkpoint-19-review.md). All 32,000 pairs verified. The original analysis and evidence are closed.
 
-**Active** · [Checkpoint 20 — Algorithm Discovery](checkpoint-20-handoff.md). Design and [proposed recipe](../configs/discovery/channel-memory-v1.json) ready for engineering. No campaign has been launched or budget approved. Next owner is Codex for implementation and small engineering fixtures, then the operator for a separately approved detached run. Return here after the compact report.
+**Active** · [Checkpoint 20 — Algorithm Discovery](checkpoint-20-handoff.md) is ready for operator review. **No scientific launch or budget approval.** The operator owns the decision on a 3,600-second total allowance. If approved, use the [staged robot1-x command](checkpoint-20-run.md#operator-commands) at [3030c9f](https://github.com/brifl/algo-evolve/commit/3030c9f3bca0b4b3d6ea2f6df3b110e68a8dac10). Expect 18–20 minutes at the fixture rate or about 57 minutes in the slower planning case including shutdown reserve. On return Codex verifies the archived evidence, publishes the scientific review and hands off to 21. The discovery milestone remains open.
 
 | Next | Track | Decision to bring back |
 | --- | --- | --- |
@@ -24,6 +24,6 @@
 
 Can a lineage starting with random code acquire a second service while preserving the first? Does ordering identical examples change that yield? Later, can a mature representation accelerate adaptation on a genuinely new task?
 
-We have CPU/CUDA evaluation, bounded selection, mutation, replay, verified archives and detached Docker jobs. The priced contest assumes 16 turns and specialized starts. Cross-window inheritance, deep-run restart parity and sustained throughput still need verification. No demonstration yet of general learned representations, autonomous reproduction or a competitive novel algorithm. The [later pipeline benchmark](results/checkpoint-19/benchmark.json) concerns archive analysis only. It used an engineering fixture after the scientific result had been sealed.
+The [full-depth engineering check](results/checkpoint-20/engineering.json) ran four independent engineering pairs through 4,096 births per path. Cold restart reproduced the search, nomination and study digests. The scalar VM and both GPUs passed the directed checks and a synthetic cumulative chain. These fixtures validate the instrument. Only the proposed [64-pair campaign](channel-memory-v1.md) can answer the new question on the fixed search keys. Retention is observed every 64 births. Direct channel labels limit the claim to stream memory. There is no evidence yet of a competitive novel algorithm.
 
 Update this page on every handoff and completion. Replace the status in place. Keep detailed findings and blocked work in the linked review and track backlog.
