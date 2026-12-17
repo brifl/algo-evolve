@@ -1,4 +1,4 @@
-# Checkpoint 19 · Spread helped more populations find a repair
+# Checkpoint 19 — Controlled Research · Spread helped more populations find a repair
 
 **First appearance accounts for 322 of the 324 additional final populations with repairs under Spread.** Only two Repeat populations and no Spread populations ever lost all their repairs. Of the 31,081 Spread populations that finished empty, every one had been empty at all 16 observations.
 
@@ -66,6 +66,8 @@ The [earlier winner audit](checkpoint-15-review.md#what-survived-an-earlier-succ
 ## Recommendation for design review
 
 **Keep Spread and full pricing. Measure access to the first useful edit before changing selection pressure.** Use the archived pre-success generations, including populations that never succeeded. For each still-searching population, separate how often a parent was selected from the probability that the existing mutation rules could produce a verified repair from that parent's actual material. Count rejected edits and compare both arms at the same generation and proposal budget. Freeze the accessible edit classes and validation budget first. A difference in parent exposure would motivate a different intervention from a difference in reachable repairs.
+
+**Design disposition.** Preserve this question in [Controlled Research item C2](research-roadmap.md#c--controlled-research-backlog). The next step is [Checkpoint 20 — Algorithm Discovery](checkpoint-20-handoff.md). Returning to parent exposure is most useful if the deeper unseeded search shows an access bottleneck.
 
 ## Verification and cost
 

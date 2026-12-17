@@ -1,6 +1,6 @@
 # Knowledge transformation as a long-term research objective
 
-**Status — future experimental treatment.** The current roadmap, baseline tasks, instruction sets, variation rules, resource schedules and selection criteria stand. The first discovery experiment remains the mutable dictionary and its resource and mutation comparisons. This question can initially be investigated by reexamining saved runs. It adds no online detector, transformation opcode, mutation operator, fitness bonus or checkpoint gate. [Research priorities](evolution-experiments.md) · [Current engineering checkpoint](checkpoint-8-handoff.md)
+**Status — future experimental treatment.** The current roadmap, baseline tasks, instruction sets, variation rules, resource schedules and selection criteria stand. The early dictionary baselines remain intact. [Checkpoint 20 — Algorithm Discovery](channel-memory-v1.md) begins the deep search with channel memory. This question can initially be investigated by reexamining saved runs. It adds no online detector, transformation opcode, mutation operator, fitness bonus or checkpoint gate. [Research priorities](evolution-experiments.md) · [Current research rotation](research-roadmap.md)
 
 ## What would count as knowledge transformation?
 

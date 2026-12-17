@@ -1,4 +1,4 @@
-# Checkpoint 19 · Did Spread help populations find repairs or keep them?
+# Checkpoint 19 — Controlled Research · Did Spread help populations find repairs or keep them?
 
 **Completed and verified.** [Study and recommendation](checkpoint-19-review.md) · [Run record](checkpoint-19-run.md) · [Verified totals](results/checkpoint-19/report.json)
 

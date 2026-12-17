@@ -2,6 +2,10 @@
 
 Could a population of small programs discover a perceptron if its world supplied only arithmetic, memory, and examples? The aim of **algo-evolve** is to discover algorithms and data structures through evolution on a single GPU. A useful discovery is something we can extract, run on fresh inputs, and explain well enough to tell what it does and what it costs.
 
+**[Current state](docs/current-state.md) · [Research rotation and backlogs](docs/research-roadmap.md) · [Checkpoint 20 — Algorithm Discovery](docs/checkpoint-20-handoff.md)**
+
+The next milestone is a persistent, unseeded search that produces independently validated programs with evidence of cumulative capability. The controlled laboratory remains available for matched studies. Discovery mode is in design. The proposed first search follows 64 paired starts through 4,096 breeding rounds.
+
 An experiment can supply an initial instruction library, start with primitives and let a vocabulary evolve, or even let execution order emerge from local updates. Seed instructions can change or disappear in descendants. We want to see which small operations arise independently and whether giving them to a fresh population helps it solve a new task sooner.
 
 Checkpoint 4 passed recovery and inspection checks on the RTX 4060 Laptop GPU and RTX 4090. In a separate CPU experiment, 17 of 32 selected five-cell populations evolved perfect recall on the trained schedule, compared with 1 of 32 under neutral breeding. Only three of the 17 first solutions stayed perfect when we varied the delay. [See how one lineage acquired memory before its score improved](docs/recall-probe.md)
@@ -36,7 +40,9 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 18](docs/checkpoint-18-review.md)** found that removing the final cost tie-breaks rescued 318 passing winners and lost 21 on Repeat panels. Spread panels gained one and lost one, with cheaper winners under full pricing. [Verified brief](docs/results/checkpoint-18/summary.md) · [Offline verification and costs](docs/checkpoint-18-run.md) · [Discovery and survival proposal](docs/checkpoint-18-review.md#recommendation-for-distinguishing-discovery-from-survival)
 
-**[Checkpoint 19](docs/checkpoint-19-review.md)** found that 919 Spread populations and 597 Repeat populations ever contained a repair. Only two Repeat populations lost all repairs. First appearance accounted for 322 of the 324 additional final successes. [Verified brief](docs/results/checkpoint-19/summary.md) · [Offline verification](docs/checkpoint-19-run.md#results)
+**[Checkpoint 19 — Controlled Research](docs/checkpoint-19-review.md)** found that 919 Spread populations and 597 Repeat populations ever contained a repair. Only two Repeat populations lost all repairs. First appearance accounted for 322 of the 324 additional final successes. [Verified brief](docs/results/checkpoint-19/summary.md) · [Offline verification](docs/checkpoint-19-run.md#results)
+
+**[Checkpoint 20 — Algorithm Discovery](docs/channel-memory-v1.md)** will test whether a program that returns a just-written value can acquire reliable rereading and interleaved updates on the same ancestral path. Both schedules receive the same examples. [Design recipe](configs/discovery/channel-memory-v1.json) · [Engineering and operator boundary](docs/checkpoint-20-handoff.md)
 
 ## Run the reference checks
 

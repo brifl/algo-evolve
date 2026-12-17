@@ -2,6 +2,15 @@
 
 The project studies whether evolution can invent efficient algorithms and data structures. Preserve enough information to answer three questions about a result. What did the world supply? What did the lineage invent? What did it cost?
 
+## Keep the research rotation visible
+
+Start with [current state](docs/current-state.md) and the linked active handoff. Read the relevant [track backlog](docs/research-roadmap.md) and protocol as needed. Use the brief and targeted case lookup first. Leave full archives on the operator machine.
+
+- Use the title form `Checkpoint N — Algorithm Discovery`, `Checkpoint N — Engineering and Optimization` or `Checkpoint N — Controlled Research` in plans, handoffs, run records and completion reports. Include the track in new machine-readable manifests and reports. Leave historical evidence untouched.
+- Rotate A → B → C from 20 onward. Target about 60/15/25 percent of effort across cycles. Give A substantial search time, B a measured reusable bottleneck, and C one question from the last discovery run. If a real dependency changes the order, record the reason, owner and return checkpoint. Carry all other leads into the relevant backlog with prior evidence, dependency, possible test and trigger.
+- On handoff and completion update current state, links and backlog. Record the active owner, exact next action, last completed work, open scientific question, limitations and run status. Distinguish design, engineering readiness, operator launch, partial evidence and verified completion. Never mark a milestone achieved solely because its campaign finished.
+- Keep computational exploration cheap to supervise. Calibrate only on engineering keys. For discovery, require an explicit operator-approved budget per campaign. Time approved for an earlier experiment does not transfer. Give one tested detached Docker command plus status, resume and read commands. No agent polling. Never rerun completed science just to produce a new summary.
+
 ## Start with the request and the design
 
 - The current user request sets the goal and scope. Read the project overview and the relevant design sections. Check adopted decisions against the implementation and tests that exist. Keep proposals such as the first primitive profiles, lifetime code mutability, and tier surcharges open until a decision is recorded or the user selects one for an experiment. [README.md](README.md) · [DESIGN.md](DESIGN.md)

@@ -1,0 +1,298 @@
+{
+  "schema": "algo-evolve.channel-memory-checks/1",
+  "usage": "evaluator_only",
+  "panel": [
+    {
+      "id": "A",
+      "ports": [
+        [0, 2, 0, 64],
+        [1, 2, 41, 64],
+        [0, 2, 0, 64],
+        [1, 2, 83, 64],
+        [0, 2, 0, 64],
+        [1, 2, 7, 64],
+        [0, 2, 0, 64]
+      ],
+      "answers": [0, null, 41, null, 83, null, 7],
+      "wallet": 475
+    },
+    {
+      "id": "B1",
+      "ports": [
+        [0, 2, 0, 64],
+        [1, 2, 41, 64],
+        [0, 2, 0, 64],
+        [1, 2, 83, 64],
+        [0, 2, 0, 64],
+        [0, 2, 0, 64]
+      ],
+      "answers": [0, null, 41, null, 83, 83],
+      "wallet": 475
+    },
+    {
+      "id": "B2",
+      "ports": [
+        [0, 2, 0, 64],
+        [1, 2, 41, 64],
+        [0, 2, 0, 64],
+        [0, 2, 0, 64],
+        [1, 2, 83, 64],
+        [0, 2, 0, 64]
+      ],
+      "answers": [0, null, 41, 41, null, 83],
+      "wallet": 475
+    },
+    {
+      "id": "C",
+      "ports": [
+        [1, 2, 41, 64],
+        [0, 0, 0, 64],
+        [1, 0, 83, 64],
+        [0, 2, 0, 64],
+        [1, 0, 7, 64],
+        [0, 0, 0, 64],
+        [0, 2, 0, 64]
+      ],
+      "answers": [null, 0, null, 41, null, 7, 41],
+      "wallet": 475
+    },
+    {
+      "id": "C_swap_values",
+      "ports": [
+        [1, 2, 83, 64],
+        [0, 0, 0, 64],
+        [1, 0, 41, 64],
+        [0, 2, 0, 64],
+        [1, 0, 7, 64],
+        [0, 0, 0, 64],
+        [0, 2, 0, 64]
+      ],
+      "answers": [null, 0, null, 83, null, 7, 83],
+      "wallet": 475
+    },
+    {
+      "id": "C_swap_queries",
+      "ports": [
+        [1, 2, 41, 64],
+        [0, 0, 0, 64],
+        [1, 0, 83, 64],
+        [0, 2, 0, 64],
+        [1, 0, 7, 64],
+        [0, 2, 0, 64],
+        [0, 0, 0, 64]
+      ],
+      "answers": [null, 0, null, 41, null, 41, 7],
+      "wallet": 475
+    }
+  ],
+  "controls": {
+    "zero": {
+      "program": {
+        "main": [
+          ["OUT", 0]
+        ],
+        "definitions": {}
+      },
+      "sha256": "5697ce1c84938db9e17b9aab2bf4a544430e73c9b7477607b2da386e92fd0d75",
+      "bytes": 12,
+      "expected": [
+        {
+          "outputs": [0, 0, 0, 0],
+          "work": 7,
+          "bill": 7,
+          "touched": 0
+        },
+        {
+          "outputs": [0, 0, 0, 0],
+          "work": 6,
+          "bill": 6,
+          "touched": 0
+        },
+        {
+          "outputs": [0, 0, 0, 0],
+          "work": 6,
+          "bill": 6,
+          "touched": 0
+        },
+        {
+          "outputs": [0, 0, 0, 0],
+          "work": 7,
+          "bill": 7,
+          "touched": 0
+        },
+        {
+          "outputs": [0, 0, 0, 0],
+          "work": 7,
+          "bill": 7,
+          "touched": 0
+        },
+        {
+          "outputs": [0, 0, 0, 0],
+          "work": 7,
+          "bill": 7,
+          "touched": 0
+        }
+      ]
+    },
+    "previous_frame": {
+      "program": {
+        "main": [
+          ["LD", 1, 0],
+          ["IN", 2, 2],
+          ["ST", 0, 2],
+          ["OUT", 1]
+        ],
+        "definitions": {}
+      },
+      "sha256": "c341f4c8381ccd6b8b9ad51e0f4522cb18488f05838f16fe045ebfc11aaafe80",
+      "bytes": 36,
+      "expected": [
+        {
+          "outputs": [0, 41, 83, 7],
+          "work": 28,
+          "bill": 92,
+          "touched": 1
+        },
+        {
+          "outputs": [0, 41, 83, 0],
+          "work": 24,
+          "bill": 88,
+          "touched": 1
+        },
+        {
+          "outputs": [0, 41, 0, 83],
+          "work": 24,
+          "bill": 88,
+          "touched": 1
+        },
+        {
+          "outputs": [41, 83, 7, 0],
+          "work": 28,
+          "bill": 92,
+          "touched": 1
+        },
+        {
+          "outputs": [83, 41, 7, 0],
+          "work": 28,
+          "bill": 92,
+          "touched": 1
+        },
+        {
+          "outputs": [41, 83, 7, 0],
+          "work": 28,
+          "bill": 92,
+          "touched": 1
+        }
+      ]
+    },
+    "single_channel": {
+      "program": {
+        "main": [
+          ["IN", 1, 0],
+          ["JNZ", 1, 5],
+          ["LD", 2, 0],
+          ["OUT", 2],
+          ["END"],
+          ["IN", 2, 2],
+          ["ST", 0, 2]
+        ],
+        "definitions": {}
+      },
+      "sha256": "ec29af14ddb100b9674aa306ec3ca7204f5367b36911b1e84374b730503a51b8",
+      "bytes": 60,
+      "expected": [
+        {
+          "outputs": [0, 41, 83, 7],
+          "work": 32,
+          "bill": 96,
+          "touched": 1
+        },
+        {
+          "outputs": [0, 41, 83, 83],
+          "work": 28,
+          "bill": 92,
+          "touched": 1
+        },
+        {
+          "outputs": [0, 41, 41, 83],
+          "work": 28,
+          "bill": 92,
+          "touched": 1
+        },
+        {
+          "outputs": [41, 83, 7, 7],
+          "work": 32,
+          "bill": 96,
+          "touched": 1
+        },
+        {
+          "outputs": [83, 41, 7, 7],
+          "work": 32,
+          "bill": 96,
+          "touched": 1
+        },
+        {
+          "outputs": [41, 83, 7, 7],
+          "work": 32,
+          "bill": 96,
+          "touched": 1
+        }
+      ]
+    },
+    "direct_index": {
+      "program": {
+        "main": [
+          ["IN", 3, 1],
+          ["IN", 1, 0],
+          ["JNZ", 1, 6],
+          ["LD", 2, 3],
+          ["OUT", 2],
+          ["END"],
+          ["IN", 2, 2],
+          ["ST", 3, 2]
+        ],
+        "definitions": {}
+      },
+      "sha256": "4b2084e7bc707df8b51fa80e7ae55c33a14a1cd9f38d3ceb3c22eaa50e0bcb47",
+      "bytes": 68,
+      "expected": [
+        {
+          "outputs": [0, 41, 83, 7],
+          "work": 39,
+          "bill": 103,
+          "touched": 4
+        },
+        {
+          "outputs": [0, 41, 83, 83],
+          "work": 34,
+          "bill": 98,
+          "touched": 4
+        },
+        {
+          "outputs": [0, 41, 41, 83],
+          "work": 34,
+          "bill": 98,
+          "touched": 4
+        },
+        {
+          "outputs": [0, 41, 7, 41],
+          "work": 39,
+          "bill": 167,
+          "touched": 5
+        },
+        {
+          "outputs": [0, 83, 7, 83],
+          "work": 39,
+          "bill": 167,
+          "touched": 5
+        },
+        {
+          "outputs": [0, 41, 41, 7],
+          "work": 39,
+          "bill": 167,
+          "touched": 5
+        }
+      ]
+    }
+  }
+}

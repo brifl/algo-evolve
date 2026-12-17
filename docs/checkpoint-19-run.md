@@ -1,4 +1,4 @@
-# Checkpoint 19 · Operator handoff for robot1-x
+# Checkpoint 19 — Controlled Research · Operator handoff for robot1-x
 
 **Completed in one invocation.** All 32,000 pairs verified in 46 min 16 s on robot1-x. [Study and recommendation](checkpoint-19-review.md) · [Read or verify the saved result](#results). The launch and resume instructions below are historical. Do not relaunch.
 
