@@ -259,6 +259,8 @@ def main(exe, backend):
     synthetic()
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
+        discovery.Live(root).step("search", 128, 256, {}, unit="island rounds")
+        assert read(root / "pulse.json")["unit"] == "island rounds"
         config = read(ROOT / "configs/empty-laptop.json")
         config["physical"]["batch_cap"] = 2
         preset = root / "preset.json"

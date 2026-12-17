@@ -34,7 +34,7 @@ class Live:
         )
         self.update("setup" if not pairs else "selection", None)
 
-    def step(self, phase, completed, plan, peaks):
+    def step(self, phase, completed, plan, peaks, *, unit=None):
         """A single progress axis for offline passes over pairs or distinct programs."""
         check(0 <= completed <= plan, "analysis progress")
         if phase != self.data["phase"] or completed <= self.data.get("completed", 0):
@@ -47,7 +47,7 @@ class Live:
             phase=phase,
             completed=completed,
             plan=plan,
-            unit="programs" if "validation" in phase else "pairs",
+            unit=unit or ("programs" if "validation" in phase else "pairs"),
             recent_units_s=rate,
             eta_s=(plan - completed) / rate if rate else None,
             updated=time.time(),

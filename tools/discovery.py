@@ -48,6 +48,8 @@ PRESET = RAW / "preset.json"
 
 
 def destination(mode, machine):
+    if mode != "campaign":
+        return campaign.destination(f"cp20-{machine[0]}-v1-{mode}")
     return campaign.destination("cp20-" + machine + "-" + mode)
 
 
@@ -322,7 +324,8 @@ def run(job, live, base, store, log):
                     elapsed_total_s=elapsed(),
                 ),
             )
-        live.step(stage, done, n, devices.peaks)
+        unit = "island rounds" if stage in ("schedules", "search", "checking") else "islands"
+        live.step(stage, done, n, devices.peaks, unit=unit)
         if stage == "search" and job["mode"] == "restart" and job["attempt"] == 1:
             raise Pause()
         admit()

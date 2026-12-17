@@ -145,10 +145,11 @@ def assess(store, engine, cpu, pins, pools, width, progress, admit):
                 samples = materials(banks, item)
                 slots = bytes.fromhex(item["slots"])
                 path_cost = Counter()
+                records = store.records(i, slots, path_cost)
                 replay = cpu.request(
                     "replay_path",
                     founder=decode(samples[0]),
-                    records=store.records(i, slots, path_cost),
+                    records=records,
                 )
                 check(
                     replay["samples"] == list(map(sha, samples))
@@ -156,7 +157,10 @@ def assess(store, engine, cpu, pins, pools, width, progress, admit):
                     "path replay mismatch",
                 )
                 checks[name] = dict(
-                    samples=replay["samples"], edges=len(slots) - 1, path_cost=dict(path_cost)
+                    samples=replay["samples"],
+                    edges=len(slots) - 1,
+                    path_cost=dict(path_cost),
+                    records_sha256=sha(bytes.fromhex(records)),
                 )
                 if name != "chain":
                     checks[name]["replay"] = ev.scalar_check(
@@ -324,6 +328,7 @@ def reduction(store, pins, pools, progress, admit):
                 transfer=ev.bits(shifted[raws[-1]]),
                 state_dependence=clean,
                 path_cost=receipt["path_cost"],
+                evidence_sha256=cm.key(receipt),
                 dynamic_calls=sum(t["calls"] for t in scalar["confirmation"].values()),
                 structure=structure(raws[-1]),
                 work=sum(r["work"] for r in verified[raws[-1]].values()),

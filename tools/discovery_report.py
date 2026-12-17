@@ -8,7 +8,7 @@ from checkpoint5_summary import canonical, check, inventory, read, save, sha
 from dictionary_engine import Engine, ROOT
 import discovery_eval as ev
 import discovery_lineage as dl
-from discovery_store import Archive, WINDOW, STRIDE
+from discovery_store import Archive, WINDOW, STRIDE, bank_bytes
 from history_store import decode
 from paired_results import digest
 from replacement_plan import material
@@ -157,6 +157,11 @@ def artifact(root, report, island, name, out):
             for pool in ("screen", "confirmation", "transfer")
         }
         records = store.records(island, bytes.fromhex(item["slots"]))
+        check(
+            cm.key(evidence) == entry["leads"][name]["evidence_sha256"]
+            and sha(bytes.fromhex(records)) == evidence["records_sha256"],
+            "export commitments",
+        )
         package = dict(
             title=cm.TITLE,
             track=cm.TRACK,
@@ -193,8 +198,7 @@ def replay(path, exe):
     )
     with Engine(exe, ROOT / "configs/empty-laptop.json", "reference") as cpu:
         founders = cpu.founders(pins["seed"], p["island"] // 2, 64)
-        from discovery_store import bank_bytes
-
+        check(sha(bytes.fromhex(p["records"])) == p["evidence"]["records_sha256"], "receipt digest")
         check(
             sha(bank_bytes(founders)) == p["origin"]
             and material(founders[item["origin"]]) == material(p["founder"]),
