@@ -50,6 +50,8 @@ All these choices scored 24 present hits, 24 absent hits and 12 completions on t
 
 ## Recommendation for distinguishing discovery from survival
 
+[Checkpoint 19](checkpoint-19-handoff.md) adopts this proposal and adds a check on why a working program lost the protected copy in each complete loss.
+
 **Trace the first working repair and its descendants in the existing Checkpoint 15 archive.** Of 32,000 Spread populations, 31,081 ended without a repair. A different final choice cannot help those banks. The [earlier first-choice audit](checkpoint-15-review.md#what-survived-an-earlier-success) screened only a selected program and could miss earlier working slots.
 
 Before opening earlier verdicts, freeze the same paired sample, eligibility and 160 cases. Recover every generation from the [parent and edit receipts](../src/access.inc). Reuse verified verdicts for identical material and classify only unseen programs, with early rejection. Include every slot regardless of selection score. Check generation 15 against the saved bank maps and availability.

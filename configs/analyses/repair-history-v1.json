@@ -1,0 +1,40 @@
+{
+  "schema": "algo-evolve.repair-history/1",
+  "source": {
+    "campaign": "panel-diversity",
+    "analysis": "final-banks-v2",
+    "report": "docs/results/checkpoint-17/report.json",
+    "report_sha256": "21ee8f601ea30a3a9c7be22e21836c9c8bdd3f28553b6c98f626ead38d1614a8",
+    "required_cases_sha256": "eb495a02bf9c821ec9880411f1b87a945750e080570721ec30e089bb9e5bb1a2",
+    "excluded_material_sha256": [
+      "3bcd76013653bc6bebaa8c016cd4538d46998798020ea6cebc47f730c1f7120e",
+      "6ee92a2f39c94e7dd548f40818f5187cdd9f26a8793f1dc2244007cc358228c4"
+    ],
+    "pairs": 32000,
+    "arms": ["Repeat", "Spread"],
+    "generations": 16,
+    "slots": 64,
+    "elite_child_slot": 0
+  },
+  "analysis": {
+    "primary": "ever_eligible_repair",
+    "unit": "matched_population_pair",
+    "contrast": "Spread_minus_Repeat",
+    "test": "two_sided_exact_paired",
+    "alpha": 0.05,
+    "first_generation": {"min": 1, "max": 15, "never": null},
+    "follow_up_generations": [1, 4, 8],
+    "terminal_partition": [
+      "never", "first_at_final", "lost_all", "unchanged_chain",
+      "edited_passing_chain", "recovered_family", "outside_first_family"
+    ],
+    "elite_miss_stages": ["service", "expense", "size", "priority"]
+  },
+  "checks": {
+    "bank_slots": 65536000,
+    "nonelite_proposals": 60480000,
+    "intermediate_slots": 57344000,
+    "final_available": {"Repeat": 595, "Spread": 919},
+    "final_pairs": {"neither": 30799, "both": 313, "Repeat_only": 282, "Spread_only": 606}
+  }
+}

@@ -36,6 +36,8 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 18](docs/checkpoint-18-review.md)** found that removing the final cost tie-breaks rescued 318 passing winners and lost 21 on Repeat panels. Spread panels gained one and lost one, with cheaper winners under full pricing. [Verified brief](docs/results/checkpoint-18/summary.md) · [Offline verification and costs](docs/checkpoint-18-run.md) · [Discovery and survival proposal](docs/checkpoint-18-review.md#recommendation-for-distinguishing-discovery-from-survival)
 
+**[Checkpoint 19 design](docs/checkpoint-19-handoff.md)** asks whether Spread helps more populations find a working repair or helps them keep one. Follow every slot through all 16 saved generations and check the first working families against their descendants.
+
 ## Run the reference checks
 
 From the repository root on Linux or Ubuntu under WSL2, use a C++20 compiler, CMake 3.24 or newer, and the OpenSSL development package. CMake uses an installed nlohmann_json 3.11 package or fetches a hash-pinned release. Python 3 enables additional CLI regression checks in CTest.
