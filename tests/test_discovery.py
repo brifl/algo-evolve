@@ -6,6 +6,7 @@ from copy import deepcopy
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import channel_memory as cm
@@ -14,9 +15,9 @@ from dictionary_engine import Engine, ROOT
 import discovery
 import discovery_eval as ev
 import discovery_lineage as dl
-from discovery_store import Archive, search, window
-from opportunity import rank, rows
-from replacement_plan import material
+from discovery_store import Archive, bank_bytes, search, window
+from opportunity import ROW, TURN, fingerprint, rank, rows
+from replacement_plan import encoded, material
 
 
 def noop(*args):
@@ -177,6 +178,83 @@ def restart(root, cpu, vm):
     return expected["root"]
 
 
+def positive(root, cpu, vm):
+    """Synthetic edit receipts only, never used as a search bank."""
+    start = dict(
+        main=[
+            ["IN", 1, 0],
+            ["JNZ", 1, 6],
+            ["LD", 2, 0],
+            ["OUT", 0],
+            ["ST", 0, 0],
+            ["END"],
+            ["IN", 2, 2],
+            ["ST", 0, 2],
+        ],
+        definitions={},
+    )
+    a = deepcopy(start)
+    a["main"][3] = ["OUT", 2]
+    ab = deepcopy(a)
+    ab["main"][4] = ["END"]
+    pins, _, pools = cm.resolve(True, 1, 128, noop)
+    store = Archive(root / "positive.sqlite")
+    with closing(store.db):
+        store.bind("origins", ["synthetic"])
+        for island in range(2):
+            for age, p in enumerate((start, a, ab)):
+                bank = bank_bytes([start, p] + [start] * 62)
+                store.db.execute(
+                    "INSERT INTO banks VALUES(?,?,?)", (island, 64 * age, zlib.compress(bank))
+                )
+            for g in range(0, 128, 16):
+                log = bytearray(16 * TURN)
+                edges = bytearray(range(64)) * 16
+                for offset in range(16):
+                    j = g + offset
+                    for s in (0, 1):
+                        row = [0] * 28
+                        row[10] = s
+                        row[15] = 0xFFFFFFFF
+                        row[13] = 32
+                        row[14], row[19] = (0, 1) if s else (7, 2)
+                        child = (a if j < 64 else ab) if s else start
+                        row[1] = fingerprint(child)
+                        if s and j in (0, 64):
+                            edges[offset * 64 + s] |= 64
+                            row[13], row[14], row[19] = 0, 1, 0
+                            row[16] = 3 if j == 0 else 4
+                            row[17] = int.from_bytes(
+                                encoded(tuple(child["main"][row[16]]))[:4], "little"
+                            )
+                        ROW.pack_into(log, offset * TURN + s * ROW.size, *row)
+                store.db.execute(
+                    "INSERT INTO turns VALUES(?,?,?,?,?,?,?,?)",
+                    (
+                        island,
+                        g,
+                        "",
+                        "",
+                        zlib.compress(log),
+                        edges,
+                        b'{"changed":1,"rejected":0,"perfect":0,"work":0,"bill":0}',
+                        "",
+                    ),
+                )
+        store.bind("search", dict(root="synthetic"))
+        dl.assess(store, vm, cpu, pins, pools, 2, noop, noop)
+        r = dl.reduction(store, pins, pools, noop, noop)
+        assert r["pair_hits"] == r["paired"]["both"] == 1 and not r["milestone"]
+        for e in r["catalog"]:
+            lead = e["leads"]["chain"]
+            assert (
+                lead["edits"] == 2
+                and lead["confirmation"] == [0, 1, 3]
+                and lead["state_dependence"]
+            )
+        assert r["replay_charges"]["forks"] == 24
+
+
 def main(exe, backend):
     synthetic()
     with TemporaryDirectory() as tmp:
@@ -188,6 +266,7 @@ def main(exe, backend):
         with Engine(exe, preset, "reference") as cpu, Engine(exe, preset, backend) as vm:
             cases(cpu, vm)
             boundaries(cpu, vm)
+            positive(root, cpu, vm)
             print(cm.TITLE, backend, restart(root, cpu, vm))
 
 
