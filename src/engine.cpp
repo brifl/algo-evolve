@@ -90,6 +90,7 @@ void Vm::primitive(Word* executed) {
     // The whole descent belongs to the first admitted leaf. The caller's cursor
     // is its return position, even when multiple calls start on the same leaf.
     while (current().op == Op::Call) {
+        ++calls;
         const Row& call = current();
         CallFrame child{call.callee(),
                         0,

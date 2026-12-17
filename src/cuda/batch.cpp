@@ -482,10 +482,11 @@ Generation DeviceBatch::collect(Count world, bool newborn) {
 }
 
 Json DeviceBatch::compete(std::span<dict::Contest> worlds, std::span<const gpu::Program> parents,
-                          dict::Settings cfg, Word end) {
+                          dict::Settings cfg, Word end, std::span<gpu::Program> next) {
     const auto& l = batch.layout;
     require(l.dictionary && l.population == dict::slots && l.episodes == dict::selection &&
-            world_count == worlds.size() && parents.size() == world_count * dict::slots, "contest shape");
+            world_count == worlds.size() && parents.size() == world_count * dict::slots &&
+            (cfg.continuation ? next.size() == parents.size() : next.empty()), "contest shape");
     auto start = Clock::now();
     for (Count i = 0; i < world_count; ++i) {
         auto base = batch.worlds + i * l.world_bytes;
@@ -505,6 +506,9 @@ Json DeviceBatch::compete(std::span<dict::Contest> worlds, std::span<const gpu::
     start = Clock::now();
     for (Count i = 0; i < world_count; ++i) {
         auto base = batch.worlds + i * l.world_bytes;
+        if (cfg.continuation)
+            read_device(&next[i * dict::slots], base + ((end - cfg.generation) % 2 ? l.offspring : 0),
+                        dict::slots * sizeof(gpu::Program));
         read_device(worlds[i].history + cfg.generation,
                     base + l.dictionary + offsetof(dict::Contest,history) + cfg.generation*sizeof(dict::Turn),
                     (end - cfg.generation) * sizeof(dict::Turn));

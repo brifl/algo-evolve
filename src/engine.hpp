@@ -56,12 +56,14 @@ class Vm {
     Count carry_price() const { return carry; }
 
     Count touched_bytes() const;
+    Count invocations() const { return calls; }
 
   private:
     const Genome& genome;
     VmState s;
     Pricing pricing;
     Count carry{};
+    Count calls{};
     Byte resolve(Byte index) const;
     std::size_t& cursor();
     const Row& current() const;

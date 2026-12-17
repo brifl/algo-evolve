@@ -159,12 +159,15 @@ MATCH_FN void record_slot(Contest &c, Settings cfg, u32 s, const Program *parent
         r.work += t.work;
         r.bill += w.panel[i].opening - t.left;
     }
-    if (cfg.generation + 1 < turns)
+    const bool outgoing = cfg.continuation || cfg.generation + 1 < turns;
+    if (outgoing)
         edge(r, w.births[s], parents[w.births[s].receipt.parent], children[s], c.input.target);
+    if (cfg.continuation)
+        r.flags &= ~exact;
     if (c.input.priced) {
         auto &cost = c.ledger[cfg.generation].slots[s];
         charges(cost, w, s);
-        cost.same_main = cfg.generation + 1 < turns && same_main(parents[r.parent], children[s]);
+        cost.same_main = outgoing && same_main(parents[r.parent], children[s]);
     }
 }
 

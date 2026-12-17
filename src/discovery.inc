@@ -1,0 +1,312 @@
+// A discovery window scores N parents and returns the unscored Nth offspring.
+// Its stream key is (seed, pair, absolute round, destination, domain).
+Trace channel_trace(const Json& item) {
+    auto t = decode_trace(item);
+    require(t.length == 6 || t.length == 7, "channel frames");
+    Word words[16]{}, present = 0, absent = 0;
+    for (Word f = 0; f < t.length; ++f) {
+        auto p = t.ports[f];
+        require(p[0] <= 1 && p[1] < 16 && p[3] == t.ports[0][3] && (p[3] == 1 || p[3] == 64),
+                "channel port");
+        if (p[0]) {
+            require(p[2] && item.at("answers")[f].is_null(), "write");
+            words[p[1]] = p[2];
+        } else {
+            require(!p[2] && words[p[1]] == t.answers[f], "read oracle");
+            t.answers[f] ? ++present : ++absent;
+        }
+    }
+    require(present == 3 && absent == 1, "channel queries");
+    return t;
+}
+
+Json assessment_row(const World& w, Word s, Word count, const Program& p, Json calls) {
+    Word present = 0, absent = 0, complete = 0, work = 0, bill = 0, touches = 0;
+    Json failure = nullptr;
+    for (Word i = 0; i < count; ++i) {
+        auto& t = w.trials[s][i];
+        auto& trace = w.panel[i];
+        work += t.work;
+        bill += checked_bill(trace, t);
+        touches += std::popcount(t.mask);
+        present += t.present;
+        absent += t.absent;
+        bool ok = t.status == Status::Complete && t.completed == trace.length;
+        complete += ok;
+        if (failure.is_null() && (!ok || t.present != 3 || t.absent != 1))
+            failure = {i, label(t.status), t.completed};
+    }
+    auto& first = w.trials[s][0];
+    return {{"sha256", material_hash(unpack(p))},
+            {"present", present},
+            {"absent", absent},
+            {"complete", complete},
+            {"work", work},
+            {"bill", bill},
+            {"touches", touches},
+            {"calls", calls},
+            {"failure", failure},
+            {"bytes", lab::genome_bytes(p)},
+            {"probe",
+             {u32(first.status), first.completed, first.valid, first.outputs[0], first.outputs[1],
+              first.outputs[2], first.outputs[3]}}};
+}
+
+// Independently regenerate every priority and birth from the recorded ranks,
+// reconstruct rank from the trial ledger and compare the complete live bank.
+Json verify_window(Contest& c, Settings cfg, Word n, std::span<const Program> start,
+                   std::span<const Program> live) {
+    Bank11 bank, next;
+    std::copy(start.begin(), start.end(), bank.begin());
+    auto& w = c.w;
+    w.id = c.input.id;
+    Count changed = 0, rejected = 0, work = 0, bill = 0, perfect = 0;
+    Bytes parents;
+    for (Word g = 0; g < n; ++g) {
+        cfg.generation = cfg.base + g;
+        auto& t = c.history[g];
+        prioritize(w, cfg, slots);
+        require(t.priority_draws == w.priority_draws && t.priority_draws != UINT32_MAX, "priority");
+        for (Word s = 0; s < slots; ++s) {
+            auto& r = t.records[s];
+            Rank rank{};
+            rank.bytes = lab::genome_bytes(bank[s]);
+            rank.deferred = true;
+            Word used = 0, paid = 0;
+            for (Word i = 0; i < selection; ++i) {
+                auto cost = c.ledger[g].slots[s].trials[i];
+                auto ops = cost & 2047, charge = (cost >> 11) & 8191;
+                auto a = (cost >> 26) & 3, p = (cost >> 24) & 3, stop = cost >> 28;
+                auto& trace = c.input.panels[g][i];
+                require(ops <= trace.length * 256 && ops <= charge && charge <= trace.opening &&
+                            (charge - ops) % trace.ports[0][3] == 0 &&
+                            (charge - ops) / trace.ports[0][3] <= 16 && a <= 1 && stop >= 3 &&
+                            stop <= 7,
+                        "trial charges");
+                used += ops;
+                paid += charge;
+                rank.present += p;
+                rank.absent += a;
+                rank.complete += stop == u32(Status::Complete);
+                rank.expense += stop == u32(Status::Complete) ? charge : trace.opening;
+            }
+            require(rank.present == r.present && rank.absent == r.absent &&
+                        rank.complete == r.complete && rank.expense == r.expense &&
+                        rank.bytes == r.bytes && used == r.work && paid == r.bill &&
+                        r.priority == w.priority[s] && fingerprint(bank[s]) == r.material,
+                    "scored parent or ledger");
+            w.ranks[s] = rank;
+            work += used;
+            bill += paid;
+            perfect += r.present == 36 && r.absent == 12 && r.complete == 12;
+        }
+        for (Word s = 0; s < slots; ++s) {
+            lab::Scratch scratch{};
+            breed(w, bank.data(), next[s], scratch, cfg, s, slots);
+            auto& b = w.births[s];
+            auto& r = t.records[s];
+            auto& parent = bank[b.receipt.parent];
+            Record expected = r;
+            edge(expected, b, parent, next[s], 0);
+            expected.flags &= ~exact;
+            require(b.receipt.result != Result::DrawLimit &&
+                        !std::memcmp(&r, &expected, sizeof(r)) &&
+                        c.ledger[g].slots[s].same_main == same_main(parent, next[s]),
+                    "selection or edit mismatch");
+            changed += !(r.flags & unchanged);
+            rejected += r.result > u32(Result::Elite);
+            parents.push_back(Byte(r.parent | ((r.flags & unchanged) ? 0 : 64)));
+        }
+        bank.swap(next);
+    }
+    Json programs = Json::array();
+    for (Word s = 0; s < slots; ++s) {
+        require(identical(bank[s], live[s]), "unscored bank mismatch");
+        programs.push_back(assembly(unpack(live[s])));
+    }
+    return {{"programs", programs},
+            {"parents", hex_log(parents)},
+            {"history", hex_log(log_bytes(c, n))},
+            {"ledger", hex_log(ledger_bytes(c, n))},
+            {"changed", changed},
+            {"rejected", rejected},
+            {"perfect", perfect},
+            {"work", work},
+            {"bill", bill}};
+}
+
+Json discovery_window(const Json& q, const Json& physical) {
+    static_assert(std::endian::native == std::endian::little);
+    const auto& input = q.at("worlds");
+    Word n = natural(q.at("rounds"), turns);
+    Word base = natural(q.at("base"), 4095);
+    require(n && base + n <= 4096 && input.is_array() && !input.empty() && input.size() <= 8,
+            "window geometry");
+    Settings cfg{natural(q.at("seed")),
+                 0,
+                 Word(natural(q.at("slice"), 256)),
+                 256,
+                 4096,
+                 true,
+                 true,
+                 false,
+                 true,
+                 true,
+                 true,
+                 true,
+                 true,
+                 true,
+                 base};
+    require(cfg.slice, "window slice");
+    std::vector<Contest> worlds(input.size());
+    std::vector<gpu::Program> start(input.size() * slots), live(start.size());
+    bool seen[128]{};
+    for (size_t i = 0; i < input.size(); ++i) {
+        auto& src = input[i];
+        auto& x = worlds[i].input;
+        x.id = natural(src.at("id"), 63);
+        Word key = 2 * x.id + natural(src.at("arm"), 1);
+        require(!seen[key] && src.at("programs").size() == slots && src.at("panels").size() == n,
+                "duplicate island or invalid bank");
+        seen[key] = true;
+        x.tournament = 4;
+        x.priced = 1;
+        for (Word s = 0; s < slots; ++s)
+            start[i * slots + s] = pack(assemble(src.at("programs")[s]), {});
+        for (Word g = 0; g < n; ++g) {
+            auto& panel = src.at("panels")[g];
+            require(panel.size() == selection, "training panel");
+            for (Word e = 0; e < selection; ++e) {
+                auto& t = x.panels[g][e];
+                t = channel_trace(panel[e]);
+                constexpr Word wallets[]{475, 1230, 5120};
+                require(t.opening == wallets[(e / 2) % 3] && t.ports[0][3] == (e < 6 ? 1u : 64u),
+                        "cell order");
+            }
+        }
+    }
+    Json report = {{"worlds", Json::array()}};
+#ifdef AE_CUDA
+    if (physical.at("backend") == "cuda") {
+        auto l = device_layout(slots, selection, 16, 0, 0);
+        l.dictionary = l.world_bytes;
+        l.world_bytes = aligned(sum(l.world_bytes, sizeof(Contest)), 256);
+        DeviceBatch b(l, input.size(), physical.at("batch_cap"), physical.at("vram_ceiling_bytes"),
+                      physical.at("external_headroom_bytes"));
+        require(b.worlds() == input.size(), "window admission");
+        report["device"] = b.compete(worlds, start, cfg, n, live);
+    } else
+#else
+    (void)physical;
+#endif
+        for (size_t i = 0; i < input.size(); ++i) {
+            auto& c = worlds[i];
+            auto& w = c.w;
+            w.id = c.input.id;
+            Bank11 bank, next;
+            std::copy_n(start.begin() + i * slots, slots, bank.begin());
+            Json states;
+            for (Word g = 0; g < n; ++g) {
+                auto logical = cfg;
+                logical.generation = base + g;
+                std::copy_n(c.input.panels[g], selection, w.panel);
+                scalar(w, bank, next, selection, logical, states, false);
+                cfg.generation = g;
+                for (Word s = 0; s < slots; ++s)
+                    record_slot(c, cfg, s, bank.data(), next.data());
+                c.history[g].priority_draws = w.priority_draws;
+                bank.swap(next);
+            }
+            std::copy(bank.begin(), bank.end(), live.begin() + i * slots);
+        }
+    auto begin = Clock11::now();
+    for (size_t i = 0; i < input.size(); ++i) {
+        auto out = verify_window(worlds[i], cfg, n, std::span(start).subspan(i * slots, slots),
+                                 std::span(live).subspan(i * slots, slots));
+        out["id"] = worlds[i].input.id;
+        out["arm"] = input[i].at("arm");
+        report["worlds"].push_back(std::move(out));
+    }
+    report["verify_ns"] =
+        std::chrono::duration_cast<std::chrono::nanoseconds>(Clock11::now() - begin).count();
+    return report;
+}
+
+Json replay_path(const Json& q) {
+    auto p = pack(assemble(q.at("founder")), {});
+    auto& hex = q.at("records").get_ref<const std::string&>();
+    require(hex.size() <= 4096 * 2 * sizeof(Record) && hex.size() % (2 * sizeof(Record)) == 0,
+            "path length");
+    std::vector<Record> records(hex.size() / (2 * sizeof(Record)));
+    decode_log({reinterpret_cast<Byte*>(records.data()), hex.size() / 2}, hex);
+    Json samples = Json::array({material_hash(unpack(p))});
+    Word i = 0;
+    for (auto& r : records) {
+        auto child = p;
+        lab::Scratch scratch{};
+        auto result = lab::apply(child, recorded_edit(r), scratch, {});
+        require(u32(result) == r.result, "path edit");
+        if (result != Result::Applied)
+            child = p;
+        require(fingerprint(child) == r.child && identical(p, child) == bool(r.flags & unchanged),
+                "path child");
+        p = child;
+        if (++i % 64 == 0)
+            samples.push_back(material_hash(unpack(p)));
+    }
+    return {{"samples", samples}, {"program", assembly(unpack(p))}};
+}
+
+// Restore just before a read. The touch mask, frame and wallet belong to the recipient.
+Json intervention(const Json& q) {
+    auto p = assemble(q.at("program"));
+    Trace traces[]{channel_trace(q.at("pair").at(0)), channel_trace(q.at("pair").at(1))};
+    Word f = natural(q.at("frame"), 6);
+    require(f < traces[0].length && f < traces[1].length && !traces[0].ports[f][0] &&
+                !std::memcmp(traces[0].ports[f], traces[1].ports[f], sizeof(Ports)),
+            "probe inputs");
+    auto step = [](Vm& vm, Count& wallet, const Word* row) {
+        Ports ports;
+        std::copy_n(row, 4, ports.begin());
+        vm.begin(ports);
+        while (vm.advance_market(64, wallet) == Status::Yield) {
+        }
+        return vm.state().frame.status == Status::Complete;
+    };
+    std::array<VmState, 2> before{VmState({}), VmState({})};
+    Count wallets[2]{};
+    for (int i = 0; i < 2; ++i) {
+        Vm vm(p);
+        wallets[i] = traces[i].opening;
+        for (Word j = 0; j < f; ++j)
+            if (!step(vm, wallets[i], traces[i].ports[j]))
+                return {{"pre_read_failure", label(vm.state().frame.status)},
+                        {"history", i},
+                        {"frame", j},
+                        {"bill", traces[i].opening - wallets[i]}};
+        before[i] = vm.state();
+    }
+    Json directions = Json::array();
+    for (int i = 0; i < 2; ++i) {
+        Json controls = Json::array();
+        for (int mode = 0; mode < 3; ++mode) {
+            auto state = before[i];
+            if (mode == 1)
+                state.memory.assign(16, 0);
+            if (mode == 2)
+                state.memory = before[1 - i].memory;
+            Vm vm(p);
+            vm.restore(state);
+            auto wallet = wallets[i];
+            step(vm, wallet, traces[i].ports[f]);
+            auto& a = vm.state().frame;
+            controls.push_back({{"status", label(a.status)},
+                                {"answer", a.delivered ? Json(*a.delivered) : Json(nullptr)},
+                                {"work", a.work - state.frame.work},
+                                {"bill", wallets[i] - wallet},
+                                {"wallet", wallet}});
+        }
+        directions.push_back(controls);
+    }
+    return {{"directions", directions}};
+}

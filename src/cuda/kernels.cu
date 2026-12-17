@@ -300,6 +300,11 @@ __global__ void matched_turn(Batch b, dict::Settings cfg, bool finish, u32 first
         auto& t = c.history[g];
         t.priority_draws = c.w.priority_draws;
         t.reserved = 0;
+        if (cfg.continuation) {
+            t.after = {};
+            c.ledger[g].main = 0;
+            return;
+        }
         dict::advance_track(t, g == first ? c.input.initial : c.history[g-1].after, g);
         dict::advance_main(c,g,first);
     }
@@ -498,9 +503,11 @@ void compete(Batch b, dict::Settings cfg, u32 end) {
         reset(b, cfg.lifetime);
         matched_turn<<<worlds, dict::slots>>>(b, cfg, false, first);
         dictionary_kernel<<<grid(b), threads>>>(b, cfg);
-        dictionary_slots<<<n, threads>>>(b, cfg, false, true);
-        if (cfg.generation + 1 < dict::turns)
-            dictionary_slots<<<n, threads>>>(b, cfg, true, true);
+        auto logical = cfg;
+        logical.generation += cfg.base;
+        dictionary_slots<<<n, threads>>>(b, logical, false, true);
+        if (cfg.continuation || cfg.generation + 1 < dict::turns)
+            dictionary_slots<<<n, threads>>>(b, logical, true, true);
         matched_turn<<<worlds, dict::slots>>>(b, cfg, true, first);
         b.active_bank = b.layout.offspring - b.active_bank;
     }

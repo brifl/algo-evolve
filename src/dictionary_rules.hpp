@@ -46,6 +46,8 @@ struct Settings {
     u32 generation, slice, frame, lifetime;
     bool eligible, breed, one_slice, pressure, local, deferred, permuted;
     bool four = false;
+    bool continuation = false;
+    u32 base = 0;
 };
 struct World {
     Trace panel[traces];

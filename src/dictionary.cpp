@@ -77,7 +77,7 @@ Json evidence(const Trace& trace, const Trial& t) {
 
 void scalar(World& w, std::span<const gpu::Program> parents, std::span<gpu::Program> children,
             Word count, Settings cfg, Json& states, bool audit, bool neutral_pair = false,
-            bool work_only = false) {
+            bool work_only = false, std::span<Count> calls = {}) {
     for (Word s = 0; s < parents.size(); ++s) {
         auto material = unpack(parents[s]);
         for (Word i = 0; i < count; ++i) {
@@ -103,6 +103,8 @@ void scalar(World& w, std::span<const gpu::Program> parents, std::span<gpu::Prog
             for (Word j = 0; j < 16; ++j)
                 if (v.touched[j])
                     t.mask |= 1u << j;
+            if (!calls.empty())
+                calls[s] += vm.invocations();
             if (audit)
                 states.push_back(logical(v));
         }
@@ -145,9 +147,16 @@ Json receipt(const Birth& b) {
 
 #include "opportunity.inc"
 #include "access.inc"
+#include "discovery.inc"
 
 Json request(const Json& q, const Json& physical) {
     auto action = q.at("action");
+    if (action == "window")
+        return discovery_window(q, physical);
+    if (action == "intervene")
+        return intervention(q);
+    if (action == "replay_path")
+        return replay_path(q);
     if (action == "replay_edits")
         return replay_edits(q);
     if (action == "edit_access")
@@ -225,10 +234,13 @@ Json request(const Json& q, const Json& physical) {
     require(n && n <= slots && count && count <= traces, "dictionary shape");
     bool audit = q.value("audit", false);
     const bool compact = q.value("compact", false);
+    const bool channel = q.value("channel", false);
+    require(!channel || compact, "channel assessment requires compact VM");
     require(!compact || (!audit && !cfg.breed && !cfg.one_slice && policy == "D"),
             "compact evaluation only");
     std::vector<World> worlds(input.size());
     std::vector<gpu::Program> parents(n * input.size()), children(parents.size());
+    std::vector<Count> calls(channel ? parents.size() : 0);
     for (Word i = 0; i < input.size(); ++i) {
         auto& w = worlds[i];
         auto& source = input.at(i);
@@ -236,7 +248,8 @@ Json request(const Json& q, const Json& physical) {
                 "mixed geometry");
         w.id = natural(source.at("id"), UINT32_MAX);
         for (Word e = 0; e < count; ++e)
-            w.panel[e] = decode_trace(source.at("panel").at(e));
+            w.panel[e] = channel ? channel_trace(source.at("panel").at(e))
+                                 : decode_trace(source.at("panel").at(e));
         for (Word s = 0; s < n; ++s)
             parents[i * n + s] = pack(assemble(source.at("programs").at(s)), {});
     }
@@ -258,7 +271,8 @@ Json request(const Json& q, const Json& physical) {
 #endif
         for (Word i = 0; i < input.size(); ++i)
             scalar(worlds[i], std::span(parents).subspan(i * n, n),
-                   std::span(children).subspan(i * n, n), count, cfg, states, audit);
+                   std::span(children).subspan(i * n, n), count, cfg, states, audit, false, false,
+                   channel ? std::span(calls).subspan(i*n,n) : std::span<Count>{});
     for (Word i = 0; i < input.size(); ++i) {
         auto& w = worlds[i];
         if (cfg.permuted) {
@@ -269,6 +283,11 @@ Json request(const Json& q, const Json& physical) {
         Json rows = Json::array();
         for (Word s = 0; s < n; ++s) {
             const auto& r = w.ranks[s];
+            if (channel) {
+                rows.push_back(assessment_row(w, s, count, parents[i*n+s],
+                    physical.at("backend") == "cuda" ? Json(nullptr) : Json(calls[i*n+s])));
+                continue;
+            }
             if (compact) {
                 // Use all requested trials for confirmation. Service rank covers only
                 // the first twelve. No slot priority enters this material-level row.
