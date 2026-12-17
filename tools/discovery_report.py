@@ -1,0 +1,216 @@
+"""Compact publication, evidence-only verification and self-contained lineage packages."""
+
+from contextlib import closing
+
+import campaign
+import channel_memory as cm
+from checkpoint5_summary import canonical, check, inventory, read, save, sha
+from dictionary_engine import Engine, ROOT
+import discovery_eval as ev
+import discovery_lineage as dl
+from discovery_store import Archive, WINDOW, STRIDE
+from history_store import decode
+from paired_results import digest
+from replacement_plan import material
+
+
+def brief(report):
+    s = report["study"]
+    t = s["paired"]
+    totals = s["search"]["totals"]
+    entries = s["catalog"]
+    leads = [e["leads"]["chain"] for e in entries if "chain" in e["leads"]]
+    mode = "Engineering fixture only" if s["engineering"] else "Fixed campaign"
+    lines = [
+        f"# {cm.TITLE} · {mode}",
+        "",
+        f"{s['pair_hits']} of {s['pairs']} independent starting pairs confirmed accumulation with state dependence.",
+        f"{len(leads)} nominated paths, {sum(x['confirmed_gain'] for x in leads)} confirmed behaviorally.",
+        f"Campaign milestone met · {s['milestone']}. Only sampled retention was tested.",
+        "",
+        f"Progressive only {t['right_only']}, Mixed only {t['left_only']}, both {t['both']}, neither {t['neither']}.",
+        f"Exploratory difference {t['per_1000']:+.3f} per 1,000. Shared starts count once.",
+        "",
+        "Final availability | Progressive | Mixed",
+        "---|---:|---:",
+    ]
+    for label, row in s["endpoints"].items():
+        end = row["end"]
+        lines.append(
+            f"{label} | {end['both'] + end['right_only']} | {end['both'] + end['left_only']}"
+        )
+    lines.extend(
+        [
+            "",
+            f"{totals['island_rounds']:,} scored island rounds, {totals['nonelite_proposals']:,} proposals, {totals['changed']:,} material changes.",
+            f"{totals['selection_traces']:,} selection traces, {totals['work']:,} primitive work, {totals['bill']:,} credits.",
+            "Assessment traces after reuse · "
+            + ", ".join(f"{k} {r['traces']:,}" for k, r in s["validation"].items())
+            + ".",
+            "",
+        ]
+    )
+    examples = [(e["island"], name, x) for e in entries for name, x in e["leads"].items()]
+    examples.sort(
+        key=lambda a: (
+            not (a[2]["confirmed_gain"] and a[2]["state_dependence"]),
+            -dl.prefix(a[2]["confirmation"][-1]),
+            a[2]["structure"]["bytes"],
+            a[0],
+        )
+    )
+    for i, name, x in examples[:3]:
+        lines.append(
+            f"Island {i} {name} · generation {x['generation']}, confirmed prefix {dl.prefix(x['confirmation'][-1])}, transfer mask {x['transfer']}, {x['sha256'][:16]}"
+        )
+    lines.append(
+        "See report.json for failures, cohort counts, controls and the executable catalog. Channels are explicit addresses."
+    )
+    return "\n".join(lines) + "\n"
+
+
+def publish(out):
+    job, status = read(out / "launch.json"), read(out / "status.json")
+    check(
+        status["status"] == "complete" and status["launch_sha256"] == cm.key(job),
+        status.get("error") or "worker failed",
+    )
+    if (out / "paused.json").exists():
+        (out / "summary.md").write_text("Paused at a durable boundary. No scientific result.\n")
+        return dict(status="complete")
+    report = read(out / "raw/checked.json")
+    check(
+        report["freeze"]["launch"] == job and report["study"]["track"] == cm.TRACK,
+        "publication pins",
+    )
+    report.update(status="complete", resources=status)
+    return campaign.issue(out, report, brief(report))
+
+
+def verify_store(store, freeze, progress, admit):
+    pins = freeze["science"]
+    check(store.get("freeze") == freeze and pins["design"] == cm.KEY, "scientific identity")
+    pools = store.get("pools")
+    check(
+        cm.key(store.get("schedule")) == pins["schedules"]
+        and {k: cm.key(x) for k, x in pools.items()} == pins["pools"],
+        "input commitments",
+    )
+    count, chain, _ = store.verify(pins, progress)
+    check(
+        count * WINDOW == 2 * pins["pairs"] * pins["rounds"]
+        and chain.hexdigest() == store.get("search")["root"],
+        "search commitment",
+    )
+    return dl.reduction(store, pins, pools, progress, admit)
+
+
+def verify(root, out, report):
+    path = root / "data/history.sqlite"
+    check(
+        inventory(out / "raw") == report["resources"]["raw"]
+        and digest(path) == report["store_sha256"]
+        and not path.with_suffix(".sqlite-wal").exists(),
+        "archive identity",
+    )
+    store = Archive(path, True)
+    with closing(store.db):
+        study = verify_store(store, report["freeze"]["pins"], lambda *a: None, lambda: None)
+        check(
+            canonical(study) == canonical(report["study"])
+            and brief(report) == campaign.receipt(out),
+            "offline reduction",
+        )
+    return dict(
+        verified=study["search"]["totals"]["island_rounds"],
+        search=study["search"]["root"],
+        nominations=study["nominations"],
+        study=cm.key(study),
+    )
+
+
+def artifact(root, report, island, name, out):
+    entry = report["study"]["catalog"][island]
+    check(entry["island"] == island and name in entry["leads"], "lead unavailable")
+    pins = report["freeze"]["pins"]
+    store = Archive(root / "data/history.sqlite", True)
+    with closing(store.db):
+        item = store.get("choice", island)[name]
+        banks = store.observations(island, pins["science"]["rounds"])
+        samples = dl.materials(banks, item)
+        evidence = store.get("replay", island)[name]
+        check(
+            entry["leads"][name]["sha256"] == sha(samples[-1])
+            and evidence["samples"] == list(map(sha, samples)),
+            "material identity",
+        )
+        pools = store.get("pools")
+        checks = {
+            pool: ev.lookup(store, pool, [samples[-1]])[samples[-1]]
+            for pool in ("screen", "confirmation", "transfer")
+        }
+        records = store.records(island, bytes.fromhex(item["slots"]))
+        package = dict(
+            title=cm.TITLE,
+            track=cm.TRACK,
+            pins=pins,
+            island=island,
+            lead=name,
+            choice=item,
+            origin=entry["origin"],
+            founder=decode(samples[0]),
+            program=decode(samples[-1]),
+            records=records,
+            checks=checks,
+            pools=pools,
+            evidence=evidence,
+            replay="python3 -B tools/discovery.py replay ARTIFACT.json --exe build/algo-evolve",
+        )
+        if name == "chain":
+            package["earlier"] = decode(samples[item["start"]])
+        check(not out.exists(), "export already exists")
+        save(out, dict(artifact=package, sha256=cm.key(package)))
+        return dict(path=str(out), sha256=digest(out), program=sha(samples[-1]))
+
+
+def replay(path, exe):
+    data = read(path)
+    p = data["artifact"]
+    check(cm.key(p) == data["sha256"], "package digest")
+    pins = p["pins"]["science"]
+    item = p["choice"]
+    pools = p["pools"]
+    check(
+        pins["design"] == cm.KEY and {k: cm.key(x) for k, x in pools.items()} == pins["pools"],
+        "test contract",
+    )
+    with Engine(exe, ROOT / "configs/empty-laptop.json", "reference") as cpu:
+        founders = cpu.founders(pins["seed"], p["island"] // 2, 64)
+        from discovery_store import bank_bytes
+
+        check(
+            sha(bank_bytes(founders)) == p["origin"]
+            and material(founders[item["origin"]]) == material(p["founder"]),
+            "origin",
+        )
+        result = cpu.request("replay_path", founder=p["founder"], records=p["records"])
+        raw = material(result["program"])
+        check(
+            result["samples"] == p["evidence"]["samples"]
+            and raw == material(p["program"])
+            and sha(raw) == item["sha256"],
+            "export path",
+        )
+        ev.scalar_check(cpu, raw, pools, p["checks"])
+        if p["lead"] == "chain":
+            for program, w in zip(
+                (p["earlier"], p["program"]), p["evidence"]["witnesses"], strict=True
+            ):
+                r = material(program)
+                check(sha(r) == w["sha256"] == result["samples"][w["age"]], "witness")
+                ev.scalar_check(cpu, r, pools, w["replay"])
+                check(
+                    ev.intervention(cpu, r, pools, w["intervention"]["task"]) == w["intervention"],
+                    "intervention replay",
+                )
+    return dict(verified=sha(raw), births=(len(result["samples"]) - 1) * STRIDE)

@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import channel_memory as cm
 from checkpoint5_summary import read, save
 from dictionary_engine import Engine, ROOT
+import discovery
 import discovery_eval as ev
 import discovery_lineage as dl
 from discovery_store import Archive, search, window
@@ -31,6 +32,13 @@ def rejects(fn):
 
 
 def synthetic():
+    for name in ("engineering", "campaign", "restart"):
+        assert discovery.destination(name, "desktop").name.endswith(name)
+    job = dict(approved=3600, spent=500, started=200)
+    assert discovery.allowance(job, 300.5, 0) == (3600, 601)
+    assert discovery.allowance(job, 300.5, 60) == (3660, 601)
+    rejects(lambda: discovery.allowance(job, 0, 0))
+
     def choices(bits, replace=False):
         flags = [[x] + [0] * 63 for x in bits]
         banks = [[str((j, k)).encode() for k in range(64)] for j in range(len(bits))]
