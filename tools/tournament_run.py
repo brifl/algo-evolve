@@ -133,7 +133,11 @@ def limits(n, *, maximum=SCALES[0]):
     return {k: add(0, v) for k, v in bounds.items()}
 
 
-def manifest(seed, n, recipe=None):
+def manifest(seed, n, recipe=None, *, gated=False):
+    if gated:
+        check(
+            recipe and seed == recipe["engineering_seed"], "gated fixture requires engineering seed"
+        )
     cells = validate(recipe) if recipe is not None else list(map(list, CELLS))
     if recipe is not None:
         check(seed in (recipe["engineering_seed"], recipe["measurement_seed"]), "undeclared seed")
@@ -162,7 +166,10 @@ def manifest(seed, n, recipe=None):
         exact_alpha=0.05,
         cells=cells,
         widths=widths,
-        **({"recipe": recipe, "recipe_sha256": recipe_digest(recipe)} if recipe is not None else {}),
+        **(
+            {"recipe": recipe, "recipe_sha256": recipe_digest(recipe)} if recipe is not None else {}
+        ),
+        **({"engineering_challenges": "gated"} if gated else {}),
         schedule="FF",
         slice=64,
         replay_slice=7,
@@ -259,7 +266,10 @@ def read_selection(root, spec, index, ids, seal, bank):
 
 
 def padded(spec):
-    return spec["seed"] == spec.get("recipe", {}).get("engineering_seed", ENGINEERING)
+    return (
+        spec["seed"] == spec.get("recipe", {}).get("engineering_seed", ENGINEERING)
+        and spec.get("engineering_challenges") != "gated"
+    )
 
 
 def challenge(engine, root, spec, index, ids, width, bank, seal, cases):
@@ -292,6 +302,16 @@ def challenge(engine, root, spec, index, ids, width, bank, seal, cases):
         "challenge",
         index,
         dict(
+            **(
+                dict(
+                    batch=index,
+                    ids=list(ids),
+                    commitments=seal[ids.start : ids.stop],
+                    cases_sha256=spec["challenge_sha256"],
+                )
+                if "recipe" in spec
+                else {}
+            ),
             original=original,
             prior=prior,
             replay=replay,
@@ -343,41 +363,68 @@ def charge(spec, totals, scores):
         totals[k] = add(totals[k], v, spec["bounds"][k])
 
 
-def verify(root, spec, *, emit=None):
-    start = clock()
-    seed, bounds = spec["seed"], spec["bounds"]
-    n = bounds["pairs"]
-    bank, cases = founders(), challenge_cases(seed)
-    seal = read(root / "seal.json")
-    check(
-        len(seal) == n
-        and read(root / "challenge.json") == dict(cases=cases, seal=sha(canonical(seal))),
-        "seal or challenge manifest",
-    )
-    tests = {
-        k: assess(cases, t)
-        for k, t in zip(controls(bank), archive(root / "controls.gz"), strict=True)
-    }
-    check(
-        all(t["confirmed"] for k, t in tests.items() if k != "payload")
-        and not tests["payload"]["gate"]
-        and [tests["payload"][k] for k in ("original", "confirmation", "zero")] == [84, 48, 16],
-        "controls",
-    )
-    totals = Counter()
-    charge(spec, totals, list(tests.values()))
-    blocks, times = [], []
-    if "recipe" in spec:
-        recipe = spec["recipe"]
-        check(recipe_digest(recipe) == spec["recipe_sha256"] and spec["cells"] == validate(recipe)
-              and spec["widths"] == [a["width"] for a in recipe["arms"]], "recipe mismatch")
-    verified = 0
-    for index, ids in batches(n):
+class Verifier:
+    """One ordered pass, owned either by the serial caller or a spawned CPU process."""
+
+    def __init__(self, root, spec, emit, expected_seal=None):
+        seed, bounds = spec["seed"], spec["bounds"]
+        n = bounds["pairs"]
+        bank, cases = founders(), challenge_cases(seed)
+        seal = read(root / "seal.json")
+        check(
+            len(seal) == n
+            and sha(canonical(cases)) == spec["challenge_sha256"]
+            and (expected_seal is None or sha(canonical(seal)) == expected_seal)
+            and read(root / "challenge.json") == dict(cases=cases, seal=sha(canonical(seal))),
+            "seal or challenge manifest",
+        )
+        tests = {
+            k: assess(cases, t)
+            for k, t in zip(controls(bank), archive(root / "controls.gz"), strict=True)
+        }
+        check(
+            all(t["confirmed"] for k, t in tests.items() if k != "payload")
+            and not tests["payload"]["gate"]
+            and [tests["payload"][k] for k in ("original", "confirmation", "zero")] == [84, 48, 16],
+            "controls",
+        )
+        totals = Counter()
+        charge(spec, totals, list(tests.values()))
+        if "recipe" in spec:
+            recipe = spec["recipe"]
+            check(
+                recipe_digest(recipe) == spec["recipe_sha256"]
+                and spec["cells"] == validate(recipe)
+                and spec["widths"] == [a["width"] for a in recipe["arms"]],
+                "recipe mismatch",
+            )
+        self.root, self.spec, self.emit = root, spec, emit
+        self.bank, self.cases, self.seal = bank, cases, seal
+        # The earlier compact/recovery format predates per-batch challenge bindings.
+        self.require_binding = expected_seal is not None
+        self.totals, self.tests = totals, tests
+        self.verified = 0
+        self.intervals = []
+
+    def batch(self, index):
         begin = clock()
+        root, spec, bank = self.root, self.spec, self.bank
+        seal, cases, totals = self.seal, self.cases, self.totals
+        bounds, seed = spec["bounds"], spec["seed"]
+        check(index == len(self.intervals) < bounds["batches"], "unordered verification")
+        ids = range(self.verified, min(self.verified + BATCH, bounds["pairs"]))
         records, inputs, selected, requests, sizes = read_selection(
             root, spec, index, ids, seal, bank
         )
         logs = load_block(root, "challenge", index)
+        if "recipe" in spec and (self.require_binding or "batch" in logs):
+            check(
+                logs.get("batch") == index
+                and logs.get("ids") == list(ids)
+                and logs.get("commitments") == seal[ids.start : ids.stop]
+                and logs.get("cases_sha256") == spec["challenge_sha256"],
+                "challenge binding",
+            )
         check(len(requests) == len(logs["parents"]), "ancestor count")
         outcomes = iter(fresh_scores(spec, cases, logs, selected, len(ids), totals))
         cursor = 0
@@ -406,47 +453,81 @@ def verify(root, spec, *, emit=None):
                     "supplied choice",
                 )
                 out.update(next(outcomes))
-            if emit is None:
-                blocks.append(arms)
-            else:
-                emit(b, arms)
-            verified += 1
+            self.emit(b, arms)
+            self.verified += 1
         check(next(outcomes, None) is None, "unassigned fresh scores")
-        times.append(clock() - begin)
-    for field in ("work", "traces", "bill"):
-        totals["additional_" + field] = add(
-            totals["parent_" + field],
-            totals["fresh_" + field],
-            bounds["additional_" + field],
-        )
-    check(
-        verified == n
-        and sum(len(list(root.glob(k + "-*.gz"))) for k in ("selection", "challenge"))
-        == bounds["snapshots"],
-        "archive completeness",
-    )
-    return blocks, dict(**totals, controls=tests, verify_s=clock() - start, per_batch=times)
+        self.intervals.append((begin, clock()))
+
+    def finish(self):
+        bounds, totals = self.spec["bounds"], self.totals
+        for field in ("work", "traces", "bill"):
+            totals["additional_" + field] = add(
+                totals["parent_" + field],
+                totals["fresh_" + field],
+                bounds["additional_" + field],
+            )
+        check(self.verified == bounds["pairs"], "incomplete verification")
+        for prefix in ("selection", "challenge"):
+            check(
+                {p.name for p in self.root.glob(prefix + "-*.gz")}
+                == {f"{prefix}-{i:03d}.gz" for i in range(bounds["batches"])},
+                "archive completeness",
+            )
+        times = [end - begin for begin, end in self.intervals]
+        return dict(**totals, controls=self.tests, verify_s=sum(times), per_batch=times)
 
 
-def execute(root, exe, preset, spec, width, *, backend="cuda", emit=None, device_log=None):
+def verify(root, spec, *, emit=None):
+    blocks = []
+    audit = Verifier(root, spec, emit or (lambda b, arms: blocks.append(arms)))
+    for index, _ in batches(spec["bounds"]["pairs"]):
+        audit.batch(index)
+    return blocks, audit.finish()
+
+
+def execute(
+    root,
+    exe,
+    preset,
+    spec,
+    width,
+    *,
+    backend="cuda",
+    emit=None,
+    device_log=None,
+    pipeline=None,
+    progress=None,
+):
     bounds = spec["bounds"]
     n, seed = bounds["pairs"], spec["seed"]
     save(root / "manifest.json", spec)
     bank = founders()
-    seal, selection, challenges = [], [], []
+    seal, selection, challenges, blocks = [], [], [], []
+    progress = progress or (lambda phase, count: None)
+    intervals = []
     with Engine(exe, preset, backend, device_log=device_log) as engine:
         for index, ids in batches(n):
             digests, t = select(engine, root, spec, index, ids, width, bank)
             seal.extend(digests)
             selection.append(t)
-            print("selected", index, t, flush=True)
+            progress("selected", ids.stop)
+        start = clock()
         save(root / "seal.json", seal)
         check(len(seal) == n and read(root / "seal.json") == seal, "seal persistence")
         cases = challenge_cases(seed)
-        save(root / "challenge.json", dict(cases=cases, seal=sha(canonical(seal))))
+        key = sha(canonical(seal))
+        save(root / "challenge.json", dict(cases=cases, seal=key))
         w = min(8, width)
         write_archive(root / "controls.gz", score(engine, list(controls(bank).values()), cases, w))
+        controls_s = clock() - start
+        start = clock()
+        if pipeline:
+            pipeline.start(spec, key)
+        else:
+            audit = Verifier(root, spec, emit or (lambda b, arms: blocks.append(arms)), key)
+        startup_s = clock() - start
         for index, ids in batches(n):
+            begin = clock()
             t = challenge(engine, root, spec, index, ids, w, bank, seal, cases)
             challenges.append(t)
             check(
@@ -457,16 +538,31 @@ def execute(root, exe, preset, spec, width, *, backend="cuda", emit=None, device
                 <= 32 * MIB,
                 "batch evidence quota",
             )
-            print("challenged", index, t, flush=True)
+            intervals.append((begin, clock()))
+            progress("challenged", ids.stop)
+            if pipeline:
+                pipeline.submit(index)
         if device_log is None:
             write_archive(root / "plans.gz", engine.plans)
-    blocks, stats = verify(root, spec, emit=emit)
-    if emit is None:
+    start = clock()
+    if pipeline:
+        progress("draining", None)
+        stats = pipeline.finish()
+        schedule = pipeline.timing(intervals)
+    else:
+        for index, ids in batches(n):
+            audit.batch(index)
+            progress("verified", ids.stop)
+        stats = audit.finish()
+        schedule = dict(profile="serial", overlap_s=0, queue_wait_s=0, stalls=0)
+    schedule.update(controls_s=controls_s, startup_s=startup_s, drain_s=clock() - start)
+    if emit is None and not pipeline:
         write_archive(root / "counts.gz", blocks)
     timing = dict(
         selection=selection,
         challenge=challenges,
         verification=stats,
+        schedule=schedule,
         engine_ns=engine.elapsed_ns,
     )
     if "recipe" not in spec and n == CAL_BLOCKS and seed == ENGINEERING:

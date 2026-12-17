@@ -38,9 +38,16 @@ class Engine:
         return self
 
     def __exit__(self, *args):
-        self.process.stdin.close()
-        self.process.stdout.close()
-        code = self.process.wait()
+        try:
+            if args[0]:
+                self.process.kill()
+            self.process.stdin.close()
+            self.process.stdout.close()
+            code = self.process.wait(timeout=10)
+        finally:
+            if self.process.poll() is None:
+                self.process.kill()
+                self.process.wait()
         if code and not args[0]:
             raise subprocess.CalledProcessError(code, self.args)
 

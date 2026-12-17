@@ -84,6 +84,9 @@ if(BUILD_TESTING)
       list(APPEND recovery_backends cuda)
     endif()
     foreach(backend IN LISTS recovery_backends)
+      add_test(NAME campaign_pipeline_${backend} COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_campaign_pipeline.py"
+        "$<TARGET_FILE:algo-evolve>" "${backend}")
+      set_tests_properties(campaign_pipeline_${backend} PROPERTIES TIMEOUT 90)
       add_test(NAME paired_study_${backend} COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_paired_study.py"
         "$<TARGET_FILE:algo-evolve>" "${backend}")
       add_test(NAME tournament_${backend} COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_tournament.py"

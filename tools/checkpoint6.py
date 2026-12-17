@@ -177,7 +177,7 @@ def worker():
         run_pair(RAW / f"pair-{i}", scope, width, quota)
 
 
-def supervise(script=__file__, summarizer=summarize):
+def supervise(script=__file__, summarizer=summarize, *, monitor=None):
     import resource
 
     RAW.mkdir()
@@ -191,23 +191,32 @@ def supervise(script=__file__, summarizer=summarize):
             stderr=subprocess.STDOUT,
         )
         try:
-            result = child.wait(
-                timeout=max(1, job["deadline"] - time.time() - min(180, job["seconds"] // 4))
-            )
+            timeout = max(1, job["deadline"] - time.time() - min(180, job["seconds"] // 4))
+            result = monitor.wait(child, timeout) if monitor else child.wait(timeout=timeout)
             if result:
                 lines = (OUT / "worker.log").read_text(errors="replace").splitlines()
                 error = lines[-1] if lines else f"worker exit {result}"
-        except subprocess.TimeoutExpired:
-            error = "deadline reserve reached"
+        except (subprocess.TimeoutExpired, TimeoutError) as e:
+            error = "deadline reserve reached" if isinstance(e, subprocess.TimeoutExpired) else str(e)
             child.terminate()
             try:
                 child.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 os.killpg(child.pid, signal.SIGKILL)
                 child.wait()
+        finally:
+            if monitor:
+                # A crashed worker may have left its engine or spawned verifier in the group.
+                try:
+                    os.killpg(child.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                child.wait()
     peak = Path("/sys/fs/cgroup/memory.peak")
     rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss * 1024
     host = max(rss, int(peak.read_text()) if peak.exists() else 0)
+    if monitor:
+        host = max(host, monitor.tree_peak)
     if (RAW / "preset.json").exists() and host > read(RAW / "preset.json")["physical"][
         "host_ceiling_bytes"
     ]:
@@ -219,6 +228,7 @@ def supervise(script=__file__, summarizer=summarize):
         raw=inventory(RAW),
         worker_rss_bytes=rss,
         host_peak_bytes=host,
+        **({"monitor": monitor.resources} if monitor else {}),
         elapsed_s=time.time() - job["deadline"] + job["seconds"],
     )
     save(OUT / "status.json", status)

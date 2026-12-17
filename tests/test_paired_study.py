@@ -101,6 +101,8 @@ p = dict(
 for _ in range(bounds["batches"]):
     device(p)
 rejects(device.summary)
+rejects(device, p)
+p.update(batch=8, requested_replicates=8)
 device(p)
 assert device.summary()["gpu_seconds"] == dict(selection=3200 * 7 / 1e9, challenge=7 / 1e9)
 rejects(device, dict(p, allocation_retries=1))

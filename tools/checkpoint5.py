@@ -67,9 +67,11 @@ def preflight(physical, observed, disk, vram):
 def launch(args, checkpoint=5, *, campaign=None):
     limit = 3600
     if campaign is not None:
-        check(checkpoint == 15 and args.machine == "desktop" and args.mode == "experiment",
+        check(args.machine == "desktop" and (checkpoint, args.mode) in
+              ((15, "experiment"), (16, "engineering")),
               "paired campaign requires desktop")
-        limit = 21600
+        if args.mode == "experiment":
+            limit = 21600
     check(120 <= args.seconds <= limit, f"budget must be 120..{limit} seconds")
     check(
         args.mode == "smoke" or args.machine == "desktop",

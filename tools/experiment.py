@@ -171,7 +171,10 @@ def compact(root, out):
     recipe = spec["recipe"]
     seed = spec["seed"]
     check(seed in (recipe["measurement_seed"], recipe["engineering_seed"]), "unknown seed")
-    check(run.manifest(seed, spec["bounds"]["pairs"], recipe) == spec, "manifest mismatch")
+    engineering = seed == recipe["engineering_seed"]
+    gated = spec.get("engineering_challenges") == "gated"
+    check(run.manifest(seed, spec["bounds"]["pairs"], recipe, gated=gated) == spec,
+          "manifest mismatch")
 
     def consume(emit):
         run.verify(root, spec, emit=emit)
@@ -181,7 +184,7 @@ def compact(root, out):
         out,
         consume,
         scope=recipe["name"]
-        + (" engineering only" if run.padded(spec) else " reconstructed, check launch provenance"),
+        + (" engineering only" if engineering else " reconstructed, check launch provenance"),
     )
 
 
