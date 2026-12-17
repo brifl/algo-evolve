@@ -112,7 +112,7 @@ def run_pair(folder, scope, width, quota):
     check(inventory(RAW)["bytes"] < quota, "disk budget")
 
 
-def prepare(scope, width, input_files, freeze, bounds, minimum_tests):
+def prepare(scope, width, input_files, freeze, bounds, minimum_tests, *, restore_binary=None):
     launch_info = read(OUT / "launch.json")
     desktop = launch_info["machine"] == "desktop"
     preset = read(ROOT / f"configs/empty-{launch_info['machine']}.json")
@@ -135,7 +135,15 @@ def prepare(scope, width, input_files, freeze, bounds, minimum_tests):
         ["cmake", "-S", ".", "-B", BUILD, "-DALGO_EVOLVE_CUDA=ON", "-DCMAKE_BUILD_TYPE=Release"],
         check=True,
     )
-    subprocess.run(["cmake", "--build", BUILD, "--parallel", "4" if desktop else "3"], check=True)
+    if restore_binary is None:
+        subprocess.run(["cmake", "--build", BUILD, "--parallel", "4" if desktop else "3"], check=True)
+    else:
+        # CUDA rebuilds need not be byte-stable. Check the original executable
+        # before running even the first test in a new container.
+        binary = restore_binary.read_bytes()
+        check(sha(binary) == launch_info["restore_sha256"], "resume binary mismatch")
+        EXE.write_bytes(binary)
+        EXE.chmod(0o755)
     tests = int(capture("ctest", "--test-dir", BUILD, "-N").split("Total Tests: ")[-1])
     check(tests >= minimum_tests, "missing tests")
     subprocess.run(["ctest", "--test-dir", BUILD, "--output-on-failure"], check=True)

@@ -47,7 +47,8 @@ def destination(engineering):
     return campaign.destination("final-banks-engineering" if engineering else "final-banks-v1")
 
 
-def launch(engineering, resume):
+def launch(engineering, resume, *, pause_test=False):
+    check(not pause_test or (engineering and not resume), "pause test requires a fresh fixture")
     config = rules.configuration()
     name = config["source"]["campaign"]
     image = campaign.configuration(name)[0]["image_id"]
@@ -59,6 +60,7 @@ def launch(engineering, resume):
     rev = capture("git", "-C", ROOT, "rev-parse", "HEAD")
     check(not capture("git", "-C", ROOT, "status", "--porcelain"), "use a clean checkout")
     work = root / "data"
+    restore = None
     if resume:
         source = root / "source"
         previous = current(root)
@@ -79,6 +81,16 @@ def launch(engineering, resume):
             "invocation still running",
         )
         attempt = job["attempt"] + 1
+        if (work / "binary.json").is_file():
+            first = read(work / "binary.json")["attempt"]
+            identity = read(root / f"attempt-{first:04d}/raw/identity.json")
+            restore = identity["binary_sha256"]
+            check(
+                identity["launch"]["revision"] == rev and digest(work / "engine") == restore,
+                "saved engine mismatch",
+            )
+        else:
+            check(not (work / "banks.sqlite").exists(), "missing engine pin")
     else:
         root.mkdir(parents=True, exist_ok=False)
         source = pin_checkout(root, rev)
@@ -97,6 +109,8 @@ def launch(engineering, resume):
         config_sha256=rules.CONFIG_KEY,
         mode="engineering" if engineering else "archive",
         attempt=attempt,
+        restore_sha256=restore,
+        pause_test=pause_test,
         seconds=SECONDS,
         deadline=time.time() + SECONDS,
         container="ae-cp17-" + sha(os.fsencode(data))[:12],
@@ -186,8 +200,11 @@ def analyze(job, identity, live, engineering):
         devices = DeviceLog(physical, stream)
         with Engine(EXE, RAW / "preset.json", "cuda", device_log=devices) as engine:
             if engineering:
-                root = RAW / "fixture"
-                fixture(engine, root, PAIRS)
+                root = WORK / "fixture"
+                if not root.exists():
+                    stage = WORK / f"fixture-{job['attempt']}.tmp"
+                    fixture(engine, stage, PAIRS)
+                    stage.rename(root)
                 source = rules.Source(root, fixture_pairs=PAIRS)
             else:
                 source = rules.Source(ARCHIVE)
@@ -227,6 +244,8 @@ def analyze(job, identity, live, engineering):
                     high_water = max(high_water, now - boundary)
                 boundary = now
                 live.step(phase, done, plan, devices.peaks)
+                if engineering and job["pause_test"] and phase == "validation":
+                    raise Pause()
 
             def admit():
                 # Keep the publication reserve intact even for slower index writes
@@ -284,7 +303,7 @@ def analyze(job, identity, live, engineering):
         store_bytes=path.stat().st_size,
         store_sha256=digest(path),
     )
-    if engineering:
+    if engineering and job["attempt"] == 1:
         report["projection"] = projection(report, path.stat().st_size)
     save(RAW / "checked.json", report)
 
@@ -312,7 +331,12 @@ def worker():
             rules.CONFIG,
             dict(disk_bytes=DISK, full_seconds=RESERVE),
             33,
+            restore_binary=WORK / "engine" if job["restore_sha256"] else None,
         )
+        if not job["restore_sha256"]:
+            check(not (WORK / "banks.sqlite").exists(), "cannot rebuild a pinned analysis")
+            publish(WORK / "engine", EXE.read_bytes())
+            save(WORK / "binary.json", dict(attempt=job["attempt"]))
         try:
             analyze(job, read(RAW / "identity.json"), live, engineering)
         except Pause:
@@ -383,6 +407,11 @@ def main():
         parser.add_argument("--engineering", action="store_true")
         if command == "launch":
             parser.add_argument("--resume", action="store_true")
+            parser.add_argument(
+                "--pause-test",
+                action="store_true",
+                help="stop an engineering fixture after one validation batch",
+            )
         if command == "case":
             parser.add_argument("pair", type=int)
     sub.add_parser("worker")
@@ -395,7 +424,7 @@ def main():
         return supervise(__file__, summarize, monitor=Monitor(OUT, read(OUT / "launch.json")))
     try:
         if args.command == "launch":
-            return launch(args.engineering, args.resume)
+            return launch(args.engineering, args.resume, pause_test=args.pause_test)
         root = destination(args.engineering)
         out = current(root)
         if args.command == "read":

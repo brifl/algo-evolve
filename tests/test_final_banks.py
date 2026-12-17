@@ -240,8 +240,19 @@ def launcher(root):
         runner.launch(False, False)
         first = runner.current(work)
         (work / "source").symlink_to(ROOT, target_is_directory=True)
+        rejects(lambda: runner.launch(False, False, pause_test=True))
+        (first / "raw").mkdir()
+        save(
+            first / "raw/identity.json",
+            dict(launch=read(first / "launch.json"), binary_sha256=sha(b"original")),
+        )
+        save(work / "data/binary.json", dict(attempt=1))
+        (work / "data/engine").write_bytes(b"wrong")
+        rejects(lambda: runner.launch(False, True))
+        (work / "data/engine").write_bytes(b"original")
         runner.launch(False, True)
         last = runner.current(work)
+        assert read(last / "launch.json")["restore_sha256"] == sha(b"original")
         assert first != last and read(last / "launch.json")["attempt"] == 2
         (last / "summary.sha256").touch()
         rejects(lambda: runner.launch(False, True))
