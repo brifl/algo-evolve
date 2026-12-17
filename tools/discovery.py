@@ -79,6 +79,7 @@ def launch(args):
         vectors=cm.VECTOR_KEY,
     )
     if args.resume:
+        check(not args.check, "--check validates new invocations only")
         check(
             args.budget_seconds is None,
             "resume uses remaining allowance, use --extend-seconds for approved extra time",
@@ -128,6 +129,14 @@ def launch(args):
                 and digest(tested / "data/engine") == tested_pins["binary"],
                 "run the exact engineering checkout first",
             )
+        if args.check:
+            check(not root.exists(), "destination already exists")
+            print(
+                canonical(
+                    dict(**common, seconds=seconds, action="preflight only", destination=str(root))
+                ).decode()
+            )
+            return
         root.mkdir(parents=True, exist_ok=False)
         source = pin_checkout(root, rev)
         data.mkdir()
@@ -262,11 +271,17 @@ def stress(engine, width, pools):
 
 def run(job, live, base, store, log):
     engineering = job["mode"] != "campaign"
-    pairs, rounds = (4, 512) if engineering else (64, 4096)
+    pairs, rounds = (4, 4096) if engineering else (64, 4096)
     physical = base["physical"]
     width = base["width"]
     profile = Counter()
     profile["setup_s"] = time.time() - job["started"]
+
+    def elapsed():
+        return job["spent"] + time.time() - job["started"]
+
+    restart = store.get("restart")
+    check(not restart or restart["elapsed_s"] <= elapsed(), "time ledger moved backward")
     devices = DeviceLog(physical, log)
     phase = "controls"
     metrics = {}
@@ -297,6 +312,16 @@ def run(job, live, base, store, log):
         if stage in ("screen", "confirmation") and phase != stage:
             split(phase)
             phase = stage
+        if stage == "search":
+            save(
+                OUT / "cursor.json",
+                dict(
+                    durable_rounds=done,
+                    completed_banks=done // (pairs * 2),
+                    approved_s=job["approved"],
+                    elapsed_total_s=elapsed(),
+                ),
+            )
         live.step(stage, done, n, devices.peaks)
         if stage == "search" and job["mode"] == "restart" and job["attempt"] == 1:
             raise Pause()
@@ -344,7 +369,7 @@ def run(job, live, base, store, log):
             metrics["stress"] = stress(engine, width, pools)
             split("calibration")
         phase = "search"
-        search(store, engine, pins, seals, width, progress, admit, profile)
+        search(store, engine, pins, seals, width, progress, admit, profile, elapsed)
         # Close the search VM before any assessment. No outcomes flow back to breeding.
     with (
         Engine(EXE, PRESET, "reference") as cpu_vm,
@@ -398,6 +423,10 @@ def worker():
 def progress_report(out):
     data = status(out, campaign.checksums)
     job = read(out / "launch.json")
+    if (out / "cursor.json").exists():
+        data.update(read(out / "cursor.json"))
+    if "elapsed_s" in data:
+        data["elapsed_total_s"] = job["spent"] + data["elapsed_s"]
     if (out / "paused.json").exists() and data.get("container") == "exited":
         data.update(state="paused", durable_rounds=read(out / "paused.json")["rounds"])
     if data["state"] == "success":
@@ -429,6 +458,11 @@ def main():
         c.add_argument("--machine", choices=("desktop", "laptop"), default="desktop")
         if name == "launch":
             c.add_argument("--budget-seconds", type=int)
+            c.add_argument(
+                "--check",
+                action="store_true",
+                help="validate launch pins without starting Docker or creating a run",
+            )
             c.add_argument("--resume", action="store_true")
             c.add_argument("--extend-seconds", type=int, default=0)
         if name in ("case", "export"):

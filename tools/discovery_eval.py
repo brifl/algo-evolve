@@ -81,7 +81,10 @@ def classify(engine, raws, pools, width, *, exhaustive=False, admit=lambda: None
                         r = results[k].setdefault(
                             task,
                             dict(
-                                probe=row["probe"], failure=None, traces=0, calls=row["calls"] and 0
+                                probe=row["probe"],
+                                failure=None,
+                                traces=0,
+                                calls=None if row["calls"] is None else 0,
                             ),
                         )
                         for field in SUMS:
@@ -90,8 +93,8 @@ def classify(engine, raws, pools, width, *, exhaustive=False, admit=lambda: None
                             r["calls"] += row["calls"]
                         r["traces"] += len(part)
                         if row["failure"] and r["failure"] is None:
-                            f, stop, frames = row["failure"]
-                            r["failure"] = [start + f, stop, frames]
+                            f, *detail = row["failure"]
+                            r["failure"] = [start + f, *detail]
                         if exhaustive or r["failure"] is None:
                             survivors.append(k)
             active = survivors

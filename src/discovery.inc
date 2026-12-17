@@ -34,7 +34,8 @@ Json assessment_row(const World& w, Word s, Word count, const Program& p, Json c
         bool ok = t.status == Status::Complete && t.completed == trace.length;
         complete += ok;
         if (failure.is_null() && (!ok || t.present != 3 || t.absent != 1))
-            failure = {i, label(t.status), t.completed};
+            failure = {i, label(t.status), t.completed, t.valid, t.outputs[0], t.outputs[1],
+                       t.outputs[2], t.outputs[3], t.work, trace.opening - t.left};
     }
     auto& first = w.trials[s][0];
     return {{"sha256", material_hash(unpack(p))},
@@ -275,6 +276,7 @@ Json intervention(const Json& q) {
     };
     std::array<VmState, 2> before{VmState({}), VmState({})};
     Count wallets[2]{};
+    Count prefix_work = 0, prefix_bill = 0;
     for (int i = 0; i < 2; ++i) {
         Vm vm(p);
         wallets[i] = traces[i].opening;
@@ -283,8 +285,11 @@ Json intervention(const Json& q) {
                 return {{"pre_read_failure", label(vm.state().frame.status)},
                         {"history", i},
                         {"frame", j},
-                        {"bill", traces[i].opening - wallets[i]}};
+                        {"prefix_work", prefix_work + vm.state().frame.work},
+                        {"prefix_bill", prefix_bill + traces[i].opening - wallets[i]}};
         before[i] = vm.state();
+        prefix_work += before[i].frame.work;
+        prefix_bill += traces[i].opening - wallets[i];
     }
     Json directions = Json::array();
     for (int i = 0; i < 2; ++i) {
@@ -308,5 +313,5 @@ Json intervention(const Json& q) {
         }
         directions.push_back(controls);
     }
-    return {{"directions", directions}};
+    return {{"directions", directions}, {"prefix_work", prefix_work}, {"prefix_bill", prefix_bill}};
 }

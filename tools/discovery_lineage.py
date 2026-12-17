@@ -144,15 +144,20 @@ def assess(store, engine, cpu, pins, pools, width, progress, admit):
             for name, item in plan.items():
                 samples = materials(banks, item)
                 slots = bytes.fromhex(item["slots"])
+                path_cost = Counter()
                 replay = cpu.request(
-                    "replay_path", founder=decode(samples[0]), records=store.records(i, slots)
+                    "replay_path",
+                    founder=decode(samples[0]),
+                    records=store.records(i, slots, path_cost),
                 )
                 check(
                     replay["samples"] == list(map(sha, samples))
                     and material(replay["program"]) == samples[-1],
                     "path replay mismatch",
                 )
-                checks[name] = dict(samples=replay["samples"], edges=len(slots) - 1)
+                checks[name] = dict(
+                    samples=replay["samples"], edges=len(slots) - 1, path_cost=dict(path_cost)
+                )
                 if name != "chain":
                     checks[name]["replay"] = ev.scalar_check(
                         cpu, samples[-1], pools, dict(confirmation=confirmed[samples[-1]])
@@ -234,6 +239,7 @@ def reduction(store, pins, pools, progress, admit):
             )
         for j, bank in enumerate(banks):
             c = cohorts[i % 2][j]
+            c["generation"] = j * STRIDE
             c.update(changes[j])
             proposals = 63 * STRIDE if j else 0
             c.update(
@@ -254,6 +260,9 @@ def reduction(store, pins, pools, progress, admit):
                 c[tag + "_returns"] += old < d <= level and seen >= d
                 if level >= d and d > seen:
                     first[tag] = j * STRIDE
+                c[cm.TASKS[d - 1] + "_independent_slots"] += sum(
+                    bool(x & (1 << (d - 1))) for x in bits[j]
+                )
             seen, old = max(level, seen), level
             probes = set()
             for slot, raw in enumerate(bank):
@@ -284,6 +293,10 @@ def reduction(store, pins, pools, progress, admit):
                     check(w["sha256"] == sha(raws[w["age"]]), "witness identity")
                     audit.update(ev.costs(w["replay"].values()))
                     probe = w["intervention"]
+                    audit.update(
+                        prefix_work=probe["controls"]["prefix_work"],
+                        prefix_bill=probe["controls"]["prefix_bill"],
+                    )
                     for trial in probe["trials"]:
                         audit.update(
                             diagnostic_traces=1,
@@ -310,6 +323,7 @@ def reduction(store, pins, pools, progress, admit):
                 confirmation=verdicts,
                 transfer=ev.bits(shifted[raws[-1]]),
                 state_dependence=clean,
+                path_cost=receipt["path_cost"],
                 dynamic_calls=sum(t["calls"] for t in scalar["confirmation"].values()),
                 structure=structure(raws[-1]),
                 work=sum(r["work"] for r in verified[raws[-1]].values()),

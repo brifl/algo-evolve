@@ -67,6 +67,7 @@ class Archive:
         CREATE TABLE IF NOT EXISTS turns(
           island INTEGER,g INTEGER,prior TEXT,after TEXT,log BLOB,edges BLOB,cost BLOB,proof TEXT,
           PRIMARY KEY(island,g));
+        CREATE INDEX IF NOT EXISTS turn_order ON turns(g,island);
         CREATE TABLE IF NOT EXISTS banks(
           island INTEGER,g INTEGER,body BLOB,PRIMARY KEY(island,g));
         CREATE TABLE IF NOT EXISTS cache(
@@ -174,6 +175,12 @@ class Archive:
             or cursor == dict(windows=count, root=chain.hexdigest(), totals=dict(totals)),
             "incomplete prefix",
         )
+        if count:
+            restart = self.get("restart")
+            check(
+                restart and restart["windows"] == count and restart["next_generation"] == ends,
+                "island resume positions",
+            )
         return count, chain, totals
 
     def observations(self, i, rounds):
@@ -187,13 +194,19 @@ class Archive:
             r[0] for r in self.db.execute("SELECT edges FROM turns WHERE island=? ORDER BY g", (i,))
         )
 
-    def records(self, i, slots):
+    def records(self, i, slots, totals=None):
         records = bytearray()
         for g, log in self.db.execute(
             "SELECT g,log FROM turns WHERE island=? AND g<? ORDER BY g", (i, len(slots) - 1)
         ):
             raw = zlib.decompress(log)
             for j in range(WINDOW):
+                if totals is not None:
+                    # Rank and expense belong to the scored parent, not the destination.
+                    src = ROW.unpack_from(raw, j * TURN + slots[g + j] * ROW.size)
+                    totals.update(
+                        selection_work=src[8], selection_bill=src[9], adjusted_expense=src[5]
+                    )
                 pos = j * TURN + slots[g + j + 1] * ROW.size
                 r = raw[pos : pos + ROW.size]
                 check(ROW.unpack(r)[10] == slots[g + j], "lineage parent")
@@ -202,7 +215,7 @@ class Archive:
         return records.hex()
 
 
-def search(store, engine, pins, seals, width, progress, admit, profile):
+def search(store, engine, pins, seals, width, progress, admit, profile, elapsed=lambda: 0):
     n = 2 * pins["pairs"]
     rounds = pins["rounds"]
     start = perf_counter()
@@ -236,6 +249,15 @@ def search(store, engine, pins, seals, width, progress, admit, profile):
                 count += 1
             store.db.execute("DELETE FROM evidence WHERE kind='cursor'")
             store.put("cursor", dict(windows=count, root=chain.hexdigest(), totals=dict(totals)))
+            store.db.execute("DELETE FROM evidence WHERE kind='restart'")
+            store.put(
+                "restart",
+                dict(
+                    elapsed_s=elapsed(),
+                    windows=count,
+                    next_generation=[WINDOW * (count // n + (i < count % n)) for i in range(n)],
+                ),
+            )
         profile["commit_s"] += perf_counter() - start
         progress("search", count * WINDOW, n * rounds)
     check(count * WINDOW == n * rounds, "search coverage")

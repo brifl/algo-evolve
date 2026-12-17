@@ -96,7 +96,14 @@ def verify_store(store, freeze, progress, admit):
         and {k: cm.key(x) for k, x in pools.items()} == pins["pools"],
         "input commitments",
     )
-    count, chain, _ = store.verify(pins, progress)
+    count, chain, totals = store.verify(pins, progress)
+    effort = store.get("search")["totals"]
+    check(
+        all(effort[k] == v for k, v in totals.items())
+        and effort["selection_traces"] == count * WINDOW * 768
+        and effort["nonelite_proposals"] == count * WINDOW * 63,
+        "coverage totals",
+    )
     check(
         count * WINDOW == 2 * pins["pairs"] * pins["rounds"]
         and chain.hexdigest() == store.get("search")["root"],
