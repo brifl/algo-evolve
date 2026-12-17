@@ -8,34 +8,11 @@ from multiprocessing.util import Finalize
 from time import perf_counter
 
 from bank_store import Store, release_material
-from checkpoint5_summary import GIB, check
+from checkpoint5_summary import check
 from dictionary_engine import Engine
-import final_banks
 from history_store import History, Inputs
 
 MAX_WORKERS = 6
-
-
-class DeviceLog(final_banks.DeviceLog):
-    """Enforce the common budget even if every worker hits its peak together."""
-
-    def __init__(self, physical, stream, workers):
-        super().__init__(physical, stream)
-        self.workers = workers
-
-    def __call__(self, plan):
-        super().__call__(plan)
-        check(
-            self.peaks["estimated_attributable_peak_bytes"] <= GIB
-            and self.workers * self.peaks["estimated_attributable_peak_bytes"]
-            <= self.physical["vram_ceiling_bytes"]
-            and self.workers * self.peaks["traffic_bytes"] <= self.physical["pinned_staging_bytes"],
-            "aggregate history device budget",
-        )
-
-    def summary(self):
-        bounds = {k: self.workers * v for k, v in self.peaks.items()}
-        return dict(**super().summary(), workers=self.workers, aggregate_bounds=bounds)
 
 
 def initialize(fields, replay_exe, evaluator, preset, backend):

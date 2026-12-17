@@ -201,6 +201,30 @@ def fixture(engine, root, n):
     )
 
 
+class PooledDeviceLog(DeviceLog):
+    """Enforce the common budget even if every context hits its peak together."""
+
+    def __init__(self, physical, stream, workers):
+        super().__init__(physical, stream)
+        self.workers = workers
+
+    def __call__(self, plan):
+        super().__call__(plan)
+        check(
+            self.peaks["estimated_attributable_peak_bytes"] <= GIB
+            and self.workers * self.peaks["estimated_attributable_peak_bytes"]
+            <= self.physical["vram_ceiling_bytes"]
+            and self.workers * self.peaks["traffic_bytes"] <= self.physical["pinned_staging_bytes"],
+            "aggregate device budget",
+        )
+
+    def bounds(self):
+        return {k: self.workers * v for k, v in self.peaks.items()}
+
+    def summary(self):
+        return dict(**super().summary(), workers=self.workers, aggregate_bounds=self.bounds())
+
+
 class Pause(Exception):
     pass
 

@@ -1,6 +1,7 @@
 """Checkpoint 20 — Algorithm Discovery. Pure panels and disjoint assessment bundles."""
 
 from collections import Counter
+from contextlib import closing
 from hashlib import sha256
 from itertools import combinations, permutations, product
 from struct import pack
@@ -8,6 +9,7 @@ from struct import pack
 from checkpoint5_summary import canonical, check, read, sha
 from dictionary_cases import Stream
 from dictionary_engine import ROOT
+from engine_pool import bounded_map
 
 TITLE = "Checkpoint 20 — Algorithm Discovery"
 TRACK = "Algorithm Discovery"
@@ -213,7 +215,19 @@ def assessment(engineering, used):
     return result, rejects
 
 
-def resolve(engineering, pairs, rounds, progress):
+def training_segment(segment):
+    seed, island, start, stop = segment
+    pair, arm = divmod(island, 2)
+    hashes = bytearray()
+    histories = []
+    for g in range(start, stop, 16):
+        p = [panel(seed, pair, arm, g + i) for i in range(16)]
+        hashes.extend(panel_hash(p))
+        histories.extend(history(t) for row in p for t in row)
+    return island, stop, hashes, histories
+
+
+def resolve(engineering, pairs, rounds, progress, *, workers=1):
     """Pin each 16-row window before founders are scored. No outcome enters this pass."""
     balance()
     check(
@@ -225,18 +239,17 @@ def resolve(engineering, pairs, rounds, progress):
     )
     seed = DESIGN["seeds"]["engineering" if engineering else "search"]
     used = set()
-    seals = {}
-    for pair in range(pairs):
-        for arm in range(2):
-            hashes = bytearray()
-            for g in range(0, rounds, 16):
-                p = [panel(seed, pair, arm, g + i) for i in range(16)]
-                hashes.extend(panel_hash(p))
-                used.update(history(t) for row in p for t in row)
-                if not g % 256:
-                    progress("schedules", (2 * pair + arm) * rounds + g, 2 * pairs * rounds)
-            seals[str(2 * pair + arm)] = hashes.hex()
-    progress("schedules", 2 * pairs * rounds, 2 * pairs * rounds)
+    segments = (
+        (seed, i, g, min(g + 256, rounds)) for i in range(2 * pairs) for g in range(0, rounds, 256)
+    )
+    seals = {str(i): "" for i in range(2 * pairs)}
+    progress("schedules", 0, 2 * pairs * rounds)
+    with closing(bounded_map(training_segment, segments, workers)) as results:
+        for i, stop, hashes, histories in results:
+            seals[str(i)] += hashes.hex()
+            used.update(histories)
+            progress("schedules", i * rounds + stop, 2 * pairs * rounds)
+    # Only the coordinator draws assessment bundles, after the global union.
     unique = len(used)
     pools, rejections = assessment(engineering, used)
     pins = dict(

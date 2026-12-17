@@ -34,7 +34,7 @@ from checkpoint5 import (
 from checkpoint5_summary import GIB, MIB, canonical, check, inventory, publish, read, save, sha
 from checkpoint6 import RAW, supervise
 from dictionary_engine import Engine
-from final_banks import Pause, current, destination as bank_root
+from final_banks import Pause, PooledDeviceLog, current, destination as bank_root
 import history_pipeline
 import history_store as hs
 import lineage
@@ -281,7 +281,7 @@ def analyze(job, live, source, pins, evaluator, *, work=WORK, raw=RAW):
         )
 
     with closing(store.db), gzip.open(raw / "plans.jsonl.gz", "wb", compresslevel=1) as stream:
-        devices = history_pipeline.DeviceLog(pins["physical"], stream, pins["workers"])
+        devices = PooledDeviceLog(pins["physical"], stream, pins["workers"])
         history_pipeline.analyze(
             store,
             source,

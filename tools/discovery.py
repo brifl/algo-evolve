@@ -38,18 +38,25 @@ import discovery_eval as ev
 import discovery_lineage as dl
 import discovery_report as report
 from discovery_store import Archive, search, window
-from final_banks import current, DeviceLog, Pause
+from final_banks import current, Pause, PooledDeviceLog
 from paired_results import digest
 from replacement_plan import material
 
 DATA = Path("/discovery")
 RESERVE = 240
 PRESET = RAW / "preset.json"
+DESKTOP_WORKERS = 4
+SCHEDULE_WORKERS = 6
+
+
+def contexts(workers):
+    # The coordinator retains the controls VM during pooled search.
+    return workers + int(workers > 1)
 
 
 def destination(mode, machine):
     if mode != "campaign":
-        return campaign.destination(f"cp20-{machine[0]}-v1-{mode}")
+        return campaign.destination(f"cp21-{machine[0]}-v1-{mode}")
     return campaign.destination("cp20-" + machine + "-" + mode)
 
 
@@ -76,6 +83,8 @@ def launch(args):
         image_id=image,
         host=socket.gethostname(),
         machine=machine,
+        search_workers=DESKTOP_WORKERS if machine == "desktop" else 1,
+        schedule_workers=SCHEDULE_WORKERS if machine == "desktop" else 1,
         mode=mode,
         design=cm.KEY,
         vectors=cm.VECTOR_KEY,
@@ -128,6 +137,8 @@ def launch(args):
                 and tested_pins["revision"] == rev
                 and tested_pins["image_id"] == image
                 and tested_pins["width"] == 8
+                and tested_pins["search_workers"] == common["search_workers"]
+                and tested_pins["schedule_workers"] == common["schedule_workers"]
                 and digest(tested / "data/engine") == tested_pins["binary"],
                 "run the exact engineering checkout first",
             )
@@ -176,6 +187,10 @@ def setup(job, live):
         "source or budget changed",
     )
     desktop = job["machine"] == "desktop"
+    workers = job["search_workers"]
+    check(workers == (DESKTOP_WORKERS if desktop else 1), "changed search schedule")
+    check(job["schedule_workers"] == (SCHEDULE_WORKERS if desktop else 1), "changed panel schedule")
+    required = max(2, contexts(workers)) * GIB
     observed = hardware()
     check(("4090" if desktop else "4060") in observed["gpu"], "unexpected device")
     preset = read(ROOT / f"configs/empty-{job['machine']}.json")
@@ -186,7 +201,7 @@ def setup(job, live):
     )
     save(PRESET, preset)
     save(RAW / "hardware.json", observed)
-    preflight(physical, observed, disk, 2 * GIB)
+    preflight(physical, observed, disk, required)
     check(context_probe()["delta_bytes"] <= 512 * MIB, "context overhead")
     meta = DATA / "binary.json"
     if not meta.exists():
@@ -220,7 +235,7 @@ def setup(job, live):
             subprocess.run(
                 [sys.executable, "-B", "tests/test_discovery.py", EXE, backend], check=True
             )
-    preflight(physical, hardware(), disk, 2 * GIB)
+    preflight(physical, hardware(), disk, required)
     live.step("ready", 0, 1, {})
     return dict(
         title=cm.TITLE,
@@ -232,6 +247,8 @@ def setup(job, live):
         gpu=observed["gpu"],
         driver=observed["driver"],
         width=width,
+        search_workers=workers,
+        schedule_workers=job["schedule_workers"],
         window=16,
         mode=job["mode"],
     )
@@ -273,7 +290,10 @@ def stress(engine, width, pools):
 
 def run(job, live, base, store, log):
     engineering = job["mode"] != "campaign"
+    workers = base["search_workers"]
     pairs, rounds = (4, 4096) if engineering else (64, 4096)
+    if engineering and workers > 1:
+        pairs, rounds = 24, 512
     physical = base["physical"]
     width = base["width"]
     profile = Counter()
@@ -284,7 +304,7 @@ def run(job, live, base, store, log):
 
     restart = store.get("restart")
     check(not restart or restart["elapsed_s"] <= elapsed(), "time ledger moved backward")
-    devices = DeviceLog(physical, log)
+    devices = PooledDeviceLog(physical, log, contexts(workers))
     phase = "controls"
     metrics = {}
     last = time.perf_counter()
@@ -325,7 +345,7 @@ def run(job, live, base, store, log):
                 ),
             )
         unit = "island rounds" if stage in ("schedules", "search", "checking") else "islands"
-        live.step(stage, done, n, devices.peaks, unit=unit)
+        live.step(stage, done, n, devices.bounds(), unit=unit)
         if stage == "search" and job["mode"] == "restart" and job["attempt"] == 1:
             raise Pause()
         admit()
@@ -346,7 +366,9 @@ def run(job, live, base, store, log):
         split("controls")
         freeze = store.get("freeze")
         if freeze is None:
-            pins, seals, pools = cm.resolve(engineering, pairs, rounds, progress)
+            pins, seals, pools = cm.resolve(
+                engineering, pairs, rounds, progress, workers=base["schedule_workers"]
+            )
             freeze = dict(**base, science=pins)
             with store.db:
                 store.put("schedule", seals)
@@ -372,7 +394,9 @@ def run(job, live, base, store, log):
             metrics["stress"] = stress(engine, width, pools)
             split("calibration")
         phase = "search"
-        search(store, engine, pins, seals, width, progress, admit, profile, elapsed)
+        search(
+            store, engine, pins, seals, width, progress, admit, profile, elapsed, workers=workers
+        )
         # Close the search VM before any assessment. No outcomes flow back to breeding.
     with (
         Engine(EXE, PRESET, "reference") as cpu_vm,
@@ -389,7 +413,7 @@ def run(job, live, base, store, log):
         store.db.execute("PRAGMA journal_mode=DELETE").fetchone()[0] == "delete", "unsealed journal"
     )
     path = DATA / "history.sqlite"
-    live.step("publication", pairs, pairs, devices.peaks)
+    live.step("publication", pairs, pairs, devices.bounds())
     result = dict(
         title=cm.TITLE,
         track=cm.TRACK,
@@ -433,9 +457,11 @@ def progress_report(out):
     if (out / "paused.json").exists() and data.get("container") == "exited":
         data.update(state="paused", durable_rounds=read(out / "paused.json")["rounds"])
     if data["state"] == "success":
-        data["durable_rounds"] = read(out / "report.json")["study"]["search"]["totals"][
-            "island_rounds"
-        ]
+        result = read(out / "report.json")
+        data["durable_rounds"] = result["study"]["search"]["totals"]["island_rounds"]
+        data["resources"] = result["resources"]["monitor"]
+        device = result["device"]
+        data["device_peaks"] = device.get("aggregate_bounds", device["peaks"])
     if data.get("phase") == "search":
         data["durable_rounds"] = data["completed"]
     if "durable_rounds" in data:
@@ -480,7 +506,8 @@ def main():
     sub.add_parser("supervise")
     args = parser.parse_args()
     if args.command == "supervise":
-        return supervise(__file__, report.publish, monitor=Monitor(OUT, read(OUT / "launch.json")))
+        monitor = Monitor(OUT, read(OUT / "launch.json"), measure_phase="search")
+        return supervise(__file__, report.publish, monitor=monitor)
     if args.command == "worker":
         return worker()
     try:

@@ -1,6 +1,7 @@
 """Ordered, transactional discovery windows. A snapshot is always an unscored bank."""
 
 from collections import Counter
+from contextlib import closing
 from hashlib import sha256
 import json
 import sqlite3
@@ -10,6 +11,7 @@ import zlib
 from bank_store import release_material
 import channel_memory as cm
 from checkpoint5_summary import canonical, check, sha
+from engine_pool import MAX_WORKERS, ordered
 from history_store import decode
 from opportunity import ROW, TURN
 from replacement_plan import material
@@ -50,6 +52,38 @@ def window(engine, seed, base, worlds, slice_work=64):
             "parent edges",
         )
     return response
+
+
+def pack(i, g, before, out):
+    after = bank_bytes(out.pop("programs"))
+    log = zlib.compress(out.pop("history") + out.pop("ledger"), 1)
+    edges = out.pop("parents")
+    cost = canonical(out)
+    a, b = sha(before), sha(after)
+    proof = cm.key([i, g, a, b, sha(log), sha(edges), sha(cost)])
+    return (i, g, a, b, log, edges, cost, proof), zlib.compress(after, 1)
+
+
+def evaluate(engine, batch):
+    seed, g, inputs = batch
+    start = perf_counter()
+    worlds = []
+    for i, bank, seal in inputs:
+        p = [cm.panel(seed, i // 2, i % 2, g + j) for j in range(WINDOW)]
+        check(cm.panel_hash(p).hex() == seal, "training schedule")
+        worlds.append(dict(id=i // 2, arm=i % 2, programs=programs(bank), panels=p))
+    ready = perf_counter()
+    reply = window(engine, seed, g, worlds)
+    returned = perf_counter()
+    rows = [
+        pack(i, g, bank, out) for (i, bank, _), out in zip(inputs, reply["worlds"], strict=True)
+    ]
+    return rows, dict(
+        prepare_s=ready - start,
+        window_s=returned - ready,
+        genetic_check_s=reply["verify_ns"] / 1e9,
+        pack_s=perf_counter() - returned,
+    )
 
 
 class Archive:
@@ -116,21 +150,13 @@ class Archive:
                     )
             self.put("origins", origins)
 
-    def record(self, i, g, before, out):
-        after = bank_bytes(out.pop("programs"))
-        log = zlib.compress(out.pop("history") + out.pop("ledger"), 1)
-        edges = out.pop("parents")
-        cost = canonical(out)
-        a, b = sha(before), sha(after)
-        proof = cm.key([i, g, a, b, sha(log), sha(edges), sha(cost)])
-        self.db.execute(
-            "INSERT INTO turns VALUES(?,?,?,?,?,?,?,?)", (i, g, a, b, log, edges, cost, proof)
-        )
-        self.db.execute("INSERT INTO banks VALUES(?,?,?)", (i, g + WINDOW, zlib.compress(after, 1)))
+    def record(self, row, bank):
+        i, g = row[:2]
+        self.db.execute("INSERT INTO turns VALUES(?,?,?,?,?,?,?,?)", row)
+        self.db.execute("INSERT INTO banks VALUES(?,?,?)", (i, g + WINDOW, bank))
         # Keep all observation anchors plus the two latest restart banks.
         if (g - WINDOW) % STRIDE:
             self.db.execute("DELETE FROM banks WHERE island=? AND g=?", (i, g - WINDOW))
-        return proof
 
     def verify(self, pins, progress):
         origins = self.get("origins")
@@ -215,51 +241,67 @@ class Archive:
         return records.hex()
 
 
-def search(store, engine, pins, seals, width, progress, admit, profile, elapsed=lambda: 0):
+def search(
+    store, engine, pins, seals, width, progress, admit, profile, elapsed=lambda: 0, *, workers=1
+):
     n = 2 * pins["pairs"]
     rounds = pins["rounds"]
+    # No more than one batch per island in flight, even on a partially filled
+    # final batch or when resuming in the middle of a generation.
+    check(
+        1 <= width <= 8 and 1 <= workers <= min(MAX_WORKERS, max(1, n // width)),
+        "independent batch capacity",
+    )
+    check(cm.key(seals) == pins["schedules"], "schedule pins")
     start = perf_counter()
     store.founders(engine, pins)
     count, chain, totals = store.verify(pins, progress)
     profile["prefix_s"] += perf_counter() - start
-    check(1 <= width <= 8 and cm.key(seals) == pins["schedules"], "schedule pins")
-    while count * WINDOW < n * rounds:
-        admit()
-        start = perf_counter()
-        g = count // n * WINDOW
-        islands = range(count % n, min(n, count % n + width))
-        before = [store.bank(i, g) for i in islands]
-        worlds = []
-        for i, bank in zip(islands, before, strict=True):
-            p = [cm.panel(pins["seed"], i // 2, i % 2, g + j) for j in range(WINDOW)]
+
+    def batches():
+        issued = count
+        while issued * WINDOW < n * rounds:
+            admit()
+            start = perf_counter()
+            g = issued // n * WINDOW
+            islands = range(issued % n, min(n, issued % n + width))
+            check(issued + len(islands) <= count + n, "uncommitted predecessor")
             off = g // WINDOW * 64
-            check(cm.panel_hash(p).hex() == seals[str(i)][off : off + 64], "training schedule")
-            worlds.append(dict(id=i // 2, arm=i % 2, programs=programs(bank), panels=p))
-        profile["prepare_s"] += perf_counter() - start
-        start = perf_counter()
-        reply = window(engine, pins["seed"], g, worlds)
-        profile["window_s"] += perf_counter() - start
-        profile["genetic_check_s"] += reply["verify_ns"] / 1e9
-        start = perf_counter()
-        with store.db:
-            for i, bank, out in zip(islands, before, reply["worlds"], strict=True):
-                proof = store.record(i, g, bank, out)
-                chain.update(bytes.fromhex(proof))
-                totals.update({k: v for k, v in out.items() if k not in ("id", "arm")})
-                count += 1
-            store.db.execute("DELETE FROM evidence WHERE kind='cursor'")
-            store.put("cursor", dict(windows=count, root=chain.hexdigest(), totals=dict(totals)))
-            store.db.execute("DELETE FROM evidence WHERE kind='restart'")
-            store.put(
-                "restart",
-                dict(
-                    elapsed_s=elapsed(),
-                    windows=count,
-                    next_generation=[WINDOW * (count // n + (i < count % n)) for i in range(n)],
-                ),
-            )
-        profile["commit_s"] += perf_counter() - start
-        progress("search", count * WINDOW, n * rounds)
+            inputs = [(i, store.bank(i, g), seals[str(i)][off : off + 64]) for i in islands]
+            profile["read_s"] += perf_counter() - start
+            issued += len(inputs)
+            yield pins["seed"], g, inputs
+
+    with closing(ordered(engine, evaluate, batches(), workers)) as results:
+        for rows, timing in results:
+            admit()
+            profile.update(timing)
+            start = perf_counter()
+            with store.db:
+                check(len(rows) == min(width, n - count % n), "batch length")
+                for row, bank in rows:
+                    check(row[:2] == (count % n, count // n * WINDOW), "batch order")
+                    store.record(row, bank)
+                    chain.update(bytes.fromhex(row[-1]))
+                    totals.update(
+                        {k: v for k, v in json.loads(row[-2]).items() if k not in ("id", "arm")}
+                    )
+                    count += 1
+                store.db.execute("DELETE FROM evidence WHERE kind='cursor'")
+                store.put(
+                    "cursor", dict(windows=count, root=chain.hexdigest(), totals=dict(totals))
+                )
+                store.db.execute("DELETE FROM evidence WHERE kind='restart'")
+                store.put(
+                    "restart",
+                    dict(
+                        elapsed_s=elapsed(),
+                        windows=count,
+                        next_generation=[WINDOW * (count // n + (i < count % n)) for i in range(n)],
+                    ),
+                )
+            profile["commit_s"] += perf_counter() - start
+            progress("search", count * WINDOW, n * rounds)
     check(count * WINDOW == n * rounds, "search coverage")
     slots = count * WINDOW * 64
     totals.update(

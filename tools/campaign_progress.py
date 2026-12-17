@@ -116,11 +116,33 @@ def utilization():
 class Monitor:
     """The supervisor keeps sampling while the worker blocks in CUDA or on a queue."""
 
-    def __init__(self, out, job):
+    def __init__(self, out, job, *, measure_phase=None):
         self.out, self.job = out, job
         self.tree_peak = self.gpu_sample = 0
         self.cpu = None
         self.resources = {}
+        self.measure_phase = measure_phase
+        self.phase_start = None
+        self.gpu_total = self.gpu_count = 0
+
+    def record_phase(self, phase, now, cpu, gpu):
+        if self.measure_phase is None:
+            return
+        if phase != self.measure_phase:
+            self.phase_start = None
+            return
+        if self.phase_start is None:
+            self.phase_start = now, cpu
+            self.gpu_total = self.gpu_count = 0
+            self.resources[phase + "_mean"] = {}
+        start, used = self.phase_start
+        mean = self.resources[phase + "_mean"]
+        if now > start:
+            mean["cpu_cores"] = (cpu - used) / 1e6 / (now - start)
+        if gpu is not None:
+            self.gpu_total += gpu
+            self.gpu_count += 1
+            mean.update(gpu_percent=self.gpu_total / self.gpu_count, gpu_samples=self.gpu_count)
 
     def sample(self, phase=None):
         pulse = self.out / "pulse.json"
@@ -133,8 +155,10 @@ class Monitor:
         if self.cpu and now > self.cpu[0]:
             self.resources["cpu_cores"] = (cpu - self.cpu[1]) / 1e6 / (now - self.cpu[0])
         self.cpu = now, cpu
+        gpu = None
         if now - self.gpu_sample >= 2:
             self.resources.update(utilization())
+            gpu = self.resources["gpu_percent"]
             self.gpu_sample = now
         self.resources.update(
             tree_rss_bytes=rss,
@@ -144,6 +168,7 @@ class Monitor:
         )
         if phase:
             data["phase"] = phase
+        self.record_phase(data["phase"], now, cpu, gpu)
         data.update(
             sampled=now,
             elapsed_s=elapsed(self.job, now),

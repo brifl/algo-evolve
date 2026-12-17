@@ -27,6 +27,7 @@ def program(*rows):
 class Engine:
     def __init__(self, exe, preset, backend, *, device_log=None):
         self.exe = Path(exe).resolve()
+        self.preset = preset
         self.args = [self.exe, "dictionary", "--config", preset, "--backend", backend]
         self.backend = backend
         self.plans = []

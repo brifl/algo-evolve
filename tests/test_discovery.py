@@ -3,6 +3,7 @@
 from collections import Counter
 from contextlib import closing
 from copy import deepcopy
+from io import BytesIO
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -33,6 +34,36 @@ def rejects(fn):
 
 
 def synthetic():
+    physical = read(ROOT / "configs/empty-laptop.json")["physical"]
+    plan = dict(
+        batch=1,
+        requested_replicates=1,
+        allocation_retries=0,
+        build_nvcc="test",
+        measurement={},
+        blocking_copy_ns=0,
+        upload_bytes=1,
+        download_bytes=1,
+        live_payload_bytes=1,
+        reserved_bytes=1,
+        arena_request_bytes=1,
+        peak_reserved_bytes=1,
+        estimated_attributable_peak_bytes=512 * 1024**2,
+        pool_used_high_bytes=1,
+    )
+    devices = discovery.PooledDeviceLog(physical, BytesIO(), 3)
+    devices(plan)
+    assert devices.bounds()["traffic_bytes"] == 6
+    rejects(lambda: devices(dict(plan, upload_bytes=physical["pinned_staging_bytes"] // 2)))
+    tight = dict(physical, vram_ceiling_bytes=1024**3)
+    rejects(lambda: discovery.PooledDeviceLog(tight, BytesIO(), 3)(plan))
+    monitor = discovery.Monitor(None, {}, measure_phase="search")
+    monitor.record_phase("setup", 0, 0, 0)
+    monitor.record_phase("search", 1, 0, 70)
+    monitor.record_phase("search", 2, 3000000, None)
+    monitor.record_phase("search", 3, 8000000, 90)
+    monitor.record_phase("screen", 4, 9000000, 0)
+    assert monitor.resources["search_mean"] == dict(cpu_cores=4, gpu_percent=80, gpu_samples=2)
     for name in ("engineering", "campaign", "restart"):
         assert discovery.destination(name, "desktop").name.endswith(name)
     job = dict(approved=3600, spent=500, started=200)
@@ -144,28 +175,35 @@ def boundaries(cpu, vm):
 
 def restart(root, cpu, vm):
     pins, seals, pools = cm.resolve(True, 1, 128, noop)
+    assert cm.resolve(True, 1, 320, noop) == cm.resolve(True, 1, 320, noop, workers=2)
     a = Archive(root / "a.sqlite")
     with closing(a.db):
+        rejects(lambda: search(a, cpu, pins, seals, 2, noop, noop, Counter(), workers=2))
+        rejects(lambda: search(a, cpu, pins, seals, 1, noop, noop, Counter(), workers=0))
+        assert a.get("origins") is None
         search(a, cpu, pins, seals, 1, noop, noop, Counter())
         expected = a.get("search")
+        expected_banks = a.db.execute("SELECT * FROM banks ORDER BY island,g").fetchall()
     path = root / "b.sqlite"
     b = Archive(path)
     with closing(b.db):
 
         def pause(phase, done, n):
-            if phase == "search" and done >= 32:
+            if phase == "search" and done >= 16:
                 raise InterruptedError
 
         try:
-            search(b, vm, pins, seals, 2, pause, noop, Counter())
+            search(b, vm, pins, seals, 1, pause, noop, Counter(), workers=2)
         except InterruptedError:
             pass
-        assert b.get("cursor")["windows"] == 2 and not b.get("search")
+        assert b.get("cursor")["windows"] == 1 and not b.get("search")
+        assert b.get("restart")["next_generation"] == [16, 0]
         b.db.execute("DELETE FROM banks")  # interrupted transaction rolls back
     b = Archive(path)
     with closing(b.db):
-        search(b, vm, pins, seals, 2, noop, noop, Counter())
+        search(b, vm, pins, seals, 1, noop, noop, Counter(), workers=2)
         assert b.get("search") == expected and b.bank(0, 0) == b.bank(1, 0)
+        assert b.db.execute("SELECT * FROM banks ORDER BY island,g").fetchall() == expected_banks
         dl.assess(b, vm, cpu, pins, pools, 2, noop, noop)
         r = dl.reduction(b, pins, pools, noop, noop)
         dl.assess(b, None, None, pins, pools, 2, noop, noop)
@@ -175,6 +213,17 @@ def restart(root, cpu, vm):
         b.db.rollback()
         b.db.execute("UPDATE cache SET result=x'00' WHERE pool='screen'")
         rejects(lambda: dl.reduction(b, pins, pools, noop, noop))
+    c = Archive(root / "c.sqlite")
+    with closing(c.db):
+        bad = {**seals, "0": "0" * len(seals["0"])}
+        rejects(
+            lambda: search(
+                c, vm, dict(pins, schedules=cm.key(bad)), bad, 1, noop, noop, Counter(), workers=2
+            )
+        )
+        assert c.get("cursor") is None
+        search(c, vm, pins, seals, 2, noop, noop, Counter())
+        assert c.get("search") == expected
     return expected["root"]
 
 
