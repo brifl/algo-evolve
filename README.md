@@ -42,7 +42,7 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 19 — Controlled Research](docs/checkpoint-19-review.md)** found that 919 Spread populations and 597 Repeat populations ever contained a repair. Only two Repeat populations lost all repairs. First appearance accounted for 322 of the 324 additional final successes. [Verified brief](docs/results/checkpoint-19/summary.md) · [Offline verification](docs/checkpoint-19-run.md#results)
 
-**[Checkpoint 20 — Algorithm Discovery](docs/channel-memory-v1.md)** will test whether a program that returns a just-written value can acquire reliable rereading and interleaved updates on the same ancestral path. Both schedules receive the same examples. [Design recipe](configs/discovery/channel-memory-v1.json) · [Engineering and operator boundary](docs/checkpoint-20-handoff.md)
+**[Checkpoint 20 — Algorithm Discovery](docs/checkpoint-20-review.md)** confirmed cumulative memory on actual parent paths from seven of 64 independent starts. Four islands produced programs handling interleaved channel updates. Retention was checked every 64 births. [Protocol](docs/channel-memory-v1.md) · [Design recipe](configs/discovery/channel-memory-v1.json) · [Executables and compact results](docs/results/checkpoint-20/review.json)
 
 ## Run the reference checks
 

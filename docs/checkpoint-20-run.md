@@ -1,6 +1,6 @@
 # Checkpoint 20 — Algorithm Discovery · Operator review
 
-**Engineering ready. The scientific campaign has not started. No budget has been approved.** The decision is whether to authorize one 3,600-second campaign on robot1-x. The fixed sample is 64 pairs and 4,096 breeding rounds per island. Expect about **18–20 minutes** at the fixture rate. The conservative planning case takes **57 minutes including shutdown reserve**. It can take longer. The runner pauses and retains the full sample.
+**Completed and verified.** The operator launched the fixed 64 pairs and 4,096 breeding rounds per island on robot1-x. Worker exit took 1,167 seconds of the approved 3,600. See the [scientific review](checkpoint-20-review.md). The prelaunch estimates were 18–20 minutes typical and 57 minutes conservative including reserve. Retain the staged checkout and archive.
 
 [Protocol](channel-memory-v1.md) · [Acceptance criteria](checkpoint-20-handoff.md) · [Calibration and hashes](results/checkpoint-20/engineering.json) · [Tested source 3030c9f](https://github.com/brifl/algo-evolve/commit/3030c9f3bca0b4b3d6ea2f6df3b110e68a8dac10)
 
@@ -8,7 +8,7 @@
 
 Use Ubuntu on robot1-x. Keep this staged checkout and the engineering receipt through verification. It contains the exact runner, VM and generator tested before handoff. Pulling into this directory would change the revision. The launcher requires a clean tree, the engineering binary and image, at least 33 GiB free on the run filesystem and an explicit budget.
 
-After approving an hour, launch once. Docker runs detached. The command prints the container and attempt directory. The shell can close.
+The operator used this detached launch once. This is the historical command. Do not repeat it.
 
 ```sh
 cd ~/algo-evolve-cp20-JkQunsQK/release && python3 -B tools/discovery.py launch --budget-seconds 3600

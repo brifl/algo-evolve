@@ -1,6 +1,6 @@
 # Checkpoint 20 — Algorithm Discovery · First deep run from random programs
 
-**Status · Engineering verified, awaiting operator review.** [Run record and commands](checkpoint-20-run.md) · [Engineering measurements](results/checkpoint-20/engineering.json) · [Scientific protocol](channel-memory-v1.md) · [Recipe](../configs/discovery/channel-memory-v1.json) · [Evaluator-only vectors](fixtures/channel-memory-v1.json) · [Next checkpoints](current-state.md). No scientific run or approved budget. The original requirements below define the acceptance checks.
+**Status · Campaign verified.** [Scientific review](checkpoint-20-review.md) · [Run record and commands](checkpoint-20-run.md) · [Engineering measurements](results/checkpoint-20/engineering.json) · [Scientific protocol](channel-memory-v1.md) · [Recipe](../configs/discovery/channel-memory-v1.json) · [Evaluator-only vectors](fixtures/channel-memory-v1.json) · [Next checkpoints](current-state.md). The original requirements below define the acceptance checks.
 
 Deliver a reusable way to carry an evolving population beyond the current 16-turn contest. Run the first search only after engineering verification and a separate operator decision. Keep the existing laboratory available and the completed [Checkpoint 19 protocol](checkpoint-19-handoff.md) unchanged.
 
