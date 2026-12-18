@@ -64,6 +64,8 @@ if(BUILD_TESTING)
     --vectors "${CMAKE_CURRENT_SOURCE_DIR}/docs/fixtures/platform-v1.json")
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    add_test(NAME reread_reference COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_reread.py"
+      "$<TARGET_FILE:algo-evolve>")
     add_test(NAME archive_access COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_checkpoint13.py"
       "$<TARGET_FILE:algo-evolve>")
     add_test(NAME unattended COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_checkpoint5.py")
