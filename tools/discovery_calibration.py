@@ -1,9 +1,9 @@
-"""Summarize the two completed Checkpoint 20 engineering receipts without a VM."""
+"""Compare completed discovery engineering and restart receipts without a VM."""
 
+import argparse
 import gzip
 import json
 from pathlib import Path
-import sys
 
 import campaign
 import channel_memory as cm
@@ -13,9 +13,9 @@ from final_banks import current
 from paired_results import digest
 
 
-def engineering():
-    root = destination("engineering", "desktop")
-    restart = destination("restart", "desktop")
+def engineering(task=cm):
+    root = destination("engineering", "desktop", task)
+    restart = destination("restart", "desktop", task)
     a, b = current(root), current(restart)
     campaign.receipt(a)
     campaign.receipt(b)
@@ -26,6 +26,7 @@ def engineering():
     job = resumed["freeze"]["launch"]
     check(
         study["engineering"]
+        and pins["science"]["design"] == task.KEY
         and pins["mode"] == "engineering"
         and job["mode"] == "restart"
         and pins["science"] == resumed["freeze"]["pins"]["science"]
@@ -59,9 +60,21 @@ def engineering():
             "estimated_attributable_peak_bytes",
         )
     }
+    extra = (
+        dict(replay=study["replay_charges"])
+        if task is cm
+        else dict(
+            projection=task.projection(baseline, RESERVE),
+            search_mean=resources["monitor"]["search_mean"],
+            archive_sha256=baseline["store_sha256"],
+            raw_bytes=resources["raw"]["bytes"],
+            resume_worker_s=resumed["resources"]["elapsed_s"],
+            resume_binary=resumed["freeze"]["pins"]["binary"],
+        )
+    )
     return dict(
-        title=cm.TITLE,
-        track=cm.TRACK,
+        title=task.TITLE,
+        track=task.TRACK,
         pins=pins,
         report_sha256=digest(a / "report.json"),
         resume_report_sha256=digest(b / "report.json"),
@@ -76,7 +89,7 @@ def engineering():
         ),
         effort=totals,
         assessment=study["validation"],
-        replay=study["replay_charges"],
+        **extra,
         wall_s=resources["elapsed_s"],
         search_proposals_s=totals["nonelite_proposals"] / wall,
         search_rounds_s=totals["island_rounds"] / wall,
@@ -93,7 +106,15 @@ def engineering():
 
 
 if __name__ == "__main__":
-    target = Path(sys.argv[1])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--zero-write", action="store_true")
+    parser.add_argument("target", type=Path)
+    args = parser.parse_args()
+    target = args.target
     check(not target.exists(), "choose a fresh output")
-    save(target, engineering())
+    if args.zero_write:
+        import zero_write as task
+    else:
+        task = cm
+    save(target, engineering(task))
     print(digest(target))

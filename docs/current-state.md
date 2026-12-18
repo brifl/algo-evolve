@@ -2,13 +2,15 @@
 
 **Last completed** · [Checkpoint 22 — Controlled Research](checkpoint-22-review.md). The offline study verified four actual ABC paths across three starts. All four first reread gains confirmed. None met the specific reuse criterion. The one reversible edit protected writing in general, two entered factored code and one gain coincided with the first ABC. [Brief](results/checkpoint-22/summary.md) · [Frozen plan](results/checkpoint-22/plan.json) · [Rebuild from evidence](checkpoint-22-run.md)
 
-**Active** · [Checkpoint 23 — Algorithm Discovery](checkpoint-23-handoff.md) · **Design complete, engineering next.** Codex owns implementation and fixture checks for the [fixed comparison](../configs/discovery/zero-write-v1.json). Use [the directed examples](fixtures/zero-write-v1.json) to verify zero replacement and the paired operation test on scalar and CUDA. Prepare the detached workflow and stop at operator handoff. The proposed 256-pair sample needs a fresh explicit time budget. No measured campaign is running or approved.
+**Active** · [Checkpoint 23 — Algorithm Discovery](checkpoint-23-handoff.md) · **Engineering verified, awaiting operator launch.** The operator owns approval and launch of the [fixed 256-pair comparison](../configs/discovery/zero-write-v1.json). Use the [staged release and commands](checkpoint-23-run.md#operator-commands) on robot1-x. The proposed allowance is 10,800 seconds. [Engineering estimates](results/checkpoint-23/engineering.json) give 45 minutes typical and 79 conservative. No scientific campaign is running or approved.
+
+Both GPUs passed the pair 30 examples and separate checks on written zero and unwritten memory. On the 4090 a cold restart matched the uninterrupted engineering study across 49,152 island rounds. On operator return Codex should read the brief, verify the sealed study offline, publish a compact review and bring the measured bottleneck to design review.
 
 Keep the [Checkpoint 20 release and archive](checkpoint-20-run.md#operator-commands) read-only on robot1-x. Preserve the separate [Checkpoint 22 evidence](checkpoint-22-run.md#rebuild-the-compact-results). Use the [verified desktop schedule](checkpoint-21-review.md) for compatible workloads.
 
 | Next | Track | Decision to bring back |
 | --- | --- | --- |
-| 23 | Algorithm Discovery | Measure end-to-end cost on engineering keys. Supply a verified operator command, recovery steps and estimates. Defer opaque keys. |
+| 23 | Algorithm Discovery | Approve a budget and launch once. Separate independent joint ABC origins from the Zero minus Nonzero comparison. |
 | 24 | Engineering and Optimization | Remove the leading measured limit of 23. |
 | 25 | Controlled Research | Test a mechanism behind the discoveries or failures of 23. |
 

@@ -1,0 +1,317 @@
+{
+  "archive_sha256": "5fb4063e5bbf3192b0c4cfc2dfcccc3ec45c56816cee99f9f6c67c32430fcd98",
+  "assessment": {
+    "confirmation": {
+      "absent": 90432,
+      "bill": 3429888,
+      "complete": 58752,
+      "present": 11904,
+      "touches": 40704,
+      "traces": 58752,
+      "unique": 51,
+      "work": 2107008,
+      "zero_tasks_skipped": 0
+    },
+    "screen": {
+      "absent": 1313856,
+      "bill": 57093652,
+      "complete": 1362120,
+      "present": 555120,
+      "touches": 896028,
+      "traces": 1373504,
+      "unique": 25506,
+      "work": 50806588,
+      "zero_tasks_skipped": 74261
+    },
+    "transfer": {
+      "absent": 82224,
+      "bill": 2893920,
+      "complete": 62208,
+      "present": 15576,
+      "touches": 36672,
+      "traces": 62208,
+      "unique": 27,
+      "work": 1702080,
+      "zero_tasks_skipped": 0
+    }
+  },
+  "cgroup_peak_bytes": 1473327104,
+  "device": {
+    "aggregate_bounds": {
+      "arena_request_bytes": 47629824,
+      "estimated_attributable_peak_bytes": 3422552064,
+      "live_payload_bytes": 47220816,
+      "peak_reserved_bytes": 201326592,
+      "pool_used_high_bytes": 47629824,
+      "reserved_bytes": 201326592,
+      "traffic_bytes": 43463424
+    },
+    "calls": 1878,
+    "nvcc": "13.5.79",
+    "peaks": {
+      "arena_request_bytes": 7938304,
+      "estimated_attributable_peak_bytes": 570425344,
+      "live_payload_bytes": 7870136,
+      "peak_reserved_bytes": 33554432,
+      "pool_used_high_bytes": 7938304,
+      "reserved_bytes": 33554432,
+      "traffic_bytes": 7243904
+    },
+    "totals": {
+      "blocking_copy_ns": 3014905208,
+      "collect_us": 641893,
+      "compute_and_breed_ns": 150447601235,
+      "download_bytes": 1881709640,
+      "upload_bytes": 1730103280,
+      "upload_us": 2374719
+    },
+    "workers": 6
+  },
+  "effort": {
+    "bill": 2147716887,
+    "changed": 2622332,
+    "copies": 450638,
+    "island_rounds": 49152,
+    "nonelite_proposals": 3096576,
+    "perfect": 0,
+    "rejected": 23606,
+    "sampled_slots": 52224,
+    "scheduled_queries": 150994944,
+    "selection_slots": 3145728,
+    "selection_traces": 37748736,
+    "work": 1420928843
+  },
+  "phases": {
+    "calibration": {
+      "cpu_s": 0.9314629999999937,
+      "device": {
+        "blocking_copy_ns": 42085515,
+        "collect_us": 13452,
+        "compute_and_breed_ns": 305069015,
+        "download_bytes": 72100160,
+        "upload_bytes": 83358592,
+        "upload_us": 28670
+      },
+      "wall_s": 0.917755289001434
+    },
+    "confirmation": {
+      "cpu_s": 8.585677000000032,
+      "device": {
+        "blocking_copy_ns": 1634897077,
+        "collect_us": 130321,
+        "compute_and_breed_ns": 326989920,
+        "download_bytes": 447195520,
+        "upload_bytes": 456794304,
+        "upload_us": 1504279
+      },
+      "wall_s": 9.178674816001148
+    },
+    "controls": {
+      "cpu_s": 0.07259200000000021,
+      "device": {
+        "blocking_copy_ns": 2426776,
+        "collect_us": 247,
+        "compute_and_breed_ns": 556800,
+        "download_bytes": 1251480,
+        "upload_bytes": 1281504,
+        "upload_us": 2179
+      },
+      "wall_s": 0.12959582799885538
+    },
+    "reduction": {
+      "cpu_s": 1.502679999999998,
+      "device": {},
+      "wall_s": 1.5509774120000657
+    },
+    "resolve": {
+      "cpu_s": 4.787374,
+      "device": {},
+      "wall_s": 0.9684875370003283
+    },
+    "screen": {
+      "cpu_s": 5.734004999999968,
+      "device": {
+        "blocking_copy_ns": 477509136,
+        "collect_us": 95005,
+        "compute_and_breed_ns": 114797760,
+        "download_bytes": 586526960,
+        "upload_bytes": 681985488,
+        "upload_us": 383641
+      },
+      "wall_s": 6.065352047999113
+    },
+    "search": {
+      "cpu_s": 206.254216,
+      "device": {
+        "blocking_copy_ns": 857986704,
+        "collect_us": 402868,
+        "compute_and_breed_ns": 149700187740,
+        "download_bytes": 774635520,
+        "upload_bytes": 506683392,
+        "upload_us": 455950
+      },
+      "wall_s": 45.46137695099969
+    },
+    "stress": {
+      "dense": {
+        "absent": 233472,
+        "bill": 11894784,
+        "complete": 147456,
+        "present": 356352,
+        "seconds": 0.28929664099996444,
+        "slots": 512,
+        "touches": 196608,
+        "traces": 147456,
+        "work": 5505024
+      },
+      "mixed_window_s": 0.583600664000187,
+      "rounds": 128,
+      "sparse": {
+        "absent": 24576,
+        "bill": 163840,
+        "complete": 24576,
+        "present": 0,
+        "seconds": 0.038319774001138285,
+        "slots": 512,
+        "touches": 0,
+        "traces": 24576,
+        "work": 163840
+      },
+      "work": 39628750
+    },
+    "verify": {
+      "cpu_s": 0.2172170000000051,
+      "device": {},
+      "wall_s": 0.3549078389987699
+    }
+  },
+  "pins": {
+    "binary": "fe40923079e06da0903613c600440a3ca3e03af3dfe92bf9122b5783f0e059e1",
+    "directed": "2b14a81fb1c92195ff45e270b17a3c565a3233584db6afbc9ef3790bfcd4428c",
+    "driver": "621.47",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "image_id": "sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b",
+    "mode": "engineering",
+    "nvcc": "13.5.79",
+    "physical": {
+      "backend": "cuda",
+      "batch_cap": 8,
+      "disk_quota_bytes": 34359738368,
+      "external_headroom_bytes": 1073741824,
+      "host_ceiling_bytes": 8589934592,
+      "pinned_staging_bytes": 268435456,
+      "slice_work": 64,
+      "vram_ceiling_bytes": 21474836480
+    },
+    "revision": "6a5738103abb30234c9015121b84bc5a3e0023a0",
+    "schedule_workers": 6,
+    "science": {
+      "channel_version": 2,
+      "design": "191d9bc148264f00d27e5f3a5213c679cc9b3a8c3b6ca20f329f640092f54863",
+      "engineering": true,
+      "pairs": 24,
+      "partitions": {
+        "confirmation": "d2d845960d30bd7d35c5fdf99c5cdc99df38194e91c4fcddce829752b18f961d",
+        "diagnostic": "79b204db026d6423e743ae4dfbdc74e9dea32de38e97089d065050afcf9b2351",
+        "screen": "592ff7276ac20ec19aa90f159ac654cfc63f52981af4e51b88f8772b549e2891",
+        "search": "0396cb23099d43e9a03e7f0a8384f471d1f6b699d1a570ed766699bd7606ebe8",
+        "transfer": "21b13c9a742ba516005f131d640b88d143adc08040d573ebda97739bdddf9f83"
+      },
+      "pools": {
+        "confirmation": "7ed2e24ba6ce461525d77ffa7d42dfaaf2d7392dc0bd290378e674058bbc04af",
+        "diagnostic": "2cf7d444f0e18d2980baa658a4e77782a2191f78f3be5761cd1cff181a568bb9",
+        "screen": "ec98f52ed345e948281dfbbe3fbaf230b913d911351f7b60cb103b442104ad55",
+        "transfer": "877b1aa3b0136b3be0bc00f180467ef83e49f7397301e48bc85d0a07f15e193b"
+      },
+      "rejected_bundles": {
+        "confirmation": 0,
+        "diagnostic": 0,
+        "screen": 0,
+        "transfer": 0
+      },
+      "rounds": 1024,
+      "schedules": "d3a3fafd880e56975c43a5d263ec9d1ae8ae6d7327f6b8d51c211af5f4ae6785",
+      "seed": 230001,
+      "title": "Checkpoint 23 \u2014 Algorithm Discovery",
+      "track": "Algorithm Discovery",
+      "vectors": "8f7c5bf8b78cb9094ce7be5488a94ab0a94e4ff8d2064fe0075579684f2abb70"
+    },
+    "search_workers": 5,
+    "title": "Checkpoint 23 \u2014 Algorithm Discovery",
+    "track": "Algorithm Discovery",
+    "width": 8,
+    "window": 16
+  },
+  "profile": {
+    "commit_s": 1.319724748005683,
+    "genetic_check_s": 17.955791737999984,
+    "pack_s": 4.916310271008115,
+    "prefix_s": 0.019213520999983302,
+    "prepare_s": 9.687430465990474,
+    "read_s": 0.10564987600628228,
+    "setup_s": 27.527992725372314,
+    "window_s": 188.60426406800434
+  },
+  "projection": {
+    "conservative_s": 4727,
+    "disk_with_margin_bytes": 17219365548,
+    "endpoints_s": 98,
+    "fixed_s": 268,
+    "reserve_s": 240,
+    "scaled_s": {
+      "reduction": 67,
+      "resolve": 42,
+      "screen": 259,
+      "search": 1940,
+      "verify": 16
+    },
+    "store_bytes": 7535940950,
+    "typical_s": 2690
+  },
+  "raw_bytes": 953155,
+  "report_sha256": "a29075810ff2e01453ae222d67ffefbe691e1fdecb6ba8db0a2b75452a748a4e",
+  "reserve_s": 240,
+  "restart": {
+    "approved_engineering_s": 600,
+    "nominations_sha256": "be009d05729e33c51bcd19b215343d665ce23234384c02d206fdb80d8f2b9552",
+    "paused_after_island_rounds": 128,
+    "prior_seconds_charged": 32,
+    "remaining_at_restart_s": 568,
+    "same_study_sha256": "14eb64ace2e7294e26cf3f2538514087e606bc34c30a6dfa025754bda74e543e",
+    "search_sha256": "b08960702b661741c7831b96cec57e97559bf17ace55c969172ed8dff40965e3"
+  },
+  "resume_binary": "fe40923079e06da0903613c600440a3ca3e03af3dfe92bf9122b5783f0e059e1",
+  "resume_report_sha256": "f73e595136ebbd6ace8bddd30036e0eb288ceb315ea16e687de07acdcd94ae43",
+  "resume_worker_s": 64.75286483764648,
+  "search_mean": {
+    "cpu_cores": 4.519965108093065,
+    "gpu_percent": 88.5909090909091,
+    "gpu_samples": 22
+  },
+  "search_proposals_s": 68114.43488255158,
+  "search_rounds_s": 1081.1815060722474,
+  "search_traces_s": 830347.3966634859,
+  "store_bytes": 176623616,
+  "title": "Checkpoint 23 \u2014 Algorithm Discovery",
+  "track": "Algorithm Discovery",
+  "tree_peak_bytes": 1605656576,
+  "wall_s": 92.33879971504211,
+  "window_ranges": {
+    "estimated_attributable_peak_bytes": [
+      570425344,
+      570425344
+    ],
+    "live_payload_bytes": [
+      7870136,
+      7870136
+    ],
+    "peak_reserved_bytes": [
+      33554432,
+      33554432
+    ],
+    "reserved_bytes": [
+      33554432,
+      33554432
+    ]
+  }
+}

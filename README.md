@@ -48,7 +48,7 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 22 — Controlled Research](docs/checkpoint-22-review.md)** confirmed four first reread gains. Removing the one traceable earlier edit broke writing in general. Two edits entered factored code and one arrived with two-channel service. [Brief](docs/results/checkpoint-22/summary.md) · [Offline verification](docs/checkpoint-22-run.md)
 
-**[Checkpoint 23 — Algorithm Discovery](docs/checkpoint-23-handoff.md)** asks whether a program can distinguish reading from writing zero while managing two channels. On a new single-channel probe, two early programs from one start could make this distinction. Their later two-channel descendants lost it. [Directed examples](docs/fixtures/zero-write-v1.json)
+**[Checkpoint 23 — Algorithm Discovery](docs/checkpoint-23-handoff.md)** asks whether a program can distinguish reading from writing zero while managing two channels. On a new single-channel probe, two early programs from one start could make this distinction. Their later two-channel descendants lost it. [Directed examples](docs/fixtures/zero-write-v1.json) · [Operator handoff](docs/checkpoint-23-run.md)
 
 ## Run the reference checks
 
