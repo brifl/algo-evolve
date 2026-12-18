@@ -1,5 +1,6 @@
 """Checkpoint 21 — Engineering and Optimization. Matched window scheduling on robot1-x."""
 
+import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
@@ -29,7 +30,7 @@ ORDER = (1, 2, 4, 6, 6, 4, 2, 1)
 INTERVAL_MS = 250
 
 
-def launch(out, pins):
+def launch(out, pins, confirm=False):
     rev = capture("git", "-C", ROOT, "rev-parse", "HEAD")
     check(not capture("git", "-C", ROOT, "status", "--porcelain"), "use a clean checkout")
     check(not capture("docker", "ps", "-q", "--filter", "name=ae-"), "active experiment")
@@ -62,7 +63,7 @@ def launch(out, pins):
             "python3",
             "-B",
             "tools/discovery_benchmark.py",
-            "worker",
+            "confirm" if confirm else "worker",
             rev,
         ],
         check=True,
@@ -243,9 +244,15 @@ def worker(rev, original):
 
 if __name__ == "__main__":
     original = read(ROOT / "docs/results/checkpoint-20/engineering.json")["pins"]
-    if len(sys.argv) == 3 and sys.argv[1] == "worker":
+    if len(sys.argv) == 3 and sys.argv[1] in ("worker", "confirm"):
+        if sys.argv[1] == "confirm":
+            ORDER, ROUNDS = (4, 5, 5, 4), 512
         worker(sys.argv[2], original)
-    elif len(sys.argv) == 2:
-        launch(Path(sys.argv[1]).resolve(), original)
     else:
-        raise SystemExit("usage: python3 -B tools/discovery_benchmark.py NEW_OUTPUT_DIRECTORY")
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument(
+            "--confirm", action="store_true", help="compare four and five workers at 512 rounds"
+        )
+        parser.add_argument("out", type=Path)
+        args = parser.parse_args()
+        launch(args.out.resolve(), original, confirm=args.confirm)
