@@ -156,10 +156,10 @@ def artifact(root, report, island, name, out):
             pool: ev.lookup(store, pool, [samples[-1]])[samples[-1]]
             for pool in ("screen", "confirmation", "transfer")
         }
-        records = store.records(island, bytes.fromhex(item["slots"]))
+        records, receipt = store.path_records(island, item["slots"])
         check(
             cm.key(evidence) == entry["leads"][name]["evidence_sha256"]
-            and sha(bytes.fromhex(records)) == evidence["records_sha256"],
+            and receipt["records_sha256"] == evidence["records_sha256"],
             "export commitments",
         )
         package = dict(

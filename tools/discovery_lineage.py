@@ -143,9 +143,7 @@ def assess(store, engine, cpu, pins, pools, width, progress, admit):
             checks = {}
             for name, item in plan.items():
                 samples = materials(banks, item)
-                slots = bytes.fromhex(item["slots"])
-                path_cost = Counter()
-                records = store.records(i, slots, path_cost)
+                records, receipt = store.path_records(i, item["slots"])
                 replay = cpu.request(
                     "replay_path",
                     founder=decode(samples[0]),
@@ -156,12 +154,7 @@ def assess(store, engine, cpu, pins, pools, width, progress, admit):
                     and material(replay["program"]) == samples[-1],
                     "path replay mismatch",
                 )
-                checks[name] = dict(
-                    samples=replay["samples"],
-                    edges=len(slots) - 1,
-                    path_cost=dict(path_cost),
-                    records_sha256=sha(bytes.fromhex(records)),
-                )
+                checks[name] = dict(samples=replay["samples"], **receipt)
                 if name != "chain":
                     checks[name]["replay"] = ev.scalar_check(
                         cpu, samples[-1], pools, dict(confirmation=confirmed[samples[-1]])

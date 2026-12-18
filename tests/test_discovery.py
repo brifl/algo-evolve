@@ -16,6 +16,7 @@ from dictionary_engine import Engine, ROOT
 import discovery
 import discovery_eval as ev
 import discovery_lineage as dl
+import discovery_report as report
 from discovery_store import Archive, bank_bytes, search, window
 from opportunity import ROW, TURN, fingerprint, rank, rows
 from replacement_plan import encoded, material
@@ -173,6 +174,36 @@ def boundaries(cpu, vm):
     assert mutated
 
 
+def champion_export(root, study, pins, exe):
+    """The engineering champion switches slots on 126 of its 128 births."""
+    result = dict(study=study, freeze=dict(pins=dict(science=pins)))
+    out = root / "champion.json"
+    report.artifact(root, result, 0, "champion", out)
+    package = read(out)["artifact"]
+    evidence = package["evidence"]
+    # Reference values from the original reader. Charging destination slots
+    # instead would give 35,280 work and 43,860 credits.
+    assert evidence["path_cost"] == dict(
+        selection_work=21840, selection_bill=21840, adjusted_expense=21840
+    )
+    assert evidence["edges"] == 128
+    assert (
+        evidence["records_sha256"]
+        == "a367edebeb4c5c19e6a5d8d917ee940448819f0b4d11dab6dbce07f218700cc8"
+    )
+    assert report.replay(out, exe) == dict(verified=package["choice"]["sha256"], births=128)
+
+    # Re-sealing the outer package cannot legitimize a different receipt.
+    package["records"] = package["records"][2 * ROW.size :]
+    save(out, dict(artifact=package, sha256=cm.key(package)))
+    try:
+        report.replay(out, exe)
+    except ValueError as error:
+        assert str(error) == "receipt digest"
+    else:
+        raise AssertionError("accepted a truncated path")
+
+
 def restart(root, cpu, vm):
     pins, seals, pools = cm.resolve(True, 1, 128, noop)
     assert cm.resolve(True, 1, 320, noop) == cm.resolve(True, 1, 320, noop, workers=2)
@@ -184,7 +215,8 @@ def restart(root, cpu, vm):
         search(a, cpu, pins, seals, 1, noop, noop, Counter())
         expected = a.get("search")
         expected_banks = a.db.execute("SELECT * FROM banks ORDER BY island,g").fetchall()
-    path = root / "b.sqlite"
+    (root / "data").mkdir()
+    path = root / "data/history.sqlite"
     b = Archive(path)
     with closing(b.db):
 
@@ -204,8 +236,10 @@ def restart(root, cpu, vm):
         search(b, vm, pins, seals, 1, noop, noop, Counter(), workers=2)
         assert b.get("search") == expected and b.bank(0, 0) == b.bank(1, 0)
         assert b.db.execute("SELECT * FROM banks ORDER BY island,g").fetchall() == expected_banks
+        b.bind("pools", pools)
         dl.assess(b, vm, cpu, pins, pools, 2, noop, noop)
         r = dl.reduction(b, pins, pools, noop, noop)
+        champion_export(root, r, pins, cpu.exe)
         dl.assess(b, None, None, pins, pools, 2, noop, noop)
         assert dl.reduction(b, pins, pools, noop, noop) == r
         b.db.execute("UPDATE turns SET log=x'00' WHERE island=0 AND g=16")

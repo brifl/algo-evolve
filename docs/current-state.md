@@ -4,6 +4,8 @@
 
 **Active** · [Checkpoint 22 — Controlled Research](checkpoint-22-handoff.md). The design review selected a bounded archive test of reuse on the four actual first ABC paths. Codex owns the next implementation and fixture checks. The operator owns any measured execution unless explicitly requested in the kickoff. No simulation is running. No new campaign budget is approved. Keep the [original checkout and archive](checkpoint-20-run.md#operator-commands) on robot1-x read-only.
 
+For the next archive reader, [`Archive.path_records`](../tools/discovery_store.py) returns replay input and its receipt together. The [engineering fixture](../tests/test_discovery.py) checks parent charges and destination edits across slot changes. Checkpoint 22 analysis has yet to start.
+
 | Next | Track | Decision to bring back |
 | --- | --- | --- |
 | 23 | Algorithm Discovery | Choose one new pressure from the reuse result. Test payload-independent writes or opaque keys against an addressed control. |

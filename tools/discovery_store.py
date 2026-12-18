@@ -220,25 +220,30 @@ class Archive:
             r[0] for r in self.db.execute("SELECT edges FROM turns WHERE island=? ORDER BY g", (i,))
         )
 
-    def records(self, i, slots, totals=None):
+    def path_records(self, island, slots_hex):
+        """Return VM input and its receipt together for one nominated slot path."""
+        slots = bytes.fromhex(slots_hex)
         records = bytearray()
+        cost = Counter()
         for g, log in self.db.execute(
-            "SELECT g,log FROM turns WHERE island=? AND g<? ORDER BY g", (i, len(slots) - 1)
+            "SELECT g,log FROM turns WHERE island=? AND g<? ORDER BY g", (island, len(slots) - 1)
         ):
             raw = zlib.decompress(log)
             for j in range(WINDOW):
-                if totals is not None:
-                    # Rank and expense belong to the scored parent, not the destination.
-                    src = ROW.unpack_from(raw, j * TURN + slots[g + j] * ROW.size)
-                    totals.update(
-                        selection_work=src[8], selection_bill=src[9], adjusted_expense=src[5]
-                    )
-                pos = j * TURN + slots[g + j + 1] * ROW.size
-                r = raw[pos : pos + ROW.size]
-                check(ROW.unpack(r)[10] == slots[g + j], "lineage parent")
-                records.extend(r)
+                # The parent row pays for selection. The destination row carries the edit.
+                parent, destination = slots[g + j], slots[g + j + 1]
+                scored = ROW.unpack_from(raw, j * TURN + parent * ROW.size)
+                cost.update(
+                    selection_work=scored[8], selection_bill=scored[9], adjusted_expense=scored[5]
+                )
+                pos = j * TURN + destination * ROW.size
+                edit = raw[pos : pos + ROW.size]
+                check(ROW.unpack(edit)[10] == parent, "lineage parent")
+                records.extend(edit)
         check(len(records) == (len(slots) - 1) * ROW.size, "path coverage")
-        return records.hex()
+        return records.hex(), dict(
+            edges=len(records) // ROW.size, path_cost=dict(cost), records_sha256=sha(records)
+        )
 
 
 def search(
