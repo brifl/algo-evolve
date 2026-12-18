@@ -45,7 +45,7 @@ from replacement_plan import material
 DATA = Path("/discovery")
 RESERVE = 240
 PRESET = RAW / "preset.json"
-DESKTOP_WORKERS = 4
+DESKTOP_WORKERS = 5
 SCHEDULE_WORKERS = 6
 
 

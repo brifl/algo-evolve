@@ -1,0 +1,533 @@
+{
+  "cgroup_peak_bytes": 1295732736,
+  "cpus": 8,
+  "interval_ms": 250,
+  "parity": {
+    "root": "b26f1ccaf2cd0ab1eb900443422486cac681db5d16c92be6672c5a132109a018",
+    "totals": {
+      "bill": 643655172,
+      "changed": 654282,
+      "copies": 114226,
+      "island_rounds": 12288,
+      "nonelite_proposals": 774144,
+      "perfect": 23556,
+      "rejected": 5636,
+      "sampled_slots": 15360,
+      "scheduled_queries": 37748736,
+      "selection_slots": 786432,
+      "selection_traces": 9437184,
+      "work": 421773607
+    }
+  },
+  "pins": {
+    "design": "37889b63add8b7c4b3a6612af63a4d49d8dfae95aae95c1d418332be967122eb",
+    "engineering": true,
+    "pairs": 24,
+    "pools": {
+      "confirmation": "a61dbb481ab58ad93ff7287a2c8d963ed85c810811eac64bab98a3e513aa1dd8",
+      "diagnostic": "6a4b2e6d5cade4696e326ff96d6a224e90eb0d603dce208f415776f099038e7b",
+      "screen": "f9a364fdc57202d1a744d1cd54cf4ed6b2b3b36cd3771efa43532662d901604e",
+      "transfer": "8c0f1f8bad92f1510ad73f6ce317ed4e32ed4b036f1f1b14496d9691958006a7"
+    },
+    "rejected_bundles": 0,
+    "rounds": 256,
+    "schedules": "d8407a7612f7dd2fb16218aac5457c6f6bda56dbd4d88d7422401bdfc2a0eda0",
+    "seed": 200001,
+    "title": "Checkpoint 20 \u2014 Algorithm Discovery",
+    "track": "Algorithm Discovery",
+    "unique_training_histories": 110592,
+    "vectors": "fbfd7e2a6322c08309da0932641be8e65956365cabe4e8445362b090f0daf35a"
+  },
+  "revision": "9101041e0428ac0ad42f7f2a6e2f5e3ef3aab179",
+  "schedule_reference": "0c4c99e17b23111a8929eff8c3a246c1a50226e2e2631d6f85a37567621f0e37",
+  "schedule_trials": [
+    {
+      "cpu_cores": 0.9994888509589065,
+      "wall_s": 3.903507274000006,
+      "workers": 1
+    },
+    {
+      "cpu_cores": 5.678867312369006,
+      "wall_s": 0.8468382399999825,
+      "workers": 6
+    }
+  ],
+  "title": "Checkpoint 21 \u2014 Engineering and Optimization",
+  "track": "Engineering and Optimization",
+  "trials": [
+    {
+      "cpu_cores": 0.9881900365062833,
+      "device": {
+        "aggregate_bounds": {
+          "arena_request_bytes": 7938304,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 7870136,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 7938304,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 3336768
+        },
+        "calls": 96,
+        "nvcc": "13.5.79",
+        "peaks": {
+          "arena_request_bytes": 7938304,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 7870136,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 7938304,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 3336768
+        },
+        "totals": {
+          "blocking_copy_ns": 288799372,
+          "collect_us": 164555,
+          "compute_and_breed_ns": 8062405170,
+          "download_bytes": 193658880,
+          "upload_bytes": 126670848,
+          "upload_us": 124444
+        },
+        "workers": 1
+      },
+      "gpu_peak_mib": 1288.0,
+      "gpu_peak_percent": 61.0,
+      "gpu_percent": 37.858823529411765,
+      "gpu_steady_percent": 39.23376623376623,
+      "gpu_used_mib": 1235.6941176470589,
+      "offline_verify_s": 0.03828531800002111,
+      "power_w": 77.43058823529412,
+      "profile": {
+        "commit_s": 0.21129127100016376,
+        "genetic_check_s": 4.425564394,
+        "pack_s": 1.1738060940000707,
+        "prefix_s": 0.0220516369999757,
+        "prepare_s": 1.9373510569999723,
+        "read_s": 0.023417576000127838,
+        "window_s": 17.573105862999796
+      },
+      "proposals_s": 36352.168123536336,
+      "samples": 85,
+      "store_bytes": 38920192,
+      "tree_peak_bytes": 317407232,
+      "verified_proposals_s": 36286.931560783305,
+      "wall_s": 21.295676157999992,
+      "workers": 1
+    },
+    {
+      "cpu_cores": 1.8690486960023969,
+      "device": {
+        "aggregate_bounds": {
+          "arena_request_bytes": 23814912,
+          "estimated_attributable_peak_bytes": 1711276032,
+          "live_payload_bytes": 23610408,
+          "peak_reserved_bytes": 100663296,
+          "pool_used_high_bytes": 23814912,
+          "reserved_bytes": 100663296,
+          "traffic_bytes": 10010304
+        },
+        "calls": 96,
+        "nvcc": "13.5.79",
+        "peaks": {
+          "arena_request_bytes": 7938304,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 7870136,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 7938304,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 3336768
+        },
+        "totals": {
+          "blocking_copy_ns": 232537930,
+          "collect_us": 120241,
+          "compute_and_breed_ns": 15059926331,
+          "download_bytes": 193658880,
+          "upload_bytes": 126670848,
+          "upload_us": 112475
+        },
+        "workers": 3
+      },
+      "gpu_peak_mib": 1651.0,
+      "gpu_peak_percent": 98.0,
+      "gpu_percent": 59.40983606557377,
+      "gpu_steady_percent": 62.18867924528302,
+      "gpu_used_mib": 1591.4098360655737,
+      "offline_verify_s": 0.03845735699999864,
+      "power_w": 86.77786885245902,
+      "profile": {
+        "commit_s": 0.18268976200016596,
+        "genetic_check_s": 4.453464258000001,
+        "pack_s": 1.1794795829999885,
+        "prefix_s": 0.022049008000010417,
+        "prepare_s": 1.9665200560000642,
+        "read_s": 0.02444819999996639,
+        "window_s": 24.728481622000004
+      },
+      "proposals_s": 50640.53757514787,
+      "samples": 61,
+      "store_bytes": 38920192,
+      "tree_peak_bytes": 581267456,
+      "verified_proposals_s": 50513.461696633225,
+      "wall_s": 15.287041509999995,
+      "workers": 2
+    },
+    {
+      "cpu_cores": 3.6537416149816906,
+      "device": {
+        "aggregate_bounds": {
+          "arena_request_bytes": 39691520,
+          "estimated_attributable_peak_bytes": 2852126720,
+          "live_payload_bytes": 39350680,
+          "peak_reserved_bytes": 167772160,
+          "pool_used_high_bytes": 39691520,
+          "reserved_bytes": 167772160,
+          "traffic_bytes": 16683840
+        },
+        "calls": 96,
+        "nvcc": "13.5.79",
+        "peaks": {
+          "arena_request_bytes": 7938304,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 7870136,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 7938304,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 3336768
+        },
+        "totals": {
+          "blocking_copy_ns": 225994390,
+          "collect_us": 112218,
+          "compute_and_breed_ns": 26190013854,
+          "download_bytes": 193658880,
+          "upload_bytes": 126670848,
+          "upload_us": 113959
+        },
+        "workers": 5
+      },
+      "gpu_peak_mib": 2472.0,
+      "gpu_peak_percent": 100.0,
+      "gpu_percent": 84.1590909090909,
+      "gpu_steady_percent": 91.91666666666667,
+      "gpu_used_mib": 2345.8636363636365,
+      "offline_verify_s": 0.039431417000002966,
+      "power_w": 93.06522727272727,
+      "profile": {
+        "commit_s": 0.21279391699985695,
+        "genetic_check_s": 4.488884848,
+        "pack_s": 1.192614473999953,
+        "prefix_s": 0.022011314000025095,
+        "prepare_s": 1.9902929960001075,
+        "read_s": 0.02399032100004206,
+        "window_s": 36.37718291999991
+      },
+      "proposals_s": 70294.06244579834,
+      "samples": 44,
+      "store_bytes": 38920192,
+      "tree_peak_bytes": 1005858816,
+      "verified_proposals_s": 70043.27504222965,
+      "wall_s": 11.012935844999987,
+      "workers": 4
+    },
+    {
+      "cpu_cores": 5.221351544108778,
+      "device": {
+        "aggregate_bounds": {
+          "arena_request_bytes": 55568128,
+          "estimated_attributable_peak_bytes": 3992977408,
+          "live_payload_bytes": 55090952,
+          "peak_reserved_bytes": 234881024,
+          "pool_used_high_bytes": 55568128,
+          "reserved_bytes": 234881024,
+          "traffic_bytes": 23357376
+        },
+        "calls": 96,
+        "nvcc": "13.5.79",
+        "peaks": {
+          "arena_request_bytes": 7938304,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 7870136,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 7938304,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 3336768
+        },
+        "totals": {
+          "blocking_copy_ns": 220593294,
+          "collect_us": 93389,
+          "compute_and_breed_ns": 47083623773,
+          "download_bytes": 193658880,
+          "upload_bytes": 126670848,
+          "upload_us": 127434
+        },
+        "workers": 7
+      },
+      "gpu_peak_mib": 3298.0,
+      "gpu_peak_percent": 100.0,
+      "gpu_percent": 78.97872340425532,
+      "gpu_steady_percent": 84.12820512820512,
+      "gpu_used_mib": 3134.2340425531916,
+      "offline_verify_s": 0.04013666500000568,
+      "power_w": 92.47808510638298,
+      "profile": {
+        "commit_s": 0.22939511400005586,
+        "genetic_check_s": 4.479111992000001,
+        "pack_s": 1.1834945109999069,
+        "prefix_s": 0.023178273000013405,
+        "prepare_s": 1.990531100999874,
+        "read_s": 0.02417038700011176,
+        "window_s": 58.18159869200014
+      },
+      "proposals_s": 65528.1922680453,
+      "samples": 47,
+      "store_bytes": 38920192,
+      "tree_peak_bytes": 1423175680,
+      "verified_proposals_s": 65306.32004691895,
+      "wall_s": 11.813907467999996,
+      "workers": 6
+    },
+    {
+      "cpu_cores": 5.227496093449918,
+      "device": {
+        "aggregate_bounds": {
+          "arena_request_bytes": 55568128,
+          "estimated_attributable_peak_bytes": 3992977408,
+          "live_payload_bytes": 55090952,
+          "peak_reserved_bytes": 234881024,
+          "pool_used_high_bytes": 55568128,
+          "reserved_bytes": 234881024,
+          "traffic_bytes": 23357376
+        },
+        "calls": 96,
+        "nvcc": "13.5.79",
+        "peaks": {
+          "arena_request_bytes": 7938304,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 7870136,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 7938304,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 3336768
+        },
+        "totals": {
+          "blocking_copy_ns": 217522027,
+          "collect_us": 93601,
+          "compute_and_breed_ns": 46919658250,
+          "download_bytes": 193658880,
+          "upload_bytes": 126670848,
+          "upload_us": 124142
+        },
+        "workers": 7
+      },
+      "gpu_peak_mib": 3283.0,
+      "gpu_peak_percent": 100.0,
+      "gpu_percent": 81.38297872340425,
+      "gpu_steady_percent": 84.56410256410257,
+      "gpu_used_mib": 3112.8297872340427,
+      "offline_verify_s": 0.03872211499998457,
+      "power_w": 93.16085106382978,
+      "profile": {
+        "commit_s": 0.2693606500000385,
+        "genetic_check_s": 4.487703698999998,
+        "pack_s": 1.1872450420001712,
+        "prefix_s": 0.02109819200001084,
+        "prepare_s": 2.0009460049997756,
+        "read_s": 0.02391797899989001,
+        "window_s": 57.63720815600007
+      },
+      "proposals_s": 65839.42596491346,
+      "samples": 47,
+      "store_bytes": 38920192,
+      "tree_peak_bytes": 1423384576,
+      "verified_proposals_s": 65623.31266052884,
+      "wall_s": 11.758061201999993,
+      "workers": 6
+    },
+    {
+      "cpu_cores": 3.6561465813779828,
+      "device": {
+        "aggregate_bounds": {
+          "arena_request_bytes": 39691520,
+          "estimated_attributable_peak_bytes": 2852126720,
+          "live_payload_bytes": 39350680,
+          "peak_reserved_bytes": 167772160,
+          "pool_used_high_bytes": 39691520,
+          "reserved_bytes": 167772160,
+          "traffic_bytes": 16683840
+        },
+        "calls": 96,
+        "nvcc": "13.5.79",
+        "peaks": {
+          "arena_request_bytes": 7938304,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 7870136,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 7938304,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 3336768
+        },
+        "totals": {
+          "blocking_copy_ns": 222751579,
+          "collect_us": 111583,
+          "compute_and_breed_ns": 26487321512,
+          "download_bytes": 193658880,
+          "upload_bytes": 126670848,
+          "upload_us": 111336
+        },
+        "workers": 5
+      },
+      "gpu_peak_mib": 2451.0,
+      "gpu_peak_percent": 100.0,
+      "gpu_percent": 84.11363636363636,
+      "gpu_steady_percent": 91.80555555555556,
+      "gpu_used_mib": 2337.909090909091,
+      "offline_verify_s": 0.04103864699999349,
+      "power_w": 93.18931818181818,
+      "profile": {
+        "commit_s": 0.20062495599978547,
+        "genetic_check_s": 4.474966113,
+        "pack_s": 1.1905561149999357,
+        "prefix_s": 0.023120499000015116,
+        "prepare_s": 1.97412952099981,
+        "read_s": 0.024903614999772117,
+        "window_s": 36.66093676400018
+      },
+      "proposals_s": 69896.85461120533,
+      "samples": 44,
+      "store_bytes": 38920192,
+      "tree_peak_bytes": 1004523520,
+      "verified_proposals_s": 69638.81860607356,
+      "wall_s": 11.075519839999998,
+      "workers": 4
+    },
+    {
+      "cpu_cores": 1.8754814684744594,
+      "device": {
+        "aggregate_bounds": {
+          "arena_request_bytes": 23814912,
+          "estimated_attributable_peak_bytes": 1711276032,
+          "live_payload_bytes": 23610408,
+          "peak_reserved_bytes": 100663296,
+          "pool_used_high_bytes": 23814912,
+          "reserved_bytes": 100663296,
+          "traffic_bytes": 10010304
+        },
+        "calls": 96,
+        "nvcc": "13.5.79",
+        "peaks": {
+          "arena_request_bytes": 7938304,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 7870136,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 7938304,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 3336768
+        },
+        "totals": {
+          "blocking_copy_ns": 205702393,
+          "collect_us": 96344,
+          "compute_and_breed_ns": 15317984988,
+          "download_bytes": 193658880,
+          "upload_bytes": 126670848,
+          "upload_us": 109526
+        },
+        "workers": 3
+      },
+      "gpu_peak_mib": 1619.0,
+      "gpu_peak_percent": 100.0,
+      "gpu_percent": 58.34426229508197,
+      "gpu_steady_percent": 61.22641509433962,
+      "gpu_used_mib": 1560.639344262295,
+      "offline_verify_s": 0.03982423499999754,
+      "power_w": 88.19426229508197,
+      "profile": {
+        "commit_s": 0.18434120700024437,
+        "genetic_check_s": 4.444492122,
+        "pack_s": 1.1806869560002156,
+        "prefix_s": 0.02227512300001422,
+        "prepare_s": 1.9605722830000616,
+        "read_s": 0.024243296000065584,
+        "window_s": 24.898275590999873
+      },
+      "proposals_s": 50472.818758903006,
+      "samples": 61,
+      "store_bytes": 38920192,
+      "tree_peak_bytes": 582303744,
+      "verified_proposals_s": 50342.10700629285,
+      "wall_s": 15.337839633999977,
+      "workers": 2
+    },
+    {
+      "cpu_cores": 0.9912212273697145,
+      "device": {
+        "aggregate_bounds": {
+          "arena_request_bytes": 7938304,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 7870136,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 7938304,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 3336768
+        },
+        "calls": 96,
+        "nvcc": "13.5.79",
+        "peaks": {
+          "arena_request_bytes": 7938304,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 7870136,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 7938304,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 3336768
+        },
+        "totals": {
+          "blocking_copy_ns": 267227348,
+          "collect_us": 141783,
+          "compute_and_breed_ns": 7954353332,
+          "download_bytes": 193658880,
+          "upload_bytes": 126670848,
+          "upload_us": 125949
+        },
+        "workers": 1
+      },
+      "gpu_peak_mib": 1203.0,
+      "gpu_peak_percent": 63.0,
+      "gpu_percent": 37.36904761904762,
+      "gpu_steady_percent": 38.25,
+      "gpu_used_mib": 1178.6190476190477,
+      "offline_verify_s": 0.039400378000010505,
+      "power_w": 82.87202380952381,
+      "profile": {
+        "commit_s": 0.1920199489999561,
+        "genetic_check_s": 4.441125814000001,
+        "pack_s": 1.1807918080000093,
+        "prefix_s": 0.020491853000009996,
+        "prepare_s": 1.962638858999867,
+        "read_s": 0.023894536999733873,
+        "window_s": 17.333807122000053
+      },
+      "proposals_s": 36731.378998321845,
+      "samples": 84,
+      "store_bytes": 38920192,
+      "tree_peak_bytes": 322502656,
+      "verified_proposals_s": 36662.83933525292,
+      "wall_s": 21.075821848000004,
+      "workers": 1
+    }
+  ],
+  "vm": {
+    "binary": "0b03dc833ac7ec11067fb245339a373d08ad1e8542e706910317ae58944100cd",
+    "driver": "621.47",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "image_id": "sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b",
+    "nvcc": "13.5.79",
+    "physical": {
+      "backend": "cuda",
+      "batch_cap": 8,
+      "disk_quota_bytes": 34359738368,
+      "external_headroom_bytes": 1073741824,
+      "host_ceiling_bytes": 8589934592,
+      "pinned_staging_bytes": 268435456,
+      "slice_work": 64,
+      "vram_ceiling_bytes": 21474836480
+    },
+    "revision": "3030c9f3bca0b4b3d6ea2f6df3b110e68a8dac10"
+  }
+}

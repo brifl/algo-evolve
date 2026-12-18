@@ -1,0 +1,97 @@
+{
+  "binary": "9ed703f1949fbe6c7d014d493f93e47ca6c0dc07ea422ae9a573e86a488e9695",
+  "cgroup_peak_bytes": 917757952,
+  "cpus": 16,
+  "driver": "621.47",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "image_id": "sha256:d4d41f53b7cf00b37b34bc4ee2253a21eaa252f3bf45bed78cc64ac13e97b2f2",
+  "interval_ms": 250,
+  "parity": {
+    "root": "67cbc328feec9e662f89963c66936d940afecfc8a502b49d47e8663ea1d7c19b",
+    "totals": {
+      "bill": 1654366823,
+      "changed": 1748793,
+      "copies": 300216,
+      "island_rounds": 32768,
+      "nonelite_proposals": 2064384,
+      "perfect": 34452,
+      "rejected": 15375,
+      "sampled_slots": 33280,
+      "scheduled_queries": 100663296,
+      "selection_slots": 2097152,
+      "selection_traces": 25165824,
+      "work": 967341481
+    }
+  },
+  "physical": {
+    "backend": "cuda",
+    "batch_cap": 2,
+    "disk_quota_bytes": 8589934592,
+    "external_headroom_bytes": 1073741824,
+    "host_ceiling_bytes": 4294967296,
+    "pinned_staging_bytes": 134217728,
+    "slice_work": 64,
+    "vram_ceiling_bytes": 4294967296
+  },
+  "revision": "9101041e0428ac0ad42f7f2a6e2f5e3ef3aab179",
+  "schedule_reference": "0c4c99e17b23111a8929eff8c3a246c1a50226e2e2631d6f85a37567621f0e37",
+  "title": "Checkpoint 21 \u2014 Engineering and Optimization",
+  "track": "Engineering and Optimization",
+  "trial": {
+    "cpu_cores": 3.0172242295142406,
+    "device": {
+      "aggregate_bounds": {
+        "arena_request_bytes": 9923840,
+        "estimated_attributable_peak_bytes": 2852126720,
+        "live_payload_bytes": 9837880,
+        "peak_reserved_bytes": 167772160,
+        "pool_used_high_bytes": 9923840,
+        "reserved_bytes": 167772160,
+        "traffic_bytes": 4170960
+      },
+      "calls": 1024,
+      "nvcc": "13.5.79",
+      "peaks": {
+        "arena_request_bytes": 1984768,
+        "estimated_attributable_peak_bytes": 570425344,
+        "live_payload_bytes": 1967576,
+        "peak_reserved_bytes": 33554432,
+        "pool_used_high_bytes": 1984768,
+        "reserved_bytes": 33554432,
+        "traffic_bytes": 834192
+      },
+      "totals": {
+        "blocking_copy_ns": 1673544743,
+        "collect_us": 463039,
+        "compute_and_breed_ns": 207899412130,
+        "download_bytes": 516423680,
+        "upload_bytes": 337788928,
+        "upload_us": 1211459
+      },
+      "workers": 5
+    },
+    "gpu_peak_mib": 1933.0,
+    "gpu_peak_percent": 100.0,
+    "gpu_percent": 85.5421686746988,
+    "gpu_steady_percent": 86.43827160493827,
+    "gpu_used_mib": 1875.6265060240964,
+    "offline_verify_s": 0.12755314000241924,
+    "power_w": 26.43328313253012,
+    "profile": {
+      "commit_s": 2.7065782722929725,
+      "genetic_check_s": 11.437629877,
+      "pack_s": 3.5913169320119778,
+      "prefix_s": 0.008674982003867626,
+      "prepare_s": 7.1474497649032855,
+      "read_s": 0.15939635608810931,
+      "window_s": 239.13208246704016
+    },
+    "proposals_s": 24490.370110719712,
+    "samples": 332,
+    "store_bytes": 103690240,
+    "tree_peak_bytes": 939433984,
+    "verified_proposals_s": 24453.367302104743,
+    "wall_s": 84.29370363400085,
+    "workers": 4
+  }
+}
