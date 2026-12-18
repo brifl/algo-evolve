@@ -2,7 +2,7 @@
 
 Could a population of small programs discover a perceptron if its world supplied only arithmetic, memory, and examples? The aim of **algo-evolve** is to discover algorithms and data structures through evolution on a single GPU. A useful discovery is something we can extract, run on fresh inputs, and explain well enough to tell what it does and what it costs.
 
-**[Current state](docs/current-state.md) · [Research rotation and backlogs](docs/research-roadmap.md) · [Checkpoint 22 — Controlled Research](docs/checkpoint-22-handoff.md)**
+**[Current state](docs/current-state.md) · [Research rotation and backlogs](docs/research-roadmap.md) · [Checkpoint 22 — Controlled Research](docs/checkpoint-22-review.md)**
 
 The first unseeded discovery campaign reached its milestone. In 64 matched pairs, seven independent starts produced a lineage that kept an earlier memory ability while gaining another at sampled generations. [One six-instruction program](docs/checkpoint-20-review.md#the-four-full-service-islands) handled two interleaved channels. The controlled laboratory now lets us test how that behavior arose.
 
@@ -46,7 +46,7 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 21 — Engineering and Optimization](docs/checkpoint-21-review.md)** verified overlapped search and restart parity. Five search workers on the 4090 improved verified throughput by 12.2% over four on the same 512-round fixture.
 
-**[Checkpoint 22 — Controlled Research](docs/checkpoint-22-handoff.md)** asks whether an earlier change that enabled repeated reads still supports the first two-channel programs. Use only their archived parent paths.
+**[Checkpoint 22 — Controlled Research](docs/checkpoint-22-review.md)** confirmed four first reread gains. Removing the one traceable earlier edit broke writing in general. Two edits entered factored code and one arrived with two-channel service. [Brief](docs/results/checkpoint-22/summary.md) · [Offline verification](docs/checkpoint-22-run.md)
 
 ## Run the reference checks
 

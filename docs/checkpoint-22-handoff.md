@@ -1,5 +1,7 @@
 # Checkpoint 22 — Controlled Research · Did the first reread mechanism survive?
 
+**Complete and verified.** [Review](checkpoint-22-review.md) · [Brief](results/checkpoint-22/summary.md) · [Frozen events](results/checkpoint-22/plan.json) · [Rebuild from local evidence](checkpoint-22-run.md). The design below governed the completed study.
+
 **Decision.** Test the four actual branches leading to the first observed two-channel programs. Use [this fixed plan](../configs/analyses/reread-reuse-v1.json), [the existing experiment](channel-memory-v1.md) and [the operator archive](checkpoint-20-run.md#operator-commands). No breeding, new campaign, training changes or renewed search. Preserve failures and unmappable edits.
 
 ## Why these four

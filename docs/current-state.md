@@ -1,14 +1,14 @@
 # Current state
 
-**Last completed** · [Checkpoint 21 — Engineering and Optimization](checkpoint-21-review.md). The five-worker desktop search sustained 87.5% GPU and 57.1% CPU in the detached engineering fixture. A cold restart reproduced all three evidence digests. The operator requested this work during [Checkpoint 20 — Algorithm Discovery](checkpoint-20-review.md). Codex developed it separately, left the scientific run untouched and returned to verify the original archive. Both reviews are complete.
+**Last completed** · [Checkpoint 22 — Controlled Research](checkpoint-22-review.md). The offline study verified four actual ABC paths across three starts. All four first reread gains confirmed. None met the specific reuse criterion. The one reversible edit protected writing in general, two entered factored code and one gain coincided with the first ABC. [Brief](results/checkpoint-22/summary.md) · [Frozen plan](results/checkpoint-22/plan.json) · [Rebuild from evidence](checkpoint-22-run.md)
 
-**Active** · [Checkpoint 22 — Controlled Research](checkpoint-22-handoff.md). The design review selected a bounded archive test of reuse on the four actual first ABC paths. Codex owns the next implementation and fixture checks. The operator owns any measured execution unless explicitly requested in the kickoff. No simulation is running. No new campaign budget is approved. Keep the [original checkout and archive](checkpoint-20-run.md#operator-commands) on robot1-x read-only.
+**Active** · Checkpoint 23 — Algorithm Discovery · **Design review**. The maintainer owns the next decision. Review [the proposed zero-write test](checkpoint-22-review.md#recommendation-for-checkpoint-23--algorithm-discovery), choose the task and compute envelope, then freeze the comparison and success rule before implementation. The operator must approve any campaign budget. No run is active or approved.
 
-For the next archive reader, [`Archive.path_records`](../tools/discovery_store.py) returns replay input and its receipt together. The [engineering fixture](../tests/test_discovery.py) checks parent charges and destination edits across slot changes. Checkpoint 22 analysis has yet to start.
+Keep the [Checkpoint 20 release and archive](checkpoint-20-run.md#operator-commands) read-only on robot1-x. Preserve the separate [Checkpoint 22 evidence](checkpoint-22-run.md#rebuild-the-compact-results). Use the [verified desktop schedule](checkpoint-21-review.md) for compatible workloads.
 
 | Next | Track | Decision to bring back |
 | --- | --- | --- |
-| 23 | Algorithm Discovery | Choose one new pressure from the reuse result. Test payload-independent writes or opaque keys against an addressed control. |
+| 23 | Algorithm Discovery | Decide whether to test observable zero writes with direct addressing and a nonzero-write control. Defer opaque keys to a separate treatment. |
 | 24 | Engineering and Optimization | Remove the leading measured limit of 23. |
 | 25 | Controlled Research | Test a mechanism behind the discoveries or failures of 23. |
 
@@ -23,6 +23,6 @@ For the next archive reader, [`Archive.path_records`](../tools/discovery_store.p
 
 ## What we still need to learn
 
-Did an earlier capability supply the mechanism for a later one? Three first ABC exports branched before the nominated AB finish. Retention is sampled every 64 births. Direct channel labels and nonzero write payloads make indexed storage accessible. General association, uninterrupted retention, causal facilitation and competitive novelty remain open.
+Can an unseeded program distinguish replacing a word with zero from reading it when the operation bit is the only differing input? Every first ABC export used the nonzero-payload convention. The branch study leaves strategy reuse after factoring, the effect of earlier gains on later discovery, general association and competitive novelty open.
 
 Update this page on every handoff and completion. Replace the status in place. Keep detailed findings and blocked work in the linked review and track backlog.
