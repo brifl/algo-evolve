@@ -1,0 +1,76 @@
+{
+  "schema": "algo-evolve.discovery-design/2",
+  "checkpoint": 23,
+  "track": "Algorithm Discovery",
+  "name": "zero-write-v1",
+  "mode": "discovery",
+  "protocol": "docs/checkpoint-23-handoff.md",
+  "fixture": "docs/fixtures/zero-write-v1.json",
+  "operator_budget_seconds": null,
+  "pairs": 256,
+  "first_pair_id": 0,
+  "arms": ["Nonzero", "Zero"],
+  "population": 64,
+  "founders": "lab-v1",
+  "supplied_definitions": [],
+  "migration": false,
+  "profile": "vm32-v1",
+  "private_words": 16,
+  "policy": "P",
+  "tournament": 4,
+  "elites": 1,
+  "tariff": "FF",
+  "frame_work": 256,
+  "lifetime_work": 4096,
+  "slice_work": 64,
+  "seeds": {
+    "engineering": 230001, "search": 230011, "screen": 230021,
+    "confirmation": 230031, "transfer": 230041, "diagnostic": 230051, "partition": 230061
+  },
+  "task": {
+    "names": ["Immediate", "Reread", "Interleave"],
+    "channels": [0, 1, 2, 3],
+    "transfer_channels": [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    "base_payload_range_inclusive": [1, 65535],
+    "first_payload_partition_sizes": {"search": 49152, "screen": 4096, "confirmation": 4096, "transfer": 4096, "diagnostic": 4095},
+    "replacement_frame_zero_based": {"A": 3, "B1": 3, "B2": 4, "C": 4},
+    "missing": 0,
+    "response": "raw_last_payload",
+    "prices": [1, 64],
+    "wallets": [475, 1230, 5120],
+    "rank_hit_classes": ["nonzero_answer", "zero_answer"],
+    "semantic_read_classes": ["written_nonzero", "written_zero", "unwritten"]
+  },
+  "schedule": {
+    "first_bank": 0,
+    "last_bank": 4096,
+    "sample_stride": 64,
+    "cell_rows_by_rotation": [["A","B1"],["A","B2"],["A","B1"],["A","B2"],["A","C"],["A","C"]],
+    "zero_arm_replacement_row_by_rotation": [1,1,0,0,1,0],
+    "read_counts_by_arm": {"Nonzero": [36,0,12], "Zero": [29,7,12]}
+  },
+  "assessment": {
+    "common_both_arms": true,
+    "versions": ["nonzero_replacement", "zero_replacement"],
+    "traces_per_version": {
+      "screen": {"A": 48, "B": 48, "C": 48},
+      "confirmation": {"A": 192, "B": 192, "C": 192},
+      "transfer": {"A": 48, "B": 48, "C": 1056}
+    },
+    "operation_twins_per_task": {"B": 12, "C": 12},
+    "pass": "all_answers_and_normal_completion",
+    "slots": ["first_ordinary_ABC", "first_joint_AB", "first_joint_ABC", "terminal_champion"],
+    "primary": "first_joint_ABC_confirmed_transferred_operation_and_state_verified",
+    "discovery_unit": "independent_pair_id",
+    "milestone_pair_ids": 2,
+    "paired_contrast": "Zero_minus_Nonzero"
+  },
+  "checks": {
+    "island_rounds": 2097152,
+    "selection_slots": 134217728,
+    "nonelite_proposals": 132120576,
+    "selection_traces": 1610612736,
+    "scheduled_queries": 6442450944,
+    "sampled_slots": 2129920
+  }
+}

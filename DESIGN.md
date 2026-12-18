@@ -8,6 +8,8 @@ Use the [current state](docs/current-state.md) for live ownership and the [roadm
 
 [Checkpoint 19 — Controlled Research](docs/checkpoint-19-review.md) localized almost all of the final repair gap to first appearance. [Checkpoint 20 — Algorithm Discovery](docs/checkpoint-20-review.md) demonstrated sampled accumulation in seven of 64 independent starts. [Checkpoint 21 — Engineering and Optimization](docs/checkpoint-21-review.md) verified concurrent windows on separate fixtures. Use its measured schedule for compatible desktop workloads. [Checkpoint 22 — Controlled Research](docs/checkpoint-22-review.md) traced one first reread edit to a branch essential for writing. Two edits entered factored code and one arrived with two-channel service. Keep specific reuse, general dependence and unresolved ancestry separate.
 
+[Checkpoint 23 — Algorithm Discovery](docs/checkpoint-23-handoff.md) keeps direct addresses and changes which replacement values occur during search. Compare paired starts with nonzero replacements alone or with zero included. Both arms face identical transfer cases and histories that differ only in the operation bit. Track whether a channel was written separately from its last value. A correct zero can mean either an unwritten channel or a successful replacement. Test each case explicitly.
+
 | Implementation question | Governing document |
 | --- | --- |
 | What state changes, what is charged, what fits on the device, and how does a run resume? | [Platform contract v1](docs/platform-v1.md) |
