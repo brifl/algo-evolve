@@ -1,0 +1,76 @@
+{
+  "schema": "algo-evolve.reread-reuse/1",
+  "checkpoint": 22,
+  "track": "Controlled Research",
+  "source": {
+    "review": "docs/results/checkpoint-20/review.json",
+    "review_sha256": "61ffcf325864ca1f9938dc8f3f3de3d8f74cddb0f434414d4a0f7fe0f4627d78",
+    "report_sha256": "e9c2985b33ee69e815ef795f6c30d73d03cbad14e3431345569959799fd011d3",
+    "study_sha256": "95567c68cd40da647e985da2c016dbcae0bd7fe6911a145270223a79dd171b5c",
+    "store_sha256": "60586e0587fceb6d9f81571ead4ccdad006a5e4795fe2d859bcb85a9fcb0a793",
+    "lead": "ABC",
+    "paths": [
+      {
+        "pair": 30,
+        "island": 60,
+        "generation": 2304,
+        "slot": 0,
+        "sha256": "bdb872a4dc55fafdd38b1317a0c6abaa3dca9a53ab1d0bde88fce72f0b7b2315",
+        "evidence_sha256": "907748b33e64c8d8e718c56e277e29612477467d5e0fe12cb9d73d4e782540ca"
+      },
+      {
+        "pair": 30,
+        "island": 61,
+        "generation": 3136,
+        "slot": 0,
+        "sha256": "59e4bb6cfdd8c27d28d6590fe422fca1011e43730804c768f743700417a8e311",
+        "evidence_sha256": "688f9dbb432f37a020e944a154e71d2094d495600dbc77628435e0ad92a643fa"
+      },
+      {
+        "pair": 35,
+        "island": 71,
+        "generation": 4032,
+        "slot": 0,
+        "sha256": "0d8e62042c9afb45151d444ee8b92b2912a781a9360545d527670d35769cd9f3",
+        "evidence_sha256": "5f6a6271127222ce5edda07720af42a878b2f7babdd98b71fc802d53da35fe75"
+      },
+      {
+        "pair": 38,
+        "island": 76,
+        "generation": 2240,
+        "slot": 0,
+        "sha256": "52be4d1ca7cbdf08a1a43617ceac528242eb0da421db79ffe02bfbf2074fb613",
+        "evidence_sha256": "3d16b78de3aa9aa76bc438476907e3fd613d5cb663c30d1a1d908b794ed30444"
+      }
+    ]
+  },
+  "analysis": {
+    "scope": "actual_parent_paths",
+    "first_event": "first_B_screen_pass",
+    "anchor": "first_ABC_export",
+    "secondary": "last_B_gain_through_anchor",
+    "tasks": [
+      "A",
+      "B",
+      "C"
+    ],
+    "classification": "descriptive_by_branch_and_pair",
+    "match": "toggle_C_frame_3_channel_only",
+    "restore": "byte_exact",
+    "controls": [
+      "parent",
+      "gain",
+      "reverted",
+      "restored",
+      "sham"
+    ]
+  },
+  "limits": {
+    "paths": 4,
+    "pair_ids": 3,
+    "edges": 11712,
+    "occurrences": 11716,
+    "max_events_per_path": 2,
+    "new_births": 0
+  }
+}

@@ -2,12 +2,11 @@
 
 **Last completed** · [Checkpoint 21 — Engineering and Optimization](checkpoint-21-review.md). The five-worker desktop search sustained 87.5% GPU and 57.1% CPU in the detached engineering fixture. A cold restart reproduced all three evidence digests. The operator requested this work during [Checkpoint 20 — Algorithm Discovery](checkpoint-20-review.md). Codex developed it separately, left the scientific run untouched and returned to verify the original archive. Both reviews are complete.
 
-**Design review** · The maintainer owns the next decision for **Checkpoint 22 — Controlled Research**. Review the [proposed reversion and restoration test](checkpoint-20-review.md#recommendation-for-design-review) on the actual branches that acquired two-channel memory. Codex awaits that decision. The approved campaign finished in 1,167 of 3,600 seconds. No run is active and no further budget is approved. Keep the [original checkout and archive](checkpoint-20-run.md#operator-commands) on robot1-x.
+**Active** · [Checkpoint 22 — Controlled Research](checkpoint-22-handoff.md). The design review selected a bounded archive test of reuse on the four actual first ABC paths. Codex owns the next implementation and fixture checks. The operator owns any measured execution unless explicitly requested in the kickoff. No simulation is running. No new campaign budget is approved. Keep the [original checkout and archive](checkpoint-20-run.md#operator-commands) on robot1-x read-only.
 
 | Next | Track | Decision to bring back |
 | --- | --- | --- |
-| 22 | Controlled Research | Did the earlier reread change remain necessary for later indexed memory? |
-| 23 | Algorithm Discovery | Launch the next substantial search using that evidence. |
+| 23 | Algorithm Discovery | Choose one new pressure from the reuse result. Test payload-independent writes or opaque keys against an addressed control. |
 | 24 | Engineering and Optimization | Remove the leading measured limit of 23. |
 | 25 | Controlled Research | Test a mechanism behind the discoveries or failures of 23. |
 
