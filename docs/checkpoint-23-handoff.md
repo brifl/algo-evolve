@@ -1,6 +1,6 @@
 # Checkpoint 23 — Algorithm Discovery · Can a lineage keep the distinction as memory scales?
 
-**Engineering verified.** [Operator commands and estimates](checkpoint-23-run.md) · [Engineering receipt](results/checkpoint-23/engineering.json). Scientific launch requires a fresh operator budget.
+**Completed and verified.** [Scientific review](checkpoint-23-review.md) · [Operator record](checkpoint-23-run.md) · [Fixed results](results/checkpoint-23/review.json). The design below predates the operator's approval and launch.
 
 **Decision.** Keep the directly addressed memory world. Make writing zero useful in one arm. Test *both* arms on the same unseen problems, including a read and a zero write that differ by just the operation bit. Can independent, unseeded lineages acquire this distinction and handle two channels? Does selection for the distinction increase the probability of finding them?
 

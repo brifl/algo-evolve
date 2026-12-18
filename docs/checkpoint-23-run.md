@@ -1,20 +1,48 @@
-# Checkpoint 23 — Algorithm Discovery · Operator handoff
+# Checkpoint 23 — Algorithm Discovery · Run record
 
-**Engineering verified. The scientific sample is unopened and awaits operator approval.** The [recipe](../configs/discovery/zero-write-v1.json) fixes 256 independent pairs, 512 isolated islands, 64 slots each and 4,096 scored banks per island. The runner stops after the final unscored bank, assessment and publication. The proposed **three-hour cap** allows for an estimated **45 minutes typical, 79 minutes conservative**, including shutdown reserve.
+**Completed and verified.** The operator ran the [fixed sample](../configs/discovery/zero-write-v1.json) of 256 independent pairs, 512 isolated islands, 64 slots each and 4,096 scored banks per island. The one attempt used 46.0 minutes of the approved three hours. The engineering estimates were 45 minutes typical and 79 conservative, including shutdown reserve. [Scientific review](checkpoint-23-review.md) · [Verified brief](results/checkpoint-23/summary.md)
 
 [Design and pair 30](checkpoint-23-handoff.md) · [Tested source 6a57381](https://github.com/brifl/algo-evolve/commit/6a5738103abb30234c9015121b84bc5a3e0023a0) · [Engineering receipt](results/checkpoint-23/engineering.json) · [Current state](current-state.md)
 
+## Verified completion
+
+On robot1-x the [pinned runner](https://github.com/brifl/algo-evolve/commit/6a5738103abb30234c9015121b84bc5a3e0023a0) used the RTX 4090, driver 621.47, CUDA 13.5.79, five search workers and six schedule workers. The [compact record](results/checkpoint-23/review.json) includes the approval, exact image and binary, frozen inputs, device bounds, archive and report hashes, selected programs, sampled histories, controls and costs. Container `ae-cp23-804aacf710a9` completed 2,097,152 island rounds. Search committed 111,878,553 material changes, 19,219,918 copies and 1,022,105 rejected proposals. Selection used 60,820,620,476 work units and 96,283,681,522 credits.
+
+| Measured stage | Seconds |
+| --- | ---: |
+| Setup and controls | 0.97 |
+| Schedules and pools | 28.38 |
+| Search including 50.40 seconds of commits | 2,157.87 |
+| Screen and nomination | 333.10 |
+| Confirmation, transfer, probes and replay | 150.68 |
+| In-run archive verification | 10.68 |
+| Reduction | 74.43 |
+| Launch to worker exit including publication preparation | 2,759.88 |
+
+The 1,051 search observations averaged 88.62% GPU activity. Summed worker intervals were 7,086.68 seconds for compute and breeding, 37.92 for blocking copies, 777.14 for host genetic checks, 430.00 for preparation and 215.11 for packing. Concurrent intervals overlap. The campaign averaged 47,872 proposals per wall second through worker exit. Across 2,129,920 sampled slots the screen assessed 1,013,081 distinct materials on 59,169,760 traces. It skipped 2,895,709 zero banks after ordinary failure. Confirmation ran 675,072 traces and transfer 760,320. All of those completed.
+
+The database occupies 6.96 GiB of the 32 GiB evidence allowance. The 8 GiB host limit saw a 7.63 GiB cgroup peak and 1.39 GiB process-tree peak. The measurements use different accounting. Check file cache separately before increasing concurrency. The six-context bounds were 47,220,816 live bytes, 201,326,592 reserved and peak reserved bytes, 3.19 GiB attributable against 20 GiB, and 41.45 MiB staging against 256 MiB.
+
+The pinned `read` and `verify` commands below reproduced the exact brief and study digest `6e77b22a29af9573ac1b28e9969d977a105f2032117f56cc81605f9a4f8bd6ca`. Offline verification took 97.59 seconds. The reduction used saved evidence throughout. The 22 repository tests also passed with `ctest --test-dir build -j 3 --output-on-failure`.
+
+Use [the compact reader](../tools/zero_review.py) from the updated development checkout on robot1-x to regenerate the publication in a fresh directory. It checks the report and database identities against the verified fixed result. The second command works in a Linux or WSL checkout containing the published results, covering one of the 17 islands with a first-hit nomination. Mask pairs mean ordinary and joint, with A, B and C worth 1, 2 and 4. Screen change rows start with the bank number.
+
+```sh
+python3 -B tools/zero_review.py reduce ~/cp23-review-copy
+python3 -B tools/zero_review.py case docs/results/checkpoint-23/review.json 241
+```
+
 ## Operator commands
 
-Use Ubuntu on **robot1-x**. Keep the clean staged release at `6a57381` and the engineering receipt in place. Pull updates into the ordinary development checkout only. The commands below use a fresh destination, `~/algo-evolve-runs/cp23-d-v1-campaign`. All older releases and archives stay separate.
+Use Ubuntu on **robot1-x**. Preserve the clean staged release at `6a57381` and `~/algo-evolve-runs/cp23-d-v1-campaign` read-only. Pull updates into the ordinary development checkout only. The preflight and launch commands are historical. Do not repeat them.
 
-Preflight is safe before approval. It validates the proposed allowance, checkout, engineering receipt, tested engine, Docker image, estimate and destination without opening a run.
+Preflight validated the allowance, checkout, engineering receipt, tested engine, Docker image, estimate and destination without opening a run.
 
 ```sh
 cd ~/algo-evolve-cp23-JqFylfzg/release && python3 -B tools/discovery_zero.py launch --budget-seconds 10800 --check
 ```
 
-**Operator launch template.** Run once only if approving up to 10,800 seconds for this sample. The runner records the actual allowance in the launch receipt. It pins the checkout and tested binary, starts Docker detached and prints the container name and summary path. The same launcher completed the detached engineering and restart runs. The campaign form passed preflight and an isolated dry run with Docker startup disabled.
+**Original operator launch.** The receipt pinned the actual allowance of 10,800 seconds, checkout and tested binary. Docker ran detached.
 
 ```sh
 cd ~/algo-evolve-cp23-JqFylfzg/release && python3 -B tools/discovery_zero.py launch --budget-seconds 10800

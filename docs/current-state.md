@@ -1,18 +1,16 @@
 # Current state
 
-**Last completed** · [Checkpoint 22 — Controlled Research](checkpoint-22-review.md). The offline study verified four actual ABC paths across three starts. All four first reread gains confirmed. None met the specific reuse criterion. The one reversible edit protected writing in general, two entered factored code and one gain coincided with the first ABC. [Brief](results/checkpoint-22/summary.md) · [Frozen plan](results/checkpoint-22/plan.json) · [Rebuild from evidence](checkpoint-22-run.md)
+**Last completed** · [Checkpoint 23 — Algorithm Discovery](checkpoint-23-review.md). The operator's full sample verified offline. One of 256 independent starts reached joint ABC. Island 241 matched direct indexing on tested work and bills. The two-origin milestone remains open. Ordinary ABC occurred in 13 Nonzero and one Zero island. [Brief](results/checkpoint-23/summary.md) · [Programs and results](results/checkpoint-23/review.json) · [Case lookup](checkpoint-23-run.md#verified-completion)
 
-**Active** · [Checkpoint 23 — Algorithm Discovery](checkpoint-23-handoff.md) · **Engineering verified, awaiting operator launch.** The operator owns approval and launch of the [fixed 256-pair comparison](../configs/discovery/zero-write-v1.json). Use the [staged release and commands](checkpoint-23-run.md#operator-commands) on robot1-x. The proposed allowance is 10,800 seconds. [Engineering estimates](results/checkpoint-23/engineering.json) give 45 minutes typical and 79 conservative. No scientific campaign is running or approved.
+**Active** · Checkpoint 24 — Engineering and Optimization · **Design review**. The maintainer owns the decision on profiling and optimizing the [CUDA search window](checkpoint-23-review.md#recommendation-for-checkpoint-24--engineering-and-optimization). Search took 78.2% of wall time. Select a matched engineering workload and parity gates before implementation. No job is active. No new campaign has an approved budget.
 
-Both GPUs passed the pair 30 examples and separate checks on written zero and unwritten memory. On the 4090 a cold restart matched the uninterrupted engineering study across 49,152 island rounds. On operator return Codex should read the brief, verify the sealed study offline, publish a compact review and bring the measured bottleneck to design review.
-
-Keep the [Checkpoint 20 release and archive](checkpoint-20-run.md#operator-commands) read-only on robot1-x. Preserve the separate [Checkpoint 22 evidence](checkpoint-22-run.md#rebuild-the-compact-results). Use the [verified desktop schedule](checkpoint-21-review.md) for compatible workloads.
+Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands), [22](checkpoint-22-run.md#rebuild-the-compact-results) and [23](checkpoint-23-run.md#operator-commands) read-only on robot1-x.
 
 | Next | Track | Decision to bring back |
 | --- | --- | --- |
-| 23 | Algorithm Discovery | Approve a budget and launch once. Separate independent joint ABC origins from the Zero minus Nonzero comparison. |
-| 24 | Engineering and Optimization | Remove the leading measured limit of 23. |
-| 25 | Controlled Research | Test a mechanism behind the discoveries or failures of 23. |
+| 24 | Engineering and Optimization | Separate CUDA execution and breeding costs and improve verified throughput at unchanged semantics. |
+| 25 | Controlled Research | Consider the loss of zero replacement on 240 between 1,984 and 2,048, with 241 as a comparison. |
+| 26 | Algorithm Discovery | Revisit independent recurrence and address coverage after the controlled study. |
 
 [Strategy and separate backlogs](research-roadmap.md) · [Platform](platform-v1.md) · [Experiment index](evolution-experiments.md) · [Working agreement](../AGENTS.md)
 
@@ -25,6 +23,6 @@ Keep the [Checkpoint 20 release and archive](checkpoint-20-run.md#operator-comma
 
 ## What we still need to learn
 
-Can a lineage distinguish a zero write from a read while serving two channels? On [a new probe](checkpoint-23-handoff.md#a-capability-the-old-task-could-lose), the first B gains from pair 30 handled that distinction on one channel. Their later ABC programs failed it. The two branches count as one start. The branch study leaves strategy reuse after factoring, the effect of earlier gains on later discovery, general association and competitive novelty open.
+Can operation-sensitive storage recur independently? [Pair 120](checkpoint-23-review.md#pair-120-took-two-routes) lost the distinction on the Nonzero branch and retained it at every later sample on Zero. Ancestry between samples, causal facilitation, reuse after factoring, general association and competitive novelty remain open.
 
 Update this page on every handoff and completion. Replace the status in place. Keep detailed findings and blocked work in the linked review and track backlog.
