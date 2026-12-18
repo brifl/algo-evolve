@@ -1,0 +1,1369 @@
+{
+  "binary": "0b03dc833ac7ec11067fb245339a373d08ad1e8542e706910317ae58944100cd",
+  "branches": [
+    {
+      "anchor": {
+        "definitions": {},
+        "main": [
+          [
+            "IN",
+            4,
+            1
+          ],
+          [
+            "LD",
+            3,
+            4
+          ],
+          [
+            "IN",
+            1,
+            2
+          ],
+          [
+            "OUT",
+            3
+          ],
+          [
+            "IN",
+            5,
+            1
+          ],
+          [
+            "ST",
+            5,
+            1
+          ],
+          [
+            "JNZ",
+            1,
+            8
+          ],
+          [
+            "ST",
+            5,
+            3
+          ]
+        ]
+      },
+      "events": [
+        {
+          "birth": 1376,
+          "edit": {
+            "body": "main",
+            "field": null,
+            "kind": "insert",
+            "pos": 5
+          },
+          "gain": {
+            "definitions": {},
+            "main": [
+              [
+                "LD",
+                3,
+                5
+              ],
+              [
+                "IN",
+                1,
+                2
+              ],
+              [
+                "OUT",
+                3
+              ],
+              [
+                "IN",
+                2,
+                0
+              ],
+              [
+                "ST",
+                6,
+                1
+              ],
+              [
+                "ST",
+                2,
+                3
+              ]
+            ]
+          },
+          "mapping": {
+            "at_birth": 1378,
+            "blocker": {
+              "body": "main",
+              "field": null,
+              "kind": "factor",
+              "pos": 4
+            },
+            "removed": [
+              [
+                "ST",
+                6,
+                1
+              ],
+              [
+                "ST",
+                2,
+                3
+              ]
+            ],
+            "replacement": [
+              [
+                "CALL",
+                0,
+                6,
+                1,
+                2,
+                3
+              ]
+            ],
+            "status": "factored"
+          },
+          "parent": {
+            "definitions": {},
+            "main": [
+              [
+                "LD",
+                3,
+                5
+              ],
+              [
+                "IN",
+                1,
+                2
+              ],
+              [
+                "OUT",
+                3
+              ],
+              [
+                "IN",
+                2,
+                0
+              ],
+              [
+                "ST",
+                6,
+                1
+              ]
+            ]
+          },
+          "parent_A": true,
+          "role": "primary",
+          "screen": [
+            1,
+            3
+          ],
+          "simultaneous": false
+        },
+        {
+          "birth": 2250,
+          "edit": {
+            "body": "main",
+            "field": null,
+            "kind": "delete",
+            "pos": 6
+          },
+          "gain": {
+            "definitions": {},
+            "main": [
+              [
+                "IN",
+                4,
+                1
+              ],
+              [
+                "LD",
+                3,
+                4
+              ],
+              [
+                "IN",
+                1,
+                2
+              ],
+              [
+                "OUT",
+                3
+              ],
+              [
+                "IN",
+                5,
+                1
+              ],
+              [
+                "ST",
+                5,
+                1
+              ],
+              [
+                "JNZ",
+                1,
+                8
+              ],
+              [
+                "ST",
+                5,
+                3
+              ]
+            ]
+          },
+          "mapping": {
+            "status": "simultaneous"
+          },
+          "parent": {
+            "definitions": {},
+            "main": [
+              [
+                "IN",
+                4,
+                1
+              ],
+              [
+                "LD",
+                3,
+                4
+              ],
+              [
+                "IN",
+                1,
+                2
+              ],
+              [
+                "OUT",
+                3
+              ],
+              [
+                "IN",
+                5,
+                1
+              ],
+              [
+                "ST",
+                5,
+                1
+              ],
+              [
+                "JNZ",
+                5,
+                9
+              ],
+              [
+                "JNZ",
+                1,
+                9
+              ],
+              [
+                "ST",
+                5,
+                3
+              ]
+            ]
+          },
+          "parent_A": true,
+          "role": "secondary",
+          "screen": [
+            1,
+            7
+          ],
+          "simultaneous": true
+        }
+      ],
+      "evidence_sha256": "907748b33e64c8d8e718c56e277e29612477467d5e0fe12cb9d73d4e782540ca",
+      "founder_B": false,
+      "founder_sha256": "f0b7e30ce5ed2125387a90e06a0a0d2fed76836948979a4659c7fa8cd521ebdf",
+      "founder_slot": 32,
+      "generation": 2304,
+      "history": {
+        "A": {
+          "first": 1168,
+          "gains": [
+            1168,
+            2131
+          ],
+          "losses": [
+            2069
+          ],
+          "recoveries": [
+            2131
+          ]
+        },
+        "AB": {
+          "first": 1376,
+          "gains": [
+            1376,
+            2250
+          ],
+          "losses": [
+            2069
+          ],
+          "recoveries": [
+            2250
+          ]
+        },
+        "ABC": {
+          "first": 2250,
+          "gains": [
+            2250,
+            2254
+          ],
+          "losses": [
+            2252
+          ],
+          "recoveries": [
+            2254
+          ]
+        },
+        "B": {
+          "first": 1376,
+          "gains": [
+            1376,
+            2250
+          ],
+          "losses": [
+            2069
+          ],
+          "recoveries": [
+            2250
+          ]
+        },
+        "C": {
+          "first": 2250,
+          "gains": [
+            2250,
+            2254
+          ],
+          "losses": [
+            2252
+          ],
+          "recoveries": [
+            2254
+          ]
+        }
+      },
+      "island": 60,
+      "occurrences": 2305,
+      "origin": "ee4fa1304987bc70716655e431886cae9bbfac2bbfd87e56733c3f35e6cd5b3e",
+      "package_sha256": "7056fa8ee81bd873c42cb496bca1064eaf15480d9b61748c9cefdde365c275a3",
+      "pair": 30,
+      "records_sha256": "63018c6160630eb826f0c27f2935f8e7486ddc4317848bb0374d09c7dee4b603",
+      "samples": 37,
+      "sha256": "bdb872a4dc55fafdd38b1317a0c6abaa3dca9a53ab1d0bde88fce72f0b7b2315",
+      "slot": 0,
+      "slots_sha256": "426f556c50710f79c2719721a925d2527f034dfb82fff5c5b18eabca0c02c500",
+      "unique": 1428
+    },
+    {
+      "anchor": {
+        "definitions": {},
+        "main": [
+          [
+            "IN",
+            2,
+            1
+          ],
+          [
+            "LD",
+            3,
+            2
+          ],
+          [
+            "IN",
+            1,
+            2
+          ],
+          [
+            "JNZ",
+            1,
+            6
+          ],
+          [
+            "OUT",
+            3
+          ],
+          [
+            "END"
+          ],
+          [
+            "ST",
+            2,
+            1
+          ]
+        ]
+      },
+      "events": [
+        {
+          "birth": 1376,
+          "edit": {
+            "body": "main",
+            "field": null,
+            "kind": "insert",
+            "pos": 5
+          },
+          "gain": {
+            "definitions": {},
+            "main": [
+              [
+                "LD",
+                3,
+                4
+              ],
+              [
+                "IN",
+                1,
+                2
+              ],
+              [
+                "OUT",
+                3
+              ],
+              [
+                "IN",
+                2,
+                0
+              ],
+              [
+                "ST",
+                7,
+                1
+              ],
+              [
+                "ST",
+                2,
+                3
+              ]
+            ]
+          },
+          "mapping": {
+            "at_birth": 1378,
+            "blocker": {
+              "body": "main",
+              "field": null,
+              "kind": "factor",
+              "pos": 4
+            },
+            "removed": [
+              [
+                "ST",
+                7,
+                1
+              ],
+              [
+                "ST",
+                2,
+                3
+              ]
+            ],
+            "replacement": [
+              [
+                "CALL",
+                0,
+                7,
+                1,
+                2,
+                3
+              ]
+            ],
+            "status": "factored"
+          },
+          "parent": {
+            "definitions": {},
+            "main": [
+              [
+                "LD",
+                3,
+                4
+              ],
+              [
+                "IN",
+                1,
+                2
+              ],
+              [
+                "OUT",
+                3
+              ],
+              [
+                "IN",
+                2,
+                0
+              ],
+              [
+                "ST",
+                7,
+                1
+              ]
+            ]
+          },
+          "parent_A": true,
+          "role": "primary",
+          "screen": [
+            1,
+            3
+          ],
+          "simultaneous": false
+        },
+        {
+          "birth": 3127,
+          "edit": {
+            "body": "main",
+            "field": null,
+            "kind": "insert",
+            "pos": 5
+          },
+          "gain": {
+            "definitions": {},
+            "main": [
+              [
+                "IN",
+                2,
+                1
+              ],
+              [
+                "LD",
+                3,
+                2
+              ],
+              [
+                "IN",
+                1,
+                2
+              ],
+              [
+                "JNZ",
+                1,
+                6
+              ],
+              [
+                "OUT",
+                3
+              ],
+              [
+                "END"
+              ],
+              [
+                "ST",
+                2,
+                1
+              ]
+            ]
+          },
+          "mapping": {
+            "status": "simultaneous"
+          },
+          "parent": {
+            "definitions": {},
+            "main": [
+              [
+                "IN",
+                2,
+                1
+              ],
+              [
+                "LD",
+                3,
+                2
+              ],
+              [
+                "IN",
+                1,
+                2
+              ],
+              [
+                "JNZ",
+                1,
+                5
+              ],
+              [
+                "OUT",
+                3
+              ],
+              [
+                "ST",
+                2,
+                1
+              ]
+            ]
+          },
+          "parent_A": true,
+          "role": "secondary",
+          "screen": [
+            1,
+            7
+          ],
+          "simultaneous": true
+        }
+      ],
+      "evidence_sha256": "688f9dbb432f37a020e944a154e71d2094d495600dbc77628435e0ad92a643fa",
+      "founder_B": false,
+      "founder_sha256": "f0b7e30ce5ed2125387a90e06a0a0d2fed76836948979a4659c7fa8cd521ebdf",
+      "founder_slot": 32,
+      "generation": 3136,
+      "history": {
+        "A": {
+          "first": 1168,
+          "gains": [
+            1168,
+            1211,
+            1471,
+            1888,
+            2407
+          ],
+          "losses": [
+            1208,
+            1461,
+            1887,
+            2406
+          ],
+          "recoveries": [
+            1211,
+            1471,
+            1888,
+            2407
+          ]
+        },
+        "AB": {
+          "first": 1376,
+          "gains": [
+            1376,
+            3127
+          ],
+          "losses": [
+            1460
+          ],
+          "recoveries": [
+            3127
+          ]
+        },
+        "ABC": {
+          "first": 3127,
+          "gains": [
+            3127
+          ],
+          "losses": [],
+          "recoveries": []
+        },
+        "B": {
+          "first": 1376,
+          "gains": [
+            1376,
+            3127
+          ],
+          "losses": [
+            1460
+          ],
+          "recoveries": [
+            3127
+          ]
+        },
+        "C": {
+          "first": 3127,
+          "gains": [
+            3127
+          ],
+          "losses": [],
+          "recoveries": []
+        }
+      },
+      "island": 61,
+      "occurrences": 3137,
+      "origin": "ee4fa1304987bc70716655e431886cae9bbfac2bbfd87e56733c3f35e6cd5b3e",
+      "package_sha256": "2445fbda4468c1f3aa3f35212c0edc7bd6f6a94eea3fa20f3e199403805f2c33",
+      "pair": 30,
+      "records_sha256": "e58bee61f2f053a9930c28d91145aa84d3a076906eed48d34752e7f230d3c458",
+      "samples": 50,
+      "sha256": "59e4bb6cfdd8c27d28d6590fe422fca1011e43730804c768f743700417a8e311",
+      "slot": 0,
+      "slots_sha256": "aa8ab2b5171da2856cf9c7f1309ffb79080a98df698d48912994ac099e47c8fb",
+      "unique": 2248
+    },
+    {
+      "anchor": {
+        "definitions": {},
+        "main": [
+          [
+            "IN",
+            0,
+            1
+          ],
+          [
+            "IN",
+            3,
+            2
+          ],
+          [
+            "JNZ",
+            3,
+            6
+          ],
+          [
+            "LD",
+            3,
+            5
+          ],
+          [
+            "LD",
+            5,
+            0
+          ],
+          [
+            "IN",
+            0,
+            2
+          ],
+          [
+            "ST",
+            0,
+            3
+          ],
+          [
+            "OUT",
+            5
+          ]
+        ]
+      },
+      "events": [
+        {
+          "birth": 4019,
+          "edit": {
+            "body": "main",
+            "field": null,
+            "kind": "insert",
+            "pos": 3
+          },
+          "gain": {
+            "definitions": {},
+            "main": [
+              [
+                "IN",
+                0,
+                1
+              ],
+              [
+                "IN",
+                3,
+                2
+              ],
+              [
+                "JNZ",
+                3,
+                8
+              ],
+              [
+                "LD",
+                3,
+                5
+              ],
+              [
+                "OUT",
+                4
+              ],
+              [
+                "LD",
+                5,
+                0
+              ],
+              [
+                "IN",
+                1,
+                1
+              ],
+              [
+                "IN",
+                0,
+                2
+              ],
+              [
+                "ST",
+                0,
+                3
+              ],
+              [
+                "OUT",
+                5
+              ]
+            ]
+          },
+          "mapping": {
+            "status": "simultaneous"
+          },
+          "parent": {
+            "definitions": {},
+            "main": [
+              [
+                "IN",
+                0,
+                1
+              ],
+              [
+                "IN",
+                3,
+                2
+              ],
+              [
+                "JNZ",
+                3,
+                7
+              ],
+              [
+                "OUT",
+                4
+              ],
+              [
+                "LD",
+                5,
+                0
+              ],
+              [
+                "IN",
+                1,
+                1
+              ],
+              [
+                "IN",
+                0,
+                2
+              ],
+              [
+                "ST",
+                0,
+                3
+              ],
+              [
+                "OUT",
+                5
+              ]
+            ]
+          },
+          "parent_A": true,
+          "role": "primary",
+          "screen": [
+            1,
+            7
+          ],
+          "simultaneous": true
+        }
+      ],
+      "evidence_sha256": "5f6a6271127222ce5edda07720af42a878b2f7babdd98b71fc802d53da35fe75",
+      "founder_B": false,
+      "founder_sha256": "d71cd5c266c73dd540e78e291889a9344c9dc5b556a3c32f78a98f943d5fde09",
+      "founder_slot": 9,
+      "generation": 4032,
+      "history": {
+        "A": {
+          "first": 1565,
+          "gains": [
+            1565,
+            2670,
+            2922
+          ],
+          "losses": [
+            2669,
+            2921
+          ],
+          "recoveries": [
+            2670,
+            2922
+          ]
+        },
+        "AB": {
+          "first": 4019,
+          "gains": [
+            4019
+          ],
+          "losses": [],
+          "recoveries": []
+        },
+        "ABC": {
+          "first": 4019,
+          "gains": [
+            4019
+          ],
+          "losses": [],
+          "recoveries": []
+        },
+        "B": {
+          "first": 4019,
+          "gains": [
+            4019
+          ],
+          "losses": [],
+          "recoveries": []
+        },
+        "C": {
+          "first": 4019,
+          "gains": [
+            4019
+          ],
+          "losses": [],
+          "recoveries": []
+        }
+      },
+      "island": 71,
+      "occurrences": 4033,
+      "origin": "b9c78b370e21681b7bbb482562505a96309ecc928b4a1279be3d563209343f52",
+      "package_sha256": "3923e86b5784622047ea819b14afc7994a368e6bcbc7b8bd823bfb5e9e67071d",
+      "pair": 35,
+      "records_sha256": "0723f240bfe98646ae1db6894853ec9e7a96fce600c2cc3715b3ef14915ac16d",
+      "samples": 64,
+      "sha256": "0d8e62042c9afb45151d444ee8b92b2912a781a9360545d527670d35769cd9f3",
+      "slot": 0,
+      "slots_sha256": "e9a3d1ccaf6fe5e78b619625c31e423c9f0c189567b7c469b8fccd7727b9e7a7",
+      "unique": 1881
+    },
+    {
+      "anchor": {
+        "definitions": {},
+        "main": [
+          [
+            "IN",
+            7,
+            2
+          ],
+          [
+            "IN",
+            2,
+            1
+          ],
+          [
+            "JNZ",
+            7,
+            5
+          ],
+          [
+            "LD",
+            7,
+            2
+          ],
+          [
+            "OUT",
+            7
+          ],
+          [
+            "ST",
+            2,
+            7
+          ]
+        ]
+      },
+      "events": [
+        {
+          "birth": 1262,
+          "edit": {
+            "body": "main",
+            "field": null,
+            "kind": "insert",
+            "pos": 1
+          },
+          "gain": {
+            "definitions": {},
+            "main": [
+              [
+                "IN",
+                7,
+                2
+              ],
+              [
+                "JNZ",
+                7,
+                4
+              ],
+              [
+                "IMM",
+                3,
+                3
+              ],
+              [
+                "LD",
+                6,
+                4
+              ],
+              [
+                "ST",
+                3,
+                7
+              ],
+              [
+                "OUT",
+                6
+              ]
+            ]
+          },
+          "mapping": {
+            "pos": 2,
+            "removed": [
+              [
+                "JNZ",
+                7,
+                5
+              ]
+            ],
+            "replacement": [],
+            "restored_sha256": "52be4d1ca7cbdf08a1a43617ceac528242eb0da421db79ffe02bfbf2074fb613",
+            "reverted": {
+              "definitions": {},
+              "main": [
+                [
+                  "IN",
+                  7,
+                  2
+                ],
+                [
+                  "IN",
+                  2,
+                  1
+                ],
+                [
+                  "LD",
+                  7,
+                  2
+                ],
+                [
+                  "OUT",
+                  7
+                ],
+                [
+                  "ST",
+                  2,
+                  7
+                ]
+              ]
+            },
+            "status": "mapped"
+          },
+          "parent": {
+            "definitions": {},
+            "main": [
+              [
+                "IN",
+                7,
+                2
+              ],
+              [
+                "IMM",
+                3,
+                3
+              ],
+              [
+                "LD",
+                6,
+                4
+              ],
+              [
+                "ST",
+                3,
+                7
+              ],
+              [
+                "OUT",
+                6
+              ]
+            ]
+          },
+          "parent_A": false,
+          "role": "primary",
+          "screen": [
+            0,
+            3
+          ],
+          "simultaneous": false
+        },
+        {
+          "birth": 2213,
+          "edit": {
+            "body": "main",
+            "field": null,
+            "kind": "insert",
+            "pos": 3
+          },
+          "gain": {
+            "definitions": {},
+            "main": [
+              [
+                "IN",
+                7,
+                2
+              ],
+              [
+                "IN",
+                2,
+                1
+              ],
+              [
+                "JNZ",
+                7,
+                6
+              ],
+              [
+                "ADD",
+                1,
+                2,
+                7
+              ],
+              [
+                "LD",
+                7,
+                1
+              ],
+              [
+                "OUT",
+                7
+              ],
+              [
+                "ST",
+                2,
+                7
+              ]
+            ]
+          },
+          "mapping": {
+            "at_birth": 2218,
+            "blocker": {
+              "body": "main",
+              "field": null,
+              "kind": "factor",
+              "pos": 3
+            },
+            "removed": [
+              [
+                "ADD",
+                1,
+                2,
+                7
+              ],
+              [
+                "LD",
+                7,
+                1
+              ]
+            ],
+            "replacement": [
+              [
+                "CALL",
+                0,
+                1,
+                2,
+                7,
+                1
+              ]
+            ],
+            "status": "factored"
+          },
+          "parent": {
+            "definitions": {},
+            "main": [
+              [
+                "IN",
+                7,
+                2
+              ],
+              [
+                "IN",
+                2,
+                1
+              ],
+              [
+                "JNZ",
+                7,
+                5
+              ],
+              [
+                "LD",
+                7,
+                1
+              ],
+              [
+                "OUT",
+                7
+              ],
+              [
+                "ST",
+                2,
+                7
+              ]
+            ]
+          },
+          "parent_A": false,
+          "role": "secondary",
+          "screen": [
+            0,
+            7
+          ],
+          "simultaneous": false
+        }
+      ],
+      "evidence_sha256": "3d16b78de3aa9aa76bc438476907e3fd613d5cb663c30d1a1d908b794ed30444",
+      "founder_B": false,
+      "founder_sha256": "59241d50c899c143170a7adfc67441081aa204b789e4676fad2811c3e23a1e5a",
+      "founder_slot": 56,
+      "generation": 2240,
+      "history": {
+        "A": {
+          "first": 265,
+          "gains": [
+            265,
+            1262,
+            2203,
+            2213
+          ],
+          "losses": [
+            1261,
+            2189,
+            2212
+          ],
+          "recoveries": [
+            1262,
+            2203,
+            2213
+          ]
+        },
+        "AB": {
+          "first": 1262,
+          "gains": [
+            1262,
+            2203,
+            2213
+          ],
+          "losses": [
+            2189,
+            2212
+          ],
+          "recoveries": [
+            2203,
+            2213
+          ]
+        },
+        "ABC": {
+          "first": 2203,
+          "gains": [
+            2203,
+            2213
+          ],
+          "losses": [
+            2212
+          ],
+          "recoveries": [
+            2213
+          ]
+        },
+        "B": {
+          "first": 1262,
+          "gains": [
+            1262,
+            2203,
+            2213
+          ],
+          "losses": [
+            2189,
+            2212
+          ],
+          "recoveries": [
+            2203,
+            2213
+          ]
+        },
+        "C": {
+          "first": 2203,
+          "gains": [
+            2203,
+            2213
+          ],
+          "losses": [
+            2212
+          ],
+          "recoveries": [
+            2213
+          ]
+        }
+      },
+      "island": 76,
+      "occurrences": 2241,
+      "origin": "18c2be85e52ae452f117eee29f842b348298853e993467fd510c8b266fc1d429",
+      "package_sha256": "bcd4288db443e92f20f30f6eb360d53d34588f7f119b70714b53dd91cfb880a8",
+      "pair": 38,
+      "records_sha256": "e5f2466d869545d01f699a04ca557974501e1bbd8d208cf926bbaab54eeafffc",
+      "samples": 36,
+      "sha256": "52be4d1ca7cbdf08a1a43617ceac528242eb0da421db79ffe02bfbf2074fb613",
+      "slot": 0,
+      "slots_sha256": "b9ab3df6b13dedd3b94f3ceaad8ab614cf57c9b2e23404744e3e1039798b5ade",
+      "unique": 1392
+    }
+  ],
+  "config": "99f23076772e808ee7eea679ccd4101986af3e67529861d9d49b9156dc1704da",
+  "limits": {
+    "edges": 11712,
+    "max_events_per_path": 2,
+    "new_births": 0,
+    "occurrences": 11716,
+    "pair_ids": 3,
+    "paths": 4
+  },
+  "paths_sha256": "acfefb8068eb575c1671a13543820504c05fd910d3ddf47e4eea24468c455cb6",
+  "pools": {
+    "confirmation": "a0c4007253408ef5eb498fea131329ed056b91252234327baf3382e50dba14e8",
+    "diagnostic": "f53521997627cb4f15b6018c73ffc56e646785ad2477c768814d272cd810a76b",
+    "screen": "7c1c6a1398ae9a4921b73677e0a4fa2587500b22aa30c07efcad8980f2726262",
+    "transfer": "6f011649527c1ece4b54cebf497b7401f81d66186a4c32ff42e5503f0dd7241f"
+  },
+  "revision": "b37b5156c68ad058abff470b9ccfd27ca25e0a80",
+  "screen": {
+    "archived": 349,
+    "charges": {
+      "absent": 361682,
+      "bill": 19350699,
+      "complete": 397998,
+      "present": 735685,
+      "touches": 358738,
+      "traces": 398016,
+      "work": 12599981
+    },
+    "evaluated": 5618
+  },
+  "source": {
+    "lead": "ABC",
+    "paths": [
+      {
+        "evidence_sha256": "907748b33e64c8d8e718c56e277e29612477467d5e0fe12cb9d73d4e782540ca",
+        "generation": 2304,
+        "island": 60,
+        "pair": 30,
+        "sha256": "bdb872a4dc55fafdd38b1317a0c6abaa3dca9a53ab1d0bde88fce72f0b7b2315",
+        "slot": 0
+      },
+      {
+        "evidence_sha256": "688f9dbb432f37a020e944a154e71d2094d495600dbc77628435e0ad92a643fa",
+        "generation": 3136,
+        "island": 61,
+        "pair": 30,
+        "sha256": "59e4bb6cfdd8c27d28d6590fe422fca1011e43730804c768f743700417a8e311",
+        "slot": 0
+      },
+      {
+        "evidence_sha256": "5f6a6271127222ce5edda07720af42a878b2f7babdd98b71fc802d53da35fe75",
+        "generation": 4032,
+        "island": 71,
+        "pair": 35,
+        "sha256": "0d8e62042c9afb45151d444ee8b92b2912a781a9360545d527670d35769cd9f3",
+        "slot": 0
+      },
+      {
+        "evidence_sha256": "3d16b78de3aa9aa76bc438476907e3fd613d5cb663c30d1a1d908b794ed30444",
+        "generation": 2240,
+        "island": 76,
+        "pair": 38,
+        "sha256": "52be4d1ca7cbdf08a1a43617ceac528242eb0da421db79ffe02bfbf2074fb613",
+        "slot": 0
+      }
+    ],
+    "report_sha256": "e9c2985b33ee69e815ef795f6c30d73d03cbad14e3431345569959799fd011d3",
+    "review": "docs/results/checkpoint-20/review.json",
+    "review_sha256": "61ffcf325864ca1f9938dc8f3f3de3d8f74cddb0f434414d4a0f7fe0f4627d78",
+    "store_sha256": "60586e0587fceb6d9f81571ead4ccdad006a5e4795fe2d859bcb85a9fcb0a793",
+    "study_sha256": "95567c68cd40da647e985da2c016dbcae0bd7fe6911a145270223a79dd171b5c"
+  },
+  "title": "Checkpoint 22 \u2014 Controlled Research",
+  "tools": "19a1c1d2023f952ce55db4134836bf773d6769e8",
+  "track": "Controlled Research"
+}
