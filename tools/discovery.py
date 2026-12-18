@@ -9,6 +9,7 @@ import gzip
 import json
 from math import ceil
 from pathlib import Path
+import shutil
 import signal
 import socket
 import subprocess
@@ -54,7 +55,9 @@ def contexts(workers):
     return workers + int(workers > 1)
 
 
-def destination(mode, machine):
+def destination(mode, machine, task=cm):
+    if task is not cm:
+        return campaign.destination(f"cp23-{machine[0]}-v1-{mode}")
     if mode != "campaign":
         return campaign.destination(f"cp21-{machine[0]}-v1-{mode}")
     return campaign.destination("cp20-" + machine + "-" + mode)
@@ -67,18 +70,18 @@ def allowance(previous, finished, extension):
     return previous["approved"] + extension, spent
 
 
-def launch(args):
+def launch(args, task=cm, script=__file__):
     mode, machine = args.mode, args.machine
     engineering = mode != "campaign"
     check(engineering or machine == "desktop", "campaign requires desktop")
-    root = destination(mode, machine)
+    root = destination(mode, machine, task)
     data = root / "data"
     rev = capture("git", "-C", ROOT, "rev-parse", "HEAD")
     check(not capture("git", "-C", ROOT, "status", "--porcelain"), "clean checkout required")
     image = capture("docker", "image", "inspect", "--format", "{{.Id}}", IMAGE)
     common = dict(
-        title=cm.TITLE,
-        track=cm.TRACK,
+        title=task.TITLE,
+        track=task.TRACK,
         revision=rev,
         image_id=image,
         host=socket.gethostname(),
@@ -86,14 +89,14 @@ def launch(args):
         search_workers=DESKTOP_WORKERS if machine == "desktop" else 1,
         schedule_workers=SCHEDULE_WORKERS if machine == "desktop" else 1,
         mode=mode,
-        design=cm.KEY,
-        vectors=cm.VECTOR_KEY,
+        design=task.KEY,
+        vectors=task.VECTOR_KEY,
     )
     if args.resume:
         check(not args.check, "--check validates new invocations only")
         check(
             args.budget_seconds is None,
-            "resume uses remaining allowance, use --extend-seconds for approved extra time",
+            "resume uses remaining allowance",
         )
         old = current(root)
         job = read(old / "launch.json")
@@ -124,10 +127,19 @@ def launch(args):
         spent = 0
         attempt = 1
     seconds = approved - spent
-    check(seconds >= RESERVE + 60, "less than five minutes remain, operator extension required")
+    if task is not cm:
+        check(
+            not args.extend_seconds and 0 < approved <= 10800,
+            "explicit budget of at most three hours",
+        )
+        check(
+            shutil.disk_usage(Path.home()).free >= (33 if machine == "desktop" else 9) * GIB,
+            "insufficient space for evidence and scratch",
+        )
+    check(seconds >= RESERVE + 60, "less than five minutes remain, return to operator review")
     if not args.resume:
         if not engineering:
-            tested = destination("engineering", machine)
+            tested = destination("engineering", machine, task)
             receipt = current(tested)
             campaign.receipt(receipt)
             ref = read(receipt / "report.json")
@@ -142,6 +154,20 @@ def launch(args):
                 and digest(tested / "data/engine") == tested_pins["binary"],
                 "run the exact engineering checkout first",
             )
+            if task is not cm:
+                check(
+                    tested_pins["science"]["design"] == task.KEY
+                    and tested_pins["science"]["vectors"] == task.VECTOR_KEY,
+                    "engineering recipe",
+                )
+                estimate = task.projection(ref, RESERVE)
+                common["estimate"] = estimate
+                check(estimate["typical_s"] <= seconds, "approval below the engineering estimate")
+                check(
+                    estimate["disk_with_margin_bytes"]
+                    <= tested_pins["physical"]["disk_quota_bytes"],
+                    "engineering evidence projection exceeds quota",
+                )
         if args.check:
             check(not root.exists(), "destination already exists")
             print(
@@ -168,20 +194,20 @@ def launch(args):
         approved=approved,
         spent=spent,
         deadline=now + seconds,
-        container="ae-cp20-" + cm.key(str(out))[:12],
+        container=("ae-cp20-" if task is cm else "ae-cp23-") + cm.key(str(out))[:12],
     )
     save(out / "launch.json", job)
     save(root / "current.json", dict(attempt=attempt))
-    start_container(source, out, "tools/discovery.py", ["-v", f"{data}:/discovery"])
+    start_container(source, out, "tools/" + Path(script).name, ["-v", f"{data}:/discovery"])
 
 
-def setup(job, live):
+def setup(job, live, task=cm):
     subprocess.run(["git", "config", "--global", "--add", "safe.directory", ROOT], check=True)
     check(
         capture("git", "rev-parse", "HEAD") == job["revision"]
         and not capture("git", "status", "--porcelain")
-        and job["design"] == cm.KEY
-        and job["vectors"] == cm.VECTOR_KEY
+        and job["design"] == task.KEY
+        and job["vectors"] == task.VECTOR_KEY
         and job["seconds"] + job["spent"] == job["approved"]
         and job["track"] == cm.TRACK,
         "source or budget changed",
@@ -233,13 +259,20 @@ def setup(job, live):
     if job["mode"] != "campaign" and job["attempt"] == 1:
         for backend in ("reference", "cuda"):
             subprocess.run(
-                [sys.executable, "-B", "tests/test_discovery.py", EXE, backend], check=True
+                [
+                    sys.executable,
+                    "-B",
+                    "tests/test_discovery.py" if task is cm else "tests/test_zero_write.py",
+                    EXE,
+                    backend,
+                ],
+                check=True,
             )
     preflight(physical, hardware(), disk, required)
     live.step("ready", 0, 1, {})
     return dict(
-        title=cm.TITLE,
-        track=cm.TRACK,
+        title=task.TITLE,
+        track=task.TRACK,
         revision=job["revision"],
         image_id=job["image_id"],
         binary=digest(EXE),
@@ -258,22 +291,24 @@ def cpu_time():
     return int((CGROUP / "cpu.stat").read_text().split("usage_usec ")[1].split()[0]) / 1e6
 
 
-def stress(engine, width, pools):
+def stress(engine, width, pools, task=cm):
     # Fixed artificial banks never touch the campaign store or its random keys.
     loop = dict(main=[["IMM", 0, 1], ["JNZ", 0, 1]], definitions={})
     fault = dict(main=[["IMM", 0, 16], ["LD", 1, 0]], definitions={})
     long = dict(main=[["ADD", 1, 1, 0]] * 63 + [["OUT", 1]], definitions={})
     start = time.perf_counter()
+    seed = task.DESIGN["seeds"]["engineering"]
+    version = 1 if task is cm else 2
     worlds = [
         dict(
             id=i // 2,
             arm=i % 2,
             programs=[loop, fault, long, long] * 16,
-            panels=[cm.panel(200001, i // 2, i % 2, j) for j in range(16)],
+            panels=[task.panel(seed, i // 2, i % 2, j) for j in range(16)],
         )
         for i in range(width)
     ]
-    result = window(engine, 200001, 0, worlds)
+    result = window(engine, seed, 0, worlds, version=version)
     metrics = dict(
         mixed_window_s=time.perf_counter() - start,
         rounds=16 * width,
@@ -282,18 +317,31 @@ def stress(engine, width, pools):
     for name, control in (("dense", "direct_index"), ("sparse", "zero")):
         p = read(cm.VECTORS)["controls"][control]["program"]
         start = time.perf_counter()
-        rows = ev.classify(engine, [material(p)] * (64 * width), pools["screen"], width)
+        rows = ev.classify(
+            engine, [material(p)] * (64 * width), pools["screen"], width, version=version
+        )
         check(all(ev.bits(r) == (7 if name == "dense" else 0) for r in rows), "stress controls")
         metrics[name] = dict(seconds=time.perf_counter() - start, slots=len(rows), **ev.costs(rows))
     return metrics
 
 
-def run(job, live, base, store, log):
+def run(job, live, base, store, log, task=cm):
     engineering = job["mode"] != "campaign"
     workers = base["search_workers"]
     pairs, rounds = (4, 4096) if engineering else (64, 4096)
     if engineering and workers > 1:
         pairs, rounds = 24, 512
+    analysis = dl
+    directed = ev.controls
+    if task is not cm:
+        import zero_lineage
+        import zero_eval
+
+        analysis = zero_lineage
+        directed = zero_eval.directed
+        pairs, rounds = (task.DESIGN["pairs"], task.SCHEDULE["last_bank"])
+        if engineering:
+            pairs, rounds = (24, 1024) if workers > 1 else (1, 64)
     physical = base["physical"]
     width = base["width"]
     profile = Counter()
@@ -331,7 +379,9 @@ def run(job, live, base, store, log):
 
     def progress(stage, done, n):
         nonlocal phase
-        if stage in ("screen", "confirmation") and phase != stage:
+        if (
+            stage in ("screen", "confirmation") or (task is not cm and stage == "reduction")
+        ) and phase != stage:
             split(phase)
             phase = stage
         if stage == "search":
@@ -354,8 +404,8 @@ def run(job, live, base, store, log):
         Engine(EXE, PRESET, "reference") as cpu_vm,
         Engine(EXE, PRESET, "cuda", device_log=devices) as engine,
     ):
-        vectors = ev.controls(cpu_vm)
-        check(vectors == ev.controls(engine), "directed parity")
+        vectors = directed(cpu_vm)
+        check(vectors == directed(engine), "directed parity")
         base.update(nvcc=devices.nvcc, directed=vectors)
         if not engineering:
             tested = read(DATA / "admission.json")
@@ -366,7 +416,7 @@ def run(job, live, base, store, log):
         split("controls")
         freeze = store.get("freeze")
         if freeze is None:
-            pins, seals, pools = cm.resolve(
+            pins, seals, pools = task.resolve(
                 engineering, pairs, rounds, progress, workers=base["schedule_workers"]
             )
             freeze = dict(**base, science=pins)
@@ -391,7 +441,7 @@ def run(job, live, base, store, log):
             save(manifest, freeze)
         split("resolve")
         if engineering:
-            metrics["stress"] = stress(engine, width, pools)
+            metrics["stress"] = stress(engine, width, pools, task)
             split("calibration")
         phase = "search"
         search(
@@ -404,10 +454,11 @@ def run(job, live, base, store, log):
     ):
         split("search")
         phase = "screen"
-        dl.assess(store, engine, cpu_vm, pins, pools, width, progress, admit)
+        analysis.assess(store, engine, cpu_vm, pins, pools, width, progress, admit)
         split(phase)
+    phase = "verify"
     study = report.verify_store(store, freeze, progress, admit)
-    split("verify_and_reduce")
+    split("verify_and_reduce" if task is cm else phase)
     store.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     check(
         store.db.execute("PRAGMA journal_mode=DELETE").fetchone()[0] == "delete", "unsealed journal"
@@ -415,8 +466,8 @@ def run(job, live, base, store, log):
     path = DATA / "history.sqlite"
     live.step("publication", pairs, pairs, devices.bounds())
     result = dict(
-        title=cm.TITLE,
-        track=cm.TRACK,
+        title=task.TITLE,
+        track=task.TRACK,
         study=study,
         freeze=dict(launch=job, pins=freeze),
         profile=dict(profile),
@@ -428,22 +479,22 @@ def run(job, live, base, store, log):
     save(RAW / "checked.json", result)
 
 
-def worker():
+def worker(task=cm):
     signal.signal(signal.SIGTERM, campaign.interrupt)
     live = Live(OUT)
     job = read(OUT / "launch.json")
     with (DATA / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        base = setup(job, live)
+        base = setup(job, live, task)
         store = Archive(DATA / "history.sqlite")
         with closing(store.db), gzip.open(RAW / "plans.gz", "wb", compresslevel=1) as log:
             try:
-                run(job, live, base, store, log)
+                run(job, live, base, store, log, task)
             except Pause:
                 cursor = store.get("cursor") or dict(windows=0)
                 save(
                     OUT / "paused.json",
-                    dict(title=cm.TITLE, track=cm.TRACK, rounds=cursor["windows"] * 16),
+                    dict(title=task.TITLE, track=task.TRACK, rounds=cursor["windows"] * 16),
                 )
 
 
@@ -470,8 +521,8 @@ def progress_report(out):
     return data
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(task=cm, script=__file__):
+    parser = argparse.ArgumentParser(description=task.TITLE)
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("launch", "read", "verify", "status", "case", "export"):
         c = sub.add_parser(name)
@@ -493,11 +544,19 @@ def main():
                 help="validate launch pins without starting Docker or creating a run",
             )
             c.add_argument("--resume", action="store_true")
-            c.add_argument("--extend-seconds", type=int, default=0)
+            if task is cm:
+                c.add_argument("--extend-seconds", type=int, default=0)
+            else:
+                c.set_defaults(extend_seconds=0)
         if name in ("case", "export"):
             c.add_argument("island", type=int)
         if name == "export":
-            c.add_argument("lead", choices=("A", "AB", "ABC", "champion", "chain"))
+            c.add_argument(
+                "lead",
+                choices=("A", "AB", "ABC", "champion", "chain")
+                if task is cm
+                else task.DESIGN["assessment"]["slots"],
+            )
             c.add_argument("out", type=Path)
     p = sub.add_parser("replay")
     p.add_argument("path", type=Path)
@@ -507,16 +566,16 @@ def main():
     args = parser.parse_args()
     if args.command == "supervise":
         monitor = Monitor(OUT, read(OUT / "launch.json"), measure_phase="search")
-        return supervise(__file__, report.publish, monitor=monitor)
+        return supervise(script, report.publish, monitor=monitor)
     if args.command == "worker":
-        return worker()
+        return worker(task)
     try:
         if args.command == "launch":
-            return launch(args)
+            return launch(args, task, script)
         if args.command == "replay":
             result = report.replay(args.path, args.exe)
         else:
-            root = destination(args.mode, args.machine)
+            root = destination(args.mode, args.machine, task)
             out = current(root)
             if args.command == "status":
                 result = progress_report(out)

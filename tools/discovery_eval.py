@@ -35,13 +35,17 @@ def controls(engine):
     return cm.key(result)
 
 
-def classify(engine, raws, pools, width, *, exhaustive=False, admit=lambda: None):
+def classify(engine, raws, pools, width, *, exhaustive=False, admit=lambda: None, version=1):
     """Test each task independently. The common probes are the first trace of each task."""
     programs = [decode(r) for r in raws]
     release_material()
     results = [{} for _ in raws]
-    for task, cases in pools.items():
+    # Reloaded JSON keys may be sorted. Always finish ordinary banks before conditional ones.
+    for task in sorted(pools) if version == 2 else pools:
+        cases = pools[task]
         active = list(range(len(raws)))
+        if version == 2 and not exhaustive and task.startswith("zero_"):
+            active = [k for k in active if results[k][task[-1]]["failure"] is None]
         for start in range(0, len(cases), 16):
             if not active:
                 break
@@ -71,6 +75,7 @@ def classify(engine, raws, pools, width, *, exhaustive=False, admit=lambda: None
                     breed=False,
                     compact=True,
                     channel=True,
+                    channel_version=version,
                 )["worlds"]
                 for group, batch in zip(groups, rows, strict=True):
                     for k, row in zip(group, batch, strict=True):
@@ -91,6 +96,13 @@ def classify(engine, raws, pools, width, *, exhaustive=False, admit=lambda: None
                             r[field] = r.get(field, 0) + row[field]
                         if row["calls"] is not None:
                             r["calls"] += row["calls"]
+                        if version == 2:
+                            for label in ("hits", "offered"):
+                                counts = r.setdefault(label, [0, 0, 0])
+                                for j, value in enumerate(row[label]):
+                                    counts[j] += value
+                            r["passes"] = r.get("passes", 0) | (row["passes"] << start)
+                            r["digest"] = cm.key([r.get("digest"), row["trials"]])
                         r["traces"] += len(part)
                         if row["failure"] and r["failure"] is None:
                             f, *detail = row["failure"]
@@ -101,6 +113,22 @@ def classify(engine, raws, pools, width, *, exhaustive=False, admit=lambda: None
     for row in results:
         for t, record in row.items():
             n = record["traces"]
+            if version == 2:
+                check(
+                    sum(record["offered"]) == 4 * n
+                    and record["hits"][0] == record["present"]
+                    and sum(record["hits"][1:]) == record["absent"]
+                    and (
+                        record["failure"] is not None
+                        or (
+                            n == len(pools[t]) == record["complete"]
+                            and record["passes"] == (1 << n) - 1
+                            and record["hits"] == record["offered"]
+                        )
+                    ),
+                    "v2 assessment coverage",
+                )
+                continue
             check(
                 record["failure"]
                 or (
@@ -116,7 +144,7 @@ def bits(result):
     return sum(1 << j for j, t in enumerate(cm.TASKS) if result[t]["failure"] is None)
 
 
-def lookup(store, name, raws, engine=None, pools=None, width=1, admit=lambda: None):
+def lookup(store, name, raws, engine=None, pools=None, width=1, admit=lambda: None, *, version=1):
     unique = {}
     for raw in raws:
         h = sha(raw)
@@ -139,7 +167,15 @@ def lookup(store, name, raws, engine=None, pools=None, width=1, admit=lambda: No
         missing = [unique[h] for h in ids if unique[h] not in found]
         if missing:
             check(engine is not None and pools is not None, "missing sealed verdict")
-            rows = classify(engine, missing, pools[name], width, admit=admit)
+            rows = classify(
+                engine,
+                missing,
+                pools[name],
+                width,
+                admit=admit,
+                version=version,
+                exhaustive=version == 2 and name != "screen",
+            )
             with store.db:
                 for raw, result in zip(missing, rows, strict=True):
                     data = zlib.compress(canonical(result), 1)
@@ -197,10 +233,18 @@ def intervention(cpu, raw, pools, task):
     return dict(task=task, frame=f, expected=expected, clean=clean, trials=rows, controls=control)
 
 
-def scalar_check(cpu, raw, pools, results):
+def scalar_check(cpu, raw, pools, results, *, version=1):
     out = {}
     for pool, expected in results.items():
-        row = classify(cpu, [raw], pools[pool], 1)[0]
+        row = classify(
+            cpu,
+            [raw],
+            pools[pool],
+            1,
+            version=version,
+            exhaustive=version == 2 and pool != "screen",
+        )[0]
+        check(row.keys() == expected.keys(), "scalar task mismatch")
         for task, r in row.items():
             check(
                 all(r[k] == v for k, v in expected[task].items() if k != "calls"),

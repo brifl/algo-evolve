@@ -8,7 +8,7 @@ from checkpoint5_summary import canonical, check, inventory, read, save, sha
 from dictionary_engine import Engine, ROOT
 import discovery_eval as ev
 import discovery_lineage as dl
-from discovery_store import Archive, WINDOW, STRIDE, bank_bytes
+from discovery_store import Archive, WINDOW, STRIDE, bank_bytes, task_for
 from history_store import decode
 from paired_results import digest
 from replacement_plan import material
@@ -16,6 +16,10 @@ from replacement_plan import material
 
 def brief(report):
     s = report["study"]
+    if s["title"] != cm.TITLE:
+        import zero_lineage
+
+        return zero_lineage.brief(s)
     t = s["paired"]
     totals = s["search"]["totals"]
     entries = s["catalog"]
@@ -89,7 +93,8 @@ def publish(out):
 
 def verify_store(store, freeze, progress, admit):
     pins = freeze["science"]
-    check(store.get("freeze") == freeze and pins["design"] == cm.KEY, "scientific identity")
+    task = task_for(pins.get("channel_version", 1))
+    check(store.get("freeze") == freeze and pins["design"] == task.KEY, "scientific identity")
     pools = store.get("pools")
     check(
         cm.key(store.get("schedule")) == pins["schedules"]
@@ -109,6 +114,11 @@ def verify_store(store, freeze, progress, admit):
         and chain.hexdigest() == store.get("search")["root"],
         "search commitment",
     )
+    if task is not cm:
+        import zero_lineage
+
+        progress("reduction", 0, 2 * pins["pairs"])
+        return zero_lineage.reduction(store, pins, pools, progress, admit)
     return dl.reduction(store, pins, pools, progress, admit)
 
 
@@ -140,6 +150,8 @@ def artifact(root, report, island, name, out):
     entry = report["study"]["catalog"][island]
     check(entry["island"] == island and name in entry["leads"], "lead unavailable")
     pins = report["freeze"]["pins"]
+    version = pins["science"].get("channel_version", 1)
+    task = task_for(version)
     store = Archive(root / "data/history.sqlite", True)
     with closing(store.db):
         item = store.get("choice", island)[name]
@@ -153,7 +165,7 @@ def artifact(root, report, island, name, out):
         )
         pools = store.get("pools")
         checks = {
-            pool: ev.lookup(store, pool, [samples[-1]])[samples[-1]]
+            pool: ev.lookup(store, pool, [samples[-1]], version=version)[samples[-1]]
             for pool in ("screen", "confirmation", "transfer")
         }
         records, receipt = store.path_records(island, item["slots"])
@@ -163,8 +175,8 @@ def artifact(root, report, island, name, out):
             "export commitments",
         )
         package = dict(
-            title=cm.TITLE,
-            track=cm.TRACK,
+            title=task.TITLE,
+            track=task.TRACK,
             pins=pins,
             island=island,
             lead=name,
@@ -178,6 +190,8 @@ def artifact(root, report, island, name, out):
             evidence=evidence,
             replay="python3 -B tools/discovery.py replay ARTIFACT.json --exe build/algo-evolve",
         )
+        if version == 2:
+            package["replay"] = package["replay"].replace("discovery.py", "discovery_zero.py")
         if name == "chain":
             package["earlier"] = decode(samples[item["start"]])
         check(not out.exists(), "export already exists")
@@ -190,10 +204,12 @@ def replay(path, exe):
     p = data["artifact"]
     check(cm.key(p) == data["sha256"], "package digest")
     pins = p["pins"]["science"]
+    version = pins.get("channel_version", 1)
+    task = task_for(version)
     item = p["choice"]
     pools = p["pools"]
     check(
-        pins["design"] == cm.KEY and {k: cm.key(x) for k, x in pools.items()} == pins["pools"],
+        pins["design"] == task.KEY and {k: cm.key(x) for k, x in pools.items()} == pins["pools"],
         "test contract",
     )
     with Engine(exe, ROOT / "configs/empty-laptop.json", "reference") as cpu:
@@ -212,7 +228,15 @@ def replay(path, exe):
             and sha(raw) == item["sha256"],
             "export path",
         )
-        ev.scalar_check(cpu, raw, pools, p["checks"])
+        scalar = ev.scalar_check(cpu, raw, pools, p["checks"], version=version)
+        if version == 2:
+            from zero_eval import probes
+
+            check(
+                scalar == p["evidence"]["scalar"]
+                and probes(cpu, raw, pools["diagnostic"]) == p["evidence"]["probes"],
+                "export probes",
+            )
         if p["lead"] == "chain":
             for program, w in zip(
                 (p["earlier"], p["program"]), p["evidence"]["witnesses"], strict=True

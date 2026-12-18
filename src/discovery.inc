@@ -1,6 +1,12 @@
 // A discovery window scores N parents and returns the unscored Nth offspring.
 // Its stream key is (seed, pair, absolute round, destination, domain).
-Trace channel_trace(const Json& item) {
+bool zero_write(const Json& request) {
+    auto version = natural(request.value("channel_version", 1), 2);
+    require(version > 0, "unknown channel version");
+    return version == 2;
+}
+
+Trace channel_trace(const Json& item, bool zero, bool twin = false) {
     auto t = decode_trace(item);
     require(t.length == 6 || t.length == 7, "channel frames");
     Word words[16]{}, present = 0, absent = 0;
@@ -9,19 +15,27 @@ Trace channel_trace(const Json& item) {
         require(p[0] <= 1 && p[1] < 16 && p[3] == t.ports[0][3] && (p[3] == 1 || p[3] == 64),
                 "channel port");
         if (p[0]) {
-            require(p[2] && item.at("answers")[f].is_null(), "write");
+            require((zero || p[2]) && item.at("answers")[f].is_null(), "write");
             words[p[1]] = p[2];
         } else {
             require(!p[2] && words[p[1]] == t.answers[f], "read oracle");
             t.answers[f] ? ++present : ++absent;
         }
     }
-    require(present == 3 && absent == 1, "channel queries");
+    if (zero)
+        require(twin ? present + absent == 5 : present + absent == 4 && present && absent,
+                "channel v2 queries");
+    else
+        require(present == 3 && absent == 1, "channel queries");
     return t;
 }
 
-Json assessment_row(const World& w, Word s, Word count, const Program& p, Json calls) {
+// Answer value determines rank. Only the history tells whether a zero was written.
+Json assessment_row(const World& w, Word s, Word count, const Program& p, Json calls, bool zero) {
     Word present = 0, absent = 0, complete = 0, work = 0, bill = 0, touches = 0;
+    std::array<Word, 3> hits{}, offered{};
+    std::vector<Word> evidence;
+    Word passes = 0;
     Json failure = nullptr;
     for (Word i = 0; i < count; ++i) {
         auto& t = w.trials[s][i];
@@ -33,12 +47,37 @@ Json assessment_row(const World& w, Word s, Word count, const Program& p, Json c
         absent += t.absent;
         bool ok = t.status == Status::Complete && t.completed == trace.length;
         complete += ok;
-        if (failure.is_null() && (!ok || t.present != 3 || t.absent != 1))
+        if (zero) {
+            Word written = 0, q = 0;
+            evidence.insert(evidence.end(), {u32(t.status), t.completed, t.valid, t.mask,
+                                             t.work, t.left});
+            for (Word f = 0; f < trace.length; ++f) {
+                auto port = trace.ports[f];
+                Word bit = 1u << port[1];
+                if (port[0]) {
+                    written |= bit;
+                    continue;
+                }
+                Word k = trace.answers[f] ? 0 : (written & bit) ? 1 : 2;
+                bool valid = t.valid & (1u << q);
+                bool correct = valid && t.outputs[q] == trace.answers[f];
+                ++offered[k];
+                hits[k] += correct;
+                ok &= correct;
+                evidence.push_back(valid ? t.outputs[q] : 0);
+                ++q;
+            }
+            require(hits[0] == present && hits[1] + hits[2] == absent, "semantic count mismatch");
+            passes |= Word(ok) << i;
+        } else {
+            ok &= t.present == 3 && t.absent == 1;
+        }
+        if (failure.is_null() && !ok)
             failure = {i, label(t.status), t.completed, t.valid, t.outputs[0], t.outputs[1],
                        t.outputs[2], t.outputs[3], t.work, trace.opening - t.left};
     }
     auto& first = w.trials[s][0];
-    return {{"sha256", material_hash(unpack(p))},
+    Json result = {{"sha256", material_hash(unpack(p))},
             {"present", present},
             {"absent", absent},
             {"complete", complete},
@@ -51,12 +90,20 @@ Json assessment_row(const World& w, Word s, Word count, const Program& p, Json c
             {"probe",
              {u32(first.status), first.completed, first.valid, first.outputs[0], first.outputs[1],
               first.outputs[2], first.outputs[3]}}};
+    if (zero) {
+        result["hits"] = hits;
+        result["offered"] = offered;
+        result["passes"] = passes;
+        result["trials"] = sha256({reinterpret_cast<const Byte*>(evidence.data()),
+                                   evidence.size() * sizeof(Word)});
+    }
+    return result;
 }
 
 // Independently regenerate every priority and birth from the recorded ranks,
 // reconstruct rank from the trial ledger and compare the complete live bank.
 Json verify_window(Contest& c, Settings cfg, Word n, std::span<const Program> start,
-                   std::span<const Program> live) {
+                   std::span<const Program> live, bool zero) {
     Bank11 bank, next;
     std::copy(start.begin(), start.end(), bank.begin());
     auto& w = c.w;
@@ -66,6 +113,16 @@ Json verify_window(Contest& c, Settings cfg, Word n, std::span<const Program> st
     for (Word g = 0; g < n; ++g) {
         cfg.generation = cfg.base + g;
         auto& t = c.history[g];
+        Word maxima[selection]{}, nonzero = 0;
+        if (zero) {
+            for (Word i = 0; i < selection; ++i) {
+                auto& trace = c.input.panels[g][i];
+                for (Word f = 0; f < trace.length; ++f)
+                    maxima[i] += !trace.ports[f][0] && trace.answers[f];
+                nonzero += maxima[i];
+            }
+        } else
+            nonzero = 36;
         prioritize(w, cfg, slots);
         require(t.priority_draws == w.priority_draws && t.priority_draws != UINT32_MAX, "priority");
         for (Word s = 0; s < slots; ++s) {
@@ -81,7 +138,8 @@ Json verify_window(Contest& c, Settings cfg, Word n, std::span<const Program> st
                 auto& trace = c.input.panels[g][i];
                 require(ops <= trace.length * 256 && ops <= charge && charge <= trace.opening &&
                             (charge - ops) % trace.ports[0][3] == 0 &&
-                            (charge - ops) / trace.ports[0][3] <= 16 && a <= 1 && stop >= 3 &&
+                            (charge - ops) / trace.ports[0][3] <= 16 &&
+                            (zero ? p <= maxima[i] && a <= 4 - maxima[i] : a <= 1) && stop >= 3 &&
                             stop <= 7,
                         "trial charges");
                 used += ops;
@@ -99,7 +157,7 @@ Json verify_window(Contest& c, Settings cfg, Word n, std::span<const Program> st
             w.ranks[s] = rank;
             work += used;
             bill += paid;
-            perfect += r.present == 36 && r.absent == 12 && r.complete == 12;
+            perfect += r.present == nonzero && r.absent == 48 - nonzero && r.complete == 12;
         }
         for (Word s = 0; s < slots; ++s) {
             lab::Scratch scratch{};
@@ -161,11 +219,12 @@ Json discovery_window(const Json& q, const Json& physical) {
     require(cfg.slice, "window slice");
     std::vector<Contest> worlds(input.size());
     std::vector<gpu::Program> start(input.size() * slots), live(start.size());
-    bool seen[128]{};
+    const bool zero = zero_write(q);
+    bool seen[512]{};
     for (size_t i = 0; i < input.size(); ++i) {
         auto& src = input[i];
         auto& x = worlds[i].input;
-        x.id = natural(src.at("id"), 63);
+        x.id = natural(src.at("id"), zero ? 255 : 63);
         Word key = 2 * x.id + natural(src.at("arm"), 1);
         require(!seen[key] && src.at("programs").size() == slots && src.at("panels").size() == n,
                 "duplicate island or invalid bank");
@@ -179,7 +238,7 @@ Json discovery_window(const Json& q, const Json& physical) {
             require(panel.size() == selection, "training panel");
             for (Word e = 0; e < selection; ++e) {
                 auto& t = x.panels[g][e];
-                t = channel_trace(panel[e]);
+                t = channel_trace(panel[e], zero && key % 2);
                 constexpr Word wallets[]{475, 1230, 5120};
                 require(t.opening == wallets[(e / 2) % 3] && t.ports[0][3] == (e < 6 ? 1u : 64u),
                         "cell order");
@@ -223,7 +282,7 @@ Json discovery_window(const Json& q, const Json& physical) {
     auto begin = Clock11::now();
     for (size_t i = 0; i < input.size(); ++i) {
         auto out = verify_window(worlds[i], cfg, n, std::span(start).subspan(i * slots, slots),
-                                 std::span(live).subspan(i * slots, slots));
+                                 std::span(live).subspan(i * slots, slots), zero);
         out["id"] = worlds[i].input.id;
         out["arm"] = input[i].at("arm");
         report["worlds"].push_back(std::move(out));
@@ -261,7 +320,9 @@ Json replay_path(const Json& q) {
 // Restore just before a read. The touch mask, frame and wallet belong to the recipient.
 Json intervention(const Json& q) {
     auto p = assemble(q.at("program"));
-    Trace traces[]{channel_trace(q.at("pair").at(0)), channel_trace(q.at("pair").at(1))};
+    bool twin = zero_write(q);
+    Trace traces[]{channel_trace(q.at("pair").at(0), twin, twin),
+                   channel_trace(q.at("pair").at(1), twin, twin)};
     Word f = natural(q.at("frame"), 6);
     require(f < traces[0].length && f < traces[1].length && !traces[0].ports[f][0] &&
                 !std::memcmp(traces[0].ports[f], traces[1].ports[f], sizeof(Ports)),

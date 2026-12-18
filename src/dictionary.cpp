@@ -235,6 +235,7 @@ Json request(const Json& q, const Json& physical) {
     bool audit = q.value("audit", false);
     const bool compact = q.value("compact", false);
     const bool channel = q.value("channel", false);
+    const bool zero = channel && zero_write(q);
     require(!channel || compact, "channel assessment requires compact VM");
     require(!compact || (!audit && !cfg.breed && !cfg.one_slice && policy == "D"),
             "compact evaluation only");
@@ -248,7 +249,7 @@ Json request(const Json& q, const Json& physical) {
                 "mixed geometry");
         w.id = natural(source.at("id"), UINT32_MAX);
         for (Word e = 0; e < count; ++e)
-            w.panel[e] = channel ? channel_trace(source.at("panel").at(e))
+            w.panel[e] = channel ? channel_trace(source.at("panel").at(e), zero)
                                  : decode_trace(source.at("panel").at(e));
         for (Word s = 0; s < n; ++s)
             parents[i * n + s] = pack(assemble(source.at("programs").at(s)), {});
@@ -285,7 +286,7 @@ Json request(const Json& q, const Json& physical) {
             const auto& r = w.ranks[s];
             if (channel) {
                 rows.push_back(assessment_row(w, s, count, parents[i*n+s],
-                    physical.at("backend") == "cuda" ? Json(nullptr) : Json(calls[i*n+s])));
+                    physical.at("backend") == "cuda" ? Json(nullptr) : Json(calls[i*n+s]), zero));
                 continue;
             }
             if (compact) {
