@@ -1,0 +1,189 @@
+{
+  "paused_after_island_rounds": 128,
+  "phase_columns": [
+    "wall_s",
+    "cpu_s"
+  ],
+  "resumed": {
+    "binary": "8a7dfdfa9833187d8055736c4273696788dc18af80e40bc482c3f2a67dc13272",
+    "device_bounds": {
+      "arena_request_bytes": 47629824,
+      "estimated_attributable_peak_bytes": 3422552064,
+      "live_payload_bytes": 47220816,
+      "peak_reserved_bytes": 201326592,
+      "pool_used_high_bytes": 47629824,
+      "reserved_bytes": 201326592,
+      "traffic_bytes": 43463424
+    },
+    "elapsed_s": 28.58359694480896,
+    "host_peak_bytes": 1426735104,
+    "launch": {
+      "approved": 420,
+      "attempt": 2,
+      "container": "ae-cp20-735ab05c9d58",
+      "deadline": 1797617199.1438549,
+      "design": "37889b63add8b7c4b3a6612af63a4d49d8dfae95aae95c1d418332be967122eb",
+      "host": "robot1-x",
+      "image_id": "sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b",
+      "machine": "desktop",
+      "mode": "restart",
+      "revision": "cbcb9c181f185a227d00c00925e0b7e1088fa9fb",
+      "schedule_workers": 6,
+      "search_workers": 5,
+      "seconds": 391,
+      "spent": 29,
+      "started": 1797616808.1438549,
+      "title": "Checkpoint 20 \u2014 Algorithm Discovery",
+      "track": "Algorithm Discovery",
+      "vectors": "fbfd7e2a6322c08309da0932641be8e65956365cabe4e8445362b090f0daf35a"
+    },
+    "nominations": "006357c7bc105dd9e76a5a5abc4496d1cf65af92d2b9a8ba4243f0b9345050f5",
+    "phases": {
+      "calibration": [
+        0.7116522029999715,
+        0.7150789999999999
+      ],
+      "confirmation": [
+        1.6944712890000346,
+        1.4323600000000027
+      ],
+      "controls": [
+        0.12243911400003071,
+        0.06320899999999996
+      ],
+      "resolve": [
+        0.0026209940000399,
+        0.0008760000000000434
+      ],
+      "screen": [
+        2.95731879199991,
+        2.7110600000000034
+      ],
+      "search": [
+        21.336381024000048,
+        97.256806
+      ],
+      "verify_and_reduce": [
+        0.9221710100000564,
+        0.780144000000007
+      ]
+    },
+    "report_sha256": "587494420277094feddc16530ee0f39efaf31dcb1753a56b96719a4824c3131a",
+    "search": {
+      "root": "cdf03ffffee66b4e67f7919e98eb3dfb3c3a1a8856dc26c7d1bca7f4ebad46b9",
+      "totals": {
+        "bill": 1289970392,
+        "changed": 1310435,
+        "copies": 226264,
+        "island_rounds": 24576,
+        "nonelite_proposals": 1548288,
+        "perfect": 57398,
+        "rejected": 11589,
+        "sampled_slots": 27648,
+        "scheduled_queries": 75497472,
+        "selection_slots": 1572864,
+        "selection_traces": 18874368,
+        "work": 834909419
+      }
+    },
+    "search_mean": {
+      "cpu_cores": 4.576300689709085,
+      "gpu_percent": 82.0,
+      "gpu_samples": 11
+    },
+    "store_bytes": 85336064,
+    "study": "2a121a97bd8dafb582fdb9902921f5be05a03f3fa5c69bfa8bc0609f30544a6b"
+  },
+  "title": "Checkpoint 21 \u2014 Engineering and Optimization",
+  "track": "Engineering and Optimization",
+  "uninterrupted": {
+    "binary": "8a7dfdfa9833187d8055736c4273696788dc18af80e40bc482c3f2a67dc13272",
+    "device_bounds": {
+      "arena_request_bytes": 47629824,
+      "estimated_attributable_peak_bytes": 3422552064,
+      "live_payload_bytes": 47220816,
+      "peak_reserved_bytes": 201326592,
+      "pool_used_high_bytes": 47629824,
+      "reserved_bytes": 201326592,
+      "traffic_bytes": 43463424
+    },
+    "elapsed_s": 55.480422496795654,
+    "host_peak_bytes": 1779834880,
+    "launch": {
+      "approved": 420,
+      "attempt": 1,
+      "container": "ae-cp20-afe64e498250",
+      "deadline": 1797617130.471508,
+      "design": "37889b63add8b7c4b3a6612af63a4d49d8dfae95aae95c1d418332be967122eb",
+      "host": "robot1-x",
+      "image_id": "sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b",
+      "machine": "desktop",
+      "mode": "engineering",
+      "revision": "cbcb9c181f185a227d00c00925e0b7e1088fa9fb",
+      "schedule_workers": 6,
+      "search_workers": 5,
+      "seconds": 420,
+      "spent": 0,
+      "started": 1797616710.471508,
+      "title": "Checkpoint 20 \u2014 Algorithm Discovery",
+      "track": "Algorithm Discovery",
+      "vectors": "fbfd7e2a6322c08309da0932641be8e65956365cabe4e8445362b090f0daf35a"
+    },
+    "nominations": "006357c7bc105dd9e76a5a5abc4496d1cf65af92d2b9a8ba4243f0b9345050f5",
+    "phases": {
+      "calibration": [
+        0.7137161079999714,
+        0.7077889999999911
+      ],
+      "confirmation": [
+        1.7106994659999373,
+        1.4535599999999818
+      ],
+      "controls": [
+        0.12107818100002987,
+        0.06251300000000981
+      ],
+      "resolve": [
+        0.7223235019999947,
+        3.7372330000000034
+      ],
+      "screen": [
+        3.0970341940000026,
+        2.777906999999999
+      ],
+      "search": [
+        21.27769386500006,
+        97.06968700000002
+      ],
+      "verify_and_reduce": [
+        0.9538645159999533,
+        0.8088040000000092
+      ]
+    },
+    "report_sha256": "7175d4c3b84c2070c573816acd4dc7f1db7b1e7bfad775a5a89b4c5fe5a6d276",
+    "search": {
+      "root": "cdf03ffffee66b4e67f7919e98eb3dfb3c3a1a8856dc26c7d1bca7f4ebad46b9",
+      "totals": {
+        "bill": 1289970392,
+        "changed": 1310435,
+        "copies": 226264,
+        "island_rounds": 24576,
+        "nonelite_proposals": 1548288,
+        "perfect": 57398,
+        "rejected": 11589,
+        "sampled_slots": 27648,
+        "scheduled_queries": 75497472,
+        "selection_slots": 1572864,
+        "selection_traces": 18874368,
+        "work": 834909419
+      }
+    },
+    "search_mean": {
+      "cpu_cores": 4.565566732245178,
+      "gpu_percent": 87.45454545454545,
+      "gpu_samples": 11
+    },
+    "store_bytes": 85336064,
+    "study": "2a121a97bd8dafb582fdb9902921f5be05a03f3fa5c69bfa8bc0609f30544a6b"
+  }
+}

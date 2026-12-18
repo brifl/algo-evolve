@@ -2,7 +2,7 @@
 
 [Current checkpoint and ownership](current-state.md) · [Scientific design](../DESIGN.md) · [Implementation contracts](evolution-experiments.md)
 
-**Aim.** Build an instrument that can invent efficient algorithms and data structures, export them as executable artifacts, and establish what the lineage contributed. The next milestone is an unattended deep search from random primitive programs, with a collection of independently validated executables and evidence of cumulative capability on actual parent paths. An honest null result completes a checkpoint and leaves the milestone open.
+**Aim.** Build an instrument that can invent efficient algorithms and data structures, export them as executable artifacts, and establish what the lineage contributed. The [first milestone](checkpoint-20-review.md) passed for sampled accumulation on a directly addressed stream memory task. Next establish which earlier changes contributed to later service, then choose the next frontier. A valid null result can close an experiment while leaving its milestone open.
 
 ## Why change course after Checkpoint 19?
 
@@ -67,7 +67,7 @@ Use fixed common probes to measure response diversity and differences among inte
 
 | Objective and reason | Evidence and dependency | Candidate approach and priority trigger |
 | --- | --- | --- |
-| **B1 · Sustained throughput.** Spend more time on useful search. | [Full-depth fixture](results/checkpoint-20/engineering.json) measured 23.24 s for GPU training and breeding within 55.94 s of search. Host birth checks and output preparation took 10.43 s. Blocking copies took 0.69 s. [19](results/checkpoint-19/benchmark.json) measured a separate archive workload. | **21 first candidate.** Check the production phase breakdown. Separate training and breeding kernels and quantify window conversion costs. Test one change on the same keys and require receipt and restart parity at higher verified proposals/s. |
+| **B1 · Sustained throughput.** Spend more time on useful search. | [Checkpoint 21 — Engineering and Optimization](checkpoint-21-review.md) overlapped independent windows. Five workers achieved 72,560 proposals/s including offline commitment checks at 512 rounds, with 89% GPU activity. | Keep the measured schedule for compatible desktop work. Recheck whole-run costs in 23. If GPU execution dominates, profile training and breeding separately in 24. If host phases dominate, measure assessment and serialization before changing them. |
 | **B2 · Reliable long runs.** Protect days of work. | [Recovery](checkpoint-4-review.md) and [19 transaction checks](checkpoint-19-run.md). Needs measured write rate, restart latency and free disk. | If recovery or storage limits duration, benchmark delta compression, sparse anchors, bounded automatic restart and fault injection on both Docker presets before scaling. |
 | **B3 · Low-credit operation.** Minimize manual inspection. | [Campaign workflow](checkpoint-15-handoff.md) and [brief](results/checkpoint-19/summary.md). Needs stable evidence schema. | When a workflow repeats, consolidate launcher, calibration, reducers, status and local case filters. Add CPU progress and lineage views plus offline behavioral outliers when they improve decisions. |
 | **B4 · Diversity and scale.** Avoid losing all active search lines. | [Slot priority](checkpoint-8-review.md) and isolated islands in 20. Needs measured collapse and reliable origin tags. | If useful strategies vanish early, enable bounded archives and auditable migration or restart variants. Leave intervention comparisons to C. |
