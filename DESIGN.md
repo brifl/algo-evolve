@@ -18,6 +18,8 @@ Use the [current state](docs/current-state.md) for live ownership and the [roadm
 
 [Checkpoint 27 — Engineering and Optimization](docs/checkpoint-27-review.md) adopted grouped CPU confirmation for zero-spacing after exact scientific and restart parity and a 7.7% engineering pipeline saving. Opt in per protocol. Freeze the choice at launch and require matching admission and restart settings. Preserve every occurrence, cost and comparison. Commit one island at a time and recompute only pending checks on resume.
 
+[Checkpoint 28 — Controlled Research](docs/checkpoint-28-handoff.md) separates the ancestry of an instruction from its behavioral contribution. Follow actual recorded edits, vary a single address in matched traces, and reverse the first relevant changes in their immediate and later backgrounds. Keep tests of future evolutionary accessibility separate.
+
 | Implementation question | Governing document |
 | --- | --- |
 | What state changes, what is charged, what fits on the device, and how does a run resume? | [Platform contract v1](docs/platform-v1.md) |

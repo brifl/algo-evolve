@@ -2,7 +2,7 @@
 
 Could a population of small programs discover a perceptron if its world supplied only arithmetic, memory, and examples? The aim of **algo-evolve** is to discover algorithms and data structures through evolution on a single GPU. A useful discovery is something we can extract, run on fresh inputs, and explain well enough to tell what it does and what it costs.
 
-**[Current state](docs/current-state.md) · [Research rotation and backlogs](docs/research-roadmap.md) · [Checkpoint 27 — Engineering and Optimization](docs/checkpoint-27-review.md)**
+**[Current state](docs/current-state.md) · [Research rotation and backlogs](docs/research-roadmap.md) · [Checkpoint 28 — Controlled Research](docs/checkpoint-28-handoff.md)**
 
 The first unseeded discovery campaign reached its milestone. In 64 matched pairs, seven independent starts produced a lineage that kept an earlier memory ability while gaining another at sampled generations. [One six-instruction program](docs/checkpoint-20-review.md#the-four-full-service-islands) handled two interleaved channels. The controlled laboratory now lets us test how that behavior arose.
 
@@ -57,6 +57,8 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 **[Checkpoint 26 — Algorithm Discovery](docs/checkpoint-26-review.md)** verified four independent origins of operation-sensitive two-channel storage in 512 fresh starts. Two matched the direct-index control’s work and bill. A third stored the incoming payload on every request and restored the old word on reads. [Read-and-restore test](tests/test_spacing_paths.py)
 
 **[Checkpoint 27 — Engineering and Optimization](docs/checkpoint-27-review.md)** grouped independent CPU checks. Confirmation time fell 36.6% and timed pipeline cost fell 7.7% on the engineering fixture. All four trials and a cold restart matched the original study.
+
+**[Checkpoint 28 — Controlled Research](docs/checkpoint-28-handoff.md)** traces 64 archived births between a one-word exchange and an indexed solution. The reader tests whether a library call expanded in place and which changes affected retrieval. Operator results pending.
 
 ## Run the reference checks
 

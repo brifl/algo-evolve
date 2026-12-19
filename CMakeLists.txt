@@ -72,6 +72,8 @@ if(BUILD_TESTING)
       "$<TARGET_FILE:algo-evolve>")
     add_test(NAME spacing_paths_reference COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spacing_paths.py"
       "$<TARGET_FILE:algo-evolve>")
+    add_test(NAME spacing_ancestry_reference COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spacing_ancestry.py"
+      "$<TARGET_FILE:algo-evolve>")
     add_test(NAME confirmation_benchmark_reference COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_confirmation_benchmark.py"
       "$<TARGET_FILE:algo-evolve>")
     add_test(NAME archive_access COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_checkpoint13.py"
