@@ -1,17 +1,17 @@
 # Current state
 
-**Last completed** · [Checkpoint 24 — Engineering and Optimization](checkpoint-24-review.md). Adopted four threads per discovery breeding block. On the fixed 4090 engineering workload, verified throughput rose from 68,009 to 143,333 proposals/s and pipeline time fell 37.47%. Both pairs and cold recovery matched all scientific commitments. No full campaign speedup has been measured. [Comparison](results/checkpoint-24/comparison.json) · [Reproduce and verify](checkpoint-24-review.md#reproduce-and-verify)
+**Last completed** · [Checkpoint 25 — Controlled Research](checkpoint-25-review.md). Verified offline on robot1-x. On island 240 the loss at birth 2,000 tied its parent on all 64 ordinary panels. The first net saving came at 2,020. Island 241 retained joint AB throughout the interval. These paths share one start. [Frozen event](results/checkpoint-25/plan.json) · [Ledger](results/checkpoint-25/ledger.md) · [Results](results/checkpoint-25/results.json) · [Rebuild without a VM](checkpoint-25-run.md)
 
-**Active** · [Checkpoint 25 — Controlled Research](checkpoint-25-handoff.md). Design complete. Codex owns the [fixed archive analysis](../configs/analyses/zero-loss-v1.json). Verify the [constructed controls](fixtures/zero-loss-v1.json), reconstruct the two paths and commit the event and inverse before testing costs. Use the existing read-only archive on robot1-x. No job is active and no new campaign is approved.
+**Active** · Checkpoint 26 — Algorithm Discovery. The maintainer owns design review. Decide whether to [compare regularly spaced and clustered zero requests](checkpoint-25-review.md#recommendation-for-checkpoint-26--algorithm-discovery) at equal exposure and choose the compute envelope. Freeze a new design and obtain separate operator approval before any campaign. No job is active. The two-origin milestone remains open.
 
 For the next archive reader, both discovery protocols use [`nomination_path`](../tools/discovery_lineage.py). A choice's `slots` encodes every generation from the founder onward. Its `samples` lists only the slots at 64-generation intervals. The [slot-switching fixture](../tests/test_zero_write.py) checks both against a hand-traced path.
 
-Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands), [22](checkpoint-22-run.md#rebuild-the-compact-results) and [23](checkpoint-23-run.md#operator-commands) read-only on robot1-x.
+Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands), [22](checkpoint-22-run.md#rebuild-the-compact-results), [23](checkpoint-23-run.md#operator-commands) and [25](checkpoint-25-run.md#rebuild-the-compact-results) read-only on robot1-x.
 
 | Next | Track | Decision to bring back |
 | --- | --- | --- |
-| 25 | Controlled Research | Report the direct cost of the final loss in the 1,984–2,048 interval and reconcile all 64 changes. Compare island 241. |
-| 26 | Algorithm Discovery | Use the timing of the cost change to decide when to expose new populations to zero writes. Keep the two-origin test and address coverage. |
+| 26 | Algorithm Discovery | Test recurrence and distinguish first appearance from retention across exposure gaps. Keep the two-origin test and address coverage. |
+| 27 | Engineering and Optimization | Use the next campaign's phase times to choose a measured bottleneck. |
 
 [Strategy and separate backlogs](research-roadmap.md) · [Platform](platform-v1.md) · [Experiment index](evolution-experiments.md) · [Working agreement](../AGENTS.md)
 
@@ -23,9 +23,10 @@ Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands)
 - The [first discovery milestone](checkpoint-20-review.md) passed. Seven of 64 independent starts confirmed sampled cumulative memory and clean private-state interventions. Each schedule yielded four qualifying islands. Four islands from three starts produced executables passing all three tasks and the tested transfer bank.
 - [Checkpoint 23 — Algorithm Discovery](checkpoint-23-review.md) verified joint ABC in one of 256 independent starts. Island 241 matched direct indexing on tested work and bills. The two-origin milestone remains open. Ordinary ABC occurred in 13 Nonzero and one Zero island. [Brief](results/checkpoint-23/summary.md) · [Programs and results](results/checkpoint-23/review.json) · [Case lookup](checkpoint-23-run.md#verified-completion)
 - [Four programs from pair 120](checkpoint-23-rank-probe.md) reversed order on matched requests. On Nonzero the two-channel shortcut saved 32 credits per panel at equal accuracy. On Zero the earlier operation-aware one-word program outranked that shortcut. These archived programs did not necessarily compete.
+- [Checkpoint 24 — Engineering and Optimization](checkpoint-24-review.md) adopted four threads per discovery breeding block. Verified throughput rose from 68,009 to 143,333 proposals/s on the fixed RTX 4090 engineering workload. Full campaign speedup remains unmeasured.
 
 ## What we still need to learn
 
-Can operation-sensitive storage recur independently? [Pair 120](checkpoint-23-review.md#pair-120-took-two-routes) lost the distinction on the Nonzero branch and retained it at every later sample on Zero. Ancestry between samples, causal facilitation, reuse after factoring, general association and competitive novelty remain open.
+Can operation-sensitive storage recur independently? Can recurring zero requests preserve it while a lineage acquires two-channel service? [Pair 120](checkpoint-25-review.md) establishes the immediate effect of one loss. Why it survived and whether it helped later simplification remain open, as do reuse after factoring, general association and competitive novelty.
 
 Update this page on every handoff and completion. Replace the status in place. Keep detailed findings and blocked work in the linked review and track backlog.

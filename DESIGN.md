@@ -12,7 +12,7 @@ Use the [current state](docs/current-state.md) for live ownership and the [roadm
 
 [Checkpoint 24 — Engineering and Optimization](docs/checkpoint-24-review.md) adopts four threads per breeding block for discovery windows. Breeding accounted for 92% of measured CUDA spans. Distribute independent child edits across more blocks while preserving the generation-wide rank boundary, destination order and random streams. The [matched check](docs/checkpoint-24-review.md#matched-confirmation) requires unchanged scientific commitments, restart parity, bounded resources, higher verified throughput in both pairs, at least 5% pooled improvement and no increase in pipeline time.
 
-[Checkpoint 25 — Controlled Research](docs/checkpoint-25-handoff.md) isolates the [pair 120 loss](docs/checkpoint-23-rank-probe.md). Freeze the last exit from joint AB on island 240 within the sampled gap before assessing cost. Require exact reversal and restoration in the original parent and child, check matched service on common inputs and separate an immediate credit change from savings elsewhere on the path. Use 241 as a same-age comparison from the same origin.
+[Checkpoint 25 — Controlled Research](docs/checkpoint-25-review.md) isolated the [pair 120 loss](docs/checkpoint-23-rank-probe.md). The [frozen adjacent edit](docs/results/checkpoint-25/plan.json) tied on ordinary bills and rank. Net savings appeared 20 births later. Attribute immediate effects by reversing and restoring the actual edit, comparing complete query vectors and reconciling each common panel across the path. A later saving alone cannot establish that the loss enabled it.
 
 | Implementation question | Governing document |
 | --- | --- |
