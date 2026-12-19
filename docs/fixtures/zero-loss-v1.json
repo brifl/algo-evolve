@@ -1,0 +1,117 @@
+{
+  "schema": "algo-evolve.zero-loss-checks/1",
+  "checkpoint": 25,
+  "track": "Controlled Research",
+  "usage": "engineering_only",
+  "source": "docs/results/checkpoint-23/review.json",
+  "reference_revision": "9affb7f799768f717a3a7727607a568d50e5a324",
+  "panels": {
+    "seed": 230001,
+    "pair": 0,
+    "generations": [0, 1, 2, 3, 4, 5],
+    "arms": ["Nonzero", "Zero"],
+    "policy": "P",
+    "breed": false,
+    "slice_sizes": [1, 7, 64]
+  },
+  "read_examples": {
+    "source": "docs/fixtures/zero-write-v1.json",
+    "ids": ["B_zero", "B_read"],
+    "outputs": "last_two_per_example"
+  },
+  "cases": {
+    "base_1984": {
+      "program": {
+        "definitions": {
+          "0": [["LD", 0, 1], ["ADD", 0, 0, 2]]
+        },
+        "main": [["IN", 3, 0], ["JNZ", 3, 7], ["LD", 3, 3], ["OUT", 3], ["END"], ["LD", 4, 3], ["ADD", 4, 4, 2], ["IN", 2, 2], ["ST", 0, 2]]
+      },
+      "sha256": "0e84cd1a72a6ff8137183057d4cf13819187c2344f7204c5223c1755c91d4a53",
+      "bytes": 96,
+      "B_last_two": [[0, 0], [41, 41]],
+      "nonzero_credits": 758,
+      "source": "published_240",
+      "zero_credits": 758
+    },
+    "test_payload": {
+      "program": {
+        "definitions": {
+          "0": [["LD", 0, 1], ["ADD", 0, 0, 2]]
+        },
+        "main": [["IN", 3, 2], ["JNZ", 3, 7], ["LD", 3, 3], ["OUT", 3], ["END"], ["LD", 4, 3], ["ADD", 4, 4, 2], ["IN", 2, 2], ["ST", 0, 2]]
+      },
+      "sha256": "9838ad006c0e2fb26fa3191369fcf5d625327e818e37a9b734ded40e5409495d",
+      "bytes": 96,
+      "B_last_two": [[41, 41], [41, 41]],
+      "nonzero_credits": 758,
+      "source": "constructed",
+      "zero_credits": 764
+    },
+    "store_from_test": {
+      "program": {
+        "definitions": {
+          "0": [["LD", 0, 1], ["ADD", 0, 0, 2]]
+        },
+        "main": [["IN", 3, 2], ["JNZ", 3, 7], ["LD", 3, 3], ["OUT", 3], ["END"], ["LD", 4, 3], ["ADD", 4, 4, 2], ["IN", 2, 2], ["ST", 0, 3]]
+      },
+      "sha256": "6a8a17b07351d1e52c0f80857b3d27a396a4588748260db2d93652ab67a5e918",
+      "bytes": 96,
+      "B_last_two": [[41, 41], [41, 41]],
+      "nonzero_credits": 758,
+      "source": "constructed",
+      "zero_credits": 764
+    },
+    "remove_reload": {
+      "program": {
+        "definitions": {
+          "0": [["LD", 0, 1], ["ADD", 0, 0, 2]]
+        },
+        "main": [["IN", 3, 2], ["JNZ", 3, 7], ["LD", 3, 3], ["OUT", 3], ["END"], ["LD", 4, 3], ["ADD", 4, 4, 2], ["ST", 0, 3]]
+      },
+      "sha256": "625ec107548cf14cfa61d593d71e8a9c96ac9f95e8f4c39462d33703b0578272",
+      "bytes": 88,
+      "B_last_two": [[41, 41], [41, 41]],
+      "nonzero_credits": 726,
+      "source": "constructed",
+      "zero_credits": 738
+    },
+    "immediate_parent": {
+      "program": {
+        "definitions": {},
+        "main": [["IN", 3, 2], ["IN", 2, 2], ["IN", 3, 0], ["JNZ", 3, 6], ["LD", 2, 5], ["OUT", 2], ["ST", 4, 2]]
+      },
+      "sha256": "39e3cc0e020d6bff6d827aaf5460043cb78653f4a509b0e938983fa2c32b749c",
+      "bytes": 60,
+      "B_last_two": [[0, 0], [41, 41]],
+      "nonzero_credits": 886,
+      "source": "constructed",
+      "zero_credits": 886
+    },
+    "immediate_loss": {
+      "program": {
+        "definitions": {},
+        "main": [["IN", 3, 2], ["IN", 2, 2], ["JNZ", 3, 5], ["LD", 2, 5], ["OUT", 2], ["ST", 4, 2]]
+      },
+      "sha256": "08b38eaa5c7aa0c7e0cf62e5899b99e266c71f9e5418de07e02efc54266acbe5",
+      "bytes": 52,
+      "B_last_two": [[41, 41], [41, 41]],
+      "nonzero_credits": 806,
+      "source": "constructed",
+      "zero_credits": 818
+    },
+    "base_2048": {
+      "program": {
+        "definitions": {},
+        "main": [["IN", 3, 2], ["JNZ", 3, 4], ["LD", 3, 5], ["OUT", 3], ["ST", 4, 3]]
+      },
+      "sha256": "c167b655e78ca5098fd57734cec95d317e23c76118d2d0f70441af2503dad4fc",
+      "bytes": 44,
+      "B_last_two": [[41, 41], [41, 41]],
+      "nonzero_credits": 726,
+      "source": "published_240",
+      "zero_credits": 738
+    }
+  },
+  "edits": [{"parent": "base_1984", "child": "test_payload", "body": "main", "kind": "replace", "pos": 0, "field": 1, "nonzero_credits_saved": 0}, {"parent": "test_payload", "child": "store_from_test", "body": "main", "kind": "replace", "pos": 8, "field": 1, "nonzero_credits_saved": 0}, {"parent": "store_from_test", "child": "remove_reload", "body": "main", "kind": "delete", "pos": 7, "field": null, "nonzero_credits_saved": 32}, {"parent": "immediate_parent", "child": "immediate_loss", "body": "main", "kind": "delete", "pos": 2, "field": null, "nonzero_credits_saved": 80}]
+}
