@@ -146,34 +146,40 @@ def verify(root, out, report):
     )
 
 
-def artifact(root, report, island, name, out):
+def artifact_lineage(store, report, island, name):
+    """Authenticate the selected path without looking up assessment verdicts."""
     entry = report["study"]["catalog"][island]
     check(entry["island"] == island and name in entry["leads"], "lead unavailable")
+    item = store.get("choice", island)[name]
+    banks = store.observations(island, report["freeze"]["pins"]["science"]["rounds"])
+    samples = dl.materials(banks, item)
+    evidence = store.get("replay", island)[name]
+    check(
+        entry["leads"][name]["sha256"] == sha(samples[-1])
+        and evidence["samples"] == list(map(sha, samples)),
+        "material identity",
+    )
+    records, receipt = store.path_records(island, item["slots"])
+    check(
+        cm.key(evidence) == entry["leads"][name]["evidence_sha256"]
+        and receipt["records_sha256"] == evidence["records_sha256"],
+        "export commitments",
+    )
+    return item, samples, records, evidence
+
+
+def artifact(root, report, island, name, out):
     pins = report["freeze"]["pins"]
     version = pins["science"].get("channel_version", 1)
     task = task_for(version)
     store = Archive(root / "data/history.sqlite", True)
     with closing(store.db):
-        item = store.get("choice", island)[name]
-        banks = store.observations(island, pins["science"]["rounds"])
-        samples = dl.materials(banks, item)
-        evidence = store.get("replay", island)[name]
-        check(
-            entry["leads"][name]["sha256"] == sha(samples[-1])
-            and evidence["samples"] == list(map(sha, samples)),
-            "material identity",
-        )
+        item, samples, records, evidence = artifact_lineage(store, report, island, name)
         pools = store.get("pools")
         checks = {
             pool: ev.lookup(store, pool, [samples[-1]], version=version)[samples[-1]]
             for pool in ("screen", "confirmation", "transfer")
         }
-        records, receipt = store.path_records(island, item["slots"])
-        check(
-            cm.key(evidence) == entry["leads"][name]["evidence_sha256"]
-            and receipt["records_sha256"] == evidence["records_sha256"],
-            "export commitments",
-        )
         package = dict(
             title=task.TITLE,
             track=task.TRACK,
@@ -181,7 +187,7 @@ def artifact(root, report, island, name, out):
             island=island,
             lead=name,
             choice=item,
-            origin=entry["origin"],
+            origin=report["study"]["catalog"][island]["origin"],
             founder=decode(samples[0]),
             program=decode(samples[-1]),
             records=records,

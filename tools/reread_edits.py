@@ -124,6 +124,7 @@ def exact_gain(parent, child, action):
         material(undo) == material(parent) and material(redo) == material(child),
         "broken gain inverse",
     )
+    return undo, redo
 
 
 def valid_structure(p):

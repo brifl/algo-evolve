@@ -15,7 +15,7 @@ from checkpoint5_summary import canonical, check, publish, read, save, sha
 from dictionary_engine import Engine, ROOT
 import discovery_eval as ev
 import discovery_report as report
-from discovery_store import Archive, STRIDE
+from discovery_store import Archive, STRIDE, task_for
 from final_banks import current
 from paired_results import digest
 import reread_cases as cases
@@ -54,6 +54,8 @@ def identity():
 
 
 def archive(root, source):
+    version = source.get("channel_version", 1)
+    task = task_for(version)
     out = current(root)
     brief = campaign.receipt(out)
     review = ROOT / source["review"]
@@ -71,9 +73,10 @@ def archive(root, source):
         and r["resources"]["status"] == "complete"
         and not r["study"]["engineering"]
         and not science["engineering"]
-        and science["seed"] == cm.DESIGN["seeds"]["search"]
-        and science["design"] == cm.KEY
-        and science["vectors"] == cm.VECTOR_KEY
+        and science.get("channel_version", 1) == version
+        and science["seed"] == task.DESIGN["seeds"]["search"]
+        and science["design"] == task.KEY
+        and science["vectors"] == task.VECTOR_KEY
         and report.brief(r) == brief
         and cm.key(r["study"]) == source["study_sha256"],
         "campaign pins",
@@ -81,7 +84,7 @@ def archive(root, source):
     data = root / "data"
     db = data / "history.sqlite"
     check(
-        not db.with_suffix(".sqlite-wal").exists()
+        not any(data.glob("history.sqlite-*"))
         and digest(db) == r["store_sha256"] == source["store_sha256"]
         and read(data / "identity.json") == pins
         and digest(data / "engine") == pins["binary"],
