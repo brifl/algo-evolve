@@ -2,7 +2,7 @@
 
 **Last completed** · [Checkpoint 25 — Controlled Research](checkpoint-25-review.md). Verified offline on robot1-x. On island 240 the loss at birth 2,000 tied its parent on all 64 ordinary panels. The first net saving came at 2,020. Island 241 retained joint AB throughout the interval. These paths share one start. [Frozen event](results/checkpoint-25/plan.json) · [Ledger](results/checkpoint-25/ledger.md) · [Results](results/checkpoint-25/results.json) · [Rebuild without a VM](checkpoint-25-run.md)
 
-**Active** · Checkpoint 26 — Algorithm Discovery. The maintainer owns design review. Decide whether to [compare regularly spaced and clustered zero requests](checkpoint-25-review.md#recommendation-for-checkpoint-26--algorithm-discovery) at equal exposure and choose the compute envelope. Freeze a new design and obtain separate operator approval before any campaign. No job is active. The two-origin milestone remains open.
+**Active** · [Checkpoint 26 — Algorithm Discovery](checkpoint-26-handoff.md). Operator preflight on robot1-x is next. The design and reference tests are complete. Docker and CUDA verification run before the measured campaign. The operator selected 512 fresh matched starts with a three-hour target. No job has been launched here. Use the [desktop command and progress reader](checkpoint-26-handoff.md#run-on-the-desktop) and return the short report. Does regular exposure preserve operation-sensitive service better than long gaps at equal total exposure? The two-origin milestone remains open.
 
 For the next archive reader, both discovery protocols use [`nomination_path`](../tools/discovery_lineage.py). A choice's `slots` encodes every generation from the founder onward. Its `samples` lists only the slots at 64-generation intervals. The [slot-switching fixture](../tests/test_zero_write.py) checks both against a hand-traced path.
 
@@ -10,8 +10,9 @@ Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands)
 
 | Next | Track | Decision to bring back |
 | --- | --- | --- |
-| 26 | Algorithm Discovery | Test recurrence and distinguish first appearance from retention across exposure gaps. Keep the two-origin test and address coverage. |
+| 26 | Algorithm Discovery | Review the verified paired results, sampled AB losses, two-channel progression and independent origins. |
 | 27 | Engineering and Optimization | Use the next campaign's phase times to choose a measured bottleneck. |
+| 28 | Controlled Research | Choose one mechanistic question from the discovery archives after review. |
 
 [Strategy and separate backlogs](research-roadmap.md) · [Platform](platform-v1.md) · [Experiment index](evolution-experiments.md) · [Working agreement](../AGENTS.md)
 

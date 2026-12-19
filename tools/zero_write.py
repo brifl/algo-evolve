@@ -29,18 +29,18 @@ SIZES = TASK["first_payload_partition_sizes"]
 FRAMES = TASK["replacement_frame_zero_based"]
 
 
-def projection(report, reserve):
+def projection(report, reserve, design=DESIGN):
     """Scale windows by exposure, endpoint checks by islands. Keep engineering setup as margin."""
     check(report["study"]["engineering"], "projection requires engineering data")
     p = report["phases"]
     factor = (
-        DESIGN["checks"]["island_rounds"] / report["study"]["search"]["totals"]["island_rounds"]
+        design["checks"]["island_rounds"] / report["study"]["search"]["totals"]["island_rounds"]
     )
     scaled = {
         k: ceil(p[k]["wall_s"] * factor)
         for k in ("resolve", "search", "screen", "verify", "reduction")
     }
-    endpoint = ceil(p["confirmation"]["wall_s"] * DESIGN["pairs"] / report["study"]["pairs"])
+    endpoint = ceil(p["confirmation"]["wall_s"] * design["pairs"] / report["study"]["pairs"])
     fixed = ceil(report["profile"]["setup_s"] + p["controls"]["wall_s"]) + reserve
     # Includes a full shutdown reserve. Model four leads per island and slower deep windows.
     size = ceil(report["store_bytes"] * factor)
@@ -71,16 +71,20 @@ def oracle(ports):
     return answers, labels
 
 
-def stream(engineering, pool, task=0, ordinal=0):
+def stream(engineering, pool, task=0, ordinal=0, *, seeds=SEEDS):
     # Partition, assessment and diagnostics share only the engineering key in fixtures.
-    rep = 1 + list(SEEDS).index(pool) if engineering else 0
-    seed = SEEDS["engineering" if engineering else pool]
+    rep = 1 + list(seeds).index(pool) if engineering else 0
+    seed = seeds["engineering" if engineering else pool]
     return Stream(seed, rep, task, ordinal, 6)
 
 
-@lru_cache(maxsize=2)
-def partition(engineering):
-    deck = stream(engineering, "partition").shuffled(range(1, 65536))
+def partition(engineering, seeds=SEEDS):
+    return _partition(*stream(engineering, "partition", seeds=seeds).key)
+
+
+@lru_cache(maxsize=4)
+def _partition(*coordinates):
+    deck = Stream(*coordinates).shuffled(range(1, 65536))
     splits = {}
     pos = 0
     for name, n in SIZES.items():
@@ -117,6 +121,10 @@ def panels(seed, pair, g):
         "training coordinates",
     )
     xs = partition(seed == SEEDS["engineering"])["search"]
+    return draw_panels(seed, pair, g, xs)
+
+
+def draw_panels(seed, pair, g, xs):
     ordinary, zero = [], []
     for c in range(6):
         rotation = (c + g + pair) % 6
@@ -163,7 +171,7 @@ def templates(pool, task):
                 yield c, j % 4, None, (j // 4) % 2 if task == "B" else 0
 
 
-def diagnostics(engineering, xs):
+def diagnostics(engineering, xs, seeds=SEEDS):
     twins, memory = {}, {}
     used = set()
     rejected = 0
@@ -171,7 +179,7 @@ def diagnostics(engineering, xs):
         n = DESIGN["assessment"]["operation_twins_per_task"][task]
         histories = twins[task] = []
         for i in range(n):
-            rng = stream(engineering, "diagnostic", cm.TASKS.index(task), i)
+            rng = stream(engineering, "diagnostic", cm.TASKS.index(task), i, seeds=seeds)
             v = values(rng, xs, task)
             base = cm.example(task, 5, i, (i + 1) % 16, v, int(task == "C"))
             f = FRAMES["B1" if task == "B" else "C"]
@@ -182,7 +190,7 @@ def diagnostics(engineering, xs):
                 used.add(h)
             histories.extend((zero, twin))
         first = histories[1]
-        rng = stream(engineering, "diagnostic", cm.TASKS.index(task), n)
+        rng = stream(engineering, "diagnostic", cm.TASKS.index(task), n, seeds=seeds)
         while True:
             x = xs[rng.uniform(len(xs))]
             f = 1 if task == "B" else 0
@@ -198,8 +206,8 @@ def diagnostics(engineering, xs):
     return dict(twins=twins, memory=memory), rejected
 
 
-def assessment(engineering):
-    xs = partition(engineering)
+def assessment(engineering, seeds=SEEDS):
+    xs = partition(engineering, seeds)
     pools, rejected = {}, {}
     for pool in COUNTS:
         cases = pools[pool] = {}
@@ -208,7 +216,7 @@ def assessment(engineering):
         for t, task in enumerate(cm.TASKS):
             ordinary, zero = [], []
             for i, (c, a, b, bits) in enumerate(templates(pool, task)):
-                rng = stream(engineering, pool, t, i)
+                rng = stream(engineering, pool, t, i, seeds=seeds)
                 while True:
                     base = cm.example(task, c, a, b, values(rng, xs[pool], task), bits)
                     changed = replacement(base, f"B{bits + 1}" if task == "B" else task)
@@ -222,7 +230,7 @@ def assessment(engineering):
                 zero.append(changed)
             check(len(ordinary) == COUNTS[pool][task], "assessment coverage")
             cases[task], cases["zero_" + task] = ordinary, zero
-    pools["diagnostic"], rejected["diagnostic"] = diagnostics(engineering, xs["diagnostic"])
+    pools["diagnostic"], rejected["diagnostic"] = diagnostics(engineering, xs["diagnostic"], seeds)
     return pools, rejected
 
 
@@ -236,29 +244,34 @@ def segment(args):
     return pair, stop, hashes
 
 
-def resolve(engineering, pairs, rounds, progress, *, workers=1):
+def resolve(engineering, pairs, rounds, progress, *, workers=1, study=None):
+    design = DESIGN if study is None else study.DESIGN
     check(
-        0 < pairs <= DESIGN["pairs"]
+        0 < pairs <= design["pairs"]
         and 0 < rounds <= 4096
         and rounds % 64 == 0
-        and (engineering or (pairs, rounds) == (DESIGN["pairs"], SCHEDULE["last_bank"])),
+        and (engineering or (pairs, rounds) == (design["pairs"], SCHEDULE["last_bank"])),
         "discovery geometry",
     )
-    seed = SEEDS["engineering" if engineering else "search"]
-    parts = partition(engineering)
+    seeds = design["seeds"]
+    seed = seeds["engineering" if engineering else "search"]
+    parts = partition(engineering, seeds)
     seals = {str(i): "" for i in range(2 * pairs)}
     jobs = ((seed, i, g, min(g + 256, rounds)) for i in range(pairs) for g in range(0, rounds, 256))
     progress("schedules", 0, 2 * pairs * rounds)
-    with closing(bounded_map(segment, jobs, workers)) as results:
+    generate = segment if study is None else study.segment
+    with closing(bounded_map(generate, jobs, workers)) as results:
         for pair, stop, hashes in results:
             for arm, h in enumerate(hashes):
                 seals[str(2 * pair + arm)] += h.hex()
             progress("schedules", 2 * (pair * rounds + stop), 2 * pairs * rounds)
-    pools, rejections = assessment(engineering)
+    pools, rejections = assessment(engineering, seeds)
+    if study is not None:
+        pools["diagnostic"]["boundary"] = study.boundary()
     pins = dict(
-        title=TITLE,
+        title=TITLE if study is None else study.TITLE,
         track=TRACK,
-        design=KEY,
+        design=KEY if study is None else study.KEY,
         vectors=VECTOR_KEY,
         channel_version=2,
         engineering=engineering,

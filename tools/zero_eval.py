@@ -71,6 +71,15 @@ def detailed(vm, program, traces):
     return rows
 
 
+def boundary_trials(cpu, raw, diagnostic, engine=None):
+    program = decode(raw)
+    traces = diagnostic["boundary"]
+    trials = detailed(cpu, program, traces)
+    if engine is not None:
+        check(trials == detailed(engine, program, traces), "boundary parity")
+    return trials
+
+
 def state_pass(control, pair):
     directions = control.get("directions", [])
     if len(directions) != 2:

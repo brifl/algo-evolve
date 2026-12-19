@@ -14,6 +14,8 @@ Use the [current state](docs/current-state.md) for live ownership and the [roadm
 
 [Checkpoint 25 — Controlled Research](docs/checkpoint-25-review.md) isolated the [pair 120 loss](docs/checkpoint-23-rank-probe.md). The [frozen adjacent edit](docs/results/checkpoint-25/plan.json) tied on ordinary bills and rank. Net savings appeared 20 births later. Attribute immediate effects by reversing and restoring the actual edit, comparing complete query vectors and reconciling each common panel across the path. A later saving alone cannot establish that the loss enabled it.
 
+[Checkpoint 26 — Algorithm Discovery](docs/checkpoint-26-handoff.md) varies only panel order within matched 128-generation blocks. Use the same ordered lists of ordinary and zero-write panels. Alternate them or present them in two groups of 64, balancing the initial phases across fresh starts. Keep mutation coordinates tied to absolute generation. Separate availability on a sampled bank from retention in actual descendants and verified recurrence across independent starts. The [new recipe](configs/discovery/zero-spacing-v1.json) inherits the Checkpoint 23 assessment and adds descriptive operation twins covering all 16 addresses.
+
 | Implementation question | Governing document |
 | --- | --- |
 | What state changes, what is charged, what fits on the device, and how does a run resume? | [Platform contract v1](docs/platform-v1.md) |

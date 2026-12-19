@@ -18,8 +18,13 @@ def brief(report):
     s = report["study"]
     if s["title"] != cm.TITLE:
         import zero_lineage
+        import zero_write
 
-        return zero_lineage.brief(s)
+        if s["title"] == zero_write.TITLE:
+            return zero_lineage.brief(s)
+        import zero_spacing
+
+        return zero_spacing.brief(report)
     t = s["paired"]
     totals = s["search"]["totals"]
     entries = s["catalog"]
@@ -93,7 +98,7 @@ def publish(out):
 
 def verify_store(store, freeze, progress, admit):
     pins = freeze["science"]
-    task = task_for(pins.get("channel_version", 1))
+    task = task_for(pins.get("channel_version", 1), pins["design"])
     check(store.get("freeze") == freeze and pins["design"] == task.KEY, "scientific identity")
     pools = store.get("pools")
     check(
@@ -171,7 +176,7 @@ def artifact_lineage(store, report, island, name):
 def artifact(root, report, island, name, out):
     pins = report["freeze"]["pins"]
     version = pins["science"].get("channel_version", 1)
-    task = task_for(version)
+    task = task_for(version, pins["science"]["design"])
     store = Archive(root / "data/history.sqlite", True)
     with closing(store.db):
         item, samples, records, evidence = artifact_lineage(store, report, island, name)
@@ -211,7 +216,7 @@ def replay(path, exe):
     check(cm.key(p) == data["sha256"], "package digest")
     pins = p["pins"]["science"]
     version = pins.get("channel_version", 1)
-    task = task_for(version)
+    task = task_for(version, pins["design"])
     item = p["choice"]
     pools = p["pools"]
     check(
@@ -236,13 +241,18 @@ def replay(path, exe):
         )
         scalar = ev.scalar_check(cpu, raw, pools, p["checks"], version=version)
         if version == 2:
-            from zero_eval import probes
+            from zero_eval import boundary_trials, probes
 
             check(
                 scalar == p["evidence"]["scalar"]
                 and probes(cpu, raw, pools["diagnostic"]) == p["evidence"]["probes"],
                 "export probes",
             )
+            if "boundary" in pools["diagnostic"] and p["lead"] == "first_joint_ABC":
+                check(
+                    boundary_trials(cpu, raw, pools["diagnostic"]) == p["evidence"]["boundary"],
+                    "boundary replay",
+                )
         if p["lead"] == "chain":
             for program, w in zip(
                 (p["earlier"], p["program"]), p["evidence"]["witnesses"], strict=True

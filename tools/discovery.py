@@ -57,10 +57,20 @@ def contexts(workers):
 
 def destination(mode, machine, task=cm):
     if task is not cm:
-        return campaign.destination(f"cp23-{machine[0]}-v1-{mode}")
+        return campaign.destination(f"cp{task.DESIGN['checkpoint']}-{machine[0]}-v1-{mode}")
     if mode != "campaign":
         return campaign.destination(f"cp21-{machine[0]}-v1-{mode}")
     return campaign.destination("cp20-" + machine + "-" + mode)
+
+
+def disk_gib(machine, task):
+    if machine == "laptop":
+        return 8
+    return 48 if task.DESIGN["pairs"] > 256 else 32
+
+
+def allow_extension(task):
+    return task is cm or getattr(task, "ALLOW_RESUME_EXTENSION", False)
 
 
 def allowance(previous, finished, extension):
@@ -128,12 +138,13 @@ def launch(args, task=cm, script=__file__):
         attempt = 1
     seconds = approved - spent
     if task is not cm:
+        extra = allow_extension(task) and args.resume and not engineering
         check(
-            not args.extend_seconds and 0 < approved <= 10800,
-            "explicit budget of at most three hours",
+            extra or (not args.extend_seconds and 0 < approved <= 10800),
+            "initial budget of at most three hours, extensions only on an eligible resume",
         )
         check(
-            shutil.disk_usage(Path.home()).free >= (33 if machine == "desktop" else 9) * GIB,
+            shutil.disk_usage(Path.home()).free >= (disk_gib(machine, task) + 1) * GIB,
             "insufficient space for evidence and scratch",
         )
     check(seconds >= RESERVE + 60, "less than five minutes remain, return to operator review")
@@ -194,7 +205,7 @@ def launch(args, task=cm, script=__file__):
         approved=approved,
         spent=spent,
         deadline=now + seconds,
-        container=("ae-cp20-" if task is cm else "ae-cp23-") + cm.key(str(out))[:12],
+        container=f"ae-cp{task.DESIGN['checkpoint']}-" + cm.key(str(out))[:12],
     )
     save(out / "launch.json", job)
     save(root / "current.json", dict(attempt=attempt))
@@ -223,7 +234,7 @@ def setup(job, live, task=cm):
     physical = preset["physical"]
     width = physical["batch_cap"] = 8 if desktop else 2
     disk = physical["disk_quota_bytes"] = min(
-        (32 if desktop else 8) * GIB, physical["disk_quota_bytes"]
+        disk_gib(job["machine"], task) * GIB, physical["disk_quota_bytes"]
     )
     save(PRESET, preset)
     save(RAW / "hardware.json", observed)
@@ -257,12 +268,13 @@ def setup(job, live, task=cm):
     EXE.chmod(0o755)
     check(read(meta) == dict(revision=job["revision"], sha256=digest(EXE)), "engine changed")
     if job["mode"] != "campaign" and job["attempt"] == 1:
+        default_test = "tests/test_discovery.py" if task is cm else "tests/test_zero_write.py"
         for backend in ("reference", "cuda"):
             subprocess.run(
                 [
                     sys.executable,
                     "-B",
-                    "tests/test_discovery.py" if task is cm else "tests/test_zero_write.py",
+                    getattr(task, "ENGINEERING_TEST", default_test),
                     EXE,
                     backend,
                 ],
@@ -308,7 +320,7 @@ def stress(engine, width, pools, task=cm):
         )
         for i in range(width)
     ]
-    result = window(engine, seed, 0, worlds, version=version)
+    result = window(engine, seed, 0, worlds, version=version, spacing="ordering" in task.DESIGN)
     metrics = dict(
         mixed_window_s=time.perf_counter() - start,
         rounds=16 * width,
@@ -544,7 +556,7 @@ def main(task=cm, script=__file__):
                 help="validate launch pins without starting Docker or creating a run",
             )
             c.add_argument("--resume", action="store_true")
-            if task is cm:
+            if allow_extension(task):
                 c.add_argument("--extend-seconds", type=int, default=0)
             else:
                 c.set_defaults(extend_seconds=0)

@@ -8,7 +8,7 @@ from bank_store import release_material
 from checkpoint5_summary import check, sha
 import discovery_eval as ev
 import discovery_lineage as dl
-from discovery_store import STRIDE
+from discovery_store import STRIDE, task_for
 from history_store import decode
 from opportunity import ROW
 from replacement_plan import material
@@ -122,6 +122,8 @@ def replay(store, i, cpu, engine, banks, plan, pools, screen, confirmed, shifted
             scalar=scalar,
             founder=founder["confirmation"],
         )
+        if role == FULL and "boundary" in pools["diagnostic"]:
+            checks[role]["boundary"] = ze.boundary_trials(cpu, raw, pools["diagnostic"], engine)
     return checks
 
 
@@ -246,7 +248,15 @@ def lead(role, item, banks, receipt, verified, shifted, screen, diagnostics):
     origin, endpoint, transfer = map(
         ze.flags, (receipt["founder"], scalar["confirmation"], scalar["transfer"])
     )
+    extra = {}
+    if role == FULL and "boundary" in diagnostics:
+        good = [
+            ze.correct(trial, trace)
+            for trial, trace in zip(receipt["boundary"], diagnostics["boundary"], strict=True)
+        ]
+        extra["boundary_misses"] = [j for j, ok in enumerate(good) if not ok]
     return dict(
+        **extra,
         generation=item["age"] * STRIDE,
         slot=item["slot"],
         founder_slot=item["origin"],
@@ -296,14 +306,15 @@ def reduction(store, pins, pools, progress, admit):
     n = 2 * pins["pairs"]
     origins = store.get("origins")
     plans, catalog = [], []
-    cohorts = {arm: [Counter() for _ in range(pins["rounds"] // STRIDE + 1)] for arm in zw.ARMS}
+    task = task_for(2, pins["design"])
+    cohorts = {arm: [Counter() for _ in range(pins["rounds"] // STRIDE + 1)] for arm in task.ARMS}
     for i in range(n):
         admit()
         banks = store.observations(i, pins["rounds"])
         plan, flags, screen = screen_plan(store, i, banks)
         check(plan == store.get("choice", i), "changed nomination")
         plans.append(plan)
-        arm = zw.ARMS[i % 2]
+        arm = task.ARMS[i % 2]
         for j, bank in enumerate(flags):
             row = cohorts[arm][j]
             row["generation"] = j * STRIDE
@@ -327,6 +338,8 @@ def reduction(store, pins, pools, progress, admit):
         catalog.append(
             dict(island=i, pair=i // 2, arm=arm, origin=origins[i // 2], lucky=lucky, leads=leads)
         )
+        if task is not zw:
+            catalog[-1]["transitions"] = task.transitions(i // 2, i % 2, flags, store.edges(i))
         release_material()
         progress("reduction", i + 1, n)
     check(store.get("nominations") == zw.cm.key([search, plans]), "changed choices")
@@ -337,7 +350,7 @@ def reduction(store, pins, pools, progress, admit):
     primary = contrasts[FULL]
     hits = primary["pairs"] - primary["neither"]
     return dict(
-        title=zw.TITLE,
+        title=task.TITLE,
         track=zw.TRACK,
         engineering=pins["engineering"],
         pairs=n // 2,
@@ -346,10 +359,10 @@ def reduction(store, pins, pools, progress, admit):
         pair_hits=hits,
         milestone=hits >= zw.DESIGN["assessment"]["milestone_pair_ids"] and not pins["engineering"],
         paired=primary,
-        orientation="Zero minus Nonzero",
+        orientation=" minus ".join(reversed(task.ARMS)),
         contrasts=contrasts,
         semantic_classes=zw.CLASSES,
-        read_counts=zw.SCHEDULE["read_counts_by_arm"],
+        read_counts=task.SCHEDULE["read_counts_by_arm"],
         transfer_C_order=list(zw.templates("transfer", "C")),
         cohorts=cohorts,
         catalog=catalog,

@@ -220,11 +220,13 @@ Json discovery_window(const Json& q, const Json& physical) {
     std::vector<Contest> worlds(input.size());
     std::vector<gpu::Program> start(input.size() * slots), live(start.size());
     const bool zero = zero_write(q);
-    bool seen[512]{};
+    const bool spacing = q.value("spacing", false);
+    require(!spacing || zero, "spacing requires channel v2");
+    bool seen[1024]{};
     for (size_t i = 0; i < input.size(); ++i) {
         auto& src = input[i];
         auto& x = worlds[i].input;
-        x.id = natural(src.at("id"), zero ? 255 : 63);
+        x.id = natural(src.at("id"), spacing ? 511 : (zero ? 255 : 63));
         Word key = 2 * x.id + natural(src.at("arm"), 1);
         require(!seen[key] && src.at("programs").size() == slots && src.at("panels").size() == n,
                 "duplicate island or invalid bank");
@@ -236,13 +238,21 @@ Json discovery_window(const Json& q, const Json& physical) {
         for (Word g = 0; g < n; ++g) {
             auto& panel = src.at("panels")[g];
             require(panel.size() == selection, "training panel");
+            // Independently check the declared phase even when a window crosses a block.
+            const Word arm = key % 2;
+            const Word kind = spacing ? (((base + g) / (arm ? 1 : 64)) ^ (x.id >> arm)) & 1 : arm;
+            Word zero_writes = 0;
             for (Word e = 0; e < selection; ++e) {
                 auto& t = x.panels[g][e];
-                t = channel_trace(panel[e], zero && key % 2);
+                t = channel_trace(panel[e], zero && kind);
+                if (spacing)
+                    for (Word f = 0; f < t.length; ++f)
+                        zero_writes += t.ports[f][0] && !t.ports[f][2];
                 constexpr Word wallets[]{475, 1230, 5120};
                 require(t.opening == wallets[(e / 2) % 3] && t.ports[0][3] == (e < 6 ? 1u : 64u),
                         "cell order");
             }
+            require(!spacing || zero_writes == kind * 6, "spacing exposure");
         }
     }
     Json report = {{"worlds", Json::array()}};

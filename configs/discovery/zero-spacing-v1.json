@@ -1,0 +1,26 @@
+{
+  "schema": "algo-evolve.discovery-variation/1",
+  "checkpoint": 26,
+  "track": "Algorithm Discovery",
+  "name": "zero-spacing-v1",
+  "protocol": "docs/checkpoint-26-handoff.md",
+  "extends": "191d9bc148264f00d27e5f3a5213c679cc9b3a8c3b6ca20f329f640092f54863",
+  "operator_budget_seconds": 10800,
+  "pairs": 512,
+  "arms": ["Clustered", "Spaced"],
+  "seeds": {
+    "engineering": 260001, "search": 260011, "screen": 260021,
+    "confirmation": 260031, "transfer": 260041, "diagnostic": 260051, "partition": 260061
+  },
+  "ordering": {
+    "block": 128,
+    "ordinary_source_offsets": [0, 63],
+    "zero_source_offsets": [64, 127],
+    "clustered": "64 then 64",
+    "spaced": "alternate",
+    "first_kind_by_pair_mod_four": [[0,0],[1,0],[0,1],[1,1]],
+    "read_counts_per_block": [4160,448,1536]
+  },
+  "diagnostic_values": [1,2,41,65535],
+  "paired_contrast": "Spaced_minus_Clustered"
+}

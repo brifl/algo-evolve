@@ -34,7 +34,7 @@ def programs(data):
     return out
 
 
-def window(engine, seed, base, worlds, slice_work=64, *, version=1):
+def window(engine, seed, base, worlds, slice_work=64, *, version=1, spacing=False):
     n = len(worlds[0]["panels"])
     response = engine.request(
         "window",
@@ -44,6 +44,7 @@ def window(engine, seed, base, worlds, slice_work=64, *, version=1):
         slice=slice_work,
         worlds=worlds,
         channel_version=version,
+        spacing=spacing,
     )
     for src, out in zip(worlds, response["worlds"], strict=True):
         check((src["id"], src["arm"]) == (out["id"], out["arm"]), "island identity")
@@ -70,18 +71,23 @@ def pack(i, g, before, out):
     return (i, g, a, b, log, edges, cost, proof), zlib.compress(after, 1)
 
 
-def task_for(version):
+def task_for(version, design=None):
     if version == 1:
         return cm
     check(version == 2, "unknown discovery version")
     import zero_write
 
-    return zero_write
+    if design is None or design == zero_write.KEY:
+        return zero_write
+    import zero_spacing
+
+    check(design == zero_spacing.KEY, "unknown discovery design")
+    return zero_spacing
 
 
 def evaluate(engine, batch):
-    seed, g, inputs, version = batch
-    task = task_for(version)
+    seed, g, inputs, version, design = batch
+    task = task_for(version, design)
     start = perf_counter()
     worlds = []
     for i, bank, seal in inputs:
@@ -89,7 +95,7 @@ def evaluate(engine, batch):
         check(cm.panel_hash(p).hex() == seal, "training schedule")
         worlds.append(dict(id=i // 2, arm=i % 2, programs=programs(bank), panels=p))
     ready = perf_counter()
-    reply = window(engine, seed, g, worlds, version=version)
+    reply = window(engine, seed, g, worlds, version=version, spacing="ordering" in task.DESIGN)
     returned = perf_counter()
     rows = [
         pack(i, g, bank, out) for (i, bank, _), out in zip(inputs, reply["worlds"], strict=True)
@@ -279,7 +285,7 @@ def search(
     n = 2 * pins["pairs"]
     rounds = pins["rounds"]
     version = pins.get("channel_version", 1)
-    task = task_for(version)
+    task = task_for(version, pins["design"])
     check(pins["design"] == task.KEY, "wrong discovery adapter")
     # No more than one batch per island in flight, even on a partially filled
     # final batch or when resuming in the middle of a generation.
@@ -305,7 +311,7 @@ def search(
             inputs = [(i, store.bank(i, g), seals[str(i)][off : off + 64]) for i in islands]
             profile["read_s"] += perf_counter() - start
             issued += len(inputs)
-            yield pins["seed"], g, inputs, version
+            yield pins["seed"], g, inputs, version, pins["design"]
 
     with closing(ordered(engine, evaluate, batches(), workers)) as results:
         for rows, timing in results:
