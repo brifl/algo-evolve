@@ -16,6 +16,8 @@ Use the [current state](docs/current-state.md) for live ownership and the [roadm
 
 [Checkpoint 26 — Algorithm Discovery](docs/checkpoint-26-handoff.md) varies only panel order within matched 128-generation blocks. Use the same ordered lists of ordinary and zero-write panels. Alternate them or present them in two groups of 64, balancing the initial phases across fresh starts. Keep mutation coordinates tied to absolute generation. Separate availability on a sampled bank from retention in actual descendants and verified recurrence across independent starts. The [new recipe](configs/discovery/zero-spacing-v1.json) inherits the Checkpoint 23 assessment and adds descriptive operation twins covering all 16 addresses. [Four independent starts passed](docs/checkpoint-26-review.md). Keep first discovery, persistence of equivalent service and survival of the exact nominated lineage separate when comparing the solutions.
 
+[Checkpoint 27 — Engineering and Optimization](docs/checkpoint-27-handoff.md) changes the grouping of independent CPU witnesses only in the engineering benchmark. Keep all original comparisons and every repeated occurrence. Commit one island at a time and reconstruct outstanding groups on resume. Require unchanged study and recovery digests, faster paired confirmation and faster end-to-end runs before promotion.
+
 | Implementation question | Governing document |
 | --- | --- |
 | What state changes, what is charged, what fits on the device, and how does a run resume? | [Platform contract v1](docs/platform-v1.md) |

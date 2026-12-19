@@ -337,8 +337,9 @@ def stress(engine, width, pools, task=cm):
     return metrics
 
 
-def run(job, live, base, store, log, task=cm):
+def run(job, live, base, store, log, task=cm, *, grouped=False):
     engineering = job["mode"] != "campaign"
+    check(not grouped or (engineering and task is not cm), "engineering confirmation only")
     workers = base["search_workers"]
     pairs, rounds = (4, 4096) if engineering else (64, 4096)
     if engineering and workers > 1:
@@ -466,7 +467,8 @@ def run(job, live, base, store, log, task=cm):
     ):
         split("search")
         phase = "screen"
-        analysis.assess(store, engine, cpu_vm, pins, pools, width, progress, admit)
+        options = {"grouped": True} if grouped else {}
+        analysis.assess(store, engine, cpu_vm, pins, pools, width, progress, admit, **options)
         split(phase)
     phase = "verify"
     study = report.verify_store(store, freeze, progress, admit)

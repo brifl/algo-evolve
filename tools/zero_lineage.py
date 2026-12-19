@@ -85,7 +85,31 @@ def screen_plan(store, i, banks, engine=None, pools=None, width=1, admit=lambda:
     return nominate(banks, store.edges(i), flags), flags, screen
 
 
-def replay(store, i, cpu, engine, banks, plan, pools, screen, confirmed, shifted, admit):
+def batch_checks(cpu, pending, banks, plans, pools, screen, confirmed, shifted, admit):
+    """Gather at most 16 islands after nominations. Keep each role and its founder separate."""
+    requests = []
+    for i in pending:
+        for role, item in plans[i].items():
+            path = dl.materials(banks[i], item)
+            requests.append((i, role, path[0], path[-1]))
+    check(len(requests) <= 16 * len(ROLES), "reference batch size")
+    checked = {i: {} for i in pending}
+    for i, role, _, _ in requests:
+        checked[i][role] = ({}, {})
+    for name, expected in (("screen", screen), ("confirmation", confirmed), ("transfer", shifted)):
+        work = [(raw, expected[raw]) for _, _, _, raw in requests]
+        targets = [checked[i][role][0] for i, role, _, _ in requests]
+        if name == "confirmation":
+            work.extend((raw, expected[raw]) for _, _, raw, _ in requests)
+            targets.extend(checked[i][role][1] for i, role, _, _ in requests)
+        results = ev.scalar_batch(cpu, name, work, pools, version=2, admit=admit)
+        for target, row in zip(targets, results, strict=True):
+            target[name] = row
+    return checked
+
+
+def replay(store, i, cpu, engine, banks, plan, pools, screen, confirmed, shifted, admit,
+           *, checked=None):
     checks = {}
     for role, item in plan.items():
         admit()
@@ -103,16 +127,19 @@ def replay(store, i, cpu, engine, banks, plan, pools, screen, confirmed, shifted
                 edits["factors"] += r[14] == 4
                 edits["inlines"] += r[14] == 5
                 edits["definition_edits"] += r[15] != 0xFFFFFFFF
-        scalar = ev.scalar_check(
-            cpu,
-            raw,
-            pools,
-            dict(screen=screen[raw], confirmation=confirmed[raw], transfer=shifted[raw]),
-            version=2,
-        )
-        founder = ev.scalar_check(
-            cpu, samples[0], pools, dict(confirmation=confirmed[samples[0]]), version=2
-        )
+        if checked is not None:
+            scalar, founder = checked[role]
+        else:
+            scalar = ev.scalar_check(
+                cpu,
+                raw,
+                pools,
+                dict(screen=screen[raw], confirmation=confirmed[raw], transfer=shifted[raw]),
+                version=2,
+            )
+            founder = ev.scalar_check(
+                cpu, samples[0], pools, dict(confirmation=confirmed[samples[0]]), version=2
+            )
         probes = ze.probes(cpu, raw, pools["diagnostic"], engine)
         checks[role] = dict(
             samples=result["samples"],
@@ -127,7 +154,8 @@ def replay(store, i, cpu, engine, banks, plan, pools, screen, confirmed, shifted
     return checks
 
 
-def assess(store, engine, cpu, pins, pools, width, progress, admit):
+def assess(store, engine, cpu, pins, pools, width, progress, admit, *, grouped=False):
+    check(not grouped or pins["engineering"], "grouped confirmation is engineering only")
     search = store.get("search")
     check(
         search and {k: zw.cm.key(v) for k, v in pools.items()} == pins["pools"], "unsealed inputs"
@@ -158,8 +186,12 @@ def assess(store, engine, cpu, pins, pools, width, progress, admit):
         )
         shifted = ev.lookup(store, "transfer", transfer, engine, pools, width, admit, version=2)
         screen = ev.lookup(store, "screen", transfer, version=2)
+        pending = [i for i in batch if store.get("replay", i) is None]
+        checked = batch_checks(
+            cpu, pending, banks, plans, pools, screen, confirmed, shifted, admit
+        ) if grouped else {}
         for i in batch:
-            if store.get("replay", i) is None:
+            if i in pending:
                 checks = replay(
                     store,
                     i,
@@ -172,6 +204,7 @@ def assess(store, engine, cpu, pins, pools, width, progress, admit):
                     confirmed,
                     shifted,
                     admit,
+                    checked=checked.get(i),
                 )
                 store.bind("replay", checks, i)
             progress("confirmation", i + 1, n)

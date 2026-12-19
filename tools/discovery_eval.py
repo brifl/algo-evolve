@@ -233,22 +233,26 @@ def intervention(cpu, raw, pools, task):
     return dict(task=task, frame=f, expected=expected, clean=clean, trials=rows, controls=control)
 
 
-def scalar_check(cpu, raw, pools, results, *, version=1):
-    out = {}
-    for pool, expected in results.items():
-        row = classify(
-            cpu,
-            [raw],
-            pools[pool],
-            1,
-            version=version,
-            exhaustive=version == 2 and pool != "screen",
-        )[0]
+def scalar_batch(cpu, name, requests, pools, *, version=1, admit=lambda: None):
+    """Every occurrence gets a separate VM trial, even for identical material."""
+    if not requests:
+        return []
+    rows = classify(
+        cpu, [raw for raw, _ in requests], pools[name], 1, admit=admit, version=version,
+        exhaustive=version == 2 and name != "screen",
+    )
+    for row, (_, expected) in zip(rows, requests, strict=True):
         check(row.keys() == expected.keys(), "scalar task mismatch")
         for task, r in row.items():
             check(
                 all(r[k] == v for k, v in expected[task].items() if k != "calls"),
                 "scalar witness mismatch",
             )
-        out[pool] = row
-    return out
+    return rows
+
+
+def scalar_check(cpu, raw, pools, results, *, version=1):
+    return {
+        name: scalar_batch(cpu, name, [(raw, expected)], pools, version=version)[0]
+        for name, expected in results.items()
+    }

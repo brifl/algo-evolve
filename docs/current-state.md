@@ -1,8 +1,8 @@
 # Current state
 
-**Last completed** · [Checkpoint 26 — Algorithm Discovery](checkpoint-26-review.md). The operator reported verified joint ABC in four independent starts out of 512. The two-origin milestone passed. Each schedule produced two successes and every verified first ABC passed all 128 boundary traces. Direction remains unresolved. Preserve the completed robot1-x campaign read-only.
+**Last completed** · [Checkpoint 26 — Algorithm Discovery](checkpoint-26-review.md). Four of 512 independent starts verified joint ABC. Two matched the direct-index control on work and bill. [Reference probes](../tests/test_spacing_paths.py) showed that 307 wrote on every request and restored the old word on reads. The two passing terminal populations were both Spaced. None of the 74 final screened carriers descended from the precise first nominated slot. The order contrast remains unresolved.
 
-**Active** · The operator can now [inspect the four archived solutions](checkpoint-26-review.md#run-the-archive-reader) and return the short output. No GPU job is active or needed. The maintainer owns interpretation and the Checkpoint 27 — Engineering and Optimization design. Inspect the separate memory peaks and the 1,008.5 seconds spent screening and confirming before choosing a change.
+**Active** · [Checkpoint 27 — Engineering and Optimization](checkpoint-27-handoff.md). Operator owns the short RTX 4090 benchmark and optional terminal listing. CPU tests passed. Target CUDA timing and parity are pending. Compare grouped reference checks against serial checks on engineering keys with a cold restart. No benchmark launched here. Preserve the measured campaign and its compact review.
 
 For the next archive reader, the discovery protocols use [`nomination_path`](../tools/discovery_lineage.py). A choice's `slots` encodes every generation from the founder onward. Its `samples` lists only the slots at 64-generation intervals. The [slot-switching fixture](../tests/test_zero_write.py) checks both against a hand-traced path.
 
@@ -10,9 +10,9 @@ Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands)
 
 | Next | Track | Decision to bring back |
 | --- | --- | --- |
-| 26 | Algorithm Discovery | Campaign complete. Inspect programs, matched costs and persistence from the sealed archive. |
-| 27 | Engineering and Optimization | Measure the assessment bottleneck on engineering keys with host memory pressure telemetry. |
-| 28 | Controlled Research | Test mechanism convergence or the route into verified two-channel service. |
+| 27 | Engineering and Optimization | Check complete pipeline cost and exact scientific parity before adopting grouped verification. |
+| 28 | Controlled Research | Trace 307 between banks 2,880 and 2,944. Test the role of the inherited definition. |
+| 29 | Algorithm Discovery | Consider a fresh opaque-key lookup task against the addressed control after review. |
 
 [Strategy and separate backlogs](research-roadmap.md) · [Platform](platform-v1.md) · [Experiment index](evolution-experiments.md) · [Working agreement](../AGENTS.md)
 
@@ -28,6 +28,6 @@ Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands)
 
 ## What we still need to learn
 
-Do the four independently evolved programs use the same mechanism? How do their costs compare to direct indexing? Which solutions survived? [Pair 120](checkpoint-25-review.md) illustrates one loss with delayed savings. Whether changing the timing of zero requests protects a lineage remains open. Retrieval by opaque keys is the next capability to consider.
+Did a real inline edit carry 307’s one-word exchange into the addressed program? When did the address calculation permit two-channel service? Did its terminal champion keep that strategy? The [saved review reader](checkpoint-26-review.md#run-the-archive-reader) can answer the last question without a replay. The spacing effect remains uncertain.
 
 Update this page on every handoff and completion. Replace the status in place. Keep detailed findings and blocked work in the linked review and track backlog.

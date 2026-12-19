@@ -2,7 +2,7 @@
 
 Could a population of small programs discover a perceptron if its world supplied only arithmetic, memory, and examples? The aim of **algo-evolve** is to discover algorithms and data structures through evolution on a single GPU. A useful discovery is something we can extract, run on fresh inputs, and explain well enough to tell what it does and what it costs.
 
-**[Current state](docs/current-state.md) · [Research rotation and backlogs](docs/research-roadmap.md) · [Checkpoint 26 — Algorithm Discovery](docs/checkpoint-26-review.md)**
+**[Current state](docs/current-state.md) · [Research rotation and backlogs](docs/research-roadmap.md) · [Checkpoint 27 — Engineering and Optimization](docs/checkpoint-27-handoff.md)**
 
 The first unseeded discovery campaign reached its milestone. In 64 matched pairs, seven independent starts produced a lineage that kept an earlier memory ability while gaining another at sampled generations. [One six-instruction program](docs/checkpoint-20-review.md#the-four-full-service-islands) handled two interleaved channels. The controlled laboratory now lets us test how that behavior arose.
 
@@ -54,7 +54,9 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 25 — Controlled Research](docs/checkpoint-25-review.md)** found that switching from operation to payload at birth 2,000 lost zero replacement with no immediate saving. Ordinary service first became 32 credits cheaper at 2,020. [Decoded edits and costs](docs/results/checkpoint-25/ledger.md) · [Offline verification](docs/checkpoint-25-run.md)
 
-**[Checkpoint 26 — Algorithm Discovery](docs/checkpoint-26-review.md)** reached the independent recurrence milestone. Four of 512 fresh paired starts evolved two-channel memory that distinguished reading from writing zero. Two succeeded under each ordering of the same panels. [Inspect the four programs from the archive](docs/checkpoint-26-review.md#run-the-archive-reader)
+**[Checkpoint 26 — Algorithm Discovery](docs/checkpoint-26-review.md)** verified four independent origins of operation-sensitive two-channel storage in 512 fresh starts. Two matched the direct-index control’s work and bill. A third stored the incoming payload on every request and restored the old word on reads. [Read-and-restore test](tests/test_spacing_paths.py)
+
+**[Checkpoint 27 — Engineering and Optimization](docs/checkpoint-27-handoff.md)** tests grouped CPU reference checks. The detached benchmark uses only engineering keys. Operator measurements pending.
 
 ## Run the reference checks
 
