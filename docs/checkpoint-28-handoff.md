@@ -1,6 +1,6 @@
 # Checkpoint 28 — Controlled Research · How did island 307 acquire indexed memory?
 
-**Ready for the operator on robot1-x.** The archived path is still unseen here. The two sampled programs and prior test results are known. This is an exploratory mechanism study of a single chosen lineage. The [engineering review](checkpoint-27-review.md) is complete. No new discovery campaign is authorized or needed for this analysis.
+**Completed on robot1-x.** See the [review and optional tournament read](checkpoint-28-review.md). Preserve the original archive and analysis. The following protocol was fixed before the operator supplied the intervening births.
 
 ## Run once from WSL
 

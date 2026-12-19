@@ -4,6 +4,8 @@
 
 Start with offline study of real lineages. The [Checkpoint 7 argument experiment](vocabulary-probe.md) found that even an unused argument can change how often an edit has a particular internal effect. The current dictionary experiments retain their own tasks, prices, depth limits, proposal rules and endpoints. This objective adds no complexity bonus, required hierarchy, new primitive or online instrumentation to them.
 
+[Checkpoint 28](checkpoint-28-review.md) supplies a stronger case. The unused argument affected a mutation that repaired retrieval, and the definition disappeared before the next sampled success. Preserve the entire edit history when testing representation. A census at one site can expose an effect even when the final program contains no call. This example had one live caller. Shared reuse, deeper hierarchy and faster adaptation still require separate tests.
+
 ## Separate four claims
 
 | Claim | Evidence required | Important alternative |

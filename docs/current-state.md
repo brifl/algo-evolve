@@ -1,10 +1,10 @@
 # Current state
 
-**Last completed** · [Checkpoint 27 — Engineering and Optimization](checkpoint-27-review.md). The operator verified study parity across four trials and a cold restart. Adopt grouped CPU confirmation for zero-spacing. The timed engineering pipeline took 7.7% less time.
+**Last completed** · [Checkpoint 28 — Controlled Research](checkpoint-28-review.md). A spare argument changed whether one particular mutation repaired indexed storage. A local matched replay and conditional edit census reproduced the effect. The finding is specific to one selected lineage.
 
 **Discovery evidence** · [Checkpoint 26 — Algorithm Discovery](checkpoint-26-review.md). Four of 512 independent starts verified joint ABC. Two matched the direct-index control on work and bill. [Reference probes](../tests/test_spacing_paths.py) showed that 307 wrote on every request and restored the old word on reads. The two passing terminal populations were both Spaced. None of the 74 final screened carriers descended from the precise first nominated slot. The order contrast remains unresolved.
 
-**Active** · [Checkpoint 28 — Controlled Research](checkpoint-28-handoff.md). Operator owns the next action on robot1-x. Run `python3 -B tools/spacing_ancestry.py` after pulling main and return the short report. The synthetic path and CPU reference checks passed. Actual archived edits and terminal programs await the operator. No new search is running.
+**Active** · [Checkpoint 29 — Algorithm Discovery](checkpoint-29-handoff.md) is in design. The operator can run `python3 -B tools/spacing_contest.py` after pulling main for a [small supplemental read](checkpoint-28-review.md#read-the-actual-tournament). The design reviewer and maintainer own the opaque-key scope and budget decision. The scalar feasibility probe passed. The campaign is unimplemented and no new search was launched.
 
 For the next archive reader, the discovery protocols use [`nomination_path`](../tools/discovery_lineage.py). A choice's `slots` encodes every generation from the founder onward. Its `samples` lists only the slots at 64-generation intervals. The [slot-switching fixture](../tests/test_zero_write.py) checks both against a hand-traced path.
 
@@ -12,8 +12,8 @@ Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands)
 
 | Next | Track | Decision to bring back |
 | --- | --- | --- |
-| 28 | Controlled Research | [Read the 307 report](checkpoint-28-handoff.md). Separate actual inlining, first address sensitivity and the edits required for retrieval. |
-| 29 | Algorithm Discovery | Consider a fresh opaque-key lookup task against the addressed control after review. |
+| 28 | Controlled Research | Supplemental read only. Check the rivals and selection opportunities of the parent at 2,927. |
+| 29 | Algorithm Discovery | Decide on one live key with decoy reads against a matched addressed control. Obtain a new budget before launching. |
 
 [Strategy and separate backlogs](research-roadmap.md) · [Platform](platform-v1.md) · [Experiment index](evolution-experiments.md) · [Working agreement](../AGENTS.md)
 
@@ -29,6 +29,6 @@ Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands)
 
 ## What we still need to learn
 
-Did a real inline edit carry 307’s one-word exchange into the addressed program? When did the address calculation permit two-channel service? Did its terminal champion keep that strategy? The [saved review reader](checkpoint-26-review.md#run-the-archive-reader) can answer the last question without a replay. The spacing effect remains uncertain.
+How often do costly representations get a useful opportunity before they disappear? A benefit to discovery rate requires prospective evidence across fresh starts. The next search question is whether a lineage can reject the wrong key while retaining the last written value. The spacing effect remains uncertain.
 
 Update this page on every handoff and completion. Replace the status in place. Keep detailed findings and blocked work in the linked review and track backlog.

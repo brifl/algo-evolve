@@ -18,7 +18,9 @@ Use the [current state](docs/current-state.md) for live ownership and the [roadm
 
 [Checkpoint 27 — Engineering and Optimization](docs/checkpoint-27-review.md) adopted grouped CPU confirmation for zero-spacing after exact scientific and restart parity and a 7.7% engineering pipeline saving. Opt in per protocol. Freeze the choice at launch and require matching admission and restart settings. Preserve every occurrence, cost and comparison. Commit one island at a time and recompute only pending checks on resume.
 
-[Checkpoint 28 — Controlled Research](docs/checkpoint-28-handoff.md) separates the ancestry of an instruction from its behavioral contribution. Follow actual recorded edits, vary a single address in matched traces, and reverse the first relevant changes in their immediate and later backgrounds. Keep tests of future evolutionary accessibility separate.
+[Checkpoint 28 — Controlled Research](docs/checkpoint-28-review.md) demonstrated a useful dependence on the binding of a previously unused argument. Keep the exact call, operand aliases and primitive expansion in lineage evidence even when the final program is flat. Count equivalent spellings separately from distinct repairs. An intervention on one selected mutation cannot establish faster population adaptation.
+
+[Checkpoint 29 — Algorithm Discovery](docs/checkpoint-29-handoff.md) proposes a matched addressed and opaque-key comparison. Test whether a single live association survives decoy queries before demanding simultaneous storage of two live associations. Keep the public label separate from the evaluator’s private lookup and from the organism’s 16 directly addressable words.
 
 | Implementation question | Governing document |
 | --- | --- |

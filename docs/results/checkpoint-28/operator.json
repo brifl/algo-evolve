@@ -1,0 +1,54 @@
+{
+  "title": "Checkpoint 28 — Controlled Research",
+  "track": "Controlled Research",
+  "provenance": "Transcribed from the operator's spacing_ancestry.py report. The original analysis and parent slots remain on robot1-x.",
+  "reader": "0b6ba3b33585931784e0e5ffe5fc17947b6233cb",
+  "analysis_sha256": "82acc785a72c8cbeb190529032964c274b381cba9ce2c40adf83a63890973c95",
+  "island": 307,
+  "start": 2880,
+  "end": 2944,
+  "changes": 35,
+  "distinct": 19,
+  "inherited": {"inline": 2881, "interrupted": 2882, "reason": "tracked row edited"},
+  "gains": {"sensitive": [2917], "cross": [2928], "joint": [2928]},
+  "losses": {"sensitive": [], "cross": [], "joint": []},
+  "score_fields": ["joint_screen_mask", "sensitive", "both_correct"],
+  "score_changes": [[2880,3,0,0], [2917,1,240,0], [2925,1,240,16], [2928,7,240,240]],
+  "undo_and_restore": {
+    "2917": {"at_birth": [[3,0,0],[1,240,0]], "at_2944": [[3,0,0],[7,240,240]]},
+    "2928": {"at_birth": [[1,240,16],[7,240,240]], "at_2944": "excluded (inlined_body)"}
+  },
+  "inline_changed_outputs_status_work_bill_touches": [0,0,0,0,0],
+  "trials_per_inline": 480,
+  "encoding": "Material changes only. Birth, kind, main position, definition ID for inline/factor. Drop takes only the ID. Insert takes body, position and instruction.",
+  "events": [
+    [2881,"inline",1,0], [2882,"factor",1,1], [2883,"drop",0],
+    [2885,"inline",1,1], [2887,"drop",1],
+    [2888,"factor",1,0], [2889,"inline",1,0], [2890,"drop",0],
+    [2895,"factor",1,0], [2896,"inline",1,0], [2897,"drop",0],
+    [2899,"factor",1,0], [2901,"inline",1,0], [2902,"drop",0],
+    [2905,"factor",1,0], [2908,"inline",1,0], [2909,"drop",0],
+    [2914,"factor",1,0], [2915,"inline",1,0], [2916,"drop",0],
+    [2917,"insert","main",1,["IN",0,1]],
+    [2921,"factor",2,0], [2923,"inline",2,0], [2924,"drop",0],
+    [2925,"insert","main",3,["SLT",1,1,0]],
+    [2927,"factor",3,0], [2928,"insert","0",2,["MUL",3,1,3]],
+    [2931,"inline",3,0], [2932,"drop",0],
+    [2934,"factor",4,0], [2935,"inline",4,0],
+    [2936,"factor",4,1], [2938,"drop",0], [2941,"inline",4,1], [2943,"drop",1]
+  ],
+  "terminal": {
+    "307": {
+      "shared_through": 2929,
+      "program": {"main":[["IN",4,2],["IN",0,1],["LD",7,0],["ST",0,4],["IN",2,0],["JNZ",2,8],["OUT",7],["ST",0,7]],"definitions":{}},
+      "nominee_work_bill": [[70656,120576],[146688,290208]],
+      "terminal_work_bill": [[55296,105216],[114624,258144]]
+    },
+    "699": {
+      "shared_through": 3583,
+      "program": {"main":[["IN",4,0],["IN",7,1],["JNZ",4,6],["LD",6,7],["OUT",6],["END"],["IN",6,2],["ST",7,6]],"definitions":{}},
+      "nominee_work_bill": [[43008,92928],[89376,232896]],
+      "terminal_work_bill": [[43008,92928],[89376,232896]]
+    }
+  }
+}
