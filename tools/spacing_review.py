@@ -249,11 +249,39 @@ def brief(data):
     return "\n".join(lines) + "\n"
 
 
+def terminals(data):
+    """Read the compact operator export only. This is separate from the engineering benchmark."""
+    check(data["store_sha256"] == ARCHIVE and data["study_sha256"] ==
+          "6c261b1e4bdfa90487816b3af4b8b2540a09aa27b2776368f0a63933e0d52669", "wrong review")
+    lines = [f"# {z.TITLE} · Terminal champions", "Work/bill on confirmation and transfer"]
+    winners = []
+    for v in data["selected"]:
+        term = v["leads"][zl.TERMINAL]
+        if not terminal_pass(term):
+            continue
+        winners.append(v["island"])
+        p = term["program"]
+        check(term["generation"] == 4096 and sha(material(p)) == term["sha256"], "terminal bytes")
+        first = v["leads"][zl.FULL]
+        lines += [
+            f"Island {v['island']} · terminal {len(material(p))} bytes · {cost(term)}",
+            listing(p),
+            f"Nominee {cost(first)} · paths shared through birth {first['terminal_shared_through']}",
+        ]
+    check(winners == [307, 699], "terminal coverage")
+    return "\n".join(lines)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, help="new folder for compact review files")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--out", type=Path, help="new folder for compact review files")
+    mode.add_argument("--terminals", type=Path, help="read the saved review.json only")
     args = parser.parse_args()
     try:
+        if args.terminals:
+            print(terminals(read(args.terminals)))
+            return
         root = destination("campaign", "desktop", z)
         if args.out:
             check(not args.out.exists() and not args.out.resolve().is_relative_to(root.resolve()),

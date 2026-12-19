@@ -1,0 +1,40 @@
+{
+  "title": "Checkpoint 26 — Algorithm Discovery",
+  "track": "Algorithm Discovery",
+  "source": "Operator-supplied listings from spacing_review.py. Nominee digest prefixes from the campaign brief. Ancestor bytes transcribed from the listings.",
+  "study_sha256": "6c261b1e4bdfa90487816b3af4b8b2540a09aa27b2776368f0a63933e0d52669",
+  "examples": [
+    {
+      "island": 124,
+      "bank": 1472,
+      "nominee_prefix": "a0c70be99245aa56",
+      "nominee": {"main": [["IN", 6, 1], ["LD", 0, 6], ["IN", 1, 0], ["JNZ", 1, 6], ["OUT", 0], ["END"], ["IN", 4, 2], ["ST", 6, 4]], "definitions": {}},
+      "prior_bank": 1408,
+      "prior": {"main": [["IN", 6, 1], ["LD", 0, 6], ["IN", 1, 0], ["JNZ", 1, 7], ["MUL", 6, 1, 6], ["MUL", 6, 4, 7], ["OUT", 0], ["IN", 4, 2], ["ST", 6, 4]], "definitions": {}}
+    },
+    {
+      "island": 307,
+      "bank": 2944,
+      "nominee_prefix": "ce29ff20f17ddab2",
+      "nominee": {"main": [["IN", 4, 2], ["IN", 0, 1], ["LD", 7, 0], ["SLT", 1, 1, 0], ["ST", 0, 4], ["MUL", 1, 0, 1], ["IN", 2, 0], ["JNZ", 2, 10], ["OUT", 7], ["ST", 1, 7]], "definitions": {}},
+      "prior_bank": 2880,
+      "prior": {"main": [["IN", 4, 2], ["CALL", 0, 7, 0, 4, 7], ["IN", 2, 0], ["JNZ", 2, 6], ["OUT", 7], ["ST", 1, 7]], "definitions": {"0": [["LD", 0, 1], ["ST", 1, 2]]}}
+    },
+    {
+      "island": 699,
+      "bank": 3584,
+      "nominee_prefix": "a3d59fdcc0b902ca",
+      "nominee": {"main": [["IN", 4, 0], ["IN", 7, 1], ["JNZ", 4, 6], ["LD", 6, 7], ["OUT", 6], ["END"], ["IN", 6, 2], ["ST", 7, 6]], "definitions": {}},
+      "prior_bank": 3520,
+      "prior": {"main": [["IN", 4, 0], ["IN", 7, 1], ["LD", 6, 7], ["ADD", 3, 2, 2], ["OUT", 6], ["MUL", 7, 4, 7], ["IN", 6, 2], ["ST", 7, 6]], "definitions": {}}
+    },
+    {
+      "island": 846,
+      "bank": 3136,
+      "nominee_prefix": "813258add61522cc",
+      "nominee": {"main": [["IN", 3, 0], ["IN", 4, 1], ["JNZ", 3, 6], ["LD", 2, 4], ["OUT", 2], ["END"], ["IN", 0, 2], ["ST", 4, 0]], "definitions": {}},
+      "prior_bank": 3072,
+      "prior": {"main": [["IN", 3, 0], ["IN", 4, 1], ["LD", 2, 4], ["OUT", 2], ["MUL", 4, 4, 3], ["IN", 0, 2], ["ST", 4, 0]], "definitions": {"2": [["LD", 0, 0], ["LD", 1, 0]]}}
+    }
+  ]
+}
