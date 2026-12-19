@@ -155,7 +155,6 @@ def replay(store, i, cpu, engine, banks, plan, pools, screen, confirmed, shifted
 
 
 def assess(store, engine, cpu, pins, pools, width, progress, admit, *, grouped=False):
-    check(not grouped or pins["engineering"], "grouped confirmation is engineering only")
     search = store.get("search")
     check(
         search and {k: zw.cm.key(v) for k, v in pools.items()} == pins["pools"], "unsealed inputs"

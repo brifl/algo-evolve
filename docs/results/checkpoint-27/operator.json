@@ -1,0 +1,20 @@
+{
+  "title": "Checkpoint 27 — Engineering and Optimization",
+  "track": "Engineering and Optimization",
+  "provenance": "Transcribed operator output from confirmation_benchmark.py read. Seconds rounded to milliseconds. The original result stays on robot1-x.",
+  "revision": "48d66312d4faa2f6eb0b6794165d6a5a9b540596",
+  "result_sha256": "a109f83ab3d3e7a25fb603bbe8d627f330d0f204e84f9f5f7476d8a7e6dbb81b",
+  "study": "b4cecac087d5c31293ece8a50a4bca4c9bd766b695d5731d4816693372cca5ff",
+  "all_four_and_cold_resume_match": true,
+  "timings_s": [
+    {"name":"serial-1", "confirmation":9.857, "pipeline":41.284, "screen":5.924},
+    {"name":"grouped-1", "confirmation":6.220, "pipeline":38.226, "screen":6.608},
+    {"name":"grouped-2", "confirmation":6.296, "pipeline":38.053, "screen":6.366},
+    {"name":"serial-2", "confirmation":9.887, "pipeline":41.365, "screen":5.927}
+  ],
+  "peak_MiB": {"anon":733.1,"current":2068.7,"file":1307.8,"cgroup":2076.5},
+  "events": {"high":0,"low":0,"max":0,"oom":0,"oom_group_kill":0,"oom_kill":0},
+  "pressure_us": {"full":0,"some":0},
+  "aggregate_VRAM_bound_MiB": 3264.0,
+  "passed": true
+}

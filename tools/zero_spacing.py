@@ -16,6 +16,7 @@ KEY = "c9a5b61e1412e73fccd8653631dff7b7cac73a27260bc103a840b70fc41b8a6f"
 VECTOR_KEY = zw.VECTOR_KEY
 ENGINEERING_TEST = "tests/test_zero_spacing.py"
 ALLOW_RESUME_EXTENSION = True
+GROUPED_CONFIRMATION = True
 SPEC = read(RECIPE)
 check(cm.key(SPEC) == KEY and SPEC["extends"] == zw.KEY, "changed spacing protocol")
 ARMS = SPEC["arms"]

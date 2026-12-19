@@ -10,6 +10,7 @@ import test_zero_write as fixture
 from checkpoint5_summary import canonical, read, save
 import confirmation_benchmark as c
 from dictionary_engine import Engine, ROOT
+import discovery
 import discovery_eval as ev
 from discovery_store import Archive
 from replacement_plan import material
@@ -31,8 +32,10 @@ def decisions():
     assert not c.decision(rows, "fixture")["passed"]
     rows[4]["study"] = "changed"
     rejects(lambda: c.decision(rows, "fixture"))
-    rejects(lambda: zl.assess(None, None, None, {"engineering": False}, {}, 1, noop, noop,
-                              grouped=True))
+    assert discovery.grouped_confirmation(z)
+    assert not discovery.grouped_confirmation(z.zw)
+    assert not discovery.grouped_confirmation(z.cm)
+    rejects(lambda: discovery.run(dict(mode="campaign", grouped=True), None, {}, None, None, z.zw))
 
 
 def main(exe):
@@ -56,6 +59,8 @@ def main(exe):
             wrong["A"]["bill"] += 1
             rejects(lambda: ev.scalar_batch(vm, "screen", [(raws[0], wrong)], pools, version=2))
             fixture.positive(root, vm, vm, pins, pools)
+            # Exercise the production assessment branch with the same synthetic archive.
+            pins = dict(pins, engineering=False)
             path = root / "positive.sqlite"
             store = Archive(path)
             with closing(store.db):

@@ -120,7 +120,7 @@ def trial(name):
         if name == "resume":
             check(store.get("replay", 0) and not store.get("replay", 1), "restart position")
         try:
-            d.run(info, live, base, store, log, z, grouped=grouped)
+            d.run(info, live, base, store, log, z)
         except d.Pause:
             check(name == "pause" and store.get("replay", 0) and not store.get("replay", 1),
                   "unexpected interruption")

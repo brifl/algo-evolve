@@ -1,6 +1,6 @@
 # Checkpoint 27 — Engineering and Optimization · Batch independent CPU checks
 
-**Operator benchmark ready.** Target robot1-x. No new discovery experiment or measured keys. The grouped path is disabled for scientific campaigns. [Implementation](../tools/confirmation_benchmark.py) · [Evidence behind the decision](checkpoint-26-review.md#what-to-measure-next)
+**Completed.** See the [review and adoption decision](checkpoint-27-review.md). The following instructions describe the original engineering benchmark at its pinned revision. Leave the completed job intact.
 
 ## Run once
 

@@ -69,6 +69,11 @@ def disk_gib(machine, task):
     return 48 if task.DESIGN["pairs"] > 256 else 32
 
 
+def grouped_confirmation(task):
+    # Only opt in a protocol after checking serial, grouped and cold restart parity.
+    return getattr(task, "GROUPED_CONFIRMATION", False)
+
+
 def allow_extension(task):
     return task is cm or getattr(task, "ALLOW_RESUME_EXTENSION", False)
 
@@ -101,6 +106,7 @@ def launch(args, task=cm, script=__file__):
         mode=mode,
         design=task.KEY,
         vectors=task.VECTOR_KEY,
+        grouped=grouped_confirmation(task),
     )
     if args.resume:
         check(not args.check, "--check validates new invocations only")
@@ -159,6 +165,7 @@ def launch(args, task=cm, script=__file__):
                 ref["study"]["engineering"]
                 and tested_pins["revision"] == rev
                 and tested_pins["image_id"] == image
+                and tested_pins.get("grouped", False) == common["grouped"]
                 and tested_pins["width"] == 8
                 and tested_pins["search_workers"] == common["search_workers"]
                 and tested_pins["schedule_workers"] == common["schedule_workers"]
@@ -218,6 +225,7 @@ def setup(job, live, task=cm):
         capture("git", "rev-parse", "HEAD") == job["revision"]
         and not capture("git", "status", "--porcelain")
         and job["design"] == task.KEY
+        and job["grouped"] == grouped_confirmation(task)
         and job["vectors"] == task.VECTOR_KEY
         and job["seconds"] + job["spent"] == job["approved"]
         and job["track"] == cm.TRACK,
@@ -337,9 +345,12 @@ def stress(engine, width, pools, task=cm):
     return metrics
 
 
-def run(job, live, base, store, log, task=cm, *, grouped=False):
+def run(job, live, base, store, log, task=cm):
     engineering = job["mode"] != "campaign"
-    check(not grouped or (engineering and task is not cm), "engineering confirmation only")
+    grouped = job.get("grouped", False)
+    check(not grouped or grouped_confirmation(task), "unapproved grouped confirmation")
+    if "grouped" in job:
+        base["grouped"] = grouped
     workers = base["search_workers"]
     pairs, rounds = (4, 4096) if engineering else (64, 4096)
     if engineering and workers > 1:
