@@ -1,0 +1,520 @@
+{
+  "branches": [
+    {
+      "adjacent_masks": [
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "adjacent_sha256": [
+        "178cc3369c0b82067ab22f291010bb82c07390dc2a13748eb42accbd56cfe1c1",
+        "7a7f5435274779e058983e755708e8f816232d5a7ef50d200a41b4fc4382a666"
+      ],
+      "adjacent_slots": [
+        28,
+        45
+      ],
+      "changes": [
+        {
+          "bank": 1984,
+          "masks": [
+            3,
+            3
+          ],
+          "untested": [
+            "C"
+          ]
+        },
+        {
+          "bank": 2000,
+          "masks": [
+            3,
+            0
+          ],
+          "untested": [
+            "C"
+          ]
+        }
+      ],
+      "full_slots_sha256": "b54261885eee439837459b9aa35cf77a8f8e09b11626a581159befdfc45bfdfe",
+      "island": 240,
+      "joint": {
+        "end": false,
+        "exits": [
+          2000
+        ],
+        "gains": [],
+        "start": true
+      },
+      "masks_sha256": "593bfb8ee918cae6da5564bc5eb20aae8daa3622e0f62080d798e6581abfeea2",
+      "materials_sha256": "b2c7ce214c4b6b49827423054f09c0de035474b72206fd5c8a8f7c01bfc2fecb",
+      "ordinary": {
+        "end": true,
+        "exits": [],
+        "gains": [],
+        "start": true
+      },
+      "records_sha256": "014ec23805435aecd2714e9eff28d1551122d6911370a9ccf3bebd7126345ed0",
+      "samples_sha256": "8fc99bfcc0e2b07d2e2b8e9a73f6ceeb6faa9edeefa8d0eb3fa3d54ebd5fbd92",
+      "slots_sha256": "53fe34d941420710dce9c3859e3bf087e29164a12fb464c4cc03eb00ceae0486"
+    },
+    {
+      "adjacent_masks": [
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "adjacent_sha256": [
+        "72fd9c642c56736dc988a05bca0d4200f5dbcb9faf1134be5fee1b3ec6e4e8ed",
+        "30f2c6ac13cf264d5342cc5a27b48d0fb78cb5059be43976e59cc47aa539f33e"
+      ],
+      "adjacent_slots": [
+        47,
+        39
+      ],
+      "changes": [
+        {
+          "bank": 1984,
+          "masks": [
+            3,
+            3
+          ],
+          "untested": [
+            "C"
+          ]
+        }
+      ],
+      "full_slots_sha256": "5447d883d50cdf161b30fe4a49630e6790b0f1bf262bbc72f560c2d2281912fa",
+      "island": 241,
+      "joint": {
+        "end": true,
+        "exits": [],
+        "gains": [],
+        "start": true
+      },
+      "masks_sha256": "6783cf44d954783410b8d382cd4878edc9e5aaeb674a08b70de60871e682e98e",
+      "materials_sha256": "79eac2233de51ad98883478562e02806539591ae40023ad18626282c093af065",
+      "ordinary": {
+        "end": true,
+        "exits": [],
+        "gains": [],
+        "start": true
+      },
+      "records_sha256": "7e7f84b59340b160f3cdfdbafbeef2f79abd2b8533661ba765795ed06e4bbd19",
+      "samples_sha256": "12528bffcccdab543f775399574a874717f109def97e702789298ba66404b531",
+      "slots_sha256": "5b3d4d285099e4c23a74ce389d2134095af36abc6cd6594ba148e0c2f764892e"
+    }
+  ],
+  "config": "ca8694a69214b3d70f60f7c1b180a8df8f1135437cd92e9a7fb154815afa7dd7",
+  "event": {
+    "birth": 2000,
+    "edit": {
+      "body": "main",
+      "field": 1,
+      "inserted": [
+        [
+          "IN",
+          3,
+          2
+        ]
+      ],
+      "kind": "replace",
+      "pos": 0,
+      "removed": [
+        [
+          "IN",
+          3,
+          0
+        ]
+      ]
+    },
+    "first_exit": 2000,
+    "hashes": {
+      "child": "7a7f5435274779e058983e755708e8f816232d5a7ef50d200a41b4fc4382a666",
+      "parent": "178cc3369c0b82067ab22f291010bb82c07390dc2a13748eb42accbd56cfe1c1",
+      "restored_child": "7a7f5435274779e058983e755708e8f816232d5a7ef50d200a41b4fc4382a666",
+      "reverted_child": "178cc3369c0b82067ab22f291010bb82c07390dc2a13748eb42accbd56cfe1c1",
+      "sham_child": "7a7f5435274779e058983e755708e8f816232d5a7ef50d200a41b4fc4382a666"
+    },
+    "inverse": {
+      "body": "main",
+      "delete_definitions": [],
+      "insert": [
+        [
+          "IN",
+          3,
+          0
+        ]
+      ],
+      "original_jump_targets": {
+        "1": 6
+      },
+      "pos": 0,
+      "remove": [
+        [
+          "IN",
+          3,
+          2
+        ]
+      ]
+    },
+    "island": 240,
+    "programs": {
+      "child": {
+        "definitions": {},
+        "main": [
+          [
+            "IN",
+            3,
+            2
+          ],
+          [
+            "JNZ",
+            3,
+            6
+          ],
+          [
+            "LD",
+            3,
+            3
+          ],
+          [
+            "OUT",
+            3
+          ],
+          [
+            "END"
+          ],
+          [
+            "MUL",
+            5,
+            5,
+            7
+          ],
+          [
+            "IN",
+            2,
+            2
+          ],
+          [
+            "ST",
+            0,
+            2
+          ]
+        ]
+      },
+      "parent": {
+        "definitions": {},
+        "main": [
+          [
+            "IN",
+            3,
+            0
+          ],
+          [
+            "JNZ",
+            3,
+            6
+          ],
+          [
+            "LD",
+            3,
+            3
+          ],
+          [
+            "OUT",
+            3
+          ],
+          [
+            "END"
+          ],
+          [
+            "MUL",
+            5,
+            5,
+            7
+          ],
+          [
+            "IN",
+            2,
+            2
+          ],
+          [
+            "ST",
+            0,
+            2
+          ]
+        ]
+      },
+      "restored_child": {
+        "definitions": {},
+        "main": [
+          [
+            "IN",
+            3,
+            2
+          ],
+          [
+            "JNZ",
+            3,
+            6
+          ],
+          [
+            "LD",
+            3,
+            3
+          ],
+          [
+            "OUT",
+            3
+          ],
+          [
+            "END"
+          ],
+          [
+            "MUL",
+            5,
+            5,
+            7
+          ],
+          [
+            "IN",
+            2,
+            2
+          ],
+          [
+            "ST",
+            0,
+            2
+          ]
+        ]
+      },
+      "reverted_child": {
+        "definitions": {},
+        "main": [
+          [
+            "IN",
+            3,
+            0
+          ],
+          [
+            "JNZ",
+            3,
+            6
+          ],
+          [
+            "LD",
+            3,
+            3
+          ],
+          [
+            "OUT",
+            3
+          ],
+          [
+            "END"
+          ],
+          [
+            "MUL",
+            5,
+            5,
+            7
+          ],
+          [
+            "IN",
+            2,
+            2
+          ],
+          [
+            "ST",
+            0,
+            2
+          ]
+        ]
+      },
+      "sham_child": {
+        "definitions": {},
+        "main": [
+          [
+            "IN",
+            3,
+            2
+          ],
+          [
+            "JNZ",
+            3,
+            6
+          ],
+          [
+            "LD",
+            3,
+            3
+          ],
+          [
+            "OUT",
+            3
+          ],
+          [
+            "END"
+          ],
+          [
+            "MUL",
+            5,
+            5,
+            7
+          ],
+          [
+            "IN",
+            2,
+            2
+          ],
+          [
+            "ST",
+            0,
+            2
+          ]
+        ]
+      }
+    }
+  },
+  "exclusions": [],
+  "inputs_sha256": "395a6da73a56afb19111630df97304901e50112af338a8ba6f5dc417850b2057",
+  "interval": {
+    "edges_per_arm": 64,
+    "first_bank": 1984,
+    "last_bank": 2048,
+    "occurrences_per_arm": 65
+  },
+  "limits": {
+    "full_path_edges": 5888,
+    "full_path_samples": 94,
+    "interval_edges": 128,
+    "interval_program_occurrences": 130,
+    "matched_panel_pairs": 64,
+    "max_primary_events": 1,
+    "new_births": 0
+  },
+  "paths_sha256": "8448db2577fb87bf2a57054724c71898ef1120751050522f4107e8e6681b076d",
+  "pools": {
+    "confirmation": "24306bd08e2d2c93866b284f44ec6b972953ffe76b6911408d3d13fd6096cde3",
+    "diagnostic": "8fde55cc629e9de53651de4e8aa2610d36c510df2e9c3378cb07c813c3d7933d",
+    "screen": "b538a600deb35e6fd5c04e900f1301dcd57b59ae2dda34f9ba8e912f75cfb27f",
+    "transfer": "4989030c354cd1e958fe51a5cdc0dadd24f5251b885e096bd443a3cc5c5df1b7"
+  },
+  "probes": {
+    "A": "a765e7e4ffed23e5f7c9d5030a6cb7917b8b580e47b4e8b1f5033b28c0948ef1",
+    "B": "abba6fd11e142bee0b34a4b50c5e6364707c70440bdb24503cf99db21afe10eb",
+    "boundary": "cb33682f610f1725ff31d230fdb8c6b897103c6b971e7975c5b768963b58f204",
+    "operation": "c86ec08dd5aff85bf34e915b051230d5e7a3f68a77f1e78f04fa7a3cec7b1fb6",
+    "zero_A": "525402b5d53bedd788c45bab4ece91caadaf9ba15db11439564c911abf02e4a0",
+    "zero_B": "b6404ccf531abd97fe939b20ecfb4ed9fc958928159d4d6cd376d5bec46f9c25"
+  },
+  "revision": "3a5907959d0ed013497942a86f8ef4f6a575d1b8",
+  "rule": {
+    "comparison_island": 241,
+    "event": "last_joint_AB_screen_exit_in_interval",
+    "must_end_without_joint_AB": true,
+    "primary_island": 240,
+    "report_all_transitions": true,
+    "substitute_on_failure": false
+  },
+  "schedule": "58be60198e2f85b4ed0c21e7c4aa2186219ca9838448d67567548cae5e636a72",
+  "seals": {
+    "Nonzero": [
+      "3fcabe55adc0af35f0c5941b7b89d5decb374c4b824dfae031f04d7f8da16c89",
+      "acb16b9f2f994d6206333297c00d863b50dea4192a3f15963d087762cb1a0dce",
+      "0bfb66ac29c4d27cb92afc421027706a0c21ad58c5dd3fddbef11a6132871275",
+      "5fdd11be2448cb97d32483c1f4e2747ba075cd7e04807bf22ba0da5ab1efe8b1"
+    ],
+    "Zero": [
+      "b1c5a58dd41e13a344a6c3ef1b3a38b0038410dbcc05fc55cfd9d5495d591795",
+      "0c5364bcacc6f6d3d2285fc343268e3fde407d62f9acbe79f45485ea6309d63c",
+      "e2e19b650b2818f7d278c068919c3407c4e3e25da29a8fc351d7b56a37604245",
+      "f435d03dcdf53511c4eb7feb4e523ee2d7586a71d7c9c2d3f59be2b0322da031"
+    ]
+  },
+  "source": {
+    "binary": "fe40923079e06da0903613c600440a3ca3e03af3dfe92bf9122b5783f0e059e1",
+    "channel_version": 2,
+    "pair": 120,
+    "paths": [
+      {
+        "arm": "Nonzero",
+        "evidence_sha256": "be5c5f2ee7fac84342205416c222abd2fdf62294fdf4f36a429528e0e1ab84ef",
+        "founder_slot": 23,
+        "generation": 2112,
+        "island": 240,
+        "masks_at_first_and_last": [
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "origin": "2561433bf87f5d0b2066ca42f922d0cfed41b6d8691566bf559953ed7adcc533",
+        "published_anchors": [
+          {
+            "bank": 1984,
+            "sha256": "0e84cd1a72a6ff8137183057d4cf13819187c2344f7204c5223c1755c91d4a53",
+            "slot": 9
+          },
+          {
+            "bank": 2048,
+            "sha256": "c167b655e78ca5098fd57734cec95d317e23c76118d2d0f70441af2503dad4fc",
+            "slot": 0
+          }
+        ],
+        "records_sha256": "d1411b7882d53a527dae5c061643ff55e5e03a12c260486642b2d5e00de5f092",
+        "role": "first_ordinary_ABC",
+        "sha256": "f48c1169d918000524f6eb94820b228bceca4920f33ce051c7f973f320c67b49",
+        "slot": 0
+      },
+      {
+        "arm": "Zero",
+        "evidence_sha256": "e0dcba7156d2179784cb49eb25482b1d0f349e67567b612c556114b5f195771d",
+        "founder_slot": 23,
+        "generation": 3776,
+        "island": 241,
+        "masks_at_first_and_last": [
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "origin": "2561433bf87f5d0b2066ca42f922d0cfed41b6d8691566bf559953ed7adcc533",
+        "published_anchors": [],
+        "records_sha256": "aa30b4873dee1b073a316237f0e8518bc963c5e6d059d71888d742c598665e5b",
+        "role": "first_joint_ABC",
+        "sha256": "05acd535d0fc48caeb86a6285316384010d56123a27c9b41d378b082e5fdee76",
+        "slot": 0
+      }
+    ],
+    "report_sha256": "999409453f31dc720455fd7ae8d166a0b18d74f31ce2a37c2b88312b36c7d705",
+    "review": "docs/results/checkpoint-23/review.json",
+    "review_sha256": "46794a4e4f667656200207993e5bd217e9ebb9ae2bba14aaca617b49a3e4f82e",
+    "revision": "6a5738103abb30234c9015121b84bc5a3e0023a0",
+    "store_sha256": "a1277a8930b50a7f6b80a7b87b003342c40d99de8af19071fef6f19481312ef9",
+    "study_sha256": "6e77b22a29af9573ac1b28e9969d977a105f2032117f56cc81605f9a4f8bd6ca"
+  },
+  "title": "Checkpoint 25 \u2014 Controlled Research",
+  "tools": "6e5862dd8f8ed3e90dd63e48a521a0ad04c58ddd",
+  "track": "Controlled Research",
+  "unique": 50
+}
