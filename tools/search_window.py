@@ -184,30 +184,250 @@ def pilot(meta, physical, memory):
     return dict(**result, spans=spans, parity=parity, science=cm.key(pins))
 
 
+def commitments(study):
+    return dict(
+        search_sha256=study["search"]["root"],
+        nominations_sha256=study["nominations"],
+        same_study_sha256=cm.key(study),
+    )
+
+
+def verified(result):
+    check(
+        result["parity"]["totals"] == REF["effort"]
+        and result["parity"]["root"] == REF["restart"]["search_sha256"]
+        and result["commitments"]
+        == {
+            k: REF["restart"][k]
+            for k in ("search_sha256", "nominations_sha256", "same_study_sha256")
+        }
+        and result["science"] == cm.key(A["science"]),
+        "historical parity",
+    )
+
+
+def pipeline(meta, physical, memory):
+    from concurrent.futures import ThreadPoolExecutor
+    from contextlib import closing
+    from threading import Event
+    import discovery as d
+
+    d.RAW.mkdir()
+    save(d.PRESET, read(OUT / "preset.json"))
+    attempt = meta["attempt"]
+    recovery = meta["mode"] == "recovery"
+    approved, spent = REF["restart"]["approved_engineering_s"], 0
+    if attempt == 2:
+        previous = read(d.DATA / "pause.json")
+        approved, spent = d.allowance(previous["launch"], previous["finished"], 0)
+        check(previous["rounds"] == 128 and 0 < spent < approved - d.RESERVE, "resume budget")
+    started = time.time()
+    job = dict(
+        started=started,
+        spent=spent,
+        approved=approved,
+        seconds=approved - spent,
+        deadline=started + approved - spent,
+        mode="restart" if recovery else "engineering",
+        attempt=attempt,
+    )
+    base = {
+        k: meta[k]
+        for k in (
+            "revision",
+            "image_id",
+            "binary",
+            "physical",
+            "gpu",
+            "driver",
+            "search_workers",
+            "schedule_workers",
+        )
+    }
+    base.update(
+        title=task.TITLE,
+        track=task.TRACK,
+        width=physical["batch_cap"],
+        window=WINDOW,
+        mode=job["mode"],
+    )
+    store = Archive(d.DATA / "history.sqlite")
+    stop = Event()
+    with (
+        closing(store.db),
+        gzip.open(d.RAW / "plans.gz", "wb", compresslevel=1) as log,
+        ThreadPoolExecutor(1) as pool,
+    ):
+        sampler = pool.submit(bench.sample, stop, observe=memory.observe, minimum=1)
+        start = time.perf_counter()
+        try:
+            d.run(job, bench.Live(OUT), base, store, log, task)
+        except d.Pause:
+            cursor = store.get("restart")
+            check(
+                recovery
+                and attempt == 1
+                and cursor["windows"] * WINDOW == 128
+                and cursor["next_generation"] == [16] * 8 + [0] * 40
+                and read(OUT / "cursor.json")["durable_rounds"] == 128,
+                "unexpected pause",
+            )
+            save(
+                d.DATA / "pause.json",
+                dict(launch=job, finished=time.time(), rounds=128, cursor=cursor),
+            )
+        finally:
+            wall = time.perf_counter() - start
+            stop.set()
+        samples = sampler.result()
+    if recovery and attempt == 1:
+        return dict(**samples, paused=read(d.DATA / "pause.json"), wall_s=wall)
+    data = read(d.RAW / "checked.json")
+    study = data["study"]
+    freeze = data["freeze"]["pins"]
+    check(freeze["directed"] == A["directed"] and study["engineering"], "directed checks")
+    phases = data["phases"]
+    charged = phases["search"]["wall_s"] + phases["verify"]["wall_s"]
+    # All elapsed time between schedule generation and the end of reduction.
+    # Engineering calibration between resolution and search is charged too.
+    duration = sum(
+        phases[k]["wall_s"]
+        for k in (
+            "resolve",
+            "calibration",
+            "search",
+            "screen",
+            "confirmation",
+            "verify",
+            "reduction",
+        )
+    )
+    result = dict(
+        **samples,
+        profile=data["profile"],
+        device=data["device"],
+        phases={k: v["wall_s"] for k, v in phases.items() if "wall_s" in v},
+        search_device=phases["search"]["device"],
+        cpu_cores_search=phases["search"]["cpu_s"] / phases["search"]["wall_s"],
+        parity=study["search"],
+        science=cm.key(freeze["science"]),
+        commitments=commitments(study),
+        archive_sha256=data["store_sha256"],
+        store_bytes=data["store_bytes"],
+        wall_s=wall,
+        pipeline_s=duration,
+        setup_s=phases["controls"]["wall_s"],
+        shutdown_s=wall - duration - phases["controls"]["wall_s"],
+        spent_s=spent,
+        remaining_at_start_s=job["seconds"],
+        verified_proposals_s=study["search"]["totals"]["nonelite_proposals"] / charged,
+        verified_changes_s=study["search"]["totals"]["changed"] / charged,
+    )
+    if meta["mode"] != "laptop":
+        inputs(freeze["science"], 1024)
+        verified(result)
+        result["spans"] = plans(d.RAW / "plans.gz", 384 - (attempt - 1), False, warmup=1)
+    return result
+
+
+def decision(trials, recovery):
+    check(
+        [t["implementation"] for t in trials] == CONFIG["comparison"]["order"], "comparison order"
+    )
+    for t in [*trials, recovery]:
+        verified(t)
+        check(
+            t["resource_checks"]
+            and not t["detailed"]
+            and t["physical"] == A["physical"]
+            and (t["search_workers"], t["schedule_workers"]) == (5, 6)
+            and t["device"]["nvcc"] == A["nvcc"]
+            and all(t[k] == A[k] for k in ("driver", "gpu", "image_id"))
+            and t["seed"] == 230001
+            and t["protocol"] == PROTOCOL,
+            "invalid trial",
+        )
+        expected = A if t["implementation"] == "baseline" else trials[1]
+        check(all(t[k] == expected[k] for k in ("revision", "binary")), "build drift")
+    check(
+        recovery["implementation"] == "candidate"
+        and recovery["mode"] == "recovery"
+        and recovery["spent_s"] > 0
+        and recovery["remaining_at_start_s"] + recovery["spent_s"] == 600,
+        "unverified restart",
+    )
+
+    def rate(ts):
+        duration = sum(t["phases"]["search"] + t["phases"]["verify"] for t in ts)
+        return dict(
+            verified_proposals_s=len(ts) * REF["effort"]["nonelite_proposals"] / duration,
+            verified_changes_s=len(ts) * REF["effort"]["changed"] / duration,
+            primary_s=duration,
+            pipeline_s=sum(t["pipeline_s"] for t in ts),
+        )
+
+    baseline = rate([trials[0], trials[3]])
+    candidate = rate(trials[1:3])
+    pairs = [
+        rate([trials[i]])["primary_s"] / rate([trials[j]])["primary_s"] for i, j in ((0, 1), (3, 2))
+    ]
+    # Verified proposal counts are identical. Divide times directly to avoid
+    # introducing two extra roundings at the inclusive 5% boundary.
+    gain = baseline["primary_s"] / candidate["primary_s"]
+    ratio = candidate["pipeline_s"] / baseline["pipeline_s"]
+    adopt = (
+        min(pairs) > 1
+        and gain >= CONFIG["comparison"]["minimum_pooled_speedup"]
+        and ratio <= CONFIG["comparison"]["max_pooled_full_pipeline_time_ratio"]
+    )
+    return dict(
+        baseline=baseline,
+        candidate=candidate,
+        paired_speedups=pairs,
+        pooled_speedup=gain,
+        pipeline_ratio=ratio,
+        adopt="candidate" if adopt else "baseline",
+    )
+
+
 def worker():
     meta = read(OUT / "trial.json")
     observed = hardware()
-    check(all(observed[k] == A[k] for k in ("gpu", "driver")), "target hardware")
     physical = meta["physical"]
-    preflight(physical, observed, GIB, 6 * GIB)
+    laptop = meta["mode"] == "laptop"
+    check(
+        meta["protocol"] == PROTOCOL
+        and meta["seed"] == 230001
+        and meta["mode"] in ("pilot", "profile", "compare", "recovery", "laptop")
+        and (not meta["detailed"] or meta["mode"] == "profile")
+        and (meta["search_workers"], meta["schedule_workers"]) == ((1, 1) if laptop else (5, 6)),
+        "invalid trial",
+    )
+    check(all(observed[k] == meta[k] for k in ("gpu", "driver")), "target hardware")
+    preflight(physical, observed, GIB, (2 if laptop else 6) * GIB)
     BUILD.mkdir()
     shutil.copyfile("/engine", EXE)
     EXE.chmod(0o755)
     check(digest(EXE) == meta["binary"], "pinned engine")
-    preset = read(ROOT / "configs/empty-desktop.json")
+    preset = read(ROOT / ("configs/empty-laptop.json" if laptop else "configs/empty-desktop.json"))
     preset["physical"] = physical
     memory = Memory()
     save(OUT / "preset.json", preset)
+    os.environ.pop("AE_SEARCH_PROFILE", None)
     if meta["detailed"]:
         os.environ["AE_SEARCH_PROFILE"] = "1"
-    result = pilot(meta, physical, memory)
+    run = pilot if meta["mode"] in ("profile", "pilot") else pipeline
+    result = run(meta, physical, memory)
     check(
-        result["device"]["nvcc"] == A["nvcc"]
+        ("paused" in result or result["device"]["nvcc"] == A["nvcc"])
         and result["tree_peak_bytes"] <= physical["host_ceiling_bytes"]
         and result["gpu_peak_mib"] * MIB <= physical["vram_ceiling_bytes"],
         "toolkit or resource bound",
     )
-    save(OUT / "result.json", dict(**meta, **result, memory=memory.report(physical)))
+    save(
+        OUT / "result.json",
+        dict(**meta, **result, memory=memory.report(physical), resource_checks=True),
+    )
 
 
 def destination(path):
@@ -227,14 +447,34 @@ def checkout():
     return capture("git", "-C", ROOT, "rev-parse", "HEAD")
 
 
-def launch(mode, path):
+def size(folder):
+    return sum(f.stat().st_size for f in folder.rglob("*") if f.is_file())
+
+
+def launch(mode, path, engine):
     out = destination(path)
     revision = checkout()
+    laptop = mode == "laptop"
     image = capture("docker", "image", "inspect", "--format", "{{.Id}}", IMAGE)
-    check(image == A["image_id"], "desktop image")
-    check(shutil.disk_usage(out.parent).free >= 33 * GIB, "disk headroom")
+    check(laptop or image == A["image_id"], "desktop image")
+    physical = read(ROOT / "configs/empty-laptop.json")["physical"] if laptop else A["physical"]
+    if laptop:
+        physical["batch_cap"] = 2
+    check(shutil.disk_usage(out.parent).free >= physical["disk_quota_bytes"] + GIB, "disk headroom")
+    ceiling = str(physical["host_ceiling_bytes"])
+    device = (
+        [
+            "--device=/dev/dxg",
+            "-v",
+            "/usr/lib/wsl:/usr/lib/wsl:ro",
+            "-e",
+            "LD_LIBRARY_PATH=/usr/lib/wsl/lib",
+        ]
+        if laptop
+        else ["--gpus", "all"]
+    )
     out.mkdir()
-    deadline = time.monotonic() + 600
+    deadline = time.monotonic() + (900 if mode == "compare" else 600)
 
     def docker(folder, args, mounts=()):
         check(not capture("docker", "ps", "-q"), "competing job")
@@ -249,12 +489,11 @@ def launch(mode, path):
                 "--init",
                 "--name",
                 "ae-search-window",
-                "--gpus",
-                "all",
+                *device,
                 "--memory",
-                "8g",
+                ceiling,
                 "--memory-swap",
-                "8g",
+                ceiling,
                 "-v",
                 f"{ROOT}:/work:ro",
                 "-v",
@@ -271,56 +510,132 @@ def launch(mode, path):
             ],
             check=True,
         )
-        check(
-            sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
-            < A["physical"]["disk_quota_bytes"],
-            "new evidence quota",
-        )
+        check(size(out) < physical["disk_quota_bytes"], "new evidence quota")
 
-    docker(
-        out,
-        [
-            "bash",
-            "-ec",
-            "git config --global --add safe.directory /work && "
-            "cmake -S . -B /tmp/build -DCMAKE_BUILD_TYPE=Release -DALGO_EVOLVE_CUDA=ON && "
-            "cmake --build /tmp/build --parallel 4 && cp /tmp/build/algo-evolve /evidence/engine",
-        ],
-    )
-    binary = out / "engine"
+    trials = []
     meta = dict(
         **LABEL,
-        mode=mode,
-        revision=revision,
-        binary=digest(binary),
+        harness=revision,
         image_id=image,
-        gpu=A["gpu"],
-        driver=A["driver"],
-        physical=A["physical"],
+        physical=physical,
         seed=CONFIG["engineering_seed"],
-        search_workers=CONFIG["workers"]["search"],
-        schedule_workers=CONFIG["workers"]["schedule"],
+        search_workers=1 if laptop else CONFIG["workers"]["search"],
+        schedule_workers=1 if laptop else CONFIG["workers"]["schedule"],
         interval_ms=bench.INTERVAL_MS,
     )
-    trials = []
-    for name in ["plain", "timed"] if mode == "profile" else ["plain"]:
+    if laptop:
+        name, driver = capture(
+            "nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader,nounits"
+        ).split(", ")
+        check("4060" in name, "laptop GPU")
+        meta.update(gpu=name, driver=driver)
+    else:
+        meta.update(gpu=A["gpu"], driver=A["driver"])
+    builds = {}
+    if mode == "compare":
+        check(
+            engine is not None
+            and engine.resolve().name == "engine"
+            and not engine.resolve().is_relative_to((Path.home() / "algo-evolve-runs").resolve()),
+            "pilot engine",
+        )
+        winner = read(ROOT / "docs/results/checkpoint-24/four.json")["trials"][0]
+        original = Path.home() / "algo-evolve-runs/cp23-d-v1-engineering/data/engine"
+        check(
+            digest(original) == A["binary"] and digest(engine) == winner["binary"], "frozen builds"
+        )
+        check(
+            not capture("git", "-C", ROOT, "diff", winner["revision"], "HEAD", "--", "src"),
+            "candidate source drift",
+        )
+        builds = {
+            "baseline": (original, A["revision"]),
+            "candidate": (engine.resolve(), winner["revision"]),
+        }
+    else:
+        check(engine is None, "only compare accepts a frozen pilot binary")
+        docker(
+            out,
+            [
+                "bash",
+                "-ec",
+                "git config --global --add safe.directory /work && "
+                "cmake -S . -B /tmp/build -DCMAKE_BUILD_TYPE=Release -DALGO_EVOLVE_CUDA=ON && "
+                "cmake --build /tmp/build --parallel "
+                + ("2" if laptop else "4")
+                + " && cp /tmp/build/algo-evolve /evidence/engine",
+            ],
+        )
+        builds["candidate"] = (out / "engine", revision)
+    pins = {
+        name: dict(revision=rev, binary=digest(binary)) for name, (binary, rev) in builds.items()
+    }
+    save(out / "freeze.json", dict(**meta, mode=mode, builds=pins))
+    if mode in ("compare", "laptop"):
+        for name, (binary, _) in builds.items():
+            fixtures = "dictionary discovery zero_write" + (
+                " search_window" if name == "candidate" else ""
+            )
+            docker(
+                out,
+                [
+                    "bash",
+                    "-ec",
+                    "cp /engine /tmp/vm && chmod +x /tmp/vm; "
+                    f"for suite in {fixtures}; do for backend in reference cuda; do "
+                    "python3 -B tests/test_${suite}.py /tmp/vm $backend; done; done",
+                ],
+                ["-v", f"{binary}:/engine:ro"],
+            )
+
+    def run(name, implementation, phase, attempt=1, data=None):
         folder = out / name
         folder.mkdir()
-        save(folder / "trial.json", dict(**meta, detailed=name == "timed"))
+        data = data or folder / "data"
+        data.mkdir(exist_ok=attempt == 2)
+        binary = builds[implementation][0]
+        save(
+            folder / "trial.json",
+            dict(
+                **meta,
+                **pins[implementation],
+                implementation=implementation,
+                mode=phase,
+                detailed=name == "timed",
+                attempt=attempt,
+            ),
+        )
+        start = time.time()
         docker(
             folder,
             ["python3", "-B", "tools/search_window.py", "worker"],
-            ["-v", f"{binary}:/engine:ro"],
+            ["-v", f"{binary}:/engine:ro", "-v", f"{data}:/discovery"],
         )
         result = read(folder / "result.json")
-        if trials:
-            check(
-                trials[0]["parity"] == result["parity"]
-                and trials[0]["science"] == result["science"],
-                "pilot drift",
-            )
-        trials.append(result)
-    save(out / "benchmark.json", dict(**LABEL, trials=trials))
+        result.update(started=start, container_s=time.time() - start, evidence_bytes=size(folder))
+        print(
+            name,
+            implementation,
+            round(result["wall_s"], 3),
+            result.get("verified_proposals_s"),
+            flush=True,
+        )
+        return result
+
+    report = dict(**LABEL, trials=trials)
+    if mode == "compare":
+        data = out / "resume-data"
+        report["pause"] = run("pause", "candidate", "recovery", data=data)
+        report["recovery"] = run("resume", "candidate", "recovery", 2, data)
+        for i, name in enumerate(CONFIG["comparison"]["order"], 1):
+            trials.append(run(f"trial-{i}", name, mode))
+        report["decision"] = decision(trials, report["recovery"])
+    else:
+        trials.append(run("plain", "candidate", mode))
+        if mode == "profile":
+            trials.append(run("timed", "candidate", mode))
+            check(all(trials[0][k] == trials[1][k] for k in ("parity", "science")), "pilot drift")
+    save(out / "benchmark.json", report)
     print(out / "benchmark.json", digest(out / "benchmark.json"))
 
 
@@ -329,7 +644,8 @@ if __name__ == "__main__":
         worker()
     else:
         parser = argparse.ArgumentParser(description=__doc__)
-        parser.add_argument("mode", choices=("profile", "pilot"))
+        parser.add_argument("mode", choices=("profile", "pilot", "compare", "laptop"))
+        parser.add_argument("--engine", type=Path)
         parser.add_argument("out", type=Path)
         args = parser.parse_args()
-        launch(args.mode, args.out)
+        launch(args.mode, args.out, args.engine)

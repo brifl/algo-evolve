@@ -1,0 +1,174 @@
+{
+  "protocol": "414859b6ce6b049c5257c7fd7985d3964b3259251c4028e2bc090558001e8d46",
+  "title": "Checkpoint 24 \u2014 Engineering and Optimization",
+  "track": "Engineering and Optimization",
+  "trials": [
+    {
+      "binary": "cb0109ae3789c4e86f4a961c27f6f86aa92b5a3f4dc2267e7d1aa893ed3c36ea",
+      "cpu_cores": 4.384339020188647,
+      "detailed": false,
+      "device": {
+        "aggregate_bounds": {
+          "arena_request_bytes": 47629824,
+          "estimated_attributable_peak_bytes": 3422552064,
+          "live_payload_bytes": 47220816,
+          "peak_reserved_bytes": 201326592,
+          "pool_used_high_bytes": 47629824,
+          "reserved_bytes": 201326592,
+          "traffic_bytes": 20020608
+        },
+        "calls": 96,
+        "nvcc": "13.5.79",
+        "peaks": {
+          "arena_request_bytes": 7938304,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 7870136,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 7938304,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 3336768
+        },
+        "totals": {
+          "blocking_copy_ns": 230095578,
+          "collect_us": 99095,
+          "compute_and_breed_ns": 8657484656,
+          "download_bytes": 193658880,
+          "upload_bytes": 126670848,
+          "upload_us": 131186
+        },
+        "workers": 6
+      },
+      "driver": "621.47",
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "gpu_peak_mib": 3038.0,
+      "gpu_peak_percent": 90.0,
+      "gpu_percent": 52.40909090909091,
+      "gpu_steady_percent": 61.285714285714285,
+      "gpu_used_mib": 2651.9545454545455,
+      "image_id": "sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b",
+      "interval_ms": 250,
+      "memory": {
+        "cgroup_peak_bytes": 1093099520,
+        "events": {
+          "high": 0,
+          "low": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "oom_kill": 0
+        },
+        "pressure_us": {
+          "full": 0,
+          "some": 0
+        },
+        "sampled_peak_bytes": {
+          "anon": 609951744,
+          "current": 1080307712,
+          "file": 459730944
+        },
+        "temperature_c": [
+          32.4,
+          36.6
+        ]
+      },
+      "mode": "pilot",
+      "offline_verify_s": 0.04087148300095578,
+      "parity": {
+        "root": "90f486791de2f8b690461fd9fcc9d9f3632c72cd971a8734ce8e39894fac3a43",
+        "totals": {
+          "bill": 564287204,
+          "changed": 654933,
+          "copies": 113308,
+          "island_rounds": 12288,
+          "nonelite_proposals": 774144,
+          "perfect": 0,
+          "rejected": 5903,
+          "sampled_slots": 15360,
+          "scheduled_queries": 37748736,
+          "selection_slots": 786432,
+          "selection_traces": 9437184,
+          "work": 386063767
+        }
+      },
+      "physical": {
+        "backend": "cuda",
+        "batch_cap": 8,
+        "disk_quota_bytes": 34359738368,
+        "external_headroom_bytes": 1073741824,
+        "host_ceiling_bytes": 8589934592,
+        "pinned_staging_bytes": 268435456,
+        "slice_work": 64,
+        "vram_ceiling_bytes": 21474836480
+      },
+      "power_w": 77.20772727272727,
+      "profile": {
+        "commit_s": 0.2871229919983307,
+        "genetic_check_s": 4.188960306,
+        "pack_s": 1.2113246130174957,
+        "prefix_s": 0.021377847999247024,
+        "prepare_s": 2.6286146999773337,
+        "read_s": 0.02674453897998319,
+        "window_s": 19.238222183008475
+      },
+      "proposals_s": 144775.5254883028,
+      "protocol": "414859b6ce6b049c5257c7fd7985d3964b3259251c4028e2bc090558001e8d46",
+      "revision": "9a0185f335752f3c2c94ee8885323bc4cf50fe47",
+      "samples": 22,
+      "schedule_workers": 6,
+      "science": "7d6ad112980e4ad42a77edeadee1f593c6a566f86dbc7557a9105931939258a5",
+      "search_workers": 5,
+      "seed": 230001,
+      "spans": {
+        "collect_us": {
+          "maximum": 2798,
+          "median": 861.0,
+          "minimum": 671,
+          "n": 96,
+          "p95": 1592,
+          "total": 99095
+        },
+        "compute_and_breed_ns": {
+          "maximum": 166608063,
+          "median": 96388786.0,
+          "minimum": 16455872,
+          "n": 96,
+          "p95": 155140472,
+          "total": 8657484656
+        },
+        "steady_bytes": {
+          "estimated_attributable_peak_bytes": [
+            570425344,
+            570425344
+          ],
+          "live_payload_bytes": [
+            7870136,
+            7870136
+          ],
+          "peak_reserved_bytes": [
+            33554432,
+            33554432
+          ],
+          "reserved_bytes": [
+            33554432,
+            33554432
+          ]
+        },
+        "upload_us": {
+          "maximum": 4419,
+          "median": 1226.5,
+          "minimum": 860,
+          "n": 96,
+          "p95": 2250,
+          "total": 131186
+        }
+      },
+      "store_bytes": 39936000,
+      "title": "Checkpoint 24 \u2014 Engineering and Optimization",
+      "track": "Engineering and Optimization",
+      "tree_peak_bytes": 1201549312,
+      "verified_proposals_s": 143677.32400837215,
+      "wall_s": 5.347202141998423,
+      "workers": 5
+    }
+  ]
+}

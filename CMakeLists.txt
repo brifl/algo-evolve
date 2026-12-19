@@ -92,6 +92,9 @@ if(BUILD_TESTING)
       add_test(NAME zero_write_${backend} COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_zero_write.py"
         "$<TARGET_FILE:algo-evolve>" "${backend}")
       set_tests_properties(zero_write_${backend} PROPERTIES TIMEOUT 180)
+      add_test(NAME search_window_${backend} COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_search_window.py"
+        "$<TARGET_FILE:algo-evolve>" "${backend}")
+      set_tests_properties(search_window_${backend} PROPERTIES TIMEOUT 120)
       add_test(NAME repair_history_${backend} COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_repair_history.py"
         "$<TARGET_FILE:algo-evolve>" "${backend}")
       set_tests_properties(repair_history_${backend} PROPERTIES TIMEOUT 120)
