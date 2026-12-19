@@ -1,0 +1,161 @@
+{
+  "schema": "algo-evolve.zero-loss/1",
+  "checkpoint": 25,
+  "track": "Controlled Research",
+  "mode": "archive_only",
+  "protocol": "docs/checkpoint-25-handoff.md",
+  "fixture": "docs/fixtures/zero-loss-v1.json",
+  "fixture_sha256": "089791148a5704a4a9050be34d4816be568316332cdc94183e0f2ee9e6fac525",
+  "source": {
+    "review": "docs/results/checkpoint-23/review.json",
+    "review_sha256": "46794a4e4f667656200207993e5bd217e9ebb9ae2bba14aaca617b49a3e4f82e",
+    "report_sha256": "999409453f31dc720455fd7ae8d166a0b18d74f31ce2a37c2b88312b36c7d705",
+    "study_sha256": "6e77b22a29af9573ac1b28e9969d977a105f2032117f56cc81605f9a4f8bd6ca",
+    "store_sha256": "a1277a8930b50a7f6b80a7b87b003342c40d99de8af19071fef6f19481312ef9",
+    "revision": "6a5738103abb30234c9015121b84bc5a3e0023a0",
+    "binary": "fe40923079e06da0903613c600440a3ca3e03af3dfe92bf9122b5783f0e059e1",
+    "channel_version": 2,
+    "pair": 120,
+    "paths": [
+      {
+        "island": 240,
+        "role": "first_ordinary_ABC",
+        "arm": "Nonzero",
+        "origin": "2561433bf87f5d0b2066ca42f922d0cfed41b6d8691566bf559953ed7adcc533",
+        "founder_slot": 23,
+        "generation": 2112,
+        "slot": 0,
+        "sha256": "f48c1169d918000524f6eb94820b228bceca4920f33ce051c7f973f320c67b49",
+        "records_sha256": "d1411b7882d53a527dae5c061643ff55e5e03a12c260486642b2d5e00de5f092",
+        "evidence_sha256": "be5c5f2ee7fac84342205416c222abd2fdf62294fdf4f36a429528e0e1ab84ef",
+        "published_anchors": [
+          {
+            "bank": 1984,
+            "slot": 9,
+            "sha256": "0e84cd1a72a6ff8137183057d4cf13819187c2344f7204c5223c1755c91d4a53"
+          },
+          {
+            "bank": 2048,
+            "slot": 0,
+            "sha256": "c167b655e78ca5098fd57734cec95d317e23c76118d2d0f70441af2503dad4fc"
+          }
+        ],
+        "masks_at_first_and_last": [
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      {
+        "island": 241,
+        "role": "first_joint_ABC",
+        "arm": "Zero",
+        "origin": "2561433bf87f5d0b2066ca42f922d0cfed41b6d8691566bf559953ed7adcc533",
+        "founder_slot": 23,
+        "generation": 3776,
+        "slot": 0,
+        "sha256": "05acd535d0fc48caeb86a6285316384010d56123a27c9b41d378b082e5fdee76",
+        "records_sha256": "aa30b4873dee1b073a316237f0e8518bc963c5e6d059d71888d742c598665e5b",
+        "evidence_sha256": "e0dcba7156d2179784cb49eb25482b1d0f349e67567b612c556114b5f195771d",
+        "published_anchors": [],
+        "masks_at_first_and_last": [
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      }
+    ]
+  },
+  "interval": {
+    "first_bank": 1984,
+    "last_bank": 2048,
+    "edges_per_arm": 64,
+    "occurrences_per_arm": 65
+  },
+  "selection": {
+    "primary_island": 240,
+    "comparison_island": 241,
+    "event": "last_joint_AB_screen_exit_in_interval",
+    "must_end_without_joint_AB": true,
+    "report_all_transitions": true,
+    "substitute_on_failure": false
+  },
+  "intervention": {
+    "variants": [
+      "parent",
+      "child",
+      "sham_child",
+      "reverted_child",
+      "restored_child"
+    ],
+    "confirmation": [
+      "A",
+      "B",
+      "zero_A",
+      "zero_B"
+    ],
+    "operation_task": "B",
+    "operation_pairs": 12,
+    "boundary_channels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "boundary_values": [
+      1,
+      2,
+      41,
+      65535
+    ],
+    "boundary_price": 64,
+    "boundary_wallet": 5120,
+    "required_inverse": "adjacent_byte_exact"
+  },
+  "accounting": {
+    "pair": 120,
+    "first_panel": 1984,
+    "stop_exclusive": 2048,
+    "arms": [
+      "Nonzero",
+      "Zero"
+    ],
+    "primary_arm": "Nonzero",
+    "policy": "P",
+    "units": "parent_bill_minus_child_bill",
+    "expected_total_240": 2048,
+    "expected_mean_240": 32,
+    "breed": false
+  },
+  "limits": {
+    "full_path_edges": 5888,
+    "full_path_samples": 94,
+    "interval_edges": 128,
+    "interval_program_occurrences": 130,
+    "max_primary_events": 1,
+    "matched_panel_pairs": 64,
+    "new_births": 0
+  }
+}

@@ -2,14 +2,14 @@
 
 **Last completed** · [Checkpoint 24 — Engineering and Optimization](checkpoint-24-review.md). Adopted four threads per discovery breeding block. On the fixed 4090 engineering workload, verified throughput rose from 68,009 to 143,333 proposals/s and pipeline time fell 37.47%. Both pairs and cold recovery matched all scientific commitments. No full campaign speedup has been measured. [Comparison](results/checkpoint-24/comparison.json) · [Reproduce and verify](checkpoint-24-review.md#reproduce-and-verify)
 
-**Active** · Checkpoint 25 — Controlled Research is at design review. The maintainer owns the decision on the [pair 120 question](research-roadmap.md#c--controlled-research-backlog). Define how to locate the exact loss on island 240 and freeze the change and inverse before testing its cost. The [sampled ranking reversal](checkpoint-23-rank-probe.md) involves multiple edits. No job is active and no scientific campaign is approved.
+**Active** · [Checkpoint 25 — Controlled Research](checkpoint-25-handoff.md). Design complete. Codex owns the [fixed archive analysis](../configs/analyses/zero-loss-v1.json). Verify the [constructed controls](fixtures/zero-loss-v1.json), reconstruct the two paths and commit the event and inverse before testing costs. Use the existing read-only archive on robot1-x. No job is active and no new campaign is approved.
 
 Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands), [22](checkpoint-22-run.md#rebuild-the-compact-results) and [23](checkpoint-23-run.md#operator-commands) read-only on robot1-x.
 
 | Next | Track | Decision to bring back |
 | --- | --- | --- |
-| 25 | Controlled Research | Locate the 240 loss on the actual path between 1,984 and 2,048. Does the responsible edit also lower cost? Compare 241. |
-| 26 | Algorithm Discovery | Revisit independent recurrence and address coverage after the controlled study. |
+| 25 | Controlled Research | Report the direct cost of the final loss in the 1,984–2,048 interval and reconcile all 64 changes. Compare island 241. |
+| 26 | Algorithm Discovery | Use the timing of the cost change to decide when to expose new populations to zero writes. Keep the two-origin test and address coverage. |
 
 [Strategy and separate backlogs](research-roadmap.md) · [Platform](platform-v1.md) · [Experiment index](evolution-experiments.md) · [Working agreement](../AGENTS.md)
 

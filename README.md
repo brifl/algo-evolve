@@ -2,7 +2,7 @@
 
 Could a population of small programs discover a perceptron if its world supplied only arithmetic, memory, and examples? The aim of **algo-evolve** is to discover algorithms and data structures through evolution on a single GPU. A useful discovery is something we can extract, run on fresh inputs, and explain well enough to tell what it does and what it costs.
 
-**[Current state](docs/current-state.md) · [Research rotation and backlogs](docs/research-roadmap.md) · [Checkpoint 24 — Engineering and Optimization](docs/checkpoint-24-review.md)**
+**[Current state](docs/current-state.md) · [Research rotation and backlogs](docs/research-roadmap.md) · [Checkpoint 25 — Controlled Research](docs/checkpoint-25-handoff.md)**
 
 The first unseeded discovery campaign reached its milestone. In 64 matched pairs, seven independent starts produced a lineage that kept an earlier memory ability while gaining another at sampled generations. [One six-instruction program](docs/checkpoint-20-review.md#the-four-full-service-islands) handled two interleaved channels. The controlled laboratory now lets us test how that behavior arose.
 
@@ -51,6 +51,8 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 **[Checkpoint 23 — Algorithm Discovery](docs/checkpoint-23-review.md)** found one unseeded origin for two-channel storage with zero replacement in 256 independent starts. Island 241 matched the direct-index control's work and bill. The two-origin milestone remains open. [Verified brief](docs/results/checkpoint-23/summary.md) · [Programs and evidence](docs/results/checkpoint-23/review.json) · [Offline verification](docs/checkpoint-23-run.md#verified-completion) · [How the two environments rank four programs](docs/checkpoint-23-rank-probe.md)
 
 **[Checkpoint 24 — Engineering and Optimization](docs/checkpoint-24-review.md)** doubled verified search throughput on the fixed RTX 4090 engineering workload. Smaller CUDA breeding blocks cut pipeline time by 37.47% with matching effort, scientific records and cold recovery. [Compact results](docs/results/checkpoint-24/comparison.json) · [Reproduction](docs/checkpoint-24-review.md#reproduce-and-verify)
+
+**[Checkpoint 25 — Controlled Research](docs/checkpoint-25-handoff.md)** asks whether the mutation that lost zero replacement on island 240 immediately saved work. Compare adjacent programs from the archive and account for the [32-credit difference](docs/checkpoint-23-rank-probe.md) across all 64 births.
 
 ## Run the reference checks
 
