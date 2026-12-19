@@ -325,7 +325,9 @@ def ledger(path, bank, birth, island):
                 result=r[19],
             )
         else:
-            change = protocol.mutation(decode(bytes.fromhex(a)), decode(bytes.fromhex(b)), action)
+            change = protocol.mutation(
+                protocol.assembly(bytes.fromhex(a)), protocol.assembly(bytes.fromhex(b)), action
+            )
         rows.append(
             dict(
                 birth=FIRST + k,

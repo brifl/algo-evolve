@@ -45,6 +45,15 @@ def controls():
     return read(fixture)
 
 
+def assembly(raw):
+    """Match replay_path's mutable JSON rows, including jumps inside definitions."""
+    p = decode(raw)
+    return dict(
+        main=list(map(list, p["main"])),
+        definitions={k: list(map(list, rows)) for k, rows in p["definitions"].items()},
+    )
+
+
 def boundary():
     rows = []
     for a in TEST["boundary_channels"]:
@@ -142,8 +151,8 @@ def interval(cpu, store, report, target):
     path = slots[FIRST : LAST + 1]
     package = dict(
         choice=dict(slots=path.hex(), edits=sum(not r[13] & 32 for r in rows)),
-        founder=decode(samples[FIRST // STRIDE]),
-        program=decode(samples[LAST // STRIDE]),
+        founder=assembly(samples[FIRST // STRIDE]),
+        program=assembly(samples[LAST // STRIDE]),
         records=part.hex(),
         evidence=dict(records_sha256=sha(part), edges=len(rows)),
     )
@@ -200,7 +209,7 @@ def select(bits):
 def variants(parent, child, action):
     check(action is not None and material(parent) != material(child), "exit on copy")
     undo, redo = edits.exact_gain(parent, child, action)
-    sham = decode(material(child))
+    sham = assembly(material(child))
     check(material(sham) == material(child), "sham changed material")
     return dict(
         parent=parent, child=child, sham_child=sham, reverted_child=undo, restored_child=redo
@@ -255,7 +264,7 @@ def selection(paths):
             )
         )
     p = paths[0]
-    parent, child = [decode(bytes.fromhex(h)) for h in p["materials"][j - 1 : j + 1]]
+    parent, child = [assembly(bytes.fromhex(h)) for h in p["materials"][j - 1 : j + 1]]
     action = p["edits"][j]
     programs = variants(parent, child, action)
     change = mutation(parent, child, action)

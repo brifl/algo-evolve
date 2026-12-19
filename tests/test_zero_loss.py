@@ -24,6 +24,9 @@ def controls(cpu):
     examples = {c["id"]: c for c in read(zw.VECTORS)["panel"]}
     twins = [examples[k] for k in fixture["read_examples"]["ids"]]
     for name, p in programs.items():
+        # The archive decoder caches tuple instructions. The edit path needs
+        # exact JSON comparisons and must be able to rebase jumps in place.
+        assert z.assembly(material(p)) == p
         assert (
             sha(material(p)) == cases[name]["sha256"] and len(material(p)) == cases[name]["bytes"]
         )
@@ -31,8 +34,9 @@ def controls(cpu):
     for e in fixture["edits"]:
         action = {k: e[k] for k in ("kind", "body", "pos", "field")}
         actions.append(action)
-        v = z.variants(programs[e["parent"]], programs[e["child"]], action)
-        assert v["parent"] == v["reverted_child"] and v["child"] == v["restored_child"]
+        a, b = (z.assembly(material(programs[e[k]])) for k in ("parent", "child"))
+        v = z.variants(a, b, action)
+        assert a == v["reverted_child"] and b == v["restored_child"] == v["sham_child"]
     rejects(lambda: z.variants(programs["base_1984"], programs["remove_reload"], actions[0]))
     rows_by_arm = {k: [] for k in z.ARMS}
     for g in plan["generations"]:
