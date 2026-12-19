@@ -502,7 +502,7 @@ void compete(Batch b, dict::Settings cfg, u32 end, WindowEvents* events) {
     auto n = blocks((worlds * dict::slots + threads - 1) / threads);
     // Each child reads the completed rank bank and writes its own slot.
     // Spread the small, irregular edit grid independently of scoring.
-    auto breed_threads = cfg.continuation ? 32u : threads;
+    auto breed_threads = cfg.continuation ? 4u : threads;
     auto breed_blocks = blocks((worlds * dict::slots + breed_threads - 1) / breed_threads);
     for (; cfg.generation < end; ++cfg.generation) {
         reset(b, cfg.lifetime);
