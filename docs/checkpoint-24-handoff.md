@@ -1,5 +1,7 @@
 # Checkpoint 24 — Engineering and Optimization · Faster verified GPU search
 
+**Completed.** [Review and adoption decision](checkpoint-24-review.md) · [Matched receipts](results/checkpoint-24/comparison.json) · [Reproduction](checkpoint-24-review.md#reproduce-and-verify). The four-thread breeding launch passed. Work stops at Checkpoint 25 — Controlled Research design review.
+
 **Decision.** Profile the existing CUDA search loop, optimize one measured cost, then test the change on exactly the same work. The comparison uses the [Checkpoint 23 engineering receipt](results/checkpoint-23/engineering.json) and [these fixed settings](../configs/benchmarks/search-window-v1.json). This is engineering work only. Do not run a discovery campaign, change the fitness function or open the operator's scientific archives.
 
 ## What is worth improving
