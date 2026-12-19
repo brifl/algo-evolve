@@ -68,6 +68,8 @@ if(BUILD_TESTING)
       "$<TARGET_FILE:algo-evolve>")
     add_test(NAME zero_loss_reference COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_zero_loss.py"
       "$<TARGET_FILE:algo-evolve>")
+    add_test(NAME spacing_review_reference COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spacing_review.py"
+      "$<TARGET_FILE:algo-evolve>")
     add_test(NAME archive_access COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_checkpoint13.py"
       "$<TARGET_FILE:algo-evolve>")
     add_test(NAME unattended COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_checkpoint5.py")

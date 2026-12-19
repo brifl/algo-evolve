@@ -1,6 +1,6 @@
 # Checkpoint 26 — Algorithm Discovery · Does timing protect a useful distinction?
 
-**Ready for operator preflight on robot1-x.** The operator chose 512 matched starts and about three hours. One command builds, checks and launches. No measured run has started here. [Frozen variation](../configs/discovery/zero-spacing-v1.json) · [Inherited protocol](checkpoint-23-handoff.md) · [Reason for choosing order](checkpoint-25-review.md)
+**Campaign completed on robot1-x.** See the [results and archive reader](checkpoint-26-review.md). The original launch instructions below are historical. Preserve the completed run. [Frozen variation](../configs/discovery/zero-spacing-v1.json) · [Inherited protocol](checkpoint-23-handoff.md) · [Reason for choosing order](checkpoint-25-review.md)
 
 ## Run on the desktop
 
@@ -70,4 +70,4 @@ For Checkpoint 28 — Controlled Research, if AB appears and then vanishes, trac
 
 The scalar build passed `tests/test_zero_spacing.py`, `test_zero_write.py`, `test_search_window.py` and `test_discovery.py` with the executable and `reference`, plus `test_zero_loss.py` with the executable. The new one-pair fixture produced search root `da3aa11cf51d07bd927edbf066bf56f2317a13fa94ddd0faa63eaf0ca1536106`. It exercises a split restart, changed hidden answers, stored evidence, export and replay. Tests include all four phase choices, upper pair IDs, ordered block equality, synthetic positive and slot-switching examples. An additional local CPU check published and reverified a fixture with simulated device telemetry. Docker calls were stubbed for the launch and duplicate-run checks.
 
-Actual Docker, compilation in the image, CUDA parity and timing remain to be checked on robot1-x. The start command runs the new tests on reference and CUDA before calibration on separate keys. No measured start is permitted on a failed engineering receipt.
+The operator subsequently completed the desktop preflight and fixed campaign at `3173926`. The [review](checkpoint-26-review.md) records the outcome and remaining archive checks.
