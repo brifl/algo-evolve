@@ -118,7 +118,7 @@ def noop(*args):
     pass
 
 
-def trial(root, pins, seals, workers, physical, *, observe=None):
+def trial(root, pins, seals, workers, physical, *, observe=None, timing_sink=None):
     store = Archive(root / "history.sqlite")
     width = physical["batch_cap"]
     live = Live(root)
@@ -140,7 +140,18 @@ def trial(root, pins, seals, workers, physical, *, observe=None):
         cpu = cpu_time()
         try:
             with Engine(EXE, root / "preset.json", "cuda", device_log=devices) as vm:
-                search(store, vm, pins, seals, width, progress, noop, profile, workers=workers)
+                search(
+                    store,
+                    vm,
+                    pins,
+                    seals,
+                    width,
+                    progress,
+                    noop,
+                    profile,
+                    workers=workers,
+                    timing_sink=timing_sink,
+                )
         finally:
             wall = time.perf_counter() - start
             cpu = cpu_time() - cpu

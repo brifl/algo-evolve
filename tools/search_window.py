@@ -176,9 +176,20 @@ def pilot(meta, physical, memory):
         True, CONFIG["pairs"], rounds, bench.noop, workers=meta["schedule_workers"]
     )
     inputs(pins, rounds)
-    parity, result = bench.trial(OUT, pins, seals, workers, physical, observe=memory.observe)
+    host = []
+    parity, result = bench.trial(
+        OUT,
+        pins,
+        seals,
+        workers,
+        physical,
+        observe=memory.observe,
+        timing_sink=host.append if meta["detailed"] else None,
+    )
     spans = plans(OUT / "plans.gz", parity["totals"]["island_rounds"] // 128, meta["detailed"])
     if meta["detailed"]:
+        check(len(host) == 96, "host window coverage")
+        spans["host"] = {k: distribution([row[k] for row in host]) for k in host[0]}
         spans["warp_work"] = warp_work(OUT / "history.sqlite")
         check(spans["warp_work"]["useful"] == parity["totals"]["work"], "decoded work")
     return dict(**result, spans=spans, parity=parity, science=cm.key(pins))
@@ -395,12 +406,14 @@ def worker():
     observed = hardware()
     physical = meta["physical"]
     laptop = meta["mode"] == "laptop"
+    diagnostic = meta["mode"] == "diagnostic"
+    workers = (1, 1) if laptop else (1 if diagnostic else 5, 6)
     check(
         meta["protocol"] == PROTOCOL
         and meta["seed"] == 230001
-        and meta["mode"] in ("pilot", "profile", "compare", "recovery", "laptop")
-        and (not meta["detailed"] or meta["mode"] == "profile")
-        and (meta["search_workers"], meta["schedule_workers"]) == ((1, 1) if laptop else (5, 6)),
+        and meta["mode"] in ("pilot", "profile", "compare", "recovery", "laptop", "diagnostic")
+        and (not meta["detailed"] or meta["mode"] == "profile" or diagnostic)
+        and (meta["search_workers"], meta["schedule_workers"]) == workers,
         "invalid trial",
     )
     check(all(observed[k] == meta[k] for k in ("gpu", "driver")), "target hardware")
@@ -416,7 +429,7 @@ def worker():
     os.environ.pop("AE_SEARCH_PROFILE", None)
     if meta["detailed"]:
         os.environ["AE_SEARCH_PROFILE"] = "1"
-    run = pilot if meta["mode"] in ("profile", "pilot") else pipeline
+    run = pilot if meta["mode"] in ("profile", "pilot", "diagnostic") else pipeline
     result = run(meta, physical, memory)
     check(
         ("paused" in result or result["device"]["nvcc"] == A["nvcc"])
@@ -532,13 +545,19 @@ def launch(mode, path, engine):
     else:
         meta.update(gpu=A["gpu"], driver=A["driver"])
     builds = {}
-    if mode == "compare":
+    if mode in ("compare", "diagnostic"):
         check(
             engine is not None
             and engine.resolve().name == "engine"
             and not engine.resolve().is_relative_to((Path.home() / "algo-evolve-runs").resolve()),
             "pilot engine",
         )
+    if mode == "diagnostic":
+        plain = read(ROOT / "docs/results/checkpoint-24/profile.json")["trials"][0]
+        check(digest(engine) == plain["binary"], "use the profiling build")
+        builds["baseline"] = (engine.resolve(), plain["revision"])
+        meta.update(search_workers=1)
+    elif mode == "compare":
         winner = read(ROOT / "docs/results/checkpoint-24/four.json")["trials"][0]
         original = Path.home() / "algo-evolve-runs/cp23-d-v1-engineering/data/engine"
         check(
@@ -553,7 +572,7 @@ def launch(mode, path, engine):
             "candidate": (engine.resolve(), winner["revision"]),
         }
     else:
-        check(engine is None, "only compare accepts a frozen pilot binary")
+        check(engine is None, "unexpected pilot binary")
         docker(
             out,
             [
@@ -623,7 +642,10 @@ def launch(mode, path, engine):
         return result
 
     report = dict(**LABEL, trials=trials)
-    if mode == "compare":
+    if mode == "diagnostic":
+        trials.append(run("timed", "baseline", mode))
+        check(all(plain[k] == trials[0][k] for k in ("parity", "science")), "diagnostic drift")
+    elif mode == "compare":
         data = out / "resume-data"
         report["pause"] = run("pause", "candidate", "recovery", data=data)
         report["recovery"] = run("resume", "candidate", "recovery", 2, data)
@@ -644,7 +666,7 @@ if __name__ == "__main__":
         worker()
     else:
         parser = argparse.ArgumentParser(description=__doc__)
-        parser.add_argument("mode", choices=("profile", "pilot", "compare", "laptop"))
+        parser.add_argument("mode", choices=("profile", "pilot", "compare", "laptop", "diagnostic"))
         parser.add_argument("--engine", type=Path)
         parser.add_argument("out", type=Path)
         args = parser.parse_args()

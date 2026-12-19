@@ -263,7 +263,18 @@ class Archive:
 
 
 def search(
-    store, engine, pins, seals, width, progress, admit, profile, elapsed=lambda: 0, *, workers=1
+    store,
+    engine,
+    pins,
+    seals,
+    width,
+    progress,
+    admit,
+    profile,
+    elapsed=lambda: 0,
+    *,
+    workers=1,
+    timing_sink=None,
 ):
     n = 2 * pins["pairs"]
     rounds = pins["rounds"]
@@ -324,7 +335,10 @@ def search(
                         next_generation=[WINDOW * (count // n + (i < count % n)) for i in range(n)],
                     ),
                 )
-            profile["commit_s"] += perf_counter() - start
+            commit = perf_counter() - start
+            profile["commit_s"] += commit
+            if timing_sink is not None:
+                timing_sink(dict(**timing, commit_s=commit))
             progress("search", count * WINDOW, n * rounds)
     check(count * WINDOW == n * rounds, "search coverage")
     slots = count * WINDOW * 64
