@@ -67,6 +67,10 @@ def controls(cpu):
 
 
 def checks(programs, actions, rows):
+    gpu = {"B": dict(calls=None, digest="trial", passes=1)}
+    scalar = {"B": dict(calls=0, digest="trial", passes=1)}
+    z.compare_rows(gpu, scalar)
+    rejects(lambda: z.compare_rows(gpu, {"B": dict(scalar["B"], digest="changed")}))
     transient = [[3, 3], [3, 0], [3, 3], [0, 0]]
     assert z.select(transient) == z.FIRST + 3
     assert z.transitions(transient, 1)["exits"] == [z.FIRST + 1, z.FIRST + 3]

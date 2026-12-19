@@ -22,6 +22,7 @@ import reread
 import reread_edits as edits
 from replacement_plan import material
 import zero_eval
+from zero_lineage import compare_rows
 import zero_write as zw
 
 TITLE = "Checkpoint 25 — Controlled Research"
@@ -180,7 +181,9 @@ def masks(cpu, store, screen, paths):
     for path, target in zip(paths, SOURCE["paths"], strict=True):
         raws = list(map(bytes.fromhex, path["materials"]))
         saved = ev.lookup(store, "screen", [raws[0], raws[-1]], version=2)
-        check(all(cache[k] == v for k, v in saved.items()), "archived screen drift")
+        for raw, row in saved.items():
+            # The campaign's GPU rows lack the scalar-only dynamic call counter.
+            compare_rows(row, cache[raw])
         path["bits"] = [list(zero_eval.flags(cache[k])) for k in raws]
         path["untested"] = [[t for t in "ABC" if "zero_" + t not in cache[k]] for k in raws]
         check(
