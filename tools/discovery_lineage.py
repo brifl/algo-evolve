@@ -19,12 +19,35 @@ def prefix(bits):
     return next((k for k in range(3) if not bits & (1 << k)), 3)
 
 
-def path(edges, age, slot):
+def _trace_path(edges, age, slot):
     slots = [slot]
+    edits = 0
     for g in reversed(range(age * STRIDE)):
-        slot = edges[g * 64 + slot] & 63
+        # The destination byte names both the parent and whether this child changed.
+        edge = edges[g * 64 + slot]
+        edits += edge >> 6
+        slot = edge & 63
         slots.append(slot)
-    return slots[::-1]
+    slots.reverse()
+    return slots, edits
+
+
+def path(edges, age, slot):
+    """Return the slot at every generation, from founder to sampled endpoint."""
+    return _trace_path(edges, age, slot)[0]
+
+
+def nomination_path(banks, edges, age, slot):
+    """Evidence shared by both discovery protocols after they select an endpoint."""
+    slots, edits = _trace_path(edges, age, slot)
+    return dict(
+        origin=slots[0],
+        slots=bytes(slots).hex(),
+        samples=slots[::STRIDE],
+        edits=edits,
+        proposals=63 * (len(slots) - 1),
+        sha256=sha(banks[age][slot]),
+    )
 
 
 def gain(bits, start, d, finish):
@@ -73,18 +96,8 @@ def nominate(banks, edges, flags):
                     break
     chosen["champion"] = dict(age=len(banks) - 1, slot=0, claim=prefix(flags[-1][0]))
     for item in chosen.values():
-        age, s = item["age"], item["slot"]
-        slots = path(edges, age, s)
-        samples = slots[::STRIDE]
-        item.update(
-            slots=bytes(slots).hex(),
-            samples=samples,
-            edits=sum(edges[64 * g + k] >> 6 for g, k in enumerate(slots[1:])),
-            proposals=63 * STRIDE * age,
-            origin=samples[0],
-            sha256=sha(banks[age][s]),
-        )
-        bits = [flags[g][k] for g, k in enumerate(samples)]
+        item.update(nomination_path(banks, edges, item["age"], item["slot"]))
+        bits = [flags[g][k] for g, k in enumerate(item["samples"])]
         if "d" in item:
             check(gain(bits, item["start"], item["d"], item["claim"]), "wrong sampled ancestry")
         item["bits"] = bits

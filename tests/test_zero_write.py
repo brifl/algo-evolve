@@ -9,10 +9,11 @@ from tempfile import TemporaryDirectory
 import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from checkpoint5_summary import canonical, read, save
+from checkpoint5_summary import canonical, read, save, sha
 from dictionary_engine import Engine, ROOT
 import discovery
 import discovery_eval as ev
+import discovery_lineage as dl
 import discovery_report as report
 from discovery_store import Archive, bank_bytes, window, search
 from opportunity import ROW, TURN, rows, fingerprint
@@ -170,6 +171,40 @@ def boundary(cpu, vm):
     assert len(first) == 3
 
 
+def switching_lineage():
+    # Slot 5 changes at birth 1. Birth 64 copies it into 11 and 65 edits it in 17.
+    # The edit in slot 11 at the same birth belongs to a different child.
+    banks = [[bytes([age, slot]) for slot in range(64)] for age in range(3)]
+    edges = bytearray(range(64)) * 128
+    edges[5] = 64 | 7
+    edges[63 * 64 + 11] = 5
+    edges[64 * 64 + 17] = 64 | 11
+    edges[64 * 64 + 11] = 64 | 23
+    edges[126 * 64 + 31] = 64 | 17
+    edges[127 * 64] = 31  # The final elite copies the edited parent.
+    expected = dict(
+        age=2,
+        slot=0,
+        origin=7,
+        slots=bytes([7] + [5] * 63 + [11] + [17] * 62 + [31, 0]).hex(),
+        samples=[7, 11, 0],
+        edits=3,
+        proposals=128 * 63,
+        sha256=sha(banks[2][0]),
+    )
+    assert bytes(dl.path(edges, 2, 0)).hex() == expected["slots"]
+    flags = [[0] * 64 for _ in banks]
+    flags[1][11], flags[2][0] = 1, 3
+    v1 = dl.nominate(banks, edges, flags)
+    assert v1["chain"] == dict(**expected, bits=[0, 1, 3], claim=2, start=1, d=1)
+    joint = [[(x, x) for x in bank] for bank in flags]
+    joint[1][11] = (1, 0)
+    v2 = zl.nominate(banks, edges, joint)
+    assert v2[zl.PARTIAL] == v2[zl.TERMINAL] == dict(**expected, bits=[[0, 0], [1, 0], [3, 3]])
+    rejects(lambda: dl.nominate(banks, edges[:-1], flags))
+    rejects(lambda: zl.nominate(banks, edges[:-1], joint))
+
+
 def nominations():
     flags = [[(0, 0)] * 64 for _ in range(3)]
     flags[0][0] = (7, 7)
@@ -278,6 +313,7 @@ def positive(root, cpu, vm, pins, pools):
 
 
 def main(exe, backend):
+    switching_lineage()
     nominations()
     pins, seals, pools = z.resolve(True, 1, 64, noop)
     assert (pins, seals, pools) == z.resolve(True, 1, 64, noop, workers=2)

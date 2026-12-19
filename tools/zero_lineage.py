@@ -43,24 +43,13 @@ def nominate(banks, edges, flags):
     chosen[TERMINAL] = (len(banks) - 1, 0)
     result = {}
     for role, (age, slot) in chosen.items():
-        path = dl.path(edges, age, slot)
-        samples = path[::STRIDE]
-        bits = [list(flags[j][s]) for j, s in enumerate(samples)]
+        lineage = dl.nomination_path(banks, edges, age, slot)
+        bits = [list(flags[j][s]) for j, s in enumerate(lineage["samples"])]
         check(
             role == TERMINAL or (not serves(bits[0], role) and serves(bits[-1], role)),
             "wrong founder or endpoint",
         )
-        result[role] = dict(
-            age=age,
-            slot=slot,
-            origin=path[0],
-            slots=bytes(path).hex(),
-            samples=samples,
-            bits=bits,
-            sha256=sha(banks[age][slot]),
-            edits=sum(edges[g * 64 + s] >> 6 for g, s in enumerate(path[1:])),
-            proposals=age * STRIDE * 63,
-        )
+        result[role] = dict(age=age, slot=slot, **lineage, bits=bits)
     return result
 
 

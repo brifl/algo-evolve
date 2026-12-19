@@ -4,6 +4,8 @@
 
 **Active** · Checkpoint 25 — Controlled Research is at design review. The maintainer owns the decision on the [pair 120 question](research-roadmap.md#c--controlled-research-backlog). Define how to locate the exact loss on island 240 and freeze the change and inverse before testing its cost. The [sampled ranking reversal](checkpoint-23-rank-probe.md) involves multiple edits. No job is active and no scientific campaign is approved.
 
+For the next archive reader, both discovery protocols use [`nomination_path`](../tools/discovery_lineage.py). A choice's `slots` encodes every generation from the founder onward. Its `samples` lists only the slots at 64-generation intervals. The [slot-switching fixture](../tests/test_zero_write.py) checks both against a hand-traced path.
+
 Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands), [22](checkpoint-22-run.md#rebuild-the-compact-results) and [23](checkpoint-23-run.md#operator-commands) read-only on robot1-x.
 
 | Next | Track | Decision to bring back |
