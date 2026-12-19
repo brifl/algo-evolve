@@ -1,5 +1,7 @@
 #include "batch.hpp"
 #include "interval.hpp"
+#include "window_events.hpp"
+#include <cstdlib>
 #include "../lab_kernels.hpp"
 #include <algorithm>
 #include <cstring>
@@ -498,9 +500,18 @@ Json DeviceBatch::compete(std::span<dict::Contest> worlds, std::span<const gpu::
         population_bytes[i] = sizeof(dict::Contest) + dict::slots * sizeof(lab::Scratch);
     }
     auto upload = elapsed_us(start);
+    gpu::WindowEvents* events = nullptr;
+    if (cfg.continuation && cfg.seed == 230001) {
+        const char* profile = std::getenv("AE_SEARCH_PROFILE");
+        if (profile && std::strcmp(profile, "1") == 0) {
+            static thread_local gpu::WindowEvents pool;
+            events = &pool;
+        }
+    }
     Interval interval;
     interval.begin();
-    gpu::compete(batch, cfg, end);
+    if (events) events->begin();
+    gpu::compete(batch, cfg, end, events);
     cuda_check(cudaGetLastError(), "matched kernels");
     auto ns = interval.finish_ns();
     start = Clock::now();
@@ -523,6 +534,7 @@ Json DeviceBatch::compete(std::span<dict::Contest> worlds, std::span<const gpu::
     report["layout_bytes"]["identity_and_padding"] = l.world_bytes - l.replicate - sizeof(dict::Contest);
     report["measurement"] = {
         {"upload_us", upload}, {"compute_and_breed_ns", ns}, {"collect_us", collect}};
+    if (events) report["stage_ns"] = events->spans_ns();
     return report;
 }
 

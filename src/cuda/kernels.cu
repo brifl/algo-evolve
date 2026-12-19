@@ -2,6 +2,7 @@
 #include "../dictionary_rules.hpp"
 #include "../opportunity.hpp"
 #include "layout.hpp"
+#include "window_events.hpp"
 #include <cuda_runtime.h>
 
 namespace ae::gpu {
@@ -495,20 +496,25 @@ void dictionary(Batch b,dict::Settings cfg) {
     if(cfg.breed) dictionary_slots<<<n,threads>>>(b,cfg,true);
 }
 
-void compete(Batch b, dict::Settings cfg, u32 end) {
+void compete(Batch b, dict::Settings cfg, u32 end, WindowEvents* events) {
     auto first = cfg.generation;
     auto worlds = unsigned(b.count / (dict::slots * dict::selection));
     auto n = blocks((worlds * dict::slots + threads - 1) / threads);
     for (; cfg.generation < end; ++cfg.generation) {
         reset(b, cfg.lifetime);
         matched_turn<<<worlds, dict::slots>>>(b, cfg, false, first);
+        if (events) events->mark();
         dictionary_kernel<<<grid(b), threads>>>(b, cfg);
+        if (events) events->mark();
         auto logical = cfg;
         logical.generation += cfg.base;
         dictionary_slots<<<n, threads>>>(b, logical, false, true);
+        if (events) events->mark();
         if (cfg.continuation || cfg.generation + 1 < dict::turns)
             dictionary_slots<<<n, threads>>>(b, logical, true, true);
+        if (events) events->mark();
         matched_turn<<<worlds, dict::slots>>>(b, cfg, true, first);
+        if (events) events->mark();
         b.active_bank = b.layout.offspring - b.active_bank;
     }
 }

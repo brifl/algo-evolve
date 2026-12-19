@@ -207,6 +207,7 @@ MATCH_FN void advance_track(Turn &t, Track prev, u32 g) {
 }
 } // namespace ae::dict
 namespace ae::gpu {
-void compete(Batch b, dict::Settings settings, u32 end);
+class WindowEvents;
+void compete(Batch b, dict::Settings settings, u32 end, WindowEvents* events);
 }
 #undef MATCH_FN

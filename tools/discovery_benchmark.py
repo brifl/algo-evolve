@@ -71,13 +71,14 @@ def launch(out, pins, confirm=False):
     print(out / "benchmark.json", digest(out / "benchmark.json"))
 
 
-def sample(stop):
+def sample(stop, *, observe=None, minimum=12):
     readings = []
     peak = 0
     with subprocess.Popen(
         [
             shutil.which("nvidia-smi") or "/usr/lib/wsl/lib/nvidia-smi",
-            "--query-gpu=utilization.gpu,memory.used,power.draw",
+            "--query-gpu=utilization.gpu,memory.used,power.draw"
+            + (",temperature.gpu" if observe else ""),
             "--format=csv,noheader,nounits",
             "-lms",
             str(INTERVAL_MS),
@@ -89,20 +90,26 @@ def sample(stop):
             for line in smi.stdout:
                 if stop.is_set():
                     break
-                readings.append(tuple(map(float, line.split(","))))
+                fields = line.strip().split(",")
+                if observe:
+                    observe(float(fields.pop()))
+                gpu, memory, power = fields
+                readings.append(
+                    (float(gpu), float(memory), float(power) if "N/A" not in power else None)
+                )
                 peak = max(peak, rss_tree())
         finally:
             smi.terminate()
-    check(len(readings) >= 12, "insufficient GPU samples")
+    check(len(readings) >= minimum, "insufficient GPU samples")
     gpu, memory, power = zip(*readings, strict=True)
     return dict(
         samples=len(gpu),
         gpu_percent=mean(gpu),
         gpu_peak_percent=max(gpu),
-        gpu_steady_percent=mean(gpu[4:-4]),
+        gpu_steady_percent=mean(gpu[4:-4] or gpu),
         gpu_used_mib=mean(memory),
         gpu_peak_mib=max(memory),
-        power_w=mean(power),
+        power_w=None if None in power else mean(power),
         tree_peak_bytes=peak,
     )
 
@@ -111,7 +118,7 @@ def noop(*args):
     pass
 
 
-def trial(root, pins, seals, workers, physical):
+def trial(root, pins, seals, workers, physical, *, observe=None):
     store = Archive(root / "history.sqlite")
     width = physical["batch_cap"]
     live = Live(root)
@@ -128,7 +135,7 @@ def trial(root, pins, seals, workers, physical):
             live.step(phase, done, plan, devices.bounds(), unit="island rounds")
 
         stop = Event()
-        samples = sampler.submit(sample, stop)
+        samples = sampler.submit(sample, stop, observe=observe)
         start = time.perf_counter()
         cpu = cpu_time()
         try:
@@ -142,7 +149,7 @@ def trial(root, pins, seals, workers, physical):
         count, chain, charges = store.verify(pins, noop)
         parity = store.get("search")
         check(
-            count * WINDOW == PAIRS * 2 * ROUNDS
+            count * WINDOW == pins["pairs"] * 2 * pins["rounds"]
             and devices.calls * width == count
             and chain.hexdigest() == parity["root"]
             and all(parity["totals"][k] == v for k, v in charges.items()),
