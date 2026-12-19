@@ -10,6 +10,8 @@ Use the [current state](docs/current-state.md) for live ownership and the [roadm
 
 [Checkpoint 23 — Algorithm Discovery](docs/checkpoint-23-handoff.md) keeps direct addresses and changes which replacement values occur during search. Compare paired starts with nonzero replacements alone or with zero included. Both arms face identical transfer cases and histories that differ only in the operation bit. Track whether a channel was written separately from its last value. A correct zero can mean either an unwritten channel or a successful replacement. Test each case explicitly.
 
+[Checkpoint 24 — Engineering and Optimization](docs/checkpoint-24-handoff.md) targets the search window, which consumed 78.2% of the [last full run](docs/checkpoint-23-run.md#verified-completion). Measure stages separately on engineering panels. Use uninstrumented matched trials for adoption. Require higher verified throughput, unchanged scientific digests, restart parity and no increase in whole-pipeline time. Keep the [pair 120 ranking result](docs/checkpoint-23-rank-probe.md) separate from performance work.
+
 | Implementation question | Governing document |
 | --- | --- |
 | What state changes, what is charged, what fits on the device, and how does a run resume? | [Platform contract v1](docs/platform-v1.md) |

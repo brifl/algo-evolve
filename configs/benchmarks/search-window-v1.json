@@ -1,0 +1,46 @@
+{
+  "schema": "algo-evolve.search-window-benchmark/1",
+  "checkpoint": 24,
+  "track": "Engineering and Optimization",
+  "mode": "engineering",
+  "reference": "docs/results/checkpoint-23/engineering.json",
+  "reference_revision": "6a5738103abb30234c9015121b84bc5a3e0023a0",
+  "task": "zero-write-v1",
+  "engineering_seed": 230001,
+  "measured_campaign": false,
+  "workers": {"search": 5, "schedule": 6},
+  "pairs": 24,
+  "arms": 2,
+  "population": 64,
+  "elites": 1,
+  "batch_islands": 8,
+  "window_rounds": 16,
+  "profile": {
+    "rounds": 256,
+    "max_candidates": 2,
+    "groups": ["reset_and_panel", "execution", "ranking_and_priority", "breeding", "receipts"],
+    "timing_for_acceptance": false
+  },
+  "comparison": {
+    "rounds": 1024,
+    "order": ["baseline", "candidate", "candidate", "baseline"],
+    "detailed_timing": false,
+    "island_rounds_per_trial": 49152,
+    "proposals_per_trial": 3096576,
+    "batch_windows_per_trial": 384,
+    "metric": "proposals_per_search_and_archive_verification_second",
+    "minimum_pooled_speedup": 1.05,
+    "faster_in_both_pairs": true,
+    "max_pooled_full_pipeline_time_ratio": 1.0,
+    "default_on_inconclusive": "baseline"
+  },
+  "limits": {
+    "desktop_gpu_gib": 20,
+    "desktop_host_gib": 8,
+    "desktop_pinned_mib": 256,
+    "desktop_new_evidence_gib": 32,
+    "laptop_gpu_gib": 4,
+    "laptop_host_gib": 4,
+    "laptop_new_evidence_gib": 8
+  }
+}
