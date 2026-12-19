@@ -500,6 +500,10 @@ void compete(Batch b, dict::Settings cfg, u32 end, WindowEvents* events) {
     auto first = cfg.generation;
     auto worlds = unsigned(b.count / (dict::slots * dict::selection));
     auto n = blocks((worlds * dict::slots + threads - 1) / threads);
+    // Each child reads the completed rank bank and writes its own slot.
+    // Spread the small, irregular edit grid independently of scoring.
+    auto breed_threads = cfg.continuation ? 32u : threads;
+    auto breed_blocks = blocks((worlds * dict::slots + breed_threads - 1) / breed_threads);
     for (; cfg.generation < end; ++cfg.generation) {
         reset(b, cfg.lifetime);
         matched_turn<<<worlds, dict::slots>>>(b, cfg, false, first);
@@ -511,7 +515,7 @@ void compete(Batch b, dict::Settings cfg, u32 end, WindowEvents* events) {
         dictionary_slots<<<n, threads>>>(b, logical, false, true);
         if (events) events->mark();
         if (cfg.continuation || cfg.generation + 1 < dict::turns)
-            dictionary_slots<<<n, threads>>>(b, logical, true, true);
+            dictionary_slots<<<breed_blocks, breed_threads>>>(b, logical, true, true);
         if (events) events->mark();
         matched_turn<<<worlds, dict::slots>>>(b, cfg, true, first);
         if (events) events->mark();
