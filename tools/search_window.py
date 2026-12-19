@@ -401,6 +401,132 @@ def decision(trials, recovery):
     )
 
 
+def audit(folder):
+    """Recompute the comparison using only compact engineering receipts."""
+
+    def load(name):
+        report = read(folder / (name + ".json"))
+        check(all(report[k] == v for k, v in LABEL.items()), "wrong benchmark")
+        return report
+
+    plain, profile = load("profile")["trials"]
+    warp, four, diagnostic, laptop = [
+        load(k)["trials"][0] for k in ("warp", "four", "diagnostic", "laptop")
+    ]
+    for t in (plain, profile, warp, four, diagnostic):
+        check(
+            t["parity"] == plain["parity"]
+            and t["science"] == plain["science"]
+            and t["parity"]["totals"]["nonelite_proposals"] == 774144
+            and t["spans"]["compute_and_breed_ns"]["n"] == 96,
+            "pilot comparison",
+        )
+        check(
+            math.isclose(t["verified_proposals_s"], 774144 / (t["wall_s"] + t["offline_verify_s"])),
+            "pilot rate",
+        )
+    for t in (profile, diagnostic):
+        stages = t["spans"]["stage_ns"]
+        check(
+            set(stages) == set(GROUPS)
+            and all(x["n"] == 1536 for x in stages.values())
+            and t["binary"] == plain["binary"]
+            and t["detailed"],
+            "stage coverage",
+        )
+    check(
+        diagnostic["workers"] == 1
+        and all(t["workers"] == 5 for t in (plain, profile, warp, four))
+        and not any(t["detailed"] for t in (plain, warp, four))
+        and four["verified_proposals_s"]
+        > max(plain["verified_proposals_s"], warp["verified_proposals_s"]),
+        "candidate selection",
+    )
+    check(
+        laptop["search_workers"] == 1
+        and laptop["parity"]["totals"]["island_rounds"] == 128
+        and laptop["parity"]["root"] == laptop["commitments"]["search_sha256"],
+        "laptop",
+    )
+    report = load("comparison")
+    trials = report["trials"]
+    pause = report["pause"]
+    resume = report["recovery"]
+    previous = pause["paused"]
+    check(
+        previous["rounds"] == 128
+        and previous["cursor"]["windows"] == 8
+        and previous["cursor"]["next_generation"] == [16] * 8 + [0] * 40
+        and previous["cursor"]["elapsed_s"] <= resume["spent_s"]
+        and math.ceil(previous["finished"] - previous["launch"]["started"]) == resume["spent_s"]
+        and pause["binary"] == resume["binary"] == four["binary"]
+        and resume["revision"] == four["revision"]
+        and pause["attempt"] == 1
+        and resume["attempt"] == 2
+        and resume["spans"]["compute_and_breed_ns"]["n"] == 383,
+        "cold recovery",
+    )
+    sequence = [pause, resume, *trials]
+    check(
+        all(
+            a["started"] + a["container_s"] <= b["started"] and a["harness"] == b["harness"]
+            for a, b in zip(sequence, sequence[1:])
+        ),
+        "overlapping trials or changed harness",
+    )
+    for t in [plain, profile, warp, four, diagnostic, laptop, pause, resume, *trials]:
+        memory = t["memory"]
+        p = t["physical"]
+        check(
+            t["seed"] == 230001
+            and t["protocol"] == PROTOCOL
+            and max(memory["cgroup_peak_bytes"], t["tree_peak_bytes"]) <= p["host_ceiling_bytes"]
+            and not any(memory["events"][k] for k in ("oom", "max", "oom_kill"))
+            and t["gpu_peak_mib"] * MIB <= p["vram_ceiling_bytes"]
+            and t.get("evidence_bytes", t.get("store_bytes", 0)) < p["disk_quota_bytes"],
+            "resource ceiling",
+        )
+        if t is not pause:
+            bounds = t["device"]["aggregate_bounds"]
+            check(
+                bounds["estimated_attributable_peak_bytes"] <= p["vram_ceiling_bytes"]
+                and bounds["traffic_bytes"] <= p["pinned_staging_bytes"],
+                "device or staging ceiling",
+            )
+    for t in trials:
+        p = t["phases"]
+        charged = p["search"] + p["verify"]
+        check(
+            t["mode"] == "compare"
+            and t["attempt"] == 1
+            and t["spent_s"] == 0
+            and set(p)
+            == {
+                "controls",
+                "resolve",
+                "calibration",
+                "search",
+                "screen",
+                "confirmation",
+                "verify",
+                "reduction",
+            }
+            and all(seconds > 0 for seconds in p.values())
+            and t["spans"]["compute_and_breed_ns"]["n"] == 384
+            and t["spans"]["compute_and_breed_ns"]["total"]
+            == t["search_device"]["compute_and_breed_ns"]
+            and "stage_ns" not in t["spans"]
+            and math.isclose(t["pipeline_s"], sum(p.values()) - p["controls"])
+            and math.isclose(t["wall_s"], t["pipeline_s"] + t["setup_s"] + t["shutdown_s"])
+            and math.isclose(t["verified_proposals_s"], 3096576 / charged)
+            and math.isclose(t["verified_changes_s"], REF["effort"]["changed"] / charged),
+            "pipeline accounting",
+        )
+    result = decision(trials, resume)
+    check(report["decision"] == result, "decision mismatch")
+    return result
+
+
 def worker():
     meta = read(OUT / "trial.json")
     observed = hardware()
@@ -666,8 +792,14 @@ if __name__ == "__main__":
         worker()
     else:
         parser = argparse.ArgumentParser(description=__doc__)
-        parser.add_argument("mode", choices=("profile", "pilot", "compare", "laptop", "diagnostic"))
+        parser.add_argument(
+            "mode", choices=("profile", "pilot", "compare", "laptop", "diagnostic", "verify")
+        )
         parser.add_argument("--engine", type=Path)
         parser.add_argument("out", type=Path)
         args = parser.parse_args()
-        launch(args.mode, args.out, args.engine)
+        if args.mode == "verify":
+            check(args.engine is None, "offline verification takes only the results directory")
+            print(json.dumps(audit(args.out), indent=2))
+        else:
+            launch(args.mode, args.out, args.engine)

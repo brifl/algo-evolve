@@ -71,6 +71,28 @@ def gate():
         rejects(lambda: decide(good, change))
 
 
+def receipts():
+    source = ROOT / "docs/results/checkpoint-24"
+    assert sw.audit(source)["adopt"] == "candidate"
+    with TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        for path in source.glob("*.json"):
+            save(folder / path.name, read(path))
+        path = folder / "comparison.json"
+        report = read(path)
+        report["recovery"]["spent_s"] = 0
+        save(path, report)
+        rejects(lambda: sw.audit(folder))
+        report = read(source / path.name)
+        report["trials"][1]["parity"]["totals"]["rejected"] += 1
+        save(path, report)
+        rejects(lambda: sw.audit(folder))
+        report = read(source / path.name)
+        report["trials"][3]["phases"]["verify"] = 0
+        save(path, report)
+        rejects(lambda: sw.audit(folder))
+
+
 def compare(expected, actual, base):
     for k, v in expected.items():
         if v == actual[k]:
@@ -127,5 +149,6 @@ def directed(exe, backend):
 
 if __name__ == "__main__":
     gate()
+    receipts()
     directed(*sys.argv[1:])
     print(sw.LABEL["title"], sys.argv[2], "PASS")
