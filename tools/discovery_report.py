@@ -17,6 +17,10 @@ from replacement_plan import material
 def brief(report):
     s = report["study"]
     if s["title"] != cm.TITLE:
+        if s.get("channel_version") == 3:
+            import association_lineage
+
+            return association_lineage.brief(report)
         import zero_lineage
         import zero_write
 
@@ -123,6 +127,10 @@ def verify_store(store, freeze, progress, admit):
         import zero_lineage
 
         progress("reduction", 0, 2 * pins["pairs"])
+        if pins.get("channel_version") == 3:
+            import association_lineage
+
+            return association_lineage.reduction(store, pins, pools, progress, admit)
         return zero_lineage.reduction(store, pins, pools, progress, admit)
     return dl.reduction(store, pins, pools, progress, admit)
 
@@ -181,8 +189,9 @@ def artifact(root, report, island, name, out):
     with closing(store.db):
         item, samples, records, evidence = artifact_lineage(store, report, island, name)
         pools = store.get("pools")
+        scope = task.ARMS[island % 2] + "." if version == 3 else ""
         checks = {
-            pool: ev.lookup(store, pool, [samples[-1]], version=version)[samples[-1]]
+            pool: ev.lookup(store, pool, [samples[-1]], version=version, scope=scope)[samples[-1]]
             for pool in ("screen", "confirmation", "transfer")
         }
         package = dict(
@@ -203,6 +212,10 @@ def artifact(root, report, island, name, out):
         )
         if version == 2:
             package["replay"] = package["replay"].replace("discovery.py", "discovery_zero.py")
+        if version == 3:
+            package["replay"] = package["replay"].replace(
+                "discovery.py", "discovery_association.py"
+            )
         if name == "chain":
             package["earlier"] = decode(samples[item["start"]])
         check(not out.exists(), "export already exists")
@@ -239,7 +252,25 @@ def replay(path, exe):
             and sha(raw) == item["sha256"],
             "export path",
         )
+        if version == 3:
+            pools = pools[task.ARMS[p["island"] % 2]]
         scalar = ev.scalar_check(cpu, raw, pools, p["checks"], version=version)
+        if version == 3:
+            import association_eval as ae
+
+            evidence = p["evidence"]
+            ev.scalar_check(
+                cpu,
+                material(p["founder"]),
+                pools,
+                dict(confirmation=evidence["founder"]),
+                version=version,
+            )
+            check(
+                scalar == evidence["scalar"]
+                and ae.probes(cpu, raw, pools["diagnostic"]) == evidence["probes"],
+                "association export checks",
+            )
         if version == 2:
             from zero_eval import boundary_trials, probes
 

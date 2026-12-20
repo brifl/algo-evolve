@@ -43,11 +43,11 @@ def directed(engine):
     return zw.cm.key(previous)
 
 
-def flags(row):
-    ordinary = ev.bits(row)
+def flags(row, tasks="ABC"):
+    ordinary = ev.bits(row, tasks)
     joint = sum(
         1 << i
-        for i, t in enumerate("ABC")
+        for i, t in enumerate(tasks)
         if ordinary & (1 << i) and row["zero_" + t]["failure"] is None
     )
     return ordinary, joint

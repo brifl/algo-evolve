@@ -11,6 +11,7 @@ from history_store import decode
 from replacement_plan import material
 
 SUMS = ("work", "bill", "touches", "complete", "present", "absent")
+ERRORS = ("faults", "false_hits", "lost_rereads", "zero_substitutions")
 
 
 def controls(engine):
@@ -41,10 +42,10 @@ def classify(engine, raws, pools, width, *, exhaustive=False, admit=lambda: None
     release_material()
     results = [{} for _ in raws]
     # Reloaded JSON keys may be sorted. Always finish ordinary banks before conditional ones.
-    for task in sorted(pools) if version == 2 else pools:
+    for task in sorted(pools) if version >= 2 else pools:
         cases = pools[task]
         active = list(range(len(raws)))
-        if version == 2 and not exhaustive and task.startswith("zero_"):
+        if version >= 2 and not exhaustive and task.startswith("zero_"):
             active = [k for k in active if results[k][task[-1]]["failure"] is None]
         for start in range(0, len(cases), 16):
             if not active:
@@ -96,7 +97,10 @@ def classify(engine, raws, pools, width, *, exhaustive=False, admit=lambda: None
                             r[field] = r.get(field, 0) + row[field]
                         if row["calls"] is not None:
                             r["calls"] += row["calls"]
-                        if version == 2:
+                        if version == 3:
+                            for field in ERRORS:
+                                r[field] = r.get(field, 0) + row[field]
+                        if version >= 2:
                             for label in ("hits", "offered"):
                                 counts = r.setdefault(label, [0, 0, 0])
                                 for j, value in enumerate(row[label]):
@@ -113,7 +117,7 @@ def classify(engine, raws, pools, width, *, exhaustive=False, admit=lambda: None
     for row in results:
         for t, record in row.items():
             n = record["traces"]
-            if version == 2:
+            if version >= 2:
                 check(
                     sum(record["offered"]) == 4 * n
                     and record["hits"][0] == record["present"]
@@ -140,11 +144,15 @@ def classify(engine, raws, pools, width, *, exhaustive=False, admit=lambda: None
     return results
 
 
-def bits(result):
-    return sum(1 << j for j, t in enumerate(cm.TASKS) if result[t]["failure"] is None)
+def bits(result, tasks=cm.TASKS):
+    return sum(1 << j for j, t in enumerate(tasks) if result[t]["failure"] is None)
 
 
-def lookup(store, name, raws, engine=None, pools=None, width=1, admit=lambda: None, *, version=1):
+def lookup(
+    store, name, raws, engine=None, pools=None, width=1, admit=lambda: None, *, version=1, scope=""
+):
+    check(bool(scope) == (version == 3), "assessment pool scope")
+    cache = scope + name
     unique = {}
     for raw in raws:
         h = sha(raw)
@@ -158,9 +166,9 @@ def lookup(store, name, raws, engine=None, pools=None, width=1, admit=lambda: No
             + ",".join("?" * len(ids))
             + ")"
         )
-        for h, raw, data, proof in store.db.execute(query, [name, *ids]):
+        for h, raw, data, proof in store.db.execute(query, [cache, *ids]):
             check(
-                unique[h] == raw and proof == sha(name.encode() + raw + data),
+                unique[h] == raw and proof == sha(cache.encode() + raw + data),
                 "assessment cache integrity",
             )
             found[raw] = json.loads(zlib.decompress(data))
@@ -174,14 +182,14 @@ def lookup(store, name, raws, engine=None, pools=None, width=1, admit=lambda: No
                 width,
                 admit=admit,
                 version=version,
-                exhaustive=version == 2 and name != "screen",
+                exhaustive=version >= 2 and name != "screen",
             )
             with store.db:
                 for raw, result in zip(missing, rows, strict=True):
                     data = zlib.compress(canonical(result), 1)
                     store.db.execute(
                         "INSERT INTO cache VALUES(?,?,?,?,?)",
-                        (name, sha(raw), raw, data, sha(name.encode() + raw + data)),
+                        (cache, sha(raw), raw, data, sha(cache.encode() + raw + data)),
                     )
                     found[raw] = result
     return found
@@ -238,8 +246,13 @@ def scalar_batch(cpu, name, requests, pools, *, version=1, admit=lambda: None):
     if not requests:
         return []
     rows = classify(
-        cpu, [raw for raw, _ in requests], pools[name], 1, admit=admit, version=version,
-        exhaustive=version == 2 and name != "screen",
+        cpu,
+        [raw for raw, _ in requests],
+        pools[name],
+        1,
+        admit=admit,
+        version=version,
+        exhaustive=version >= 2 and name != "screen",
     )
     for row, (_, expected) in zip(rows, requests, strict=True):
         check(row.keys() == expected.keys(), "scalar task mismatch")

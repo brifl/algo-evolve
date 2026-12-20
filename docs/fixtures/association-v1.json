@@ -1,0 +1,253 @@
+{
+  "title": "Checkpoint 29 \u2014 Algorithm Discovery",
+  "track": "Algorithm Discovery",
+  "usage": "evaluator_only",
+  "controls": {
+    "keyed": {
+      "program": {
+        "main": [
+          [
+            "IN",
+            0,
+            0
+          ],
+          [
+            "IN",
+            1,
+            1
+          ],
+          [
+            "IMM",
+            2,
+            1
+          ],
+          [
+            "JNZ",
+            0,
+            12
+          ],
+          [
+            "LD",
+            3,
+            7
+          ],
+          [
+            "SLT",
+            4,
+            1,
+            3
+          ],
+          [
+            "SLT",
+            5,
+            3,
+            1
+          ],
+          [
+            "ADD",
+            4,
+            4,
+            5
+          ],
+          [
+            "JNZ",
+            4,
+            16
+          ],
+          [
+            "LD",
+            6,
+            2
+          ],
+          [
+            "OUT",
+            6
+          ],
+          [
+            "END"
+          ],
+          [
+            "IN",
+            6,
+            2
+          ],
+          [
+            "ST",
+            7,
+            1
+          ],
+          [
+            "ST",
+            2,
+            6
+          ],
+          [
+            "END"
+          ],
+          [
+            "OUT",
+            7
+          ]
+        ],
+        "definitions": {}
+      },
+      "sha256": "445eb677c9f90436d1a27f325d580f2a5744992cb40d0dc06f440bf0b0204742"
+    },
+    "one_word": {
+      "program": {
+        "main": [
+          [
+            "IN",
+            4,
+            2
+          ],
+          [
+            "CALL",
+            0,
+            7,
+            0,
+            4,
+            7
+          ],
+          [
+            "IN",
+            2,
+            0
+          ],
+          [
+            "JNZ",
+            2,
+            6
+          ],
+          [
+            "OUT",
+            7
+          ],
+          [
+            "ST",
+            1,
+            7
+          ]
+        ],
+        "definitions": {
+          "0": [
+            [
+              "LD",
+              0,
+              1
+            ],
+            [
+              "ST",
+              1,
+              2
+            ]
+          ]
+        }
+      },
+      "sha256": "06931d762c580e945891e4cb7d19c921be52235ff2d969af85d4ff5da7e80a55"
+    },
+    "direct": {
+      "program": {
+        "main": [
+          [
+            "IN",
+            3,
+            1
+          ],
+          [
+            "IN",
+            1,
+            0
+          ],
+          [
+            "JNZ",
+            1,
+            6
+          ],
+          [
+            "LD",
+            2,
+            3
+          ],
+          [
+            "OUT",
+            2
+          ],
+          [
+            "END"
+          ],
+          [
+            "IN",
+            2,
+            2
+          ],
+          [
+            "ST",
+            3,
+            2
+          ]
+        ],
+        "definitions": {}
+      },
+      "sha256": "4b2084e7bc707df8b51fa80e7ae55c33a14a1cd9f38d3ceb3c22eaa50e0bcb47"
+    },
+    "zero": {
+      "program": {
+        "main": [
+          [
+            "OUT",
+            0
+          ]
+        ],
+        "definitions": {}
+      },
+      "sha256": "5697ce1c84938db9e17b9aab2bf4a544430e73c9b7477607b2da386e92fd0d75"
+    }
+  },
+  "addressed": [
+    [
+      0,
+      1
+    ],
+    [
+      14,
+      15
+    ]
+  ],
+  "opaque": [
+    [
+      16,
+      32
+    ],
+    [
+      65535,
+      31
+    ],
+    [
+      17,
+      18
+    ],
+    [
+      32767,
+      32768
+    ]
+  ],
+  "passes_per_64": {
+    "keyed": [
+      64,
+      64
+    ],
+    "one_word": [
+      16,
+      16
+    ],
+    "direct": [
+      64,
+      0
+    ],
+    "zero": [
+      0,
+      0
+    ]
+  }
+}

@@ -74,6 +74,11 @@ def pack(i, g, before, out):
 def task_for(version, design=None):
     if version == 1:
         return cm
+    if version == 3:
+        import association
+
+        check(design == association.KEY, "unknown association design")
+        return association
     check(version == 2, "unknown discovery version")
     import zero_write
 
@@ -92,7 +97,7 @@ def evaluate(engine, batch):
     worlds = []
     for i, bank, seal in inputs:
         p = [task.panel(seed, i // 2, i % 2, g + j) for j in range(WINDOW)]
-        check(cm.panel_hash(p).hex() == seal, "training schedule")
+        check(getattr(task, "panel_hash", cm.panel_hash)(p).hex() == seal, "training schedule")
         worlds.append(dict(id=i // 2, arm=i % 2, programs=programs(bank), panels=p))
     ready = perf_counter()
     reply = window(engine, seed, g, worlds, version=version, spacing="ordering" in task.DESIGN)
@@ -164,6 +169,8 @@ class Archive:
         with self.db:
             for pair in range(pins["pairs"]):
                 data = bank_bytes(engine.founders(pins["seed"], pair, 64))
+                if pins.get("channel_version") == 3:
+                    task_for(3, pins["design"]).check_founders(data)
                 origins.append(sha(data))
                 for arm in range(2):
                     self.db.execute(

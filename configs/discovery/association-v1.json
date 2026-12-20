@@ -1,0 +1,68 @@
+{
+  "schema": "algo-evolve.discovery-design/3",
+  "checkpoint": 29,
+  "track": "Algorithm Discovery",
+  "name": "association-v1",
+  "mode": "discovery",
+  "protocol": "docs/checkpoint-29-handoff.md",
+  "extends": "191d9bc148264f00d27e5f3a5213c679cc9b3a8c3b6ca20f329f640092f54863",
+  "fixture": "docs/fixtures/association-v1.json",
+  "pairs": 512,
+  "arms": ["Addressed", "Opaque"],
+  "operator_budget_seconds": null,
+  "seeds": {
+    "engineering": 290001,
+    "search": 290011,
+    "screen": 290021,
+    "confirmation": 290031,
+    "transfer": 290041,
+    "diagnostic": 290051,
+    "partition": 290061
+  },
+  "task": {
+    "names": ["A", "B", "F"],
+    "stretch": "C",
+    "addressed_train": [0, 3],
+    "addressed_held_out": [4, 15],
+    "opaque": [16, 65535],
+    "partition_sizes": {"search": 49152,"screen": 4096,"confirmation": 4096,"transfer": 4096},
+    "reserved_keys": [[16, 32],[65519, 65535],[17, 18],[32767, 32768],[255, 511],[4096, 4097]],
+    "reserved_values": [1, 2, 41, 65535]
+  },
+  "schedule": {
+    "first_bank": 0,
+    "last_bank": 4096,
+    "sample_stride": 64,
+    "cycle": 96,
+    "zero_panel": "(pair + generation) mod 2",
+    "rotation": "(cell + pair + generation div 2) mod 6",
+    "cell_rows_by_rotation": [["A", "B1"],["A", "B2"],["A", "B1"],["A", "B2"],["A", "F"],["A", "F"]],
+    "zero_replacement_row": [1, 1, 0, 0, 1, 0],
+    "miss": "(generation div 12 + pair + cell + 2 * (rotation mod 2)) mod 4",
+    "reverse": "(generation div 48 + pair + cell + rotation) mod 2"
+  },
+  "assessment": {
+    "slots": ["first_joint_ABF", "near_miss", "terminal_champion"],
+    "primary": "first_joint_ABF",
+    "milestone_opaque_origins": 2,
+    "paired_contrast": "Opaque_minus_Addressed",
+    "traces_per_version": {
+      "screen": {"A": 48,"B": 48,"F": 48},
+      "confirmation": {"A": 192,"B": 192,"F": 192},
+      "transfer": {"A": 48,"B": 48,"F": 192,"C": 192}
+    },
+    "diagnostic_pairs": {"written_key": 12,"query_key": 12,"payload": 12,"operation": 12},
+    "state_swaps": ["written_key", "payload"],
+    "descriptive_fault_pairs": 12,
+    "pass": "complete all ordinary and zero ABF, all diagnostic pairs and both swap directions",
+    "near_miss": "post-founder nonpasser maximizing joint task count, ordinary task count, summed passed trace bits, earliest bank then slot"
+  },
+  "checks": {
+    "island_rounds": 4194304,
+    "selection_slots": 268435456,
+    "nonelite_proposals": 264241152,
+    "selection_traces": 3221225472,
+    "scheduled_queries": 12884901888,
+    "sampled_slots": 4259840
+  }
+}

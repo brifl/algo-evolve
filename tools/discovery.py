@@ -318,7 +318,7 @@ def stress(engine, width, pools, task=cm):
     long = dict(main=[["ADD", 1, 1, 0]] * 63 + [["OUT", 1]], definitions={})
     start = time.perf_counter()
     seed = task.DESIGN["seeds"]["engineering"]
-    version = 1 if task is cm else 2
+    version = getattr(task, "VERSION", 1 if task is cm else 2)
     worlds = [
         dict(
             id=i // 2,
@@ -336,11 +336,23 @@ def stress(engine, width, pools, task=cm):
     )
     for name, control in (("dense", "direct_index"), ("sparse", "zero")):
         p = read(cm.VECTORS)["controls"][control]["program"]
+        if version == 3:
+            p = task.control("keyed" if name == "dense" else "zero")
         start = time.perf_counter()
         rows = ev.classify(
-            engine, [material(p)] * (64 * width), pools["screen"], width, version=version
+            engine,
+            [material(p)] * (64 * width),
+            (pools[task.ARMS[1]] if version == 3 else pools)["screen"],
+            width,
+            version=version,
         )
-        check(all(ev.bits(r) == (7 if name == "dense" else 0) for r in rows), "stress controls")
+        check(
+            all(
+                ev.bits(r, "ABF" if version == 3 else "ABC") == (7 if name == "dense" else 0)
+                for r in rows
+            ),
+            "stress controls",
+        )
         metrics[name] = dict(seconds=time.perf_counter() - start, slots=len(rows), **ev.costs(rows))
     return metrics
 
@@ -362,7 +374,7 @@ def run(job, live, base, store, log, task=cm):
         import zero_eval
 
         analysis = zero_lineage
-        directed = zero_eval.directed
+        directed = getattr(task, "directed", zero_eval.directed)
         pairs, rounds = (task.DESIGN["pairs"], task.SCHEDULE["last_bank"])
         if engineering:
             pairs, rounds = (24, 1024) if workers > 1 else (1, 64)

@@ -255,7 +255,8 @@ def resolve(engineering, pairs, rounds, progress, *, workers=1, study=None):
     )
     seeds = design["seeds"]
     seed = seeds["engineering" if engineering else "search"]
-    parts = partition(engineering, seeds)
+    protocol = study if study is not None and hasattr(study, "assessment") else None
+    parts = protocol.partition(engineering) if protocol else partition(engineering, seeds)
     seals = {str(i): "" for i in range(2 * pairs)}
     jobs = ((seed, i, g, min(g + 256, rounds)) for i in range(pairs) for g in range(0, rounds, 256))
     progress("schedules", 0, 2 * pairs * rounds)
@@ -265,15 +266,18 @@ def resolve(engineering, pairs, rounds, progress, *, workers=1, study=None):
             for arm, h in enumerate(hashes):
                 seals[str(2 * pair + arm)] += h.hex()
             progress("schedules", 2 * (pair * rounds + stop), 2 * pairs * rounds)
-    pools, rejections = assessment(engineering, seeds)
-    if study is not None:
+    if protocol:
+        pools, rejections = protocol.assessment(engineering)
+    else:
+        pools, rejections = assessment(engineering, seeds)
+    if study is not None and hasattr(study, "boundary"):
         pools["diagnostic"]["boundary"] = study.boundary()
     pins = dict(
         title=TITLE if study is None else study.TITLE,
         track=TRACK,
         design=KEY if study is None else study.KEY,
-        vectors=VECTOR_KEY,
-        channel_version=2,
+        vectors=protocol.VECTOR_KEY if protocol else VECTOR_KEY,
+        channel_version=protocol.VERSION if protocol else 2,
         engineering=engineering,
         pairs=pairs,
         rounds=rounds,

@@ -20,12 +20,12 @@ ORDINARY, PARTIAL, FULL, TERMINAL = ROLES
 CLAIMS = {ORDINARY: (0, 7), PARTIAL: (1, 3), FULL: (1, 7)}
 
 
-def serves(bits, role):
-    index, mask = CLAIMS[role]
+def serves(bits, role, claims=CLAIMS):
+    index, mask = claims[role]
     return bits[index] & mask == mask
 
 
-def nominate(banks, edges, flags):
+def nominate(banks, edges, flags, claims=CLAIMS):
     check(len(edges) == (len(banks) - 1) * STRIDE * 64, "edge coverage")
     founders = list(range(64))
     chosen = {}
@@ -33,11 +33,11 @@ def nominate(banks, edges, flags):
         for g in range((age - 1) * STRIDE, age * STRIDE):
             founders = [founders[v & 63] for v in edges[g * 64 : g * 64 + 64]]
         for s, bits in enumerate(flags[age]):
-            for role in CLAIMS:
+            for role in claims:
                 if (
                     role not in chosen
-                    and serves(bits, role)
-                    and not serves(flags[0][founders[s]], role)
+                    and serves(bits, role, claims)
+                    and not serves(flags[0][founders[s]], role, claims)
                 ):
                     chosen[role] = (age, s)
     chosen[TERMINAL] = (len(banks) - 1, 0)
@@ -46,7 +46,8 @@ def nominate(banks, edges, flags):
         lineage = dl.nomination_path(banks, edges, age, slot)
         bits = [list(flags[j][s]) for j, s in enumerate(lineage["samples"])]
         check(
-            role == TERMINAL or (not serves(bits[0], role) and serves(bits[-1], role)),
+            role == TERMINAL
+            or (not serves(bits[0], role, claims) and serves(bits[-1], role, claims)),
             "wrong founder or endpoint",
         )
         result[role] = dict(age=age, slot=slot, **lineage, bits=bits)
@@ -85,7 +86,9 @@ def screen_plan(store, i, banks, engine=None, pools=None, width=1, admit=lambda:
     return nominate(banks, store.edges(i), flags), flags, screen
 
 
-def batch_checks(cpu, pending, banks, plans, pools, screen, confirmed, shifted, admit):
+def batch_checks(
+    cpu, pending, banks, plans, pools, screen, confirmed, shifted, admit, *, version=2
+):
     """Gather at most 16 islands after nominations. Keep each role and its founder separate."""
     requests = []
     for i in pending:
@@ -102,14 +105,29 @@ def batch_checks(cpu, pending, banks, plans, pools, screen, confirmed, shifted, 
         if name == "confirmation":
             work.extend((raw, expected[raw]) for _, _, raw, _ in requests)
             targets.extend(checked[i][role][1] for i, role, _, _ in requests)
-        results = ev.scalar_batch(cpu, name, work, pools, version=2, admit=admit)
+        results = ev.scalar_batch(cpu, name, work, pools, version=version, admit=admit)
         for target, row in zip(targets, results, strict=True):
             target[name] = row
     return checked
 
 
-def replay(store, i, cpu, engine, banks, plan, pools, screen, confirmed, shifted, admit,
-           *, checked=None):
+def replay(
+    store,
+    i,
+    cpu,
+    engine,
+    banks,
+    plan,
+    pools,
+    screen,
+    confirmed,
+    shifted,
+    admit,
+    *,
+    checked=None,
+    version=2,
+    diagnose=ze.probes,
+):
     checks = {}
     for role, item in plan.items():
         admit()
@@ -135,12 +153,12 @@ def replay(store, i, cpu, engine, banks, plan, pools, screen, confirmed, shifted
                 raw,
                 pools,
                 dict(screen=screen[raw], confirmation=confirmed[raw], transfer=shifted[raw]),
-                version=2,
+                version=version,
             )
             founder = ev.scalar_check(
-                cpu, samples[0], pools, dict(confirmation=confirmed[samples[0]]), version=2
+                cpu, samples[0], pools, dict(confirmation=confirmed[samples[0]]), version=version
             )
-        probes = ze.probes(cpu, raw, pools["diagnostic"], engine)
+        probes = diagnose(cpu, raw, pools["diagnostic"], engine)
         checks[role] = dict(
             samples=result["samples"],
             **receipt,
@@ -159,57 +177,99 @@ def assess(store, engine, cpu, pins, pools, width, progress, admit, *, grouped=F
     check(
         search and {k: zw.cm.key(v) for k, v in pools.items()} == pins["pools"], "unsealed inputs"
     )
-    store.bind("cache_identity", zw.cm.key([store.get("freeze"), pins["pools"], 2]))
+    version = pins.get("channel_version", 2)
+    select, diagnose, controls = screen_plan, ze.probes, ze.compare_controls
+    scopes = [("", pools)]
+    if version == 3:
+        import association_eval as ae
+        import association_lineage as al
+
+        task = task_for(version, pins["design"])
+        select, diagnose, controls = al.screen_plan, ae.probes, ae.controls
+        scopes = [(arm + ".", pools[arm]) for arm in task.ARMS]
+    store.bind("cache_identity", zw.cm.key([store.get("freeze"), pins["pools"], version]))
     n = 2 * pins["pairs"]
     plans = []
     for i in range(n):
         admit()
         banks = store.observations(i, pins["rounds"])
-        plan, _, _ = screen_plan(store, i, banks, engine, pools, width, admit)
+        plan, _, _ = select(store, i, banks, engine, pools, width, admit)
         store.bind("choice", plan, i)
         plans.append(plan)
         progress("screen", i + 1, n)
     store.bind("nominations", zw.cm.key([search, plans]))
     progress("confirmation", 0, n)
-    for start in range(0, n, 16):
-        # Bound both live materials and detailed results. Include every terminal champion.
-        batch = range(start, min(n, start + 16))
-        banks = {i: store.observations(i, pins["rounds"]) for i in batch}
-        confirm, transfer = [], []
-        for i in batch:
-            c, t = dl.requested(banks[i], plans[i])
-            confirm.extend(c)
-            transfer.extend(t)
-        confirmed = ev.lookup(
-            store, "confirmation", confirm, engine, pools, width, admit, version=2
-        )
-        shifted = ev.lookup(store, "transfer", transfer, engine, pools, width, admit, version=2)
-        screen = ev.lookup(store, "screen", transfer, version=2)
-        pending = [i for i in batch if store.get("replay", i) is None]
-        checked = batch_checks(
-            cpu, pending, banks, plans, pools, screen, confirmed, shifted, admit
-        ) if grouped else {}
-        for i in batch:
-            if i in pending:
-                checks = replay(
-                    store,
-                    i,
-                    cpu,
-                    engine,
-                    banks[i],
-                    plans[i],
-                    pools,
-                    screen,
-                    confirmed,
-                    shifted,
-                    admit,
-                    checked=checked.get(i),
-                )
-                store.bind("replay", checks, i)
-            progress("confirmation", i + 1, n)
-        release_material()
+    done = 0
+    for start in range(0, n, 16 * len(scopes)):
+        for offset, (scope, cases) in enumerate(scopes):
+            batch = range(start + offset, min(n, start + 16 * len(scopes)), len(scopes))
+            for _ in confirm_batch(
+                store,
+                engine,
+                cpu,
+                pins,
+                cases,
+                width,
+                admit,
+                grouped,
+                batch,
+                plans,
+                scope,
+                version,
+                diagnose,
+            ):
+                done += 1
+                progress("confirmation", done, n)
+            release_material()
     if store.get("controls") is None:
-        store.bind("controls", ze.compare_controls(cpu, engine, pools))
+        store.bind("controls", controls(cpu, engine, pools))
+
+
+def confirm_batch(
+    store, engine, cpu, pins, pools, width, admit, grouped, batch, plans, scope, version, diagnose
+):
+    # Bound both live materials and detailed results. Include every terminal champion.
+    banks = {i: store.observations(i, pins["rounds"]) for i in batch}
+    confirm, transfer = [], []
+    for i in batch:
+        c, t = dl.requested(banks[i], plans[i])
+        confirm.extend(c)
+        transfer.extend(t)
+    confirmed = ev.lookup(
+        store, "confirmation", confirm, engine, pools, width, admit, version=version, scope=scope
+    )
+    shifted = ev.lookup(
+        store, "transfer", transfer, engine, pools, width, admit, version=version, scope=scope
+    )
+    screen = ev.lookup(store, "screen", transfer, version=version, scope=scope)
+    pending = [i for i in batch if store.get("replay", i) is None]
+    checked = (
+        batch_checks(
+            cpu, pending, banks, plans, pools, screen, confirmed, shifted, admit, version=version
+        )
+        if grouped
+        else {}
+    )
+    for i in batch:
+        if i in pending:
+            checks = replay(
+                store,
+                i,
+                cpu,
+                engine,
+                banks[i],
+                plans[i],
+                pools,
+                screen,
+                confirmed,
+                shifted,
+                admit,
+                checked=checked.get(i),
+                version=version,
+                diagnose=diagnose,
+            )
+            store.bind("replay", checks, i)
+        yield i
 
 
 def qualify(role, origin, endpoint, transfer, probes):
@@ -250,7 +310,7 @@ def compact(rows):
     }
 
 
-def lead(role, item, banks, receipt, verified, shifted, screen, diagnostics):
+def validate_replay(item, banks, receipt, verified, shifted, screen):
     samples = dl.materials(banks, item)
     raw = samples[-1]
     check(
@@ -262,6 +322,11 @@ def lead(role, item, banks, receipt, verified, shifted, screen, diagnostics):
     compare_rows(verified[samples[0]], receipt["founder"])
     compare_rows(verified[raw], scalar["confirmation"])
     compare_rows(shifted[raw], scalar["transfer"])
+    return raw, scalar
+
+
+def lead(role, item, banks, receipt, verified, shifted, screen, diagnostics):
+    raw, scalar = validate_replay(item, banks, receipt, verified, shifted, screen)
     probes = {}
     for task, r in receipt["probes"].items():
         cases = diagnostics["twins"][task]
@@ -311,20 +376,20 @@ def lead(role, item, banks, receipt, verified, shifted, screen, diagnostics):
     )
 
 
-def charges(store, admit):
+def charges(store, admit, scope="", coverage=zw.COUNTS):
     costs = {}
-    for pool in zw.COUNTS:
+    for pool, tasks in coverage.items():
         counts = Counter()
         for j, (raw, data, proof) in enumerate(
-            store.db.execute("SELECT raw,result,proof FROM cache WHERE pool=?", (pool,))
+            store.db.execute("SELECT raw,result,proof FROM cache WHERE pool=?", (scope + pool,))
         ):
             if j % 4096 == 0:
                 admit()
-            check(sha(pool.encode() + raw + data) == proof, "damaged verdict")
+            check(sha((scope + pool).encode() + raw + data) == proof, "damaged verdict")
             row = json.loads(zlib.decompress(data))
             counts.update(ev.costs([row]))
             counts["unique"] += 1
-            counts["zero_tasks_skipped"] += 6 - len(row)
+            counts["zero_tasks_skipped"] += 2 * len(tasks) - len(row)
         costs[pool] = dict(counts)
     return costs
 

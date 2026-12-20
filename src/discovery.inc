@@ -1,24 +1,45 @@
 // A discovery window scores N parents and returns the unscored Nth offspring.
 // Its stream key is (seed, pair, absolute round, destination, domain).
-bool zero_write(const Json& request) {
-    auto version = natural(request.value("channel_version", 1), 2);
+Word channel_version(const Json& request) {
+    auto version = natural(request.value("channel_version", 1), 3);
     require(version > 0, "unknown channel version");
-    return version == 2;
+    return version;
 }
 
-Trace channel_trace(const Json& item, bool zero, bool twin = false) {
+// Private association oracle. Only original port words reach the interpreter.
+struct Associations {
+    struct Entry {
+        Word key{}, value{};
+        bool written{};
+    } entries[2];
+    Word size{};
+
+    Entry& access(Word key) {
+        for (Word i = 0; i < size; ++i)
+            if (entries[i].key == key)
+                return entries[i];
+        require(size < 2, "third external label");
+        entries[size].key = key;
+        return entries[size++];
+    }
+};
+
+Trace channel_trace(const Json& item, bool zero, bool twin = false, bool association = false) {
     auto t = decode_trace(item);
     require(t.length == 6 || t.length == 7, "channel frames");
     Word words[16]{}, present = 0, absent = 0;
+    Associations keys{};
     for (Word f = 0; f < t.length; ++f) {
         auto p = t.ports[f];
-        require(p[0] <= 1 && p[1] < 16 && p[3] == t.ports[0][3] && (p[3] == 1 || p[3] == 64),
+        require(p[0] <= 1 && (association || p[1] < 16) && p[3] == t.ports[0][3] &&
+                    (p[3] == 1 || p[3] == 64),
                 "channel port");
+        auto& value = association ? keys.access(p[1]).value : words[p[1]];
         if (p[0]) {
             require((zero || p[2]) && item.at("answers")[f].is_null(), "write");
-            words[p[1]] = p[2];
+            value = p[2];
         } else {
-            require(!p[2] && words[p[1]] == t.answers[f], "read oracle");
+            require(!p[2] && value == t.answers[f], "read oracle");
             t.answers[f] ? ++present : ++absent;
         }
     }
@@ -31,7 +52,9 @@ Trace channel_trace(const Json& item, bool zero, bool twin = false) {
 }
 
 // Answer value determines rank. Only the history tells whether a zero was written.
-Json assessment_row(const World& w, Word s, Word count, const Program& p, Json calls, bool zero) {
+Json assessment_row(const World& w, Word s, Word count, const Program& p, Json calls, Word version) {
+    bool zero = version >= 2;
+    Word faults = 0, false_hits = 0, lost_rereads = 0, stale = 0;
     Word present = 0, absent = 0, complete = 0, work = 0, bill = 0, touches = 0;
     std::array<Word, 3> hits{}, offered{};
     std::vector<Word> evidence;
@@ -49,18 +72,39 @@ Json assessment_row(const World& w, Word s, Word count, const Program& p, Json c
         complete += ok;
         if (zero) {
             Word written = 0, q = 0;
+            Associations keys{};
+            bool previous_hit = false;
+            Word previous_key = 0;
+            faults += t.status == Status::Fault;
             evidence.insert(evidence.end(), {u32(t.status), t.completed, t.valid, t.mask,
                                              t.work, t.left});
             for (Word f = 0; f < trace.length; ++f) {
                 auto port = trace.ports[f];
-                Word bit = 1u << port[1];
+                bool known;
+                if (version == 3) {
+                    auto& entry = keys.access(port[1]);
+                    known = entry.written;
+                    entry.written |= port[0] != 0;
+                } else {
+                    Word bit = 1u << port[1];
+                    known = written & bit;
+                    if (port[0])
+                        written |= bit;
+                }
                 if (port[0]) {
-                    written |= bit;
+                    previous_hit = false;
                     continue;
                 }
-                Word k = trace.answers[f] ? 0 : (written & bit) ? 1 : 2;
+                Word k = trace.answers[f] ? 0 : known ? 1 : 2;
                 bool valid = t.valid & (1u << q);
                 bool correct = valid && t.outputs[q] == trace.answers[f];
+                if (version == 3) {
+                    false_hits += k == 2 && trace.ports[0][0] && valid && !correct;
+                    lost_rereads += previous_hit && previous_key == port[1] && !correct;
+                    stale += k == 1 && valid && !correct;
+                    previous_hit = k == 0 && correct;
+                    previous_key = port[1];
+                }
                 ++offered[k];
                 hits[k] += correct;
                 ok &= correct;
@@ -97,13 +141,21 @@ Json assessment_row(const World& w, Word s, Word count, const Program& p, Json c
         result["trials"] = sha256({reinterpret_cast<const Byte*>(evidence.data()),
                                    evidence.size() * sizeof(Word)});
     }
+    if (version == 3) {
+        result["faults"] = faults;
+        result["false_hits"] = false_hits;
+        result["lost_rereads"] = lost_rereads;
+        result["zero_substitutions"] = stale;
+    }
     return result;
 }
 
 // Independently regenerate every priority and birth from the recorded ranks,
 // reconstruct rank from the trial ledger and compare the complete live bank.
 Json verify_window(Contest& c, Settings cfg, Word n, std::span<const Program> start,
-                   std::span<const Program> live, bool zero) {
+                   std::span<const Program> live, Word version, Word arm) {
+    const bool zero = version >= 2;
+    Count completed = 0, faults = 0;
     Bank11 bank, next;
     std::copy(start.begin(), start.end(), bank.begin());
     auto& w = c.w;
@@ -147,6 +199,8 @@ Json verify_window(Contest& c, Settings cfg, Word n, std::span<const Program> st
                 rank.present += p;
                 rank.absent += a;
                 rank.complete += stop == u32(Status::Complete);
+                completed += stop == u32(Status::Complete);
+                faults += stop == u32(Status::Fault);
                 rank.expense += stop == u32(Status::Complete) ? charge : trace.opening;
             }
             require(rank.present == r.present && rank.absent == r.absent &&
@@ -183,7 +237,7 @@ Json verify_window(Contest& c, Settings cfg, Word n, std::span<const Program> st
         require(identical(bank[s], live[s]), "unscored bank mismatch");
         programs.push_back(assembly(unpack(live[s])));
     }
-    return {{"programs", programs},
+    Json result = {{"programs", programs},
             {"parents", hex_log(parents)},
             {"history", hex_log(log_bytes(c, n))},
             {"ledger", hex_log(ledger_bytes(c, n))},
@@ -192,6 +246,37 @@ Json verify_window(Contest& c, Settings cfg, Word n, std::span<const Program> st
             {"perfect", perfect},
             {"work", work},
             {"bill", bill}};
+    if (version == 3) {
+        result[arm ? "opaque_completed" : "addressed_completed"] = completed;
+        result[arm ? "opaque_faults" : "addressed_faults"] = faults;
+    }
+    return result;
+}
+
+// Independently validate the v3 panel grammar, including position/order balance.
+void check_association(const Trace& t, Word pair, Word g, Word arm, Word e) {
+    const Word c = e / 2, r = (c + pair + g / 2) % 6;
+    const bool immediate = e % 2 == 0, filter = !immediate && r >= 4;
+    constexpr Word zero_row[]{1, 1, 0, 0, 1, 0};
+    const bool zero = (pair + g) % 2 && e % 2 == zero_row[r];
+    const Word replace = !immediate && !filter && r % 2 ? 4 : 3;
+    const Word miss = (g / 12 + pair + c + 2 * (r % 2)) % 4;
+    const Word a = t.ports[0][1];
+    require(t.length == (immediate ? 7 : 6), "association length");
+    Word q = 0, x = t.ports[filter ? 0 : 1][2], y = t.ports[replace][2];
+    require(x && x != y && (!y == zero), "association replacement");
+    for (Word f = 0; f < t.length; ++f) {
+        const auto p = t.ports[f];
+        const bool write = f == (filter ? 0u : 1u) || f == replace || (immediate && f == 5);
+        const bool other = filter && !write && q == miss;
+        require(p[0] == write && (arm ? p[1] >= 16 : p[1] < 4) && (p[1] != a) == other,
+                "association history");
+        if (other)
+            require((a > p[1]) == ((g / 48 + pair + c + r) % 2), "association order");
+        if (immediate && f == 5)
+            require(p[2] && p[2] != x && p[2] != y, "association third value");
+        q += !write;
+    }
 }
 
 Json discovery_window(const Json& q, const Json& physical) {
@@ -219,14 +304,15 @@ Json discovery_window(const Json& q, const Json& physical) {
     require(cfg.slice, "window slice");
     std::vector<Contest> worlds(input.size());
     std::vector<gpu::Program> start(input.size() * slots), live(start.size());
-    const bool zero = zero_write(q);
+    const Word version = channel_version(q);
+    const bool zero = version >= 2, association = version == 3;
     const bool spacing = q.value("spacing", false);
-    require(!spacing || zero, "spacing requires channel v2");
+    require(!spacing || version == 2, "spacing requires channel v2");
     bool seen[1024]{};
     for (size_t i = 0; i < input.size(); ++i) {
         auto& src = input[i];
         auto& x = worlds[i].input;
-        x.id = natural(src.at("id"), spacing ? 511 : (zero ? 255 : 63));
+        x.id = natural(src.at("id"), spacing || association ? 511 : (zero ? 255 : 63));
         Word key = 2 * x.id + natural(src.at("arm"), 1);
         require(!seen[key] && src.at("programs").size() == slots && src.at("panels").size() == n,
                 "duplicate island or invalid bank");
@@ -240,11 +326,14 @@ Json discovery_window(const Json& q, const Json& physical) {
             require(panel.size() == selection, "training panel");
             // Independently check the declared phase even when a window crosses a block.
             const Word arm = key % 2;
-            const Word kind = spacing ? (((base + g) / (arm ? 1 : 64)) ^ (x.id >> arm)) & 1 : arm;
+            const Word kind = association ? (base + g + x.id) % 2 :
+                              spacing ? (((base + g) / (arm ? 1 : 64)) ^ (x.id >> arm)) & 1 : arm;
             Word zero_writes = 0;
             for (Word e = 0; e < selection; ++e) {
                 auto& t = x.panels[g][e];
-                t = channel_trace(panel[e], zero && kind);
+                t = channel_trace(panel[e], zero && kind, false, association);
+                if (association)
+                    check_association(t, x.id, base + g, arm, e);
                 if (spacing)
                     for (Word f = 0; f < t.length; ++f)
                         zero_writes += t.ports[f][0] && !t.ports[f][2];
@@ -292,7 +381,8 @@ Json discovery_window(const Json& q, const Json& physical) {
     auto begin = Clock11::now();
     for (size_t i = 0; i < input.size(); ++i) {
         auto out = verify_window(worlds[i], cfg, n, std::span(start).subspan(i * slots, slots),
-                                 std::span(live).subspan(i * slots, slots), zero);
+                                 std::span(live).subspan(i * slots, slots), version,
+                                 natural(input[i].at("arm"), 1));
         out["id"] = worlds[i].input.id;
         out["arm"] = input[i].at("arm");
         report["worlds"].push_back(std::move(out));
@@ -330,9 +420,10 @@ Json replay_path(const Json& q) {
 // Restore just before a read. The touch mask, frame and wallet belong to the recipient.
 Json intervention(const Json& q) {
     auto p = assemble(q.at("program"));
-    bool twin = zero_write(q);
-    Trace traces[]{channel_trace(q.at("pair").at(0), twin, twin),
-                   channel_trace(q.at("pair").at(1), twin, twin)};
+    Word version = channel_version(q);
+    bool twin = version >= 2;
+    Trace traces[]{channel_trace(q.at("pair").at(0), twin, twin, version == 3),
+                   channel_trace(q.at("pair").at(1), twin, twin, version == 3)};
     Word f = natural(q.at("frame"), 6);
     require(f < traces[0].length && f < traces[1].length && !traces[0].ports[f][0] &&
                 !std::memcmp(traces[0].ports[f], traces[1].ports[f], sizeof(Ports)),
