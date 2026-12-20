@@ -1,0 +1,14 @@
+{
+  "title": "Checkpoint 28 — Controlled Research",
+  "track": "Controlled Research",
+  "revision": "361e2d9793b4d8522cb138d506296dfcf8106155",
+  "analysis_sha256": "82acc785a72c8cbeb190529032964c274b381cba9ce2c40adf83a63890973c95",
+  "island": 307, "generation": 2927,
+  "parent": 33, "child": 59, "draw": [36, 33, 25, 26],
+  "better": 37, "tied": 3, "ordinal": 40, "same_score": 0,
+  "appearances": 8, "winners": [4, 40, 59], "changes": 3,
+  "fields": ["nonzero_hits", "zero_hits", "completed", "expense", "bytes", "priority"],
+  "flat_slots": [0], "flat_rank_fields": [25, 18, 12, 1115, 76, 40],
+  "rivals": [[36, 0, 19, 12, 1310, 76, 8], [33, 25, 18, 12, 1115, 88, 51],
+             [25, 25, 18, 12, 1195, 84, 42], [26, 4, 19, 12, 1125, 84, 44]]
+}

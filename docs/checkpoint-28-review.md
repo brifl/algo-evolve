@@ -81,7 +81,9 @@ The four-way draw predicted for slot 59 is 36, 33, 25, 26. Only the operator's l
 cd ~/src/algo-evolve && git pull --ff-only && python3 -B tools/spacing_contest.py
 ```
 
-This supplemental read requires neither Docker nor a simulation. Return the short output. The controlled study above is complete regardless of this follow-up.
+**Supplement verified on robot1-x at `361e2d9`.** The [one-window result](results/checkpoint-28/contest.json) matched the original analysis digest, selected edge, all 63 nonelite draws and their winners. Slot 33 ranked 40th after priority, with 37 strictly better and three tied including itself. It appeared in eight draws and won destinations 4, 40 and 59. All three changed material. No simulation ran.
+
+In the predicted draw for 59, slots 36 and 26 scored zero and four nonzero hits. Slots 33 and 25 each scored 25 nonzero and 18 zero hits with 12 completions. **Slot 33 won on expense, 1,115 versus 1,195**, despite carrying 88 versus 84 bytes. Priority never entered this decision. Slot 0 matched the earlier flat fingerprint and had the same hits, completions and expense as 33 at just 76 bytes. It would have outranked 33, but was absent from this draw. The fingerprint alone cannot prove byte identity. Local competition gave a costly intermediate an opportunity here. This one selected event cannot estimate how often that happens.
 
 ## What survived
 
