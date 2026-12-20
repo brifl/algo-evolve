@@ -62,7 +62,7 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 29 — Algorithm Discovery](docs/checkpoint-29-review.md)** found no one-entry nominee in either arm across 512 matched starts. Opaque 377 retained values but ignored the key. It lost all four tournaments it entered despite answering 46 of 48 queries correctly. [Programs and draws](docs/results/checkpoint-29/review.json) · [Archive verification](docs/checkpoint-29-run.md#verified-completion)
 
-A [fixed comparison over 96 panels](docs/checkpoint-29-cycle.md) found that a reader using the same two-instruction definition twice answered more queries correctly on every panel. The current rule favored erasing the value on 84. The [29.1 exploration](docs/checkpoint-29-1-handoff.md) compares two new selection rules against the saved baseline before [engineering work resumes](docs/checkpoint-30-handoff.md).
+A [fixed comparison over 96 panels](docs/checkpoint-29-cycle.md) found that a reader using the same two-instruction definition twice answered more queries correctly on every panel. The current rule favored erasing the value on 84. The [29.1 exploration](docs/checkpoint-29-1-handoff.md) compares two new selection rules against the saved baseline. [Engineering checks and operator commands](docs/checkpoint-29-1-run.md) are ready for budget review.
 
 ## Run the reference checks
 

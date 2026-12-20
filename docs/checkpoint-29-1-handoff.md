@@ -1,6 +1,6 @@
 # Checkpoint 29.1 — Algorithm Discovery · Exploratory selection experiment
 
-**Active before [Checkpoint 30 — Engineering and Optimization](checkpoint-30-handoff.md).** Codex owns implementation and engineering checks. Prepare the detached run for Brian. Stop at the launch handoff. No measured job or new budget is approved. Return to 30 after review of 29.1.
+**Ready for operator review before [Checkpoint 30 — Engineering and Optimization](checkpoint-30-handoff.md).** See the [tested commands, calibration and limits](checkpoint-29-1-run.md) and [selection contract](../configs/discovery/association-selection-v1.json). Brian owns the combined budget and launch decision. No measured job or new budget is approved. Return to 30 after review of 29.1.
 
 ## Question
 

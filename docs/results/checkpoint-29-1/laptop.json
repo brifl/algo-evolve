@@ -1,0 +1,200 @@
+{
+  "device": {
+    "arena_request_bytes": 1984768,
+    "estimated_attributable_peak_bytes": 570425344,
+    "live_payload_bytes": 1967576,
+    "peak_reserved_bytes": 33554432,
+    "pool_used_high_bytes": 1984768,
+    "reserved_bytes": 33554432,
+    "traffic_bytes": 1810976
+  },
+  "elapsed_s": 156.39581847190857,
+  "machine": "laptop",
+  "monitor": {
+    "cgroup_peak_bytes": 896425984,
+    "cpu_cores": 0.5914959307257207,
+    "gpu_percent": 32,
+    "gpu_used_mib": 2631,
+    "host_peak_bytes": 967483392,
+    "search_mean": {
+      "cpu_cores": 0.5192761925241283
+    },
+    "tree_peak_bytes": 967483392,
+    "tree_rss_bytes": 29634560
+  },
+  "origins_sha256": "6b534cf33b3b63183474d7537981f44fa1a0b43709c0bea97d1276487c3402fd",
+  "pins": {
+    "binary": "2919654c242ccf9f1e97dd9f37bb2fe6cb17edce9d5b15fb0a6c75dd2e7675e6",
+    "directed": "659ea148f4c284f5bc88ab7fe108b5a73776d326bd9a25c958a78e743bedb122",
+    "driver": "621.47",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "grouped": true,
+    "image_id": "sha256:d4d41f53b7cf00b37b34bc4ee2253a21eaa252f3bf45bed78cc64ac13e97b2f2",
+    "mode": "engineering",
+    "nvcc": "13.5.79",
+    "physical": {
+      "backend": "cuda",
+      "batch_cap": 2,
+      "disk_quota_bytes": 8589934592,
+      "external_headroom_bytes": 1073741824,
+      "host_ceiling_bytes": 4294967296,
+      "pinned_staging_bytes": 134217728,
+      "slice_work": 64,
+      "vram_ceiling_bytes": 4294967296
+    },
+    "revision": "39382c20e2080b4add52fd3f09b9e88d5a7b700c",
+    "schedule_workers": 1,
+    "science": {
+      "baseline": null,
+      "design": "ffa0ed9e2f711a2c44f5e61d97fb8c6ed9890ba1cee082b8506f2cdd946d16f3",
+      "policies": [
+        "minimum-rate-v1",
+        "total-accuracy-v1"
+      ],
+      "schedules": "6efca57f4915aa61781fd9db66086d41abd91271c703c3afd2ca9b6ac3f75d1a",
+      "vectors": "a28c86b60ecc70768e6f8b75698dd84aa1003fe3fa6bfe8c33d7676c055ccbd7"
+    },
+    "search_workers": 1,
+    "title": "Checkpoint 29.1 \u2014 Algorithm Discovery",
+    "track": "Algorithm Discovery",
+    "width": 2,
+    "window": 16
+  },
+  "policies": {
+    "minimum-rate-v1": {
+      "charged_verdicts": 256,
+      "phases_s": {
+        "calibration": 0.5612885099999403,
+        "confirmation": 9.48993839600007,
+        "controls": 0.6159865670001636,
+        "reduction": 0.0758536240000467,
+        "resolve": 0.3303967039998952,
+        "screen": 0.4906378779999159,
+        "search": 0.4765323520000493,
+        "verify": 0.1623876860001019
+      },
+      "search_profile": {
+        "commit_s": 0.01821701199992276,
+        "genetic_check_s": 0.044024379999999995,
+        "pack_s": 0.018991113999845766,
+        "prefix_s": 0.007049222999967242,
+        "prepare_s": 0.05830688400010331,
+        "read_s": 0.0005163970001831331,
+        "setup_s": 133.01098036766052,
+        "window_s": 0.22158031800017852
+      },
+      "setup_s": 133.01098036766052,
+      "store_bytes": 851968,
+      "store_sha256": "8e08ac3072cc8d94e356f0b82e03f322c3cdefe4e48dadd1c9091d2b5b36f1d4",
+      "totals": {
+        "addressed_completed": 48927,
+        "addressed_faults": 108,
+        "bill": 7470924,
+        "changed": 6870,
+        "copies": 1130,
+        "island_rounds": 128,
+        "nonelite_proposals": 8064,
+        "opaque_completed": 48870,
+        "opaque_faults": 150,
+        "perfect": 0,
+        "rejected": 64,
+        "sampled_slots": 256,
+        "scheduled_queries": 393216,
+        "selection_slots": 8192,
+        "selection_traces": 98304,
+        "work": 4618993
+      }
+    },
+    "total-accuracy-v1": {
+      "charged_verdicts": 256,
+      "phases_s": {
+        "calibration": 0.5574426749999475,
+        "confirmation": 9.574678798999912,
+        "controls": 0.6612792389998958,
+        "reduction": 0.0675958179999725,
+        "resolve": 0.18742948099998102,
+        "screen": 0.4795950660000017,
+        "search": 0.5269253690000824,
+        "verify": 0.1549467720001303
+      },
+      "search_profile": {
+        "commit_s": 0.01829054800009544,
+        "genetic_check_s": 0.045641126000000004,
+        "pack_s": 0.020450055999845063,
+        "prefix_s": 0.006002224999974715,
+        "prepare_s": 0.06702560000007907,
+        "read_s": 0.0005305559998305398,
+        "setup_s": 0,
+        "window_s": 0.2600573700001405
+      },
+      "setup_s": 0,
+      "store_bytes": 851968,
+      "store_sha256": "bdf7fc404a0be18980c42328e54feb6b5f6eeddd65c2446c404eba7c5e10d573",
+      "totals": {
+        "addressed_completed": 48927,
+        "addressed_faults": 108,
+        "bill": 7470924,
+        "changed": 6870,
+        "copies": 1130,
+        "island_rounds": 128,
+        "nonelite_proposals": 8064,
+        "opaque_completed": 48870,
+        "opaque_faults": 150,
+        "perfect": 0,
+        "rejected": 64,
+        "sampled_slots": 256,
+        "scheduled_queries": 393216,
+        "selection_slots": 8192,
+        "selection_traces": 98304,
+        "work": 4618993
+      }
+    }
+  },
+  "report_sha256": "0163ee5b5d0ad4b8815a230ffbe2022bda36e882e09aed197c4258ff3f1114f0",
+  "restart": {
+    "binary": "2919654c242ccf9f1e97dd9f37bb2fe6cb17edce9d5b15fb0a6c75dd2e7675e6",
+    "charged_s": 136,
+    "pause": {
+      "rounds": 160,
+      "selection": "total-accuracy-v1",
+      "title": "Checkpoint 29.1 \u2014 Algorithm Discovery",
+      "track": "Algorithm Discovery"
+    },
+    "remaining_s": 764,
+    "report_sha256": "a75bcded6453c557d0963de8c0106177c385ca583d12df426255a56617487f96",
+    "verified": {
+      "minimum-rate-v1": {
+        "nominations": "e16fa6c8d47f99f7e5c9232cde3f4c1d9fc4eaa696e18ed29a0f89f40164931e",
+        "search": "6205f80be0222b3733a08e04adfa4f8d80b8e702af9da4912d0033aa7a05e936",
+        "study": "fb3d52c674167edbbbd3e4531156aa793568b0620304c14b31b82debf2097638",
+        "verified": 128
+      },
+      "total-accuracy-v1": {
+        "nominations": "0439cc9a623240d29f9fed0dcf8a89a9a527d0699cc2e7e0656ec9f36298f7ea",
+        "search": "72e63d69920b6933cd71bfb9684bd5d5599645daf77bbff276cd7663028b96a0",
+        "study": "807d7dfa867396b8cfdf66327366fa4fe00604ce47fe18c9a385136462121ec0",
+        "verified": 128
+      }
+    }
+  },
+  "small_studies": {
+    "minimum-rate-v1": "fb3d52c674167edbbbd3e4531156aa793568b0620304c14b31b82debf2097638",
+    "total-accuracy-v1": "807d7dfa867396b8cfdf66327366fa4fe00604ce47fe18c9a385136462121ec0"
+  },
+  "title": "Checkpoint 29.1 \u2014 Algorithm Discovery",
+  "track": "Algorithm Discovery",
+  "verified": {
+    "minimum-rate-v1": {
+      "nominations": "e16fa6c8d47f99f7e5c9232cde3f4c1d9fc4eaa696e18ed29a0f89f40164931e",
+      "search": "6205f80be0222b3733a08e04adfa4f8d80b8e702af9da4912d0033aa7a05e936",
+      "study": "fb3d52c674167edbbbd3e4531156aa793568b0620304c14b31b82debf2097638",
+      "verified": 128
+    },
+    "total-accuracy-v1": {
+      "nominations": "0439cc9a623240d29f9fed0dcf8a89a9a527d0699cc2e7e0656ec9f36298f7ea",
+      "search": "72e63d69920b6933cd71bfb9684bd5d5599645daf77bbff276cd7663028b96a0",
+      "study": "807d7dfa867396b8cfdf66327366fa4fe00604ce47fe18c9a385136462121ec0",
+      "verified": 128
+    }
+  }
+}
