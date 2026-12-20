@@ -551,15 +551,15 @@ def worker(task=cm):
             if hasattr(task, "MEMBERS"):
                 return task.sequence(job, live, base, log)
             store = Archive(DATA / "history.sqlite")
-            try:
-                with closing(store.db):
+            with closing(store.db):
+                try:
                     save(RAW / "checked.json", run(job, live, base, store, log, task))
-            except Pause:
-                cursor = store.get("cursor") or dict(windows=0)
-                save(
-                    OUT / "paused.json",
-                    dict(title=task.TITLE, track=task.TRACK, rounds=cursor["windows"] * 16),
-                )
+                except Pause:
+                    cursor = store.get("cursor") or dict(windows=0)
+                    save(
+                        OUT / "paused.json",
+                        dict(title=task.TITLE, track=task.TRACK, rounds=cursor["windows"] * 16),
+                    )
 
 
 def progress_report(out):

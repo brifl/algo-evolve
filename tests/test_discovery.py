@@ -7,6 +7,7 @@ from io import BytesIO
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -34,7 +35,25 @@ def rejects(fn):
     raise AssertionError("bad evidence accepted")
 
 
+def paused_worker():
+    def stop(job, live, base, store, log, task):
+        store.bind("cursor", dict(windows=3))
+        raise discovery.Pause()
+
+    with TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        save(root / "launch.json", {})
+        with (
+            patch.multiple(discovery, DATA=root, OUT=root, RAW=root, setup=noop, run=stop),
+            patch.object(discovery.signal, "signal"),
+        ):
+            discovery.worker()
+        assert read(root / "paused.json") == dict(title=cm.TITLE, track=cm.TRACK, rounds=48)
+        assert not (root / "checked.json").exists()
+
+
 def synthetic():
+    paused_worker()
     physical = read(ROOT / "configs/empty-laptop.json")["physical"]
     plan = dict(
         batch=1,
