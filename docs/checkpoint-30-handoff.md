@@ -1,6 +1,6 @@
 # Checkpoint 30 — Engineering and Optimization · Finish a long run reliably
 
-**Ready for Codex to implement.** The operator has no job to launch yet. Keep the [completed study](checkpoint-29-review.md), its release, both attempts and its archive read-only. Use engineering inputs only. Return for review before any new discovery run or selection change.
+**Queued after [Checkpoint 29.1 — Algorithm Discovery](checkpoint-29-1-handoff.md).** Carry forward any verified accounting progress work from 29.1. Keep the [completed study](checkpoint-29-review.md), its release, both attempts and its archive read-only. Use engineering inputs only for this benchmark.
 
 ## What failed
 

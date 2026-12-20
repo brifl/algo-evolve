@@ -4,7 +4,7 @@
 
 **Discovery evidence** · [Checkpoint 26 — Algorithm Discovery](checkpoint-26-review.md). Four of 512 independent starts verified joint ABC. Two matched the direct-index control on work and bill. [Reference probes](../tests/test_spacing_paths.py) showed that 307 wrote on every request and restored the old word on reads. The two passing terminal populations were both Spaced. None of the 74 final screened carriers descended from the precise first nominated slot. The order contrast remains unresolved.
 
-**Active** · [Checkpoint 30 — Engineering and Optimization](checkpoint-30-handoff.md) is ready for Codex. Reproduce the silent tally after the last island, report verified rows, test genuine stalls and resume, then compare scoped queries with a single scan on engineering data. No job is running. No new discovery run or ranking change is authorized.
+**Active** · [Checkpoint 29.1 — Algorithm Discovery](checkpoint-29-1-handoff.md) comes first. Codex should prepare and test minimum-rate and total-accuracy selection against the read-only 29 baseline. Return the detached launch commands and resource estimate for Brian’s review. No measured job is running or authorized.
 
 For the next archive reader, the discovery protocols use [`nomination_path`](../tools/discovery_lineage.py). A choice's `slots` encodes every generation from the founder onward. Its `samples` lists only the slots at 64-generation intervals. The [slot-switching fixture](../tests/test_zero_write.py) checks both against a hand-traced path.
 
@@ -12,6 +12,7 @@ Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands)
 
 | Next | Track | Decision to bring back |
 | --- | --- | --- |
+| 29.1 | Algorithm Discovery | [Exploratory selection comparison](checkpoint-29-1-handoff.md). Reuse the 512 matched starts. Run only the two alternatives after budget approval. |
 | 30 | Engineering and Optimization | [Test the verdict tally](checkpoint-30-handoff.md). Decide on reliability and speed separately. |
 | 31 | Controlled Research | [Proposed archive test](checkpoint-30-handoff.md#decision-after-engineering) of minimum hit rates in the same four-way draws. Keep availability separate from selection. |
 
