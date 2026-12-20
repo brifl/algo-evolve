@@ -1,6 +1,6 @@
 # Checkpoint 29 — Algorithm Discovery · Opaque-key association v1
 
-[Design question](checkpoint-29-handoff.md) · [Frozen recipe](../configs/discovery/association-v1.json) · [Evaluator controls](fixtures/association-v1.json) · [Engineering and operator record](checkpoint-29-run.md)
+[Design question](checkpoint-29-handoff.md) · [Frozen recipe](../configs/discovery/association-v1.json) · [Evaluator controls](fixtures/association-v1.json) · [Engineering and operator record](checkpoint-29-run.md) · [Verified findings](checkpoint-29-review.md)
 
 **Can two independent, unseeded populations learn to reject the wrong key and still return the last value for a live key?** The primary outcome is verified one-entry service in the Opaque arm. The Addressed arm measures what happens when an external label also works as a private address. Interleaving two live entries is a separate transfer challenge.
 

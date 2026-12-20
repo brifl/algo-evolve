@@ -1,24 +1,25 @@
 # Current state
 
-**Last completed** · [Checkpoint 28 — Controlled Research](checkpoint-28-review.md). A spare argument changed whether one particular mutation repaired indexed storage. The [actual tournament](checkpoint-28-review.md#read-the-actual-tournament) gave its parent three wins in eight appearances. The decisive draw excluded the smaller flat fingerprint. The finding is specific to one selected lineage.
+**Last completed** · [Checkpoint 29 — Algorithm Discovery](checkpoint-29-review.md). Offline verification passed after one resume on robot1-x. The recurrence milestone failed. Neither arm nominated a joint ABF passer in 512 matched starts. Opaque 377 retained the last value through rereads and handled zero writes but ignored the key. Its slot lost all four tournaments to programs that erased the value on reads. They got one more zero right despite six fewer correct answers overall. This single event cannot establish an effect on discovery rates. [Programs and draws](results/checkpoint-29/review.json) · [Run record](checkpoint-29-run.md#verified-completion)
 
 **Discovery evidence** · [Checkpoint 26 — Algorithm Discovery](checkpoint-26-review.md). Four of 512 independent starts verified joint ABC. Two matched the direct-index control on work and bill. [Reference probes](../tests/test_spacing_paths.py) showed that 307 wrote on every request and restored the old word on reads. The two passing terminal populations were both Spaced. None of the 74 final screened carriers descended from the precise first nominated slot. The order contrast remains unresolved.
 
-**Active** · [Checkpoint 29 — Algorithm Discovery](checkpoint-29-handoff.md) is ready for design and operator review. Brian owns the decision on [512 matched starts and a three-hour cap](checkpoint-29-run.md#operator-commands). The [one-entry protocol](association-v1.md) requires two independent verified Opaque origins. Joint C is a separate transfer outcome. Engineering passed on the [4060](results/checkpoint-29/laptop.json) and [4090](results/checkpoint-29/desktop.json), including serial/grouped and cold recovery parity. Typical and conservative projections are 95 and 177 minutes. No campaign is approved, running or measured. If approved, use the tested release at `226e5c2` on robot1-x.
+**Active** · Checkpoint 30 — Engineering and Optimization is at design review. Brian owns the next decision. Review the [interruption during verdict accounting](checkpoint-29-run.md#verified-completion) and choose a bounded engineering test of progress reporting and reduction speed. No job is running and no new campaign is authorized.
 
 For the next archive reader, the discovery protocols use [`nomination_path`](../tools/discovery_lineage.py). A choice's `slots` encodes every generation from the founder onward. Its `samples` lists only the slots at 64-generation intervals. The [slot-switching fixture](../tests/test_zero_write.py) checks both against a hand-traced path.
 
-Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands), [22](checkpoint-22-run.md#rebuild-the-compact-results), [23](checkpoint-23-run.md#operator-commands), [25](checkpoint-25-run.md#rebuild-the-compact-results), [26](checkpoint-26-review.md) and [27](checkpoint-27-review.md) read-only on robot1-x.
+Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands), [22](checkpoint-22-run.md#rebuild-the-compact-results), [23](checkpoint-23-run.md#operator-commands), [25](checkpoint-25-run.md#rebuild-the-compact-results), [26](checkpoint-26-review.md), [27](checkpoint-27-review.md) and [29](checkpoint-29-run.md#verified-completion) read-only on robot1-x.
 
 | Next | Track | Decision to bring back |
 | --- | --- | --- |
-| 29 | Algorithm Discovery | Review the matched label comparison and operating envelope. On return verify the sealed study, inspect failures and separate one-entry discovery from two-key transfer. |
-| 30 | Engineering and Optimization | Use the measured phase times to choose a reusable bottleneck. Screening and verification are candidates. |
+| 30 | Engineering and Optimization | Measure the cost of checking cached verdicts. Keep the watchdog effective during long reductions and preserve results across resume. |
+| 31 | Controlled Research | Determine when the rank favors destructive reads over retention. Separate the score ordering from actual opportunities to reproduce. |
 
 [Strategy and separate backlogs](research-roadmap.md) · [Platform](platform-v1.md) · [Experiment index](evolution-experiments.md) · [Working agreement](../AGENTS.md)
 
 ## Evidence worth carrying forward
 
+- [Checkpoint 28 — Controlled Research](checkpoint-28-review.md) found that a spare argument changed whether a particular mutation repaired indexed storage. Its parent won three of eight [actual draws](checkpoint-28-review.md#read-the-actual-tournament).
 - A [five-cell circuit](recall-probe.md) retained two bits before learning to read both. Reverting an earlier score-neutral edit broke the later solution. Fixed input wiring helped.
 - [Two unseeded VM lineages](checkpoint-8-review.md) protected values through interfering writes. Both failed retrieval. [Later repairs](checkpoint-10-review.md) reused a supplied comparison. [A library edit](library-access.md) changed where a future mutation landed.
 - Among 32,000 paired **partial-reader** starts, Spread found a tested repair in 919 and Repeat in 597. Only two Repeat populations lost all repairs. Of 255 Spread populations observable eight generations later, all retained a continuously passing line and one retained a byte-identical path. [Timing and ancestry](checkpoint-19-review.md) · [Election versus availability](checkpoint-17-review.md) · [Cost ties](checkpoint-18-review.md)
@@ -29,6 +30,6 @@ Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands)
 
 ## What we still need to learn
 
-How often do costly representations get a useful opportunity before they disappear? A benefit to discovery rate requires prospective evidence across fresh starts. The next search question is whether a lineage can reject the wrong key while retaining the last written value. The spacing effect remains uncertain.
+How often does the ordering of zero and nonzero hits eliminate an otherwise useful intermediate? Can a lineage retain the value and reject the wrong key together? The spacing effect remains uncertain. A benefit to discovery rate requires prospective evidence across fresh starts.
 
 Update this page on every handoff and completion. Replace the status in place. Keep detailed findings and blocked work in the linked review and track backlog.

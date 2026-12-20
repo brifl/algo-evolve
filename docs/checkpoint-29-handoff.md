@@ -1,6 +1,6 @@
 # Checkpoint 29 — Algorithm Discovery · Can memory reject the wrong key?
 
-**Engineering verified.** See the [implemented protocol](association-v1.md), [frozen recipe](../configs/discovery/association-v1.json), [operator commands and projections](checkpoint-29-run.md) and [Checkpoint 28 tournament result](checkpoint-28-review.md#read-the-actual-tournament). The proposal below records the starting design. Brian owns the launch and budget decision. No measured campaign has run.
+**Complete.** The [verified study](checkpoint-29-review.md) found no joint ABF nominee in either arm. The [run record](checkpoint-29-run.md#verified-completion) covers both attempts. The proposal below records the starting design. See the [implemented protocol](association-v1.md), [frozen recipe](../configs/discovery/association-v1.json) and [Checkpoint 28 tournament result](checkpoint-28-review.md#read-the-actual-tournament).
 
 ## Why take this step
 

@@ -1,0 +1,1661 @@
+{
+  "approved_s": 10800,
+  "arms": {
+    "Addressed": {
+      "best_near": [
+        {
+          "generation": 2048,
+          "island": 620,
+          "passed": 576
+        },
+        {
+          "generation": 2560,
+          "island": 750,
+          "passed": 576
+        },
+        {
+          "generation": 2432,
+          "island": 0,
+          "passed": 528
+        }
+      ],
+      "failures": {},
+      "nominated": 0,
+      "stretch_pass": 0,
+      "stretch_tested": 0,
+      "terminal_confirmation": {
+        "complete": 589824,
+        "false_hits": 9216,
+        "faults": 0,
+        "lost_rereads": 100800,
+        "traces": 589824,
+        "zero_substitutions": 0
+      },
+      "terminal_descendants": 0,
+      "terminal_fault_pairs": {
+        "addressed_only": 0,
+        "both": 0,
+        "neither": 4752,
+        "opaque_only": 1392
+      },
+      "terminal_islands": 0,
+      "verified": 0,
+      "without_nomination": 512
+    },
+    "Opaque": {
+      "best_near": [
+        {
+          "generation": 1984,
+          "island": 377,
+          "passed": 864
+        },
+        {
+          "generation": 2432,
+          "island": 1,
+          "passed": 528
+        },
+        {
+          "generation": 1408,
+          "island": 3,
+          "passed": 528
+        }
+      ],
+      "failures": {},
+      "nominated": 0,
+      "stretch_pass": 0,
+      "stretch_tested": 0,
+      "terminal_confirmation": {
+        "complete": 589824,
+        "false_hits": 24912,
+        "faults": 0,
+        "lost_rereads": 99648,
+        "traces": 589824,
+        "zero_substitutions": 0
+      },
+      "terminal_descendants": 0,
+      "terminal_fault_pairs": {
+        "addressed_only": 0,
+        "both": 0,
+        "neither": 6144,
+        "opaque_only": 0
+      },
+      "terminal_islands": 0,
+      "verified": 0,
+      "without_nomination": 512
+    }
+  },
+  "channel_version": 3,
+  "controls": {
+    "Addressed": {
+      "direct": {
+        "confirmation": [
+          7,
+          7
+        ],
+        "confirmation_faults": 0,
+        "joint_C": true,
+        "transfer": [
+          7,
+          7
+        ]
+      },
+      "keyed": {
+        "confirmation": [
+          7,
+          7
+        ],
+        "confirmation_faults": 0,
+        "joint_C": false,
+        "transfer": [
+          7,
+          7
+        ]
+      },
+      "one_word": {
+        "confirmation": [
+          3,
+          3
+        ],
+        "confirmation_faults": 0,
+        "joint_C": false,
+        "transfer": [
+          3,
+          3
+        ]
+      },
+      "zero": {
+        "confirmation": [
+          0,
+          0
+        ],
+        "confirmation_faults": 0,
+        "joint_C": false,
+        "transfer": [
+          0,
+          0
+        ]
+      }
+    },
+    "Opaque": {
+      "direct": {
+        "confirmation": [
+          0,
+          0
+        ],
+        "confirmation_faults": 1152,
+        "joint_C": false,
+        "transfer": [
+          0,
+          0
+        ]
+      },
+      "keyed": {
+        "confirmation": [
+          7,
+          7
+        ],
+        "confirmation_faults": 0,
+        "joint_C": false,
+        "transfer": [
+          7,
+          7
+        ]
+      },
+      "one_word": {
+        "confirmation": [
+          3,
+          3
+        ],
+        "confirmation_faults": 0,
+        "joint_C": false,
+        "transfer": [
+          3,
+          3
+        ]
+      },
+      "zero": {
+        "confirmation": [
+          0,
+          0
+        ],
+        "confirmation_faults": 0,
+        "joint_C": false,
+        "transfer": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "diagnostic": {
+    "contest": {
+      "contests": [
+        {
+          "destination": 33,
+          "draw": [
+            19,
+            27,
+            60,
+            21
+          ],
+          "score": [
+            29,
+            11,
+            12,
+            702,
+            56,
+            51
+          ],
+          "winner": {
+            "generation": 1984,
+            "island": 377,
+            "program": {
+              "definitions": {
+                "1": [
+                  [
+                    "LD",
+                    0,
+                    1
+                  ],
+                  [
+                    "ST",
+                    2,
+                    2
+                  ]
+                ]
+              },
+              "main": [
+                [
+                  "IN",
+                  5,
+                  2
+                ],
+                [
+                  "LD",
+                  6,
+                  7
+                ],
+                [
+                  "ST",
+                  2,
+                  5
+                ],
+                [
+                  "OUT",
+                  6
+                ]
+              ]
+            },
+            "sha256": "fa49c13dbb5c5d5d4335c10999a103f4fcb0769a08b759a01f378a90921a559d",
+            "slot": 27
+          }
+        },
+        {
+          "destination": 46,
+          "draw": [
+            56,
+            21,
+            40,
+            16
+          ],
+          "score": [
+            29,
+            11,
+            12,
+            702,
+            56,
+            46
+          ],
+          "winner": {
+            "generation": 1984,
+            "island": 377,
+            "program": {
+              "definitions": {
+                "1": [
+                  [
+                    "LD",
+                    0,
+                    1
+                  ],
+                  [
+                    "ST",
+                    2,
+                    2
+                  ]
+                ]
+              },
+              "main": [
+                [
+                  "IN",
+                  5,
+                  2
+                ],
+                [
+                  "LD",
+                  6,
+                  7
+                ],
+                [
+                  "ST",
+                  2,
+                  5
+                ],
+                [
+                  "OUT",
+                  6
+                ]
+              ]
+            },
+            "sha256": "fa49c13dbb5c5d5d4335c10999a103f4fcb0769a08b759a01f378a90921a559d",
+            "slot": 56
+          }
+        },
+        {
+          "destination": 52,
+          "draw": [
+            29,
+            13,
+            21,
+            12
+          ],
+          "score": [
+            29,
+            11,
+            12,
+            702,
+            48,
+            56
+          ],
+          "winner": {
+            "generation": 1984,
+            "island": 377,
+            "program": {
+              "definitions": {
+                "0": [
+                  [
+                    "LD",
+                    0,
+                    1
+                  ],
+                  [
+                    "ST",
+                    2,
+                    3
+                  ]
+                ]
+              },
+              "main": [
+                [
+                  "IN",
+                  5,
+                  2
+                ],
+                [
+                  "CALL",
+                  0,
+                  6,
+                  7,
+                  2,
+                  5
+                ],
+                [
+                  "OUT",
+                  6
+                ]
+              ]
+            },
+            "sha256": "180273671aef28a31bb952f1c7519f159736a7fb5bad106e18fcc66bfd90f20c",
+            "slot": 13
+          }
+        },
+        {
+          "destination": 62,
+          "draw": [
+            51,
+            21,
+            57,
+            21
+          ],
+          "score": [
+            29,
+            11,
+            12,
+            702,
+            76,
+            28
+          ],
+          "winner": {
+            "generation": 1984,
+            "island": 377,
+            "program": {
+              "definitions": {
+                "0": [
+                  [
+                    "LD",
+                    0,
+                    1
+                  ],
+                  [
+                    "ST",
+                    2,
+                    3
+                  ]
+                ],
+                "1": [
+                  [
+                    "LD",
+                    0,
+                    1
+                  ],
+                  [
+                    "ST",
+                    2,
+                    3
+                  ]
+                ]
+              },
+              "main": [
+                [
+                  "IN",
+                  5,
+                  2
+                ],
+                [
+                  "LD",
+                  6,
+                  7
+                ],
+                [
+                  "ST",
+                  2,
+                  5
+                ],
+                [
+                  "OUT",
+                  6
+                ]
+              ]
+            },
+            "sha256": "affb55242c38d98ec87606dc8e974f610c2241e47a811c6f0fc323dfa61f4c78",
+            "slot": 57
+          }
+        }
+      ],
+      "elite_parent": 7,
+      "generation": 1984,
+      "island": 377,
+      "offspring": [],
+      "rank": 41,
+      "score": [
+        36,
+        10,
+        12,
+        1326,
+        64,
+        25
+      ],
+      "slot": 21
+    },
+    "near_misses": {
+      "377": {
+        "confirmation": {
+          "A": {
+            "false_hits": 0,
+            "faults": 0,
+            "hits": [
+              576,
+              0,
+              192
+            ],
+            "lost_rereads": 0,
+            "offered": [
+              576,
+              0,
+              192
+            ],
+            "passed": 192,
+            "traces": 192,
+            "zero_substitutions": 0
+          },
+          "B": {
+            "false_hits": 0,
+            "faults": 0,
+            "hits": [
+              576,
+              0,
+              192
+            ],
+            "lost_rereads": 0,
+            "offered": [
+              576,
+              0,
+              192
+            ],
+            "passed": 192,
+            "traces": 192,
+            "zero_substitutions": 0
+          },
+          "F": {
+            "false_hits": 192,
+            "faults": 0,
+            "hits": [
+              576,
+              0,
+              0
+            ],
+            "lost_rereads": 0,
+            "offered": [
+              576,
+              0,
+              192
+            ],
+            "passed": 0,
+            "traces": 192,
+            "zero_substitutions": 0
+          },
+          "zero_A": {
+            "false_hits": 0,
+            "faults": 0,
+            "hits": [
+              384,
+              192,
+              192
+            ],
+            "lost_rereads": 0,
+            "offered": [
+              384,
+              192,
+              192
+            ],
+            "passed": 192,
+            "traces": 192,
+            "zero_substitutions": 0
+          },
+          "zero_B": {
+            "false_hits": 0,
+            "faults": 0,
+            "hits": [
+              288,
+              288,
+              192
+            ],
+            "lost_rereads": 0,
+            "offered": [
+              288,
+              288,
+              192
+            ],
+            "passed": 192,
+            "traces": 192,
+            "zero_substitutions": 0
+          },
+          "zero_F": {
+            "false_hits": 96,
+            "faults": 0,
+            "hits": [
+              288,
+              288,
+              96
+            ],
+            "lost_rereads": 0,
+            "offered": [
+              288,
+              288,
+              192
+            ],
+            "passed": 96,
+            "traces": 192,
+            "zero_substitutions": 0
+          }
+        },
+        "generation": 1984,
+        "island": 377,
+        "probes": {
+          "operation": {
+            "first_failure": null,
+            "pairs": 12,
+            "passed": 12,
+            "swaps": 0,
+            "verified": true
+          },
+          "payload": {
+            "first_failure": null,
+            "pairs": 12,
+            "passed": 12,
+            "swaps": 12,
+            "verified": true
+          },
+          "query_key": {
+            "first_failure": 1,
+            "pairs": 12,
+            "passed": 0,
+            "swaps": 0,
+            "verified": false
+          },
+          "written_key": {
+            "first_failure": 1,
+            "pairs": 12,
+            "passed": 0,
+            "swaps": 0,
+            "verified": false
+          }
+        },
+        "program": {
+          "definitions": {
+            "0": [
+              [
+                "LD",
+                0,
+                1
+              ],
+              [
+                "ST",
+                2,
+                3
+              ]
+            ]
+          },
+          "main": [
+            [
+              "IN",
+              5,
+              2
+            ],
+            [
+              "CALL",
+              0,
+              6,
+              7,
+              2,
+              5
+            ],
+            [
+              "IN",
+              0,
+              0
+            ],
+            [
+              "CALL",
+              0,
+              7,
+              3,
+              0,
+              6
+            ],
+            [
+              "OUT",
+              6
+            ]
+          ]
+        },
+        "sha256": "3fd585db47358a529cfec6c930e7533e6b9909b70c2dc46d9522ca8f7ab281df",
+        "slot": 21,
+        "transfer_flags": [
+          3,
+          3
+        ]
+      },
+      "620": {
+        "confirmation": {
+          "A": {
+            "false_hits": 0,
+            "faults": 0,
+            "hits": [
+              576,
+              0,
+              192
+            ],
+            "lost_rereads": 0,
+            "offered": [
+              576,
+              0,
+              192
+            ],
+            "passed": 192,
+            "traces": 192,
+            "zero_substitutions": 0
+          },
+          "B": {
+            "false_hits": 0,
+            "faults": 0,
+            "hits": [
+              384,
+              0,
+              192
+            ],
+            "lost_rereads": 192,
+            "offered": [
+              576,
+              0,
+              192
+            ],
+            "passed": 0,
+            "traces": 192,
+            "zero_substitutions": 0
+          },
+          "F": {
+            "false_hits": 0,
+            "faults": 0,
+            "hits": [
+              384,
+              0,
+              192
+            ],
+            "lost_rereads": 192,
+            "offered": [
+              576,
+              0,
+              192
+            ],
+            "passed": 0,
+            "traces": 192,
+            "zero_substitutions": 0
+          },
+          "zero_A": {
+            "false_hits": 0,
+            "faults": 0,
+            "hits": [
+              384,
+              192,
+              192
+            ],
+            "lost_rereads": 0,
+            "offered": [
+              384,
+              192,
+              192
+            ],
+            "passed": 192,
+            "traces": 192,
+            "zero_substitutions": 0
+          },
+          "zero_B": {
+            "false_hits": 0,
+            "faults": 0,
+            "hits": [
+              192,
+              288,
+              192
+            ],
+            "lost_rereads": 96,
+            "offered": [
+              288,
+              288,
+              192
+            ],
+            "passed": 96,
+            "traces": 192,
+            "zero_substitutions": 0
+          },
+          "zero_F": {
+            "false_hits": 0,
+            "faults": 0,
+            "hits": [
+              192,
+              288,
+              192
+            ],
+            "lost_rereads": 96,
+            "offered": [
+              288,
+              288,
+              192
+            ],
+            "passed": 96,
+            "traces": 192,
+            "zero_substitutions": 0
+          }
+        },
+        "generation": 2048,
+        "island": 620,
+        "probes": {
+          "operation": {
+            "first_failure": 0,
+            "pairs": 12,
+            "passed": 0,
+            "swaps": 0,
+            "verified": false
+          },
+          "payload": {
+            "first_failure": 0,
+            "pairs": 12,
+            "passed": 0,
+            "swaps": 12,
+            "verified": false
+          },
+          "query_key": {
+            "first_failure": 0,
+            "pairs": 12,
+            "passed": 0,
+            "swaps": 0,
+            "verified": false
+          },
+          "written_key": {
+            "first_failure": 0,
+            "pairs": 12,
+            "passed": 0,
+            "swaps": 12,
+            "verified": false
+          }
+        },
+        "program": {
+          "definitions": {},
+          "main": [
+            [
+              "IN",
+              1,
+              2
+            ],
+            [
+              "IN",
+              2,
+              1
+            ],
+            [
+              "LD",
+              5,
+              2
+            ],
+            [
+              "OUT",
+              5
+            ],
+            [
+              "ST",
+              2,
+              1
+            ]
+          ]
+        },
+        "sha256": "e9fe80689488f4421af55bdaa5382489679ca4d4f9767bae580627e393ddff5a",
+        "slot": 0,
+        "transfer_flags": [
+          1,
+          1
+        ]
+      },
+      "750": {
+        "confirmation": {
+          "A": {
+            "false_hits": 0,
+            "faults": 0,
+            "hits": [
+              576,
+              0,
+              192
+            ],
+            "lost_rereads": 0,
+            "offered": [
+              576,
+              0,
+              192
+            ],
+            "passed": 192,
+            "traces": 192,
+            "zero_substitutions": 0
+          },
+          "B": {
+            "false_hits": 0,
+            "faults": 0,
+            "hits": [
+              384,
+              0,
+              192
+            ],
+            "lost_rereads": 192,
+            "offered": [
+              576,
+              0,
+              192
+            ],
+            "passed": 0,
+            "traces": 192,
+            "zero_substitutions": 0
+          },
+          "F": {
+            "false_hits": 0,
+            "faults": 0,
+            "hits": [
+              384,
+              0,
+              192
+            ],
+            "lost_rereads": 192,
+            "offered": [
+              576,
+              0,
+              192
+            ],
+            "passed": 0,
+            "traces": 192,
+            "zero_substitutions": 0
+          },
+          "zero_A": {
+            "false_hits": 0,
+            "faults": 0,
+            "hits": [
+              384,
+              192,
+              192
+            ],
+            "lost_rereads": 0,
+            "offered": [
+              384,
+              192,
+              192
+            ],
+            "passed": 192,
+            "traces": 192,
+            "zero_substitutions": 0
+          },
+          "zero_B": {
+            "false_hits": 0,
+            "faults": 0,
+            "hits": [
+              192,
+              288,
+              192
+            ],
+            "lost_rereads": 96,
+            "offered": [
+              288,
+              288,
+              192
+            ],
+            "passed": 96,
+            "traces": 192,
+            "zero_substitutions": 0
+          },
+          "zero_F": {
+            "false_hits": 0,
+            "faults": 0,
+            "hits": [
+              192,
+              288,
+              192
+            ],
+            "lost_rereads": 96,
+            "offered": [
+              288,
+              288,
+              192
+            ],
+            "passed": 96,
+            "traces": 192,
+            "zero_substitutions": 0
+          }
+        },
+        "generation": 2560,
+        "island": 750,
+        "probes": {
+          "operation": {
+            "first_failure": 0,
+            "pairs": 12,
+            "passed": 0,
+            "swaps": 0,
+            "verified": false
+          },
+          "payload": {
+            "first_failure": 0,
+            "pairs": 12,
+            "passed": 0,
+            "swaps": 12,
+            "verified": false
+          },
+          "query_key": {
+            "first_failure": 0,
+            "pairs": 12,
+            "passed": 0,
+            "swaps": 0,
+            "verified": false
+          },
+          "written_key": {
+            "first_failure": 0,
+            "pairs": 12,
+            "passed": 0,
+            "swaps": 12,
+            "verified": false
+          }
+        },
+        "program": {
+          "definitions": {},
+          "main": [
+            [
+              "IN",
+              4,
+              2
+            ],
+            [
+              "IN",
+              2,
+              1
+            ],
+            [
+              "LD",
+              5,
+              2
+            ],
+            [
+              "OUT",
+              5
+            ],
+            [
+              "ST",
+              2,
+              4
+            ]
+          ]
+        },
+        "sha256": "588c56b510f7d68414766b0c7864d2e1000aeedd2af3b8e6ac4925212803ab19",
+        "slot": 0,
+        "transfer_flags": [
+          1,
+          1
+        ]
+      }
+    },
+    "perfect_panels": [
+      {
+        "generation": 674,
+        "hits": [
+          36,
+          12
+        ],
+        "island": 592,
+        "mixed": false,
+        "slot": 40
+      },
+      {
+        "generation": 1677,
+        "hits": [
+          36,
+          12
+        ],
+        "island": 538,
+        "mixed": false,
+        "slot": 47
+      },
+      {
+        "generation": 1679,
+        "hits": [
+          36,
+          12
+        ],
+        "island": 538,
+        "mixed": false,
+        "slot": 27
+      },
+      {
+        "generation": 1679,
+        "hits": [
+          36,
+          12
+        ],
+        "island": 538,
+        "mixed": false,
+        "slot": 61
+      },
+      {
+        "generation": 2443,
+        "hits": [
+          36,
+          12
+        ],
+        "island": 926,
+        "mixed": false,
+        "slot": 32
+      },
+      {
+        "generation": 3390,
+        "hits": [
+          36,
+          12
+        ],
+        "island": 764,
+        "mixed": false,
+        "slot": 9
+      },
+      {
+        "generation": 3392,
+        "hits": [
+          36,
+          12
+        ],
+        "island": 764,
+        "mixed": false,
+        "program": {
+          "definitions": {},
+          "main": [
+            [
+              "IN",
+              1,
+              1
+            ],
+            [
+              "LD",
+              6,
+              1
+            ],
+            [
+              "IN",
+              4,
+              2
+            ],
+            [
+              "JNZ",
+              4,
+              7
+            ],
+            [
+              "OUT",
+              6
+            ],
+            [
+              "JNZ",
+              2,
+              8
+            ],
+            [
+              "END"
+            ],
+            [
+              "ST",
+              1,
+              4
+            ]
+          ]
+        },
+        "screen_passed_tested": {
+          "A": [
+            48,
+            48
+          ],
+          "B": [
+            48,
+            48
+          ],
+          "F": [
+            48,
+            48
+          ],
+          "zero_A": [
+            0,
+            16
+          ],
+          "zero_B": [
+            0,
+            16
+          ],
+          "zero_F": [
+            0,
+            16
+          ]
+        },
+        "sha256": "6c0335103ef1456f99445f25d847b016ec265bd718c77d2518f2266a70e87d47",
+        "slot": 20
+      },
+      {
+        "generation": 3392,
+        "hits": [
+          36,
+          12
+        ],
+        "island": 764,
+        "mixed": false,
+        "program": {
+          "definitions": {},
+          "main": [
+            [
+              "IN",
+              1,
+              1
+            ],
+            [
+              "LD",
+              6,
+              1
+            ],
+            [
+              "IN",
+              4,
+              2
+            ],
+            [
+              "JNZ",
+              4,
+              6
+            ],
+            [
+              "OUT",
+              6
+            ],
+            [
+              "END"
+            ],
+            [
+              "ST",
+              1,
+              4
+            ]
+          ]
+        },
+        "screen_passed_tested": {
+          "A": [
+            48,
+            48
+          ],
+          "B": [
+            48,
+            48
+          ],
+          "F": [
+            48,
+            48
+          ],
+          "zero_A": [
+            0,
+            16
+          ],
+          "zero_B": [
+            0,
+            16
+          ],
+          "zero_F": [
+            0,
+            16
+          ]
+        },
+        "sha256": "a7d3b6e31db2955acd5bbfdc0e3220f4c7db1c4ec909e322687f1c1b299e7fb8",
+        "slot": 50
+      },
+      {
+        "generation": 3394,
+        "hits": [
+          36,
+          12
+        ],
+        "island": 764,
+        "mixed": false,
+        "slot": 37
+      },
+      {
+        "generation": 3396,
+        "hits": [
+          36,
+          12
+        ],
+        "island": 764,
+        "mixed": false,
+        "slot": 35
+      }
+    ],
+    "score_fields": [
+      "nonzero",
+      "zero",
+      "completed",
+      "expense",
+      "bytes",
+      "priority"
+    ]
+  },
+  "engineering": false,
+  "first": {
+    "bounds": {
+      "arena_request_bytes": 47629824,
+      "estimated_attributable_peak_bytes": 3422552064,
+      "live_payload_bytes": 47220816,
+      "peak_reserved_bytes": 201326592,
+      "pool_used_high_bytes": 47629824,
+      "reserved_bytes": 201326592,
+      "traffic_bytes": 43463424
+    },
+    "completed": 1024,
+    "cursor": {
+      "approved_s": 10800,
+      "completed_banks": 4096,
+      "durable_rounds": 4194304,
+      "elapsed_total_s": 2724.211293697357
+    },
+    "elapsed_s": 4786.675913333893,
+    "error": "campaign stalled",
+    "monitor": {
+      "cgroup_peak_bytes": 8589934592,
+      "cpu_cores": 1.0033376836913355,
+      "gpu_percent": 37,
+      "gpu_used_mib": 5646,
+      "host_peak_bytes": 8589934592,
+      "search_mean": {
+        "cpu_cores": 4.675647620205237,
+        "gpu_percent": 70.72297838270616,
+        "gpu_samples": 1249
+      },
+      "tree_peak_bytes": 1517797376,
+      "tree_rss_bytes": 342540288
+    },
+    "phase": "reduction",
+    "pulse_age_s": 120.1316385269165
+  },
+  "milestone": false,
+  "nominations": "eb9469e073dae734ff8dd5a5e55814486aa212319ca613152872954b7b1291e0",
+  "opaque_origins": 0,
+  "orientation": "Opaque minus Addressed",
+  "origins": 512,
+  "paired": {
+    "both": 0,
+    "discordant": 0,
+    "favors": null,
+    "interval": null,
+    "left_only": 0,
+    "left_rate": 0.0,
+    "neither": 512,
+    "p": 1.0,
+    "pairs": 512,
+    "per_1000": 0.0,
+    "right_only": 0,
+    "right_rate": 0.0,
+    "right_share": null
+  },
+  "pairs": 512,
+  "pins": {
+    "binary": "9c9846bad405e8bf93412926452e689999aca238a0e6e9a9899f6d36dbcef345",
+    "directed": "659ea148f4c284f5bc88ab7fe108b5a73776d326bd9a25c958a78e743bedb122",
+    "driver": "621.47",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "grouped": true,
+    "image_id": "sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b",
+    "mode": "campaign",
+    "nvcc": "13.5.79",
+    "physical": {
+      "backend": "cuda",
+      "batch_cap": 8,
+      "disk_quota_bytes": 51539607552,
+      "external_headroom_bytes": 1073741824,
+      "host_ceiling_bytes": 8589934592,
+      "pinned_staging_bytes": 268435456,
+      "slice_work": 64,
+      "vram_ceiling_bytes": 21474836480
+    },
+    "revision": "226e5c2180ad82c184a6e912d554b9669bc25efc",
+    "schedule_workers": 6,
+    "science": {
+      "channel_version": 3,
+      "design": "97373b8889aefe5b996d08e28656b0348cd4ed224f74bd9d8f92defdff0765f5",
+      "engineering": false,
+      "pairs": 512,
+      "partitions": {
+        "confirmation": "24cfefc9aa67a2d098ca04f1eb9b98360f63a9d37249c9b5bd688917ec33b21f",
+        "diagnostic": "66011b26456199ced102655f16e7ec730c8c98d89c07e8ebb921af8620e3f4aa",
+        "screen": "e5e3d8fccd939bb6a7a304a34a3413eaf37f9ab8aa7af854fe91dc9e72ac602e",
+        "search": "e5ed012f23f3837e26dec2c4dc44afdd2c408b8eed624ebeef6121acddece15f",
+        "transfer": "f5bee9cd5b359dd393d151b554968af24b7af1b17737aaf4c716aba2a2a1d301"
+      },
+      "pools": {
+        "Addressed": "fcda03057e8d056bd70aaeff82572e323f8eab6b7cfe8cbe145103fb0ce92038",
+        "Opaque": "040dff241456918f0202c0f2f4db3446140386538239343797e871960f9db330"
+      },
+      "rejected_bundles": {
+        "confirmation": 0,
+        "screen": 0,
+        "transfer": 0
+      },
+      "rounds": 4096,
+      "schedules": "96652f86248c693604439b6ca78ca6071e04cd850a70e38522e539c5a86f5551",
+      "seed": 290011,
+      "title": "Checkpoint 29 \u2014 Algorithm Discovery",
+      "track": "Algorithm Discovery",
+      "vectors": "a28c86b60ecc70768e6f8b75698dd84aa1003fe3fa6bfe8c33d7676c055ccbd7"
+    },
+    "search_workers": 5,
+    "title": "Checkpoint 29 \u2014 Algorithm Discovery",
+    "track": "Algorithm Discovery",
+    "width": 8,
+    "window": 16
+  },
+  "report_sha256": "c8f44aab6d38b7d156897e6bf4603c0b1d3bb9f7b4133ee67b8f05d690b374ba",
+  "resumed": {
+    "elapsed_s": 389.8321430683136,
+    "monitor": {
+      "cgroup_peak_bytes": 8369893376,
+      "cpu_cores": 0.7598148518940055,
+      "gpu_percent": 0,
+      "gpu_used_mib": 812,
+      "host_peak_bytes": 8369893376,
+      "tree_peak_bytes": 399900672,
+      "tree_rss_bytes": 28983296
+    },
+    "phase_s": {
+      "confirmation": 5.621630851999726,
+      "controls": 0.25922324000021035,
+      "reduction": 212.08686236799986,
+      "resolve": 0.09948226899905421,
+      "screen": 116.46440824000092,
+      "search": 24.334581127999627,
+      "verify": 21.198261919000288
+    }
+  },
+  "roles": {
+    "Addressed": {
+      "near_miss": {
+        "confirmation": [
+          {
+            "count": 337,
+            "hits": [
+              0,
+              768,
+              1152
+            ],
+            "joint": 0,
+            "ordinary": 0
+          },
+          {
+            "count": 173,
+            "hits": [
+              1968,
+              768,
+              1008
+            ],
+            "joint": 1,
+            "ordinary": 1
+          },
+          {
+            "count": 2,
+            "hits": [
+              2112,
+              768,
+              1152
+            ],
+            "joint": 1,
+            "ordinary": 1
+          }
+        ],
+        "gates": {
+          "founder": 512
+        },
+        "islands": 512,
+        "opaque_only_faults": {
+          "0": 508,
+          "12": 4
+        }
+      },
+      "passing_founders": 0,
+      "terminal_champion": {
+        "confirmation": [
+          {
+            "count": 337,
+            "hits": [
+              0,
+              768,
+              1152
+            ],
+            "joint": 0,
+            "ordinary": 0
+          },
+          {
+            "count": 64,
+            "hits": [
+              1968,
+              768,
+              1008
+            ],
+            "joint": 1,
+            "ordinary": 1
+          },
+          {
+            "count": 111,
+            "hits": [
+              2112,
+              768,
+              1152
+            ],
+            "joint": 1,
+            "ordinary": 1
+          }
+        ],
+        "gates": {
+          "founder": 512
+        },
+        "islands": 512,
+        "opaque_only_faults": {
+          "0": 396,
+          "12": 116
+        }
+      }
+    },
+    "Opaque": {
+      "near_miss": {
+        "confirmation": [
+          {
+            "count": 339,
+            "hits": [
+              0,
+              768,
+              1152
+            ],
+            "joint": 0,
+            "ordinary": 0
+          },
+          {
+            "count": 172,
+            "hits": [
+              1968,
+              768,
+              1008
+            ],
+            "joint": 1,
+            "ordinary": 1
+          },
+          {
+            "count": 1,
+            "hits": [
+              2688,
+              768,
+              864
+            ],
+            "joint": 3,
+            "ordinary": 3
+          }
+        ],
+        "gates": {
+          "founder": 512,
+          "operation": 1,
+          "payload": 1
+        },
+        "islands": 512,
+        "opaque_only_faults": {
+          "0": 512
+        }
+      },
+      "passing_founders": 0,
+      "terminal_champion": {
+        "confirmation": [
+          {
+            "count": 339,
+            "hits": [
+              0,
+              768,
+              1152
+            ],
+            "joint": 0,
+            "ordinary": 0
+          },
+          {
+            "count": 173,
+            "hits": [
+              1968,
+              768,
+              1008
+            ],
+            "joint": 1,
+            "ordinary": 1
+          }
+        ],
+        "gates": {
+          "founder": 512
+        },
+        "islands": 512,
+        "opaque_only_faults": {
+          "0": 512
+        }
+      }
+    }
+  },
+  "search": {
+    "root": "560bb68e4044d59a035db99e557d3d9255bebfcd06def2abb806db414cdb25eb",
+    "totals": {
+      "addressed_completed": 1598881181,
+      "addressed_faults": 9916670,
+      "bill": 186994332845,
+      "changed": 223767434,
+      "copies": 38424054,
+      "island_rounds": 4194304,
+      "nonelite_proposals": 264241152,
+      "opaque_completed": 1597843564,
+      "opaque_faults": 11194175,
+      "perfect": 10,
+      "rejected": 2049664,
+      "sampled_slots": 4259840,
+      "scheduled_queries": 12884901888,
+      "selection_slots": 268435456,
+      "selection_traces": 3221225472,
+      "work": 117574697986
+    }
+  },
+  "spent_s": 4787,
+  "store_bytes": 16200687616,
+  "store_sha256": "92b81b97b90f54679a943aaae777456d4d57a639d8d51a03513082eb69f80af0",
+  "study_sha256": "ad593248ae02f35becd6aba3866736afe598f74643b746c2ba257c92b59a0ff7",
+  "title": "Checkpoint 29 \u2014 Algorithm Discovery",
+  "track": "Algorithm Discovery",
+  "validation": {
+    "Addressed": {
+      "confirmation": {
+        "absent": 2935824,
+        "bill": 116271168,
+        "complete": 1782144,
+        "present": 680592,
+        "touches": 1397760,
+        "traces": 1783296,
+        "unique": 1548,
+        "work": 70843968,
+        "zero_tasks_skipped": 0
+      },
+      "screen": {
+        "absent": 102721830,
+        "bill": 4324206004,
+        "complete": 99866434,
+        "present": 46011937,
+        "touches": 73658239,
+        "traces": 100624896,
+        "unique": 1841053,
+        "work": 3759915861,
+        "zero_tasks_skipped": 5370088
+      },
+      "transfer": {
+        "absent": 1453632,
+        "bill": 64161120,
+        "complete": 969600,
+        "present": 439920,
+        "touches": 830592,
+        "traces": 969600,
+        "unique": 1010,
+        "work": 37166880,
+        "zero_tasks_skipped": 0
+      }
+    },
+    "Opaque": {
+      "confirmation": {
+        "absent": 2942736,
+        "bill": 113322624,
+        "complete": 1795968,
+        "present": 673776,
+        "touches": 1331328,
+        "traces": 1797120,
+        "unique": 1560,
+        "work": 70054464,
+        "zero_tasks_skipped": 0
+      },
+      "screen": {
+        "absent": 100712944,
+        "bill": 4087029818,
+        "complete": 99175224,
+        "present": 41389376,
+        "touches": 67954570,
+        "traces": 100030608,
+        "unique": 1851005,
+        "work": 3595584208,
+        "zero_tasks_skipped": 5413240
+      },
+      "transfer": {
+        "absent": 1408920,
+        "bill": 59772960,
+        "complete": 978240,
+        "present": 378168,
+        "touches": 722880,
+        "traces": 978240,
+        "unique": 1019,
+        "work": 36279360,
+        "zero_tasks_skipped": 0
+      }
+    }
+  }
+}

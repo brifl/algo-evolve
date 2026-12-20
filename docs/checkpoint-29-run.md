@@ -1,14 +1,61 @@
-# Checkpoint 29 — Algorithm Discovery · Engineering readiness
+# Checkpoint 29 — Algorithm Discovery · Run record
 
-**Ready for Brian's design and budget review. No measured campaign has been launched.** I recommend 512 matched starts with a 10,800-second cap on robot1-x. The fixed sample ends the job even if time remains. Keep the one-entry milestone separate from the two-key challenge. A passing result warrants inspection of the executable before attributing a particular algorithm.
+**Complete and verified.** The operator finished the 512 matched starts on robot1-x within 10,800 seconds across two attempts. No nominee qualified. The [review](checkpoint-29-review.md) distinguishes the three observed failure modes. Preserve the release, both attempts and the archive read-only.
 
 [Protocol](association-v1.md) · [Recipe](../configs/discovery/association-v1.json) · [RTX 4090 receipt](results/checkpoint-29/desktop.json) · [RTX 4060 receipt](results/checkpoint-29/laptop.json) · [Verified implementation](https://github.com/brifl/algo-evolve/commit/226e5c2180ad82c184a6e912d554b9669bc25efc)
 
+## Verified completion
+
+The measured run used [226e5c2](https://github.com/brifl/algo-evolve/commit/226e5c2180ad82c184a6e912d554b9669bc25efc), seed 290011, RTX 4090, CUDA compiler 13.5.79, driver 621.47 and the tested desktop image and binary. The [compact receipt](results/checkpoint-29/review.json) includes all pins, limits and the two attempts' resource counters. The measured configuration retained five search workers, six schedule workers, batches of eight, 16-round windows and grouped confirmation.
+
+| Interval | Seconds | Interpretation |
+| --- | ---: | --- |
+| First launch through final durable search cursor | 2,724.2 | 96,997 proposals/s including setup and schedule generation |
+| First launch through interrupted worker | 4,786.7 | All 4,194,304 rounds already durable |
+| Resume through worker exit | 389.8 | Recovered the complete search prefix and checked the saved assessments |
+| Combined worker intervals | 5,176.5 | 51,046 proposals/s including recovery, excluding time between attempts |
+
+The first cursor and the first worker interval overlap. Resume charged 4,787 seconds and retained 6,013. On resume the reported phase seconds were 0.3 controls, 0.1 resolution, 24.3 search prefix checks, 116.5 screening, 5.6 confirmation, 21.2 archive checks and 212.1 reduction. The 24.3 seconds include **no new proposals**. The interrupted attempt did not publish a complete phase profile. Its search samples averaged 70.7% GPU activity over 1,249 samples and 4.68 CPU cores.
+
+The first attempt reported aggregate device bounds of 45.0 MiB live, 192 MiB reserved and peak reserved, 3,264 MiB with context allowances against 20 GiB. The 8 GiB cgroup reached its limit while sampled process-tree RSS peaked at 1,447.5 MiB. These counters cannot attribute the gap to file cache or demonstrate an out-of-memory kill. SQLite occupied 15.09 GiB of the 48 GiB allowance.
+
+**Interruption.** The last progress record said 1,024/1,024 islands and zero ETA, while [reduction](../tools/association_lineage.py) still had to check and total 3,697,195 cached verdicts. The traceback ends in decompression in [`charges`](../tools/zero_lineage.py). Its admission checks enforce time and disk limits without updating progress. The [watchdog](../tools/campaign_progress.py) reported `campaign stalled` with the pulse 120.13 seconds old. Give the remaining work a measured progress counter and test real stalls separately. Keep the original evidence intact.
+
+Run the receipt and VM-free integrity checks from the pinned WSL release only when needed. Both passed. Offline verification regenerated the original study and brief, checked 4,194,304 rounds and returned study `ad593248ae02f35becd6aba3866736afe598f74643b746c2ba257c92b59a0ff7`. The archive SHA-256 is `92b81b97b90f54679a943aaae777456d4d57a639d8d51a03513082eb69f80af0`.
+
+```sh
+cd ~/algo-evolve-cp29-fCnjfk5V/release
+python3 -B tools/discovery_association.py read
+python3 -B tools/discovery_association.py verify
+```
+
+To reproduce only the compact JSON use a current main checkout on robot1-x. The reader checks the sealed database digest, published report and receipts. It reads stored scores and verdicts with no VM. Compare the emitted file with the committed one.
+
+```sh
+cd ~/src/algo-evolve
+out=$(mktemp)
+python3 -B tools/association_review.py > "$out" && cmp "$out" docs/results/checkpoint-29/review.json
+```
+
+The targeted commands below independently recovered the three selected near-miss paths, program hashes and scalar verdicts for 1,984, 2,048 and 2,560 births respectively. The [hand-traced requests](../tests/test_association_review.py) also passed locally for those three programs, both perfect training slots sampled on island 764 and the four winning slots on 377. On 377 the scalar VM reproduced the five scores and bills on the archived panel without breeding. Local checks used `cmake -S . -B build`, `cmake --build build --parallel 3` and `ctest --test-dir build --output-on-failure -j3` with 33/33 passing.
+
+```sh
+cd ~/algo-evolve-cp29-fCnjfk5V/release
+out=$(mktemp -d)
+install -m 700 ~/algo-evolve-runs/cp29-d-v1-campaign/data/engine "$out/engine"
+for i in 377 620 750; do
+  python3 -B tools/discovery_association.py export "$i" near_miss "$out/$i.json" &&
+  python3 -B tools/discovery_association.py replay "$out/$i.json" --exe "$out/engine"
+done
+```
+
 ## Operator commands
+
+The launch and recovery steps below are historical. Do not relaunch or resume this completed run.
 
 Use Ubuntu under WSL on robot1-x. The clean `release` directory below pins the exact engineering revision, `226e5c2`. Leave it unchanged. Publication files are on main. The measured invocation checks the successful engineering receipt, image, binary, revision, design and resource plan. The detached engineering launches and the measured command's `--check` admission path passed. Docker Desktop had been stuck starting with its Linux engine stopped. Restarting Docker restored WSL integration. Keep Docker and the machine running.
 
-**Launch once after approval** with the three-hour allowance.
+The original launch used the three-hour allowance.
 
 ```sh
 cd ~/algo-evolve-cp29-fCnjfk5V/release && python3 -B tools/discovery_association.py launch --budget-seconds 10800
