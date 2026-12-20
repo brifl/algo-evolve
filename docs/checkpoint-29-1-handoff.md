@@ -1,6 +1,6 @@
 # Checkpoint 29.1 — Algorithm Discovery · Exploratory selection experiment
 
-**Ready for operator review before [Checkpoint 30 — Engineering and Optimization](checkpoint-30-handoff.md).** See the [tested commands, calibration and limits](checkpoint-29-1-run.md) and [selection contract](../configs/discovery/association-selection-v1.json). Brian owns the combined budget and launch decision. No measured job or new budget is approved. Return to 30 after review of 29.1.
+**Completed and verified.** See the [scientific review](checkpoint-29-1-review.md), [run record](checkpoint-29-1-run.md#verified-completion) and [selection contract](../configs/discovery/association-selection-v1.json). The original brief below records the design. Stop for Brian’s review before [Checkpoint 30 — Engineering and Optimization](checkpoint-30-handoff.md).
 
 ## Question
 

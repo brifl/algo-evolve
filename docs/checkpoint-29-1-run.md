@@ -1,12 +1,12 @@
-# Checkpoint 29.1 — Algorithm Discovery · Operator handoff
+# Checkpoint 29.1 — Algorithm Discovery · Run record
 
-**The measured campaign is awaiting Brian's approval.** I recommend a fresh combined allowance of **10,800 seconds** on robot1-x. The two policies share that clock. The projection is 7,686 seconds typical and 14,519 seconds conservative. A slower run may need a separately approved extension. Stop at the fixed sample even if time remains.
+**Completed in one attempt on robot1-x.** Brian ran both policies within the combined 10,800-second allowance. Preserve the release and evidence read-only. [Verified completion](#verified-completion) · [Scientific review](checkpoint-29-1-review.md) · [Compact results](results/checkpoint-29-1/review.json)
 
 [Handoff](checkpoint-29-1-handoff.md) · [Selection contract](../configs/discovery/association-selection-v1.json) · [Association protocol](association-v1.md) · [Baseline](results/checkpoint-29-1/baseline.json) · [Desktop](results/checkpoint-29-1/desktop.json) · [Laptop](results/checkpoint-29-1/laptop.json)
 
 ## Operator commands
 
-Use Ubuntu under WSL on robot1-x with Docker Desktop running. The clean [release](https://github.com/brifl/algo-evolve/commit/39382c20e2080b4add52fd3f09b9e88d5a7b700c) at `39382c2` pins the source, policy identities and baseline. Leave that directory unchanged. Launch **once** if approving the combined three-hour budget.
+Historical commands under Ubuntu on robot1-x with Docker Desktop. The clean [release](https://github.com/brifl/algo-evolve/commit/39382c20e2080b4add52fd3f09b9e88d5a7b700c) at `39382c2` pins the source, policy identities and baseline. Leave that directory unchanged. **Do not launch or resume this completed run.**
 
 ```sh
 cd ~/algo-evolve-cp291-pR37714Q/release && python3 -B tools/discovery_selection.py launch --budget-seconds 10800
@@ -125,3 +125,35 @@ HOME=/home/brifl/algo-evolve-cp291-GN1W2nW9/verification python3 -B tools/select
 ```
 
 Keep `39382c2` for this two-policy launch. For earlier single-policy runners use their original releases or main with [the pause correction](https://github.com/brifl/algo-evolve/commit/933b7d4). A worker test reproduced a closed-database error and then verified the 48-round pause receipt after the fix. The two-policy worker uses its own pause handler.
+
+## Verified completion
+
+The fixed sample ended after **8,029.97 seconds** (2 h 13 min 50 s), 344 seconds above the typical estimate. No restart or extension was needed. The two stores used 30.22 GiB. The same 4090, driver, Docker image, source, CUDA binary and schedule as the engineering admission ran 8,388,608 scored island rounds at 65,814 proposals/s through worker exit. The host cgroup reached its 8 GiB limit, with sampled process-tree RSS peaking at 1.56 GiB. The GPU bounds remained 45.0 MiB live and 192 MiB reserved and peak reserved, or 3,264 MiB with the context allowances. The final search interval averaged 68.2% GPU activity over 980 samples and 4.57 CPU cores.
+
+| Stage | Minimum rate seconds | Total accuracy seconds |
+| --- | ---: | ---: |
+| Resolve | 105.4 | 105.8 |
+| Search | 2,049.3 | 2,025.7 |
+| Screen | 1,131.4 | 1,264.0 |
+| Confirmation, transfer and probes | 321.2 | 328.0 |
+| Check archive | 24.1 | 44.6 |
+| Reduction including accounting | 280.5 | 329.5 |
+
+Search occupied 50.7% of elapsed time and screening 29.8%. The verified progress callbacks covered 3,704,293 and 3,706,855 verdicts respectively. Both reductions completed under the existing watchdog. These intervals include other work and give no isolated tally speed estimate.
+
+The operator archive is `~/algo-evolve-runs/cp29-1-d-v1-campaign`, attempt 0001. The publication SHA-256 is `de2d90df4aed8a6250227a3dfb59d640eb446ceeb0e167a0fa26534c881c1c40`. The [compact record](results/checkpoint-29-1/review.json) includes source, engine, archive, study, search, nomination and ordered founder commitments. Offline verification reconstructed both studies and the comparison from the sealed stores. Each policy verified 4,194,304 island rounds. The study hashes begin `c62efbb2fede` and `04270462d251` in policy order. The check took 9 min 52 s while a second read-only verifier was also running. For future reviews keep the JSON output of one completed verify command. The archived raw-minimum baseline remained unchanged.
+
+For an independent check on robot1-x, run the first block in the pinned release. Use the second from a main checkout containing the review tool. The latter verifies the publication and archive hashes, rebuilds paired counts, reads selected banks and edges, and runs the separate label diagnostic in a temporary copy of the pinned scalar engine. Neither block breeds or changes the archives.
+
+```sh
+cd ~/algo-evolve-cp291-pR37714Q/release
+python3 -B tools/discovery_selection.py read
+python3 -B tools/discovery_selection.py verify
+```
+
+```sh
+out=$(mktemp)
+python3 -B tools/selection_review.py > "$out" && cmp "$out" docs/results/checkpoint-29-1/review.json
+```
+
+Without the archives, `ctest --test-dir build --output-on-failure -R '^(association_review|selection_review)_reference$'` passed both tests. The [new test](../tests/test_selection_review.py) checks the matched draws, hashes, key-blind replies and label-zero exception with the scalar VM.

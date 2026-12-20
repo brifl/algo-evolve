@@ -80,6 +80,8 @@ if(BUILD_TESTING)
       "$<TARGET_FILE:algo-evolve>")
     add_test(NAME association_review_reference COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_association_review.py"
       "$<TARGET_FILE:algo-evolve>")
+    add_test(NAME selection_review_reference COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_selection_review.py"
+      "$<TARGET_FILE:algo-evolve>")
     add_test(NAME confirmation_benchmark_reference COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_confirmation_benchmark.py"
       "$<TARGET_FILE:algo-evolve>")
     add_test(NAME archive_access COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_checkpoint13.py"

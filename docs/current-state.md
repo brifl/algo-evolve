@@ -1,28 +1,27 @@
 # Current state
 
-**Last completed** · [Checkpoint 29 — Algorithm Discovery](checkpoint-29-review.md). Offline verification passed after one resume on robot1-x. The recurrence milestone failed. Neither arm nominated a joint ABF passer in 512 matched starts. Opaque 377 retained the last value through rereads and handled zero writes but ignored the key. Its slot lost all four tournaments to programs that erased the value on reads. They got one more zero right despite six fewer correct answers overall. This single event cannot establish an effect on discovery rates. [Programs and draws](results/checkpoint-29/review.json) · [Run record](checkpoint-29-run.md#verified-completion)
+**Last completed** · [Checkpoint 29.1 — Algorithm Discovery](checkpoint-29-1-review.md). Both alternative selection policies verified 5/512 Addressed and 0/512 Opaque. Neither met the Opaque recurrence milestone. The same 14 Opaque starts reached repeated recall under each alternative. Every designated near miss ignored the key. The measured run finished in one attempt and offline verification passed. [Run record](checkpoint-29-1-run.md#verified-completion) · [Compact result](results/checkpoint-29-1/review.json)
 
 **Discovery evidence** · [Checkpoint 26 — Algorithm Discovery](checkpoint-26-review.md). Four of 512 independent starts verified joint ABC. Two matched the direct-index control on work and bill. [Reference probes](../tests/test_spacing_paths.py) showed that 307 wrote on every request and restored the old word on reads. The two passing terminal populations were both Spaced. None of the 74 final screened carriers descended from the precise first nominated slot. The order contrast remains unresolved.
 
-**Active** · [Checkpoint 29.1 — Algorithm Discovery](checkpoint-29-1-run.md) is ready for operator review ahead of 30. Brian owns the [combined three-hour budget and launch decision](checkpoint-29-1-run.md#operator-commands). Release `39382c2` passed the 4090 engineering run and measured admission check. Typical time is 2 h 08 min and the conservative estimate is 4 h 02 min. The [saved baseline](results/checkpoint-29-1/baseline.json) contains one sampled Opaque AB island and no ABF carrier. Compare both new policies on these same starts. Any observed advantage will need independent confirmation. No measured job has been authorized or started.
+**Active** · Stopped for Brian’s design review. Decide whether to proceed with the queued [Checkpoint 30 — Engineering and Optimization](checkpoint-30-handoff.md) and retain the proposed key-sensitivity question for controlled research. No job is running. The raw-minimum default stays in place. Any advantage requires confirmation on fresh starts.
 
 **Operator preference** · Codex credits limit iteration speed. Start with compact receipts and targeted checks. Hand longer jobs to Brian with a tested detached command when that saves significant agent time.
 
 For the next archive reader, the discovery protocols use [`nomination_path`](../tools/discovery_lineage.py). A choice's `slots` encodes every generation from the founder onward. Its `samples` lists only the slots at 64-generation intervals. The [slot-switching fixture](../tests/test_zero_write.py) checks both against a hand-traced path.
 
-Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands), [22](checkpoint-22-run.md#rebuild-the-compact-results), [23](checkpoint-23-run.md#operator-commands), [25](checkpoint-25-run.md#rebuild-the-compact-results), [26](checkpoint-26-review.md), [27](checkpoint-27-review.md) and [29](checkpoint-29-run.md#verified-completion) read-only on robot1-x.
+Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands), [22](checkpoint-22-run.md#rebuild-the-compact-results), [23](checkpoint-23-run.md#operator-commands), [25](checkpoint-25-run.md#rebuild-the-compact-results), [26](checkpoint-26-review.md), [27](checkpoint-27-review.md), [29](checkpoint-29-run.md#verified-completion) and [29.1](checkpoint-29-1-run.md#verified-completion) read-only on robot1-x.
 
 | Next | Track | Decision to bring back |
 | --- | --- | --- |
-| 29.1 | Algorithm Discovery | [On operator return](checkpoint-29-1-run.md#operator-commands), read and verify both archives, compare gains and losses by encoding and inspect selected lineages. Stop for review. |
 | 30 | Engineering and Optimization | [Test the verdict tally](checkpoint-30-handoff.md). Decide on reliability and speed separately. |
-| 31 | Controlled Research | [Proposed archive test](checkpoint-30-handoff.md#decision-after-engineering) of minimum hit rates in the same four-way draws. Keep availability separate from selection. |
+| 31 | Controlled Research | [Proposed for review](checkpoint-29-1-review.md#recommendation-for-review). Distinguish the supply of key-sensitive variants from their tournament exposure and survival. |
 
 [Strategy and separate backlogs](research-roadmap.md) · [Platform](platform-v1.md) · [Experiment index](evolution-experiments.md) · [Working agreement](../AGENTS.md)
 
 ## Evidence worth carrying forward
 
-- In a [post hoc comparison](checkpoint-29-cycle.md), removing two lines from 377 slot 21 yielded winning slot 13 exactly. Reusing one definition twice preserved the value. The current rule ranked retention lower on 84/96 engineering panels despite higher accuracy on all 96. The hypothetical minimum-rate rule reversed those losses. These are comparisons between fixed programs.
+- [Opaque 377](checkpoint-29-1-review.md#where-selection-changed-the-outcome) lost every one of four draws under raw minimum. Under both alternatives the same reader won all four and became ancestor of every final slot. [Addressed 298](checkpoint-29-1-review.md#a-label-boundary-in-island-298) passed every registered gate but failed a post hoc reread at key 0.
 - [Checkpoint 28 — Controlled Research](checkpoint-28-review.md) found that a spare argument changed whether a particular mutation repaired indexed storage. Its parent won three of eight [actual draws](checkpoint-28-review.md#read-the-actual-tournament).
 - A [five-cell circuit](recall-probe.md) retained two bits before learning to read both. Reverting an earlier score-neutral edit broke the later solution. Fixed input wiring helped.
 - [Two unseeded VM lineages](checkpoint-8-review.md) protected values through interfering writes. Both failed retrieval. [Later repairs](checkpoint-10-review.md) reused a supplied comparison. [A library edit](library-access.md) changed where a future mutation landed.
@@ -34,6 +33,6 @@ Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands)
 
 ## What we still need to learn
 
-Does a change in selection improve first recall, retention across repeated reads or rejection of an unfamiliar key? It could also entrench a reader that ignores keys. Sparse appearances and selection losses require different responses. A benefit to discovery rate requires prospective evidence across fresh starts.
+Do descendants of key-blind rereaders ever distinguish an unfamiliar key while preserving repeated recall? If so, do they reach a tournament and leave offspring? Keep sampled appearance, verified behavior and descent from a particular slot separate.
 
 Update this page on every handoff and completion. Replace the status in place. Keep detailed findings and blocked work in the linked review and track backlog.
