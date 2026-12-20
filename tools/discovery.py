@@ -57,7 +57,8 @@ def contexts(workers):
 
 def destination(mode, machine, task=cm):
     if task is not cm:
-        return campaign.destination(f"cp{task.DESIGN['checkpoint']}-{machine[0]}-v1-{mode}")
+        label = str(task.DESIGN["checkpoint"]).replace(".", "-")
+        return campaign.destination(f"cp{label}-{machine[0]}-v1-{mode}")
     if mode != "campaign":
         return campaign.destination(f"cp21-{machine[0]}-v1-{mode}")
     return campaign.destination("cp20-" + machine + "-" + mode)

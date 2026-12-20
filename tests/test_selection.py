@@ -157,6 +157,7 @@ def comparisons():
 
 
 def main(exe, backend):
+    assert seq.d.destination("engineering", "desktop", seq).name == "cp29-1-d-v1-engineering"
     comparisons()
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
