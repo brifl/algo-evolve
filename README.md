@@ -2,7 +2,7 @@
 
 Could a population of small programs discover a perceptron if its world supplied only arithmetic, memory, and examples? The aim of **algo-evolve** is to discover algorithms and data structures through evolution on a single GPU. A useful discovery is something we can extract, run on fresh inputs, and explain well enough to tell what it does and what it costs.
 
-**[Current state](docs/current-state.md) · [Research rotation and backlogs](docs/research-roadmap.md) · [Checkpoint 29.1 — Algorithm Discovery](docs/checkpoint-29-1-review.md)**
+**[Current state](docs/current-state.md) · [Research rotation and backlogs](docs/research-roadmap.md) · [Checkpoint 30 — Engineering and Optimization](docs/checkpoint-30-handoff.md)**
 
 The first unseeded discovery campaign reached its milestone. In 64 matched pairs, seven independent starts produced a lineage that kept an earlier memory ability while gaining another at sampled generations. [One six-instruction program](docs/checkpoint-20-review.md#the-four-full-service-islands) handled two interleaved channels. The controlled laboratory now lets us test how that behavior arose.
 
@@ -63,6 +63,8 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 **[Checkpoint 29 — Algorithm Discovery](docs/checkpoint-29-review.md)** found no one-entry nominee in either arm across 512 matched starts. Opaque 377 retained values but ignored the key. It lost all four tournaments it entered despite answering 46 of 48 queries correctly. [Programs and draws](docs/results/checkpoint-29/review.json) · [Archive verification](docs/checkpoint-29-run.md#verified-completion)
 
 **[Checkpoint 29.1 — Algorithm Discovery](docs/checkpoint-29-1-review.md)** tested minimum rates and total accuracy against that archived control. Each rule produced five verified Addressed successes. Both preserved repeated recall in Opaque 377, but neither produced a verified Opaque association. [Compact evidence](docs/results/checkpoint-29-1/review.json) · [Run record](docs/checkpoint-29-1-run.md#verified-completion)
+
+A [look inside the rereaders](docs/checkpoint-29-1-memory.md) found that ten of 14 selected programs still held the previous value after overwriting it. Another held the sum of the two values. The next answer depended on the current value in the tested histories. [Checkpoint 30](docs/checkpoint-30-handoff.md) targets screening time and recovery.
 
 ## Run the reference checks
 

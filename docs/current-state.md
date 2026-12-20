@@ -4,7 +4,7 @@
 
 **Discovery evidence** · [Checkpoint 26 — Algorithm Discovery](checkpoint-26-review.md). Four of 512 independent starts verified joint ABC. Two matched the direct-index control on work and bill. [Reference probes](../tests/test_spacing_paths.py) showed that 307 wrote on every request and restored the old word on reads. The two passing terminal populations were both Spaced. None of the 74 final screened carriers descended from the precise first nominated slot. The order contrast remains unresolved.
 
-**Active** · Stopped for Brian’s design review. Decide whether to proceed with the queued [Checkpoint 30 — Engineering and Optimization](checkpoint-30-handoff.md) and retain the proposed key-sensitivity question for controlled research. No job is running. The raw-minimum default stays in place. Any advantage requires confirmation on fresh starts.
+**Active** · [Checkpoint 30 — Engineering and Optimization](checkpoint-30-handoff.md) is ready for Codex. Finish recovery checks for the verified progress added in 29.1. Profile screening, which took 29.8% of worker time, then compare one change on engineering keys. Keep the production ranking unchanged. No job is running. A new discovery campaign needs separate approval.
 
 **Operator preference** · Codex credits limit iteration speed. Start with compact receipts and targeted checks. Hand longer jobs to Brian with a tested detached command when that saves significant agent time.
 
@@ -14,13 +14,14 @@ Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands)
 
 | Next | Track | Decision to bring back |
 | --- | --- | --- |
-| 30 | Engineering and Optimization | [Test the verdict tally](checkpoint-30-handoff.md). Decide on reliability and speed separately. |
-| 31 | Controlled Research | [Proposed for review](checkpoint-29-1-review.md#recommendation-for-review). Distinguish the supply of key-sensitive variants from their tournament exposure and survival. |
+| 30 | Engineering and Optimization | [Screening and recovery](checkpoint-30-handoff.md). Report the benchmark decision separately from reliability. |
+| 31 | Controlled Research | [Proposed key test](checkpoint-30-handoff.md#decision-after-engineering). Separate stored key information, useful discrimination and access to reproduction. |
 
 [Strategy and separate backlogs](research-roadmap.md) · [Platform](platform-v1.md) · [Experiment index](evolution-experiments.md) · [Working agreement](../AGENTS.md)
 
 ## Evidence worth carrying forward
 
+- [Private-memory probe](checkpoint-29-1-memory.md). Ten of 14 selected Opaque rereaders retained a literal previous value and one retained a sum. Swapping the earlier value did not alter the next answer. The 12 matched terminal champions per policy gave the same answers on an engineering cycle at 29.05% lower combined cost.
 - [Opaque 377](checkpoint-29-1-review.md#where-selection-changed-the-outcome) lost every one of four draws under raw minimum. Under both alternatives the same reader won all four and became ancestor of every final slot. [Addressed 298](checkpoint-29-1-review.md#a-label-boundary-in-island-298) passed every registered gate but failed a post hoc reread at key 0.
 - [Checkpoint 28 — Controlled Research](checkpoint-28-review.md) found that a spare argument changed whether a particular mutation repaired indexed storage. Its parent won three of eight [actual draws](checkpoint-28-review.md#read-the-actual-tournament).
 - A [five-cell circuit](recall-probe.md) retained two bits before learning to read both. Reverting an earlier score-neutral edit broke the later solution. Fixed input wiring helped.
