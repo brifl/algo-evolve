@@ -1,10 +1,10 @@
 # Current state
 
-**Last completed** · [Checkpoint 28 — Controlled Research](checkpoint-28-review.md). A spare argument changed whether one particular mutation repaired indexed storage. A local matched replay and conditional edit census reproduced the effect. The finding is specific to one selected lineage.
+**Last completed** · [Checkpoint 28 — Controlled Research](checkpoint-28-review.md). A spare argument changed whether one particular mutation repaired indexed storage. The [actual tournament](checkpoint-28-review.md#read-the-actual-tournament) gave its parent three wins in eight appearances. The decisive draw excluded the smaller flat fingerprint. The finding is specific to one selected lineage.
 
 **Discovery evidence** · [Checkpoint 26 — Algorithm Discovery](checkpoint-26-review.md). Four of 512 independent starts verified joint ABC. Two matched the direct-index control on work and bill. [Reference probes](../tests/test_spacing_paths.py) showed that 307 wrote on every request and restored the old word on reads. The two passing terminal populations were both Spaced. None of the 74 final screened carriers descended from the precise first nominated slot. The order contrast remains unresolved.
 
-**Active** · [Checkpoint 29 — Algorithm Discovery](checkpoint-29-handoff.md) is in design. The operator can run `python3 -B tools/spacing_contest.py` after pulling main for a [small supplemental read](checkpoint-28-review.md#read-the-actual-tournament). The design reviewer and maintainer own the opaque-key scope and budget decision. The scalar feasibility probe passed. The campaign is unimplemented and no new search was launched.
+**Active** · [Checkpoint 29 — Algorithm Discovery](checkpoint-29-handoff.md) is ready for design and operator review. Brian owns the decision on [512 matched starts and a three-hour cap](checkpoint-29-run.md#operator-commands). The [one-entry protocol](association-v1.md) requires two independent verified Opaque origins. Joint C is a separate transfer outcome. Engineering passed on the [4060](results/checkpoint-29/laptop.json) and [4090](results/checkpoint-29/desktop.json), including serial/grouped and cold recovery parity. Typical and conservative projections are 95 and 177 minutes. No campaign is approved, running or measured. If approved, use the tested release at `226e5c2` on robot1-x.
 
 For the next archive reader, the discovery protocols use [`nomination_path`](../tools/discovery_lineage.py). A choice's `slots` encodes every generation from the founder onward. Its `samples` lists only the slots at 64-generation intervals. The [slot-switching fixture](../tests/test_zero_write.py) checks both against a hand-traced path.
 
@@ -12,8 +12,8 @@ Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands)
 
 | Next | Track | Decision to bring back |
 | --- | --- | --- |
-| 28 | Controlled Research | Supplemental read only. Check the rivals and selection opportunities of the parent at 2,927. |
-| 29 | Algorithm Discovery | Decide on one live key with decoy reads against a matched addressed control. Obtain a new budget before launching. |
+| 29 | Algorithm Discovery | Review the matched label comparison and operating envelope. On return verify the sealed study, inspect failures and separate one-entry discovery from two-key transfer. |
+| 30 | Engineering and Optimization | Use the measured phase times to choose a reusable bottleneck. Screening and verification are candidates. |
 
 [Strategy and separate backlogs](research-roadmap.md) · [Platform](platform-v1.md) · [Experiment index](evolution-experiments.md) · [Working agreement](../AGENTS.md)
 

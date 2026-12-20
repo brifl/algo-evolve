@@ -1,6 +1,6 @@
 # Checkpoint 29 — Algorithm Discovery · Can memory reject the wrong key?
 
-**Design proposal with a passing scalar feasibility check.** The campaign runner, controls on CUDA, final recipe and operator budget remain open. No measured keys have been run. Return the [Checkpoint 28 tournament](checkpoint-28-review.md#read-the-actual-tournament) for the remaining selection question.
+**Engineering verified.** See the [implemented protocol](association-v1.md), [frozen recipe](../configs/discovery/association-v1.json), [operator commands and projections](checkpoint-29-run.md) and [Checkpoint 28 tournament result](checkpoint-28-review.md#read-the-actual-tournament). The proposal below records the starting design. Brian owns the launch and budget decision. No measured campaign has run.
 
 ## Why take this step
 

@@ -20,7 +20,7 @@ Use the [current state](docs/current-state.md) for live ownership and the [roadm
 
 [Checkpoint 28 — Controlled Research](docs/checkpoint-28-review.md) demonstrated a useful dependence on the binding of a previously unused argument. Keep the exact call, operand aliases and primitive expansion in lineage evidence even when the final program is flat. Count equivalent spellings separately from distinct repairs. An intervention on one selected mutation cannot establish faster population adaptation.
 
-[Checkpoint 29 — Algorithm Discovery](docs/checkpoint-29-handoff.md) proposes a matched addressed and opaque-key comparison. Test whether a single live association survives decoy queries before demanding simultaneous storage of two live associations. Keep the public label separate from the evaluator’s private lookup and from the organism’s 16 directly addressable words.
+[Checkpoint 29 — Algorithm Discovery](docs/association-v1.md) pairs addressable and opaque labels on identical operation and value histories. The private oracle tracks two external keys and explicit writes. Organisms see the raw key. Require independent joint ABF confirmation, transfer, changed-key and private-state interventions because a one-word reader can pass a decoy after zero replacement. Keep C out of search and nomination. Count distinct verified Opaque origins and report the paired contrast separately. [Engineering evidence](docs/checkpoint-29-run.md) supports grouped checks with independent arm caches.
 
 | Implementation question | Governing document |
 | --- | --- |

@@ -1,0 +1,190 @@
+{
+  "bounds": {
+    "arena_request_bytes": 47629824,
+    "estimated_attributable_peak_bytes": 3422552064,
+    "live_payload_bytes": 47220816,
+    "peak_reserved_bytes": 201326592,
+    "pool_used_high_bytes": 47629824,
+    "reserved_bytes": 201326592,
+    "traffic_bytes": 43463424
+  },
+  "fixture": {
+    "cuda": "756ce5ff3ca26afc701aedf469419e6da7349e125bba72d63f0fb53b2706aa39",
+    "reference": "756ce5ff3ca26afc701aedf469419e6da7349e125bba72d63f0fb53b2706aa39"
+  },
+  "mode": "engineering",
+  "monitor": {
+    "cgroup_peak_bytes": 1789317120,
+    "cpu_cores": 0.6741520912261295,
+    "gpu_percent": 36,
+    "gpu_used_mib": 5633,
+    "host_peak_bytes": 1789317120,
+    "search_mean": {
+      "cpu_cores": 4.597392677416477,
+      "gpu_percent": 72.38888888888889,
+      "gpu_samples": 18
+    },
+    "tree_peak_bytes": 1611202560,
+    "tree_rss_bytes": 28925952
+  },
+  "phases": {
+    "calibration": {
+      "cpu_s": 1.1402119999999911,
+      "wall_s": 1.115508546000001
+    },
+    "confirmation": {
+      "cpu_s": 14.76478800000001,
+      "wall_s": 16.898830520000047
+    },
+    "controls": {
+      "cpu_s": 0.2583449999999914,
+      "wall_s": 0.38340800599985414
+    },
+    "reduction": {
+      "cpu_s": 3.301627999999994,
+      "wall_s": 3.3329027580000457
+    },
+    "resolve": {
+      "cpu_s": 14.267261000000019,
+      "wall_s": 2.6346496220000972
+    },
+    "screen": {
+      "cpu_s": 14.822679999999991,
+      "wall_s": 15.036468975999924
+    },
+    "search": {
+      "cpu_s": 174.10515900000001,
+      "wall_s": 37.72617029100002
+    },
+    "verify": {
+      "cpu_s": 0.2816970000000083,
+      "wall_s": 0.4653353969999898
+    }
+  },
+  "pins": {
+    "binary": "9c9846bad405e8bf93412926452e689999aca238a0e6e9a9899f6d36dbcef345",
+    "directed": "659ea148f4c284f5bc88ab7fe108b5a73776d326bd9a25c958a78e743bedb122",
+    "driver": "621.47",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "grouped": true,
+    "image_id": "sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b",
+    "mode": "engineering",
+    "nvcc": "13.5.79",
+    "physical": {
+      "backend": "cuda",
+      "batch_cap": 8,
+      "disk_quota_bytes": 51539607552,
+      "external_headroom_bytes": 1073741824,
+      "host_ceiling_bytes": 8589934592,
+      "pinned_staging_bytes": 268435456,
+      "slice_work": 64,
+      "vram_ceiling_bytes": 21474836480
+    },
+    "revision": "226e5c2180ad82c184a6e912d554b9669bc25efc",
+    "schedule_workers": 6,
+    "science": {
+      "channel_version": 3,
+      "design": "97373b8889aefe5b996d08e28656b0348cd4ed224f74bd9d8f92defdff0765f5",
+      "engineering": true,
+      "pairs": 24,
+      "partitions": {
+        "confirmation": "9450e7dc4f446fc6dd0072ef2901600a241b9dfd174c142878ddc9c50770ba47",
+        "diagnostic": "e1fde7157ae3a2310fc830957d530373d111d85bbab9170949e55cc12bf20fe7",
+        "screen": "bbcc960dc7fb9c80a2862bbbb5d4ba0ae59483dee9e2f0722377c4a7a202be6d",
+        "search": "64e0efcd2d91d86f1d07fe1ae706bffcb902fb6cabd4a14144c762b71b448493",
+        "transfer": "501e94e68c4baffd6b71226b5d70120a508336718c19507aceed64ef10176778"
+      },
+      "pools": {
+        "Addressed": "e097fbc43c0630021c7483fae770557f6ab8d114dcee733087279d4057e9694e",
+        "Opaque": "dd565670ec33d738fea674c6e4c61b15934dfa4d491d8e0be0c1ab6e8c434f5c"
+      },
+      "rejected_bundles": {
+        "confirmation": 0,
+        "screen": 0,
+        "transfer": 0
+      },
+      "rounds": 1024,
+      "schedules": "197c71b5e537651bd5c78783bf6fba1fe6befd9b0b58d4d40fbaec13b01ff622",
+      "seed": 290001,
+      "title": "Checkpoint 29 \u2014 Algorithm Discovery",
+      "track": "Algorithm Discovery",
+      "vectors": "a28c86b60ecc70768e6f8b75698dd84aa1003fe3fa6bfe8c33d7676c055ccbd7"
+    },
+    "search_workers": 5,
+    "title": "Checkpoint 29 \u2014 Algorithm Discovery",
+    "track": "Algorithm Discovery",
+    "width": 8,
+    "window": 16
+  },
+  "profile": {
+    "commit_s": 1.0891839059981976,
+    "genetic_check_s": 32.056349852000004,
+    "pack_s": 7.882183918996816,
+    "prefix_s": 0.029055248000076972,
+    "prepare_s": 24.234303636000732,
+    "read_s": 0.17517826100038292,
+    "setup_s": 63.786437034606934,
+    "window_s": 136.78718601799983
+  },
+  "projection": {
+    "conservative_s": 10594,
+    "disk_with_margin_bytes": 35455150764,
+    "endpoints_s": 361,
+    "fixed_s": 305,
+    "reserve_s": 240,
+    "scaled_s": {
+      "reduction": 285,
+      "resolve": 225,
+      "screen": 1284,
+      "search": 3220,
+      "verify": 40
+    },
+    "store_bytes": 16653833558,
+    "typical_s": 5720
+  },
+  "report_sha256": "547be854a4cbb7babd3a59b91a369186bab9978c34caa5c2299100ed3b0723b2",
+  "restart": {
+    "binary": "e4d9addc0e18c738bf4af4e7ea604a0301470050d4ce808118d4ab37d60aa2a4",
+    "charged_s": 63,
+    "paused_rounds": 128,
+    "remaining_s": 837,
+    "report_sha256": "664e0c2124e4823a61b18a08cd973f2aa0a523d0256fdd418329361ea474b053",
+    "verified": {
+      "nominations": "b2598549e5192bcb190b696123fb2c30b6a34328d0b1f568d6501bba66cd9a85",
+      "search": "d4a5a9a9daaed7f86b2dffcfd653725b9abe36786ecf439f56d1b0808178f06e",
+      "study": "647f175e7a98da7a26afa19f964f27c1bd3914f08b60c92365bb0c6fa9d83e87",
+      "verified": 49152
+    },
+    "wall_s": 72.15716052055359
+  },
+  "serial_study": "647f175e7a98da7a26afa19f964f27c1bd3914f08b60c92365bb0c6fa9d83e87",
+  "store_bytes": 195162112,
+  "store_sha256": "806eef1ce99a6073008fa31b4293bd85a9c1b62197c10e8a852969b6262dcbc9",
+  "title": "Checkpoint 29 \u2014 Algorithm Discovery",
+  "totals": {
+    "addressed_completed": 18809349,
+    "addressed_faults": 47679,
+    "bill": 2372102751,
+    "changed": 2622578,
+    "copies": 450229,
+    "island_rounds": 49152,
+    "nonelite_proposals": 3096576,
+    "opaque_completed": 18788270,
+    "opaque_faults": 69137,
+    "perfect": 0,
+    "rejected": 23769,
+    "sampled_slots": 52224,
+    "scheduled_queries": 150994944,
+    "selection_slots": 3145728,
+    "selection_traces": 37748736,
+    "work": 1613915904
+  },
+  "track": "Algorithm Discovery",
+  "verified": {
+    "nominations": "b2598549e5192bcb190b696123fb2c30b6a34328d0b1f568d6501bba66cd9a85",
+    "search": "d4a5a9a9daaed7f86b2dffcfd653725b9abe36786ecf439f56d1b0808178f06e",
+    "study": "647f175e7a98da7a26afa19f964f27c1bd3914f08b60c92365bb0c6fa9d83e87",
+    "verified": 49152
+  },
+  "wall_s": 141.60575938224792
+}

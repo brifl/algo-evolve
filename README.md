@@ -60,7 +60,7 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 28 — Controlled Research](docs/checkpoint-28-review.md)** found that an unused argument in a temporary definition changed the effect of the next mutation. The observed insertion repaired all 240 address pairs. Changing only that argument in the parent left at most 16 pairs correct after the same insertion.
 
-**[Checkpoint 29 — Algorithm Discovery](docs/checkpoint-29-handoff.md)** proposes testing whether a program can remember a value and reject the wrong key when labels are outside the memory address range. Scalar controls passed. Campaign implementation and budget are pending.
+**[Checkpoint 29 — Algorithm Discovery](docs/association-v1.md)** tests whether a program can recall a value and reject a decoy when labels fall outside its private address range. CPU/CUDA agreement, grouped validation and cold restart passed on engineering inputs. The measured campaign awaits approval. [Launch and verification](docs/checkpoint-29-run.md) · [Desktop evidence](docs/results/checkpoint-29/desktop.json)
 
 ## Run the reference checks
 
