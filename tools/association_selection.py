@@ -31,7 +31,8 @@ POLICIES = SPEC["policies"]
 def baseline():
     data = read(ROOT / "docs/results/checkpoint-29-1/baseline.json")
     check(
-        data["source"] == {k: metrics.BASE[k] for k in data["source"]}
+        a.cm.key(data) == "22c970ee52c77a54c83cdbfc81f14611e8c7aab31520b938014a218544417aa5"
+        and data["source"] == {k: metrics.BASE[k] for k in data["source"]}
         and dict(policy=data["policy"], **data["source"]) == SPEC["baseline"]
         and data["fields"] == metrics.FIELDS
         and len(data["rows"]) == 2 * DESIGN["pairs"],
@@ -46,6 +47,7 @@ def launch_pins(engineering):
 
 class Policy:
     TITLE, TRACK, DESIGN = TITLE, TRACK, DESIGN
+    GROUPED_CONFIRMATION = GROUPED_CONFIRMATION
     VERSION, ARMS, SCHEDULE = a.VERSION, a.ARMS, a.SCHEDULE
     panel = staticmethod(a.panel)
     panel_hash = staticmethod(a.panel_hash)

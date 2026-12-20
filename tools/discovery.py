@@ -451,7 +451,12 @@ def run(job, live, base, store, log, task=cm, *, data=DATA, prior_rounds=0):
         if stage == "accounting":
             unit = "verified verdicts"
         live.step(stage, done, n, devices.bounds(), unit=unit)
-        if stage == "search" and job["mode"] == "restart" and job["attempt"] == 1:
+        if (
+            stage == "search"
+            and job["mode"] == "restart"
+            and job["attempt"] == 1
+            and ("policies" not in job or prior_rounds)
+        ):
             raise Pause()
         admit()
 

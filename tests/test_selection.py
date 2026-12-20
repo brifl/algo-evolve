@@ -138,6 +138,22 @@ def tally(root):
 
 
 def comparisons():
+    base = seq.baseline()
+    assert base["rows"][377][2:6] == [1984, 0, None, 0]
+    for arm, expected in zip(a.ARMS, (337, 339), strict=True):
+        summary, _ = metrics.summarize(base, arm)
+        assert summary["no_nonzero"] == expected and summary["screen"]["ABF"]["never"] == 512
+        assert (
+            summary["false_hits"]
+            == metrics.BASE["arms"][arm]["terminal_confirmation"]["false_hits"]
+        )
+    for m in seq.MEMBERS:
+        pins = dict(
+            metrics.BASE["pins"]["science"], title=seq.TITLE, design=m.KEY, selection=m.selection
+        )
+        m.validate(pins)
+        rejects(lambda: m.validate(dict(pins, schedules="changed")))
+        rejects(lambda: m.validate_origins(pins, ["other"]))
     f = metrics.observations([[(0, 0)], [(3, 3), (4, 4)], [(1, 1)]])
     assert f == {"A": [64, 1], "AB": [64, 0], "ABF": [None, 0]}
     yes = [64, 1, 64, 1, 64, 1, 1, 1, 1, 22, 24, 1, 0]
@@ -158,6 +174,7 @@ def comparisons():
 
 def main(exe, backend):
     assert seq.d.destination("engineering", "desktop", seq).name == "cp29-1-d-v1-engineering"
+    assert all(seq.d.grouped_confirmation(m) for m in seq.MEMBERS)
     comparisons()
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
