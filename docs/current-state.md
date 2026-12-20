@@ -4,7 +4,7 @@
 
 **Discovery evidence** · [Checkpoint 26 — Algorithm Discovery](checkpoint-26-review.md). Four of 512 independent starts verified joint ABC. Two matched the direct-index control on work and bill. [Reference probes](../tests/test_spacing_paths.py) showed that 307 wrote on every request and restored the old word on reads. The two passing terminal populations were both Spaced. None of the 74 final screened carriers descended from the precise first nominated slot. The order contrast remains unresolved.
 
-**Active** · Checkpoint 30 — Engineering and Optimization is at design review. Brian owns the next decision. Review the [interruption during verdict accounting](checkpoint-29-run.md#verified-completion) and choose a bounded engineering test of progress reporting and reduction speed. No job is running and no new campaign is authorized.
+**Active** · [Checkpoint 30 — Engineering and Optimization](checkpoint-30-handoff.md) is ready for Codex. Reproduce the silent tally after the last island, report verified rows, test genuine stalls and resume, then compare scoped queries with a single scan on engineering data. No job is running. No new discovery run or ranking change is authorized.
 
 For the next archive reader, the discovery protocols use [`nomination_path`](../tools/discovery_lineage.py). A choice's `slots` encodes every generation from the founder onward. Its `samples` lists only the slots at 64-generation intervals. The [slot-switching fixture](../tests/test_zero_write.py) checks both against a hand-traced path.
 
@@ -12,13 +12,14 @@ Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands)
 
 | Next | Track | Decision to bring back |
 | --- | --- | --- |
-| 30 | Engineering and Optimization | Measure the cost of checking cached verdicts. Keep the watchdog effective during long reductions and preserve results across resume. |
-| 31 | Controlled Research | Determine when the rank favors destructive reads over retention. Separate the score ordering from actual opportunities to reproduce. |
+| 30 | Engineering and Optimization | [Test the verdict tally](checkpoint-30-handoff.md). Decide on reliability and speed separately. |
+| 31 | Controlled Research | [Proposed archive test](checkpoint-30-handoff.md#decision-after-engineering) of minimum hit rates in the same four-way draws. Keep availability separate from selection. |
 
 [Strategy and separate backlogs](research-roadmap.md) · [Platform](platform-v1.md) · [Experiment index](evolution-experiments.md) · [Working agreement](../AGENTS.md)
 
 ## Evidence worth carrying forward
 
+- In a [post hoc comparison](checkpoint-29-cycle.md), removing two lines from 377 slot 21 yielded winning slot 13 exactly. Reusing one definition twice preserved the value. The current rule ranked retention lower on 84/96 engineering panels despite higher accuracy on all 96. The hypothetical minimum-rate rule reversed those losses. These are comparisons between fixed programs.
 - [Checkpoint 28 — Controlled Research](checkpoint-28-review.md) found that a spare argument changed whether a particular mutation repaired indexed storage. Its parent won three of eight [actual draws](checkpoint-28-review.md#read-the-actual-tournament).
 - A [five-cell circuit](recall-probe.md) retained two bits before learning to read both. Reverting an earlier score-neutral edit broke the later solution. Fixed input wiring helped.
 - [Two unseeded VM lineages](checkpoint-8-review.md) protected values through interfering writes. Both failed retrieval. [Later repairs](checkpoint-10-review.md) reused a supplied comparison. [A library edit](library-access.md) changed where a future mutation landed.
@@ -30,6 +31,6 @@ Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands)
 
 ## What we still need to learn
 
-How often does the ordering of zero and nonzero hits eliminate an otherwise useful intermediate? Can a lineage retain the value and reject the wrong key together? The spacing effect remains uncertain. A benefit to discovery rate requires prospective evidence across fresh starts.
+Would a useful reader win more actual draws under a different ordering? Would it then be harder to displace a reader that ignores keys? Sparse appearances and selection losses require different responses. A benefit to discovery rate requires prospective evidence across fresh starts.
 
 Update this page on every handoff and completion. Replace the status in place. Keep detailed findings and blocked work in the linked review and track backlog.

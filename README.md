@@ -2,7 +2,7 @@
 
 Could a population of small programs discover a perceptron if its world supplied only arithmetic, memory, and examples? The aim of **algo-evolve** is to discover algorithms and data structures through evolution on a single GPU. A useful discovery is something we can extract, run on fresh inputs, and explain well enough to tell what it does and what it costs.
 
-**[Current state](docs/current-state.md) · [Research rotation and backlogs](docs/research-roadmap.md) · [Checkpoint 29 — Algorithm Discovery](docs/checkpoint-29-review.md)**
+**[Current state](docs/current-state.md) · [Research rotation and backlogs](docs/research-roadmap.md) · [Checkpoint 30 — Engineering and Optimization](docs/checkpoint-30-handoff.md)**
 
 The first unseeded discovery campaign reached its milestone. In 64 matched pairs, seven independent starts produced a lineage that kept an earlier memory ability while gaining another at sampled generations. [One six-instruction program](docs/checkpoint-20-review.md#the-four-full-service-islands) handled two interleaved channels. The controlled laboratory now lets us test how that behavior arose.
 
@@ -61,6 +61,8 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 **[Checkpoint 28 — Controlled Research](docs/checkpoint-28-review.md)** found that an unused argument in a temporary definition changed the effect of the next mutation. The observed insertion repaired all 240 address pairs. Changing only that argument in the parent left at most 16 pairs correct after the same insertion.
 
 **[Checkpoint 29 — Algorithm Discovery](docs/checkpoint-29-review.md)** found no one-entry nominee in either arm across 512 matched starts. Opaque 377 retained values but ignored the key. It lost all four tournaments it entered despite answering 46 of 48 queries correctly. [Programs and draws](docs/results/checkpoint-29/review.json) · [Archive verification](docs/checkpoint-29-run.md#verified-completion)
+
+A [fixed comparison over 96 panels](docs/checkpoint-29-cycle.md) found that a reader using the same two-instruction definition twice answered more queries correctly on every panel. The current rule favored erasing the value on 84. The next [engineering checkpoint](docs/checkpoint-30-handoff.md) addresses the interrupted tally before we test a different ranking rule against archived contests.
 
 ## Run the reference checks
 
