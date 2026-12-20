@@ -108,7 +108,7 @@ void scalar(World& w, std::span<const gpu::Program> parents, std::span<gpu::Prog
             if (audit)
                 states.push_back(logical(v));
         }
-        w.ranks[s] = score(w, s, count, parents[s], cfg.deferred, work_only);
+        w.ranks[s] = score(w, s, count, parents[s], cfg.deferred, work_only, cfg.ordering);
     }
     if (cfg.permuted)
         prioritize(w, cfg, parents.size());

@@ -166,6 +166,26 @@ def summary(entries):
     )
 
 
+def accounting(store, progress, admit):
+    # Progress only after proof verification, decompression and charging. Never
+    # report the completed island count as the denominator of this separate pass.
+    total = store.db.execute("SELECT count(*) FROM cache").fetchone()[0]
+    done = 0
+
+    def advance(batch):
+        nonlocal done
+        done += batch
+        check(done <= total, "verdict count")
+        progress("accounting", done, total)
+
+    progress("accounting", 0, total)
+    result = {
+        arm: zl.charges(store, admit, arm + ".", a.COUNTS, verified=advance) for arm in a.ARMS
+    }
+    check(done == total, "unaccounted verdicts")
+    return result
+
+
 def reduction(store, pins, pools, progress, admit):
     search = store.get("search")
     check(
@@ -211,6 +231,10 @@ def reduction(store, pins, pools, progress, admit):
                 terminal=terminal_counts(plan, flags, store.edges(i)),
             )
         )
+        if "selection" in pins:
+            from selection_metrics import observations
+
+            catalog[-1]["screen"] = observations(flags)
         release_material()
         progress("reduction", i + 1, 2 * pins["pairs"])
     check(store.get("nominations") == cm.key([search, plans]), "changed choices")
@@ -218,8 +242,13 @@ def reduction(store, pins, pools, progress, admit):
     paired = dl.table(checks[::2], checks[1::2])
     counts = {arm: summary(catalog[j::2]) for j, arm in enumerate(a.ARMS)}
     hits = counts["Opaque"]["verified"]
+    extra = {}
+    if "selection" in pins:
+        from selection_metrics import by_arm
+
+        extra.update(selection=pins["selection"], effort=by_arm(store))
     return dict(
-        title=a.TITLE,
+        title=pins["title"],
         track=a.TRACK,
         channel_version=3,
         engineering=pins["engineering"],
@@ -235,7 +264,8 @@ def reduction(store, pins, pools, progress, admit):
         arms=counts,
         catalog=catalog,
         controls=store.get("controls"),
-        validation={arm: zl.charges(store, admit, arm + ".", a.COUNTS) for arm in a.ARMS},
+        validation=accounting(store, progress, admit),
+        **extra,
     )
 
 
@@ -245,7 +275,7 @@ def brief(report):
     total = s["search"]["totals"]
     mode = "Engineering fixture only" if s["engineering"] else "Fixed campaign"
     lines = [
-        f"# {a.TITLE} · {mode}",
+        f"# {s['title']} · {mode}",
         "",
         f"Opaque verified joint ABF in {s['opaque_origins']}/{s['origins']} independent starts. Recurrence milestone · {s['milestone']}.",
         f"Opaque only {t['right_only']}, Addressed only {t['left_only']}, both {t['both']}, neither {t['neither']}.",

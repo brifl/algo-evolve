@@ -66,7 +66,7 @@ def destination(mode, machine, task=cm):
 def disk_gib(machine, task):
     if machine == "laptop":
         return 8
-    return 48 if task.DESIGN["pairs"] > 256 else 32
+    return (48 if task.DESIGN["pairs"] > 256 else 32) * len(getattr(task, "MEMBERS", (task,)))
 
 
 def grouped_confirmation(task):
@@ -108,6 +108,8 @@ def launch(args, task=cm, script=__file__):
         vectors=task.VECTOR_KEY,
         grouped=grouped_confirmation(task),
     )
+    if hasattr(task, "MEMBERS"):
+        common.update(task.launch_pins(engineering))
     if args.resume:
         check(not args.check, "--check validates new invocations only")
         check(
@@ -128,11 +130,16 @@ def launch(args, task=cm, script=__file__):
         approved, spent = allowance(job, finished, args.extend_seconds)
         attempt = job["attempt"] + 1
         source = root / "source"
-        if (data / "identity.json").exists():
-            check(
-                (data / "history.sqlite").is_file() and (data / "binary.json").is_file(),
-                "missing checkpoint",
-            )
+        for folder in (
+            [data / m.selection / "data" for m in task.MEMBERS]
+            if hasattr(task, "MEMBERS")
+            else [data]
+        ):
+            if (folder / "identity.json").exists():
+                check(
+                    (folder / "history.sqlite").is_file() and (data / "binary.json").is_file(),
+                    "missing checkpoint",
+                )
         check(data.is_dir() and source.is_dir(), "missing launch")
     else:
         check(
@@ -145,9 +152,10 @@ def launch(args, task=cm, script=__file__):
     seconds = approved - spent
     if task is not cm:
         extra = allow_extension(task) and args.resume and not engineering
+        limit = 10800 * len(getattr(task, "MEMBERS", (task,)))
         check(
-            extra or (not args.extend_seconds and 0 < approved <= 10800),
-            "initial budget of at most three hours, extensions only on an eligible resume",
+            extra or (not args.extend_seconds and 0 < approved <= limit),
+            f"initial budget must be within {limit} seconds",
         )
         check(
             shutil.disk_usage(Path.home()).free >= (disk_gib(machine, task) + 1) * GIB,
@@ -328,7 +336,15 @@ def stress(engine, width, pools, task=cm):
         )
         for i in range(width)
     ]
-    result = window(engine, seed, 0, worlds, version=version, spacing="ordering" in task.DESIGN)
+    result = window(
+        engine,
+        seed,
+        0,
+        worlds,
+        version=version,
+        spacing="ordering" in task.DESIGN,
+        selection=getattr(task, "selection", None),
+    )
     metrics = dict(
         mixed_window_s=time.perf_counter() - start,
         rounds=16 * width,
@@ -357,7 +373,7 @@ def stress(engine, width, pools, task=cm):
     return metrics
 
 
-def run(job, live, base, store, log, task=cm):
+def run(job, live, base, store, log, task=cm, *, data=DATA, prior_rounds=0):
     engineering = job["mode"] != "campaign"
     grouped = job.get("grouped", False)
     check(not grouped or grouped_confirmation(task), "unapproved grouped confirmation")
@@ -381,7 +397,7 @@ def run(job, live, base, store, log, task=cm):
     physical = base["physical"]
     width = base["width"]
     profile = Counter()
-    profile["setup_s"] = time.time() - job["started"]
+    profile["setup_s"] = time.time() - job["started"] if not prior_rounds else 0
 
     def elapsed():
         return job["spent"] + time.time() - job["started"]
@@ -408,8 +424,8 @@ def run(job, live, base, store, log, task=cm):
         if time.time() >= job["deadline"] - RESERVE:
             raise Pause()
         check(
-            sum(p.stat().st_size for p in DATA.iterdir() if p.is_file())
-            < physical["disk_quota_bytes"] - GIB,
+            sum(p.stat().st_size for p in data.iterdir() if p.is_file())
+            < physical["disk_quota_bytes"] // len(job.get("policies", [None])) - GIB,
             "evidence ceiling",
         )
 
@@ -424,13 +440,15 @@ def run(job, live, base, store, log, task=cm):
             save(
                 OUT / "cursor.json",
                 dict(
-                    durable_rounds=done,
-                    completed_banks=done // (pairs * 2),
+                    durable_rounds=prior_rounds + done,
+                    completed_banks=(prior_rounds + done) // (pairs * 2),
                     approved_s=job["approved"],
                     elapsed_total_s=elapsed(),
                 ),
             )
         unit = "island rounds" if stage in ("schedules", "search", "checking") else "islands"
+        if stage == "accounting":
+            unit = "verified verdicts"
         live.step(stage, done, n, devices.bounds(), unit=unit)
         if stage == "search" and job["mode"] == "restart" and job["attempt"] == 1:
             raise Pause()
@@ -470,7 +488,7 @@ def run(job, live, base, store, log, task=cm):
                 "resume identity",
             )
             seals, pools = store.get("schedule"), store.get("pools")
-        manifest = DATA / "identity.json"
+        manifest = data / "identity.json"
         if manifest.exists():
             check(read(manifest) == freeze, "manifest changed")
         else:
@@ -500,7 +518,7 @@ def run(job, live, base, store, log, task=cm):
     check(
         store.db.execute("PRAGMA journal_mode=DELETE").fetchone()[0] == "delete", "unsealed journal"
     )
-    path = DATA / "history.sqlite"
+    path = data / "history.sqlite"
     live.step("publication", pairs, pairs, devices.bounds())
     result = dict(
         title=task.TITLE,
@@ -513,7 +531,7 @@ def run(job, live, base, store, log, task=cm):
         store_bytes=path.stat().st_size,
         store_sha256=digest(path),
     )
-    save(RAW / "checked.json", result)
+    return result
 
 
 def worker(task=cm):
@@ -523,10 +541,13 @@ def worker(task=cm):
     with (DATA / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         base = setup(job, live, task)
-        store = Archive(DATA / "history.sqlite")
-        with closing(store.db), gzip.open(RAW / "plans.gz", "wb", compresslevel=1) as log:
+        with gzip.open(RAW / "plans.gz", "wb", compresslevel=1) as log:
+            if hasattr(task, "MEMBERS"):
+                return task.sequence(job, live, base, log)
+            store = Archive(DATA / "history.sqlite")
             try:
-                run(job, live, base, store, log, task)
+                with closing(store.db):
+                    save(RAW / "checked.json", run(job, live, base, store, log, task))
             except Pause:
                 cursor = store.get("cursor") or dict(windows=0)
                 save(
@@ -551,7 +572,7 @@ def progress_report(out):
         device = result["device"]
         data["device_peaks"] = device.get("aggregate_bounds", device["peaks"])
     if data.get("phase") == "search":
-        data["durable_rounds"] = data["completed"]
+        data["durable_rounds"] = data.get("prior_rounds", 0) + data["completed"]
     if "durable_rounds" in data:
         data.update(proposals=data["durable_rounds"] * 63, traces=data["durable_rounds"] * 768)
     data.update(approved_s=job["approved"], prior_s=job["spent"])
@@ -587,6 +608,8 @@ def main(task=cm, script=__file__):
                 c.set_defaults(extend_seconds=0)
         if name in ("case", "export"):
             c.add_argument("island", type=int)
+            if hasattr(task, "MEMBERS"):
+                c.add_argument("--policy", choices=task.POLICIES, required=True)
         if name == "export":
             c.add_argument(
                 "lead",
@@ -598,6 +621,8 @@ def main(task=cm, script=__file__):
     p = sub.add_parser("replay")
     p.add_argument("path", type=Path)
     p.add_argument("--exe", required=True, type=Path)
+    if hasattr(task, "MEMBERS"):
+        p.add_argument("--policy", choices=task.POLICIES, required=True)
     sub.add_parser("worker")
     sub.add_parser("supervise")
     args = parser.parse_args()
@@ -610,7 +635,7 @@ def main(task=cm, script=__file__):
         if args.command == "launch":
             return launch(args, task, script)
         if args.command == "replay":
-            result = report.replay(args.path, args.exe)
+            result = report.replay(args.path, args.exe, selection=getattr(args, "policy", None))
         else:
             root = destination(args.mode, args.machine, task)
             out = current(root)
@@ -623,8 +648,14 @@ def main(task=cm, script=__file__):
                     return
                 r = read(out / "report.json")
                 if args.command == "verify":
-                    result = report.verify(root, out, r)
+                    result = (
+                        task.verify(root, out, r)
+                        if hasattr(task, "MEMBERS")
+                        else report.verify(root, out, r)
+                    )
                 else:
+                    if hasattr(task, "MEMBERS"):
+                        root, r = task.member_report(root, r, args.policy)
                     check(0 <= args.island < len(r["study"]["catalog"]), "unknown island")
                     result = (
                         r["study"]["catalog"][args.island]

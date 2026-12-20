@@ -1,0 +1,18 @@
+{
+  "schema": "algo-evolve.association-selection/1",
+  "checkpoint": "29.1",
+  "track": "Algorithm Discovery",
+  "extends": "97373b8889aefe5b996d08e28656b0348cd4ed224f74bd9d8f92defdff0765f5",
+  "baseline": {
+    "policy": "raw-minimum-v1",
+    "report_sha256": "c8f44aab6d38b7d156897e6bf4603c0b1d3bb9f7b4133ee67b8f05d690b374ba",
+    "store_sha256": "92b81b97b90f54679a943aaae777456d4d57a639d8d51a03513082eb69f80af0",
+    "study_sha256": "ad593248ae02f35becd6aba3866736afe598f74643b746c2ba257c92b59a0ff7"
+  },
+  "policies": ["minimum-rate-v1", "total-accuracy-v1"],
+  "primary_scores": ["min(p*Z,z*P)", "p+z"],
+  "offered": "all 48 answers including missed queries after stops",
+  "ties": ["total hits descending", "completed traces descending", "both classes hit first", "lower expense then fewer bytes only if both classes hit", "existing priority"],
+  "exploratory": true,
+  "operator_budget_seconds": null
+}

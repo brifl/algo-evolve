@@ -376,7 +376,7 @@ def lead(role, item, banks, receipt, verified, shifted, screen, diagnostics):
     )
 
 
-def charges(store, admit, scope="", coverage=zw.COUNTS):
+def charges(store, admit, scope="", coverage=zw.COUNTS, *, verified=None):
     costs = {}
     for pool, tasks in coverage.items():
         counts = Counter()
@@ -390,6 +390,10 @@ def charges(store, admit, scope="", coverage=zw.COUNTS):
             counts.update(ev.costs([row]))
             counts["unique"] += 1
             counts["zero_tasks_skipped"] += 2 * len(tasks) - len(row)
+            if verified and counts["unique"] % 4096 == 0:
+                verified(4096)
+        if verified and counts["unique"] % 4096:
+            verified(counts["unique"] % 4096)
         costs[pool] = dict(counts)
     return costs
 

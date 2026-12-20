@@ -270,7 +270,8 @@ __global__ void dictionary_slots(Batch b,dict::Settings cfg,bool breed,bool matc
             if(!a.slot && cfg.permuted) dict::prioritize(w,cfg,b.layout.population);
             bool work = matched && dict::work_only(reinterpret_cast<dict::Contest*>(&w)->input,
                                                     cfg.generation);
-            w.ranks[a.slot]=dict::score(w,a.slot,b.layout.episodes,programs[a.slot],cfg.deferred,work);
+            w.ranks[a.slot]=dict::score(w,a.slot,b.layout.episodes,programs[a.slot],cfg.deferred,
+                                        work,cfg.ordering);
         } else {
             auto dest=reinterpret_cast<Program*>(a.world+b.layout.offspring-b.active_bank);
             auto scratch=reinterpret_cast<lab::Scratch*>(a.world+b.layout.scratch);

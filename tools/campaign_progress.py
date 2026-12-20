@@ -16,6 +16,7 @@ def elapsed(job, now):
 class Live:
     def __init__(self, out):
         self.out = out
+        self.context = {}
         self.begin("setup", 0, None, {})
 
     def begin(self, name, pairs, profile, peaks):
@@ -44,6 +45,7 @@ class Live:
         rate = (completed - self.history[0][1]) / elapsed if elapsed else None
         self.data = dict(
             stage="analysis",
+            **self.context,
             phase=phase,
             completed=completed,
             plan=plan,

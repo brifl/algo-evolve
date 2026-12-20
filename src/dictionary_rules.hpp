@@ -25,10 +25,13 @@ struct Trial {
     u32 executed[unsigned(Op::Call)]{}; // Completed primitive rows, including nested leaves.
     Status status;
 };
+enum class Ordering : u8 { Raw, MinimumRate, TotalAccuracy };
 struct Rank {
     u32 present, absent, complete;
     u64 expense, bytes;
     bool deferred;
+    Ordering ordering = Ordering::Raw;
+    u8 offered_nonzero = 0;
 };
 struct Local {
     int field = -1;
@@ -48,6 +51,7 @@ struct Settings {
     bool four = false;
     bool continuation = false;
     u32 base = 0;
+    Ordering ordering = Ordering::Raw;
 };
 struct World {
     Trace panel[traces];
@@ -107,10 +111,17 @@ DICT_FN void observe(Trial& t, const Trace& c, u32 f, Status status, u32 work, u
 }
 
 DICT_FN Rank score(const World& w, u32 slot, u32 count, const Program& p, bool deferred = false,
-                   bool work_only = false) {
+                   bool work_only = false, Ordering ordering = Ordering::Raw) {
     Rank r{};
     r.deferred = deferred;
+    r.ordering = ordering;
     for (u32 i = 0; i < count && i < selection; ++i) {
+        // Count the entire offered history even if this program stopped at the first frame.
+        if (ordering == Ordering::MinimumRate) {
+            const auto& c = w.panel[i];
+            for (u32 f = 0; f < c.length; ++f)
+                r.offered_nonzero += !c.ports[f][0] && c.answers[f];
+        }
         const Trial& t = w.trials[slot][i];
         r.present += t.present;
         r.absent += t.absent;
@@ -123,17 +134,32 @@ DICT_FN Rank score(const World& w, u32 slot, u32 count, const Program& p, bool d
     return r;
 }
 
+DICT_FN u32 first_score(const Rank& r) {
+    if (r.ordering == Ordering::TotalAccuracy)
+        return r.present + r.absent;
+    u32 p = r.present, z = r.absent;
+    if (r.ordering == Ordering::MinimumRate) {
+        p *= 4 * selection - r.offered_nonzero;
+        z *= r.offered_nonzero;
+    }
+    return p < z ? p : z;
+}
+
 DICT_FN int compare(const Rank& a, const Rank& b) {
-    auto ma = a.present < a.absent ? a.present : a.absent,
-         mb = b.present < b.absent ? b.present : b.absent;
+    auto ma = first_score(a), mb = first_score(b);
     if (ma != mb)
         return ma > mb ? -1 : 1;
     if (a.present + a.absent != b.present + b.absent)
         return a.present + a.absent > b.present + b.absent ? -1 : 1;
     if (a.complete != b.complete)
         return a.complete > b.complete ? -1 : 1;
-    if (a.deferred && !ma)
-        return 0;
+    if (a.deferred) {
+        const bool ca = a.present && a.absent, cb = b.present && b.absent;
+        if (ca != cb)
+            return ca ? -1 : 1;
+        if (!ca)
+            return 0;
+    }
     if (a.expense != b.expense)
         return a.expense < b.expense ? -1 : 1;
     return a.bytes == b.bytes ? 0 : a.bytes < b.bytes ? -1 : 1;

@@ -16,6 +16,10 @@ from replacement_plan import material
 
 def brief(report):
     s = report["study"]
+    if "policies" in s:
+        import association_selection
+
+        return association_selection.brief(report)
     if s["title"] != cm.TITLE:
         if s.get("channel_version") == 3:
             import association_lineage
@@ -104,6 +108,10 @@ def verify_store(store, freeze, progress, admit):
     pins = freeze["science"]
     task = task_for(pins.get("channel_version", 1), pins["design"])
     check(store.get("freeze") == freeze and pins["design"] == task.KEY, "scientific identity")
+    check(pins.get("selection") == getattr(task, "selection", None), "selection policy")
+    if hasattr(task, "selection"):
+        task.validate(pins)
+        task.validate_origins(pins, store.get("origins"))
     pools = store.get("pools")
     check(
         cm.key(store.get("schedule")) == pins["schedules"]
@@ -135,28 +143,30 @@ def verify_store(store, freeze, progress, admit):
     return dl.reduction(store, pins, pools, progress, admit)
 
 
-def verify(root, out, report):
-    path = root / "data/history.sqlite"
+def verify_archive(path, report):
     check(
-        inventory(out / "raw") == report["resources"]["raw"]
-        and digest(path) == report["store_sha256"]
-        and not path.with_suffix(".sqlite-wal").exists(),
+        digest(path) == report["store_sha256"] and not path.with_suffix(".sqlite-wal").exists(),
         "archive identity",
     )
     store = Archive(path, True)
     with closing(store.db):
         study = verify_store(store, report["freeze"]["pins"], lambda *a: None, lambda: None)
-        check(
-            canonical(study) == canonical(report["study"])
-            and brief(report) == campaign.receipt(out),
-            "offline reduction",
-        )
+        check(canonical(study) == canonical(report["study"]), "offline reduction")
     return dict(
         verified=study["search"]["totals"]["island_rounds"],
         search=study["search"]["root"],
         nominations=study["nominations"],
         study=cm.key(study),
     )
+
+
+def verify(root, out, report):
+    check(
+        inventory(out / "raw") == report["resources"]["raw"]
+        and brief(report) == campaign.receipt(out),
+        "publication evidence",
+    )
+    return verify_archive(root / "data/history.sqlite", report)
 
 
 def artifact_lineage(store, report, island, name):
@@ -185,8 +195,13 @@ def artifact(root, report, island, name, out):
     pins = report["freeze"]["pins"]
     version = pins["science"].get("channel_version", 1)
     task = task_for(version, pins["science"]["design"])
+    check(pins["science"].get("selection") == getattr(task, "selection", None), "export policy")
+    if hasattr(task, "selection"):
+        task.validate(pins["science"])
     store = Archive(root / "data/history.sqlite", True)
     with closing(store.db):
+        if hasattr(task, "selection"):
+            check(store.get("freeze") == pins, "wrong policy archive")
         item, samples, records, evidence = artifact_lineage(store, report, island, name)
         pools = store.get("pools")
         scope = task.ARMS[island % 2] + "." if version == 3 else ""
@@ -216,6 +231,11 @@ def artifact(root, report, island, name, out):
             package["replay"] = package["replay"].replace(
                 "discovery.py", "discovery_association.py"
             )
+            if hasattr(task, "selection"):
+                package["replay"] = package["replay"].replace(
+                    "discovery_association.py replay",
+                    f"discovery_selection.py replay --policy {task.selection}",
+                )
         if name == "chain":
             package["earlier"] = decode(samples[item["start"]])
         check(not out.exists(), "export already exists")
@@ -223,13 +243,16 @@ def artifact(root, report, island, name, out):
         return dict(path=str(out), sha256=digest(out), program=sha(samples[-1]))
 
 
-def replay(path, exe):
+def replay(path, exe, *, selection=None):
     data = read(path)
     p = data["artifact"]
     check(cm.key(p) == data["sha256"], "package digest")
     pins = p["pins"]["science"]
     version = pins.get("channel_version", 1)
     task = task_for(version, pins["design"])
+    check(pins.get("selection") == selection == getattr(task, "selection", None), "replay policy")
+    if selection:
+        task.validate(pins)
     item = p["choice"]
     pools = p["pools"]
     check(

@@ -34,7 +34,7 @@ def programs(data):
     return out
 
 
-def window(engine, seed, base, worlds, slice_work=64, *, version=1, spacing=False):
+def window(engine, seed, base, worlds, slice_work=64, *, version=1, spacing=False, selection=None):
     n = len(worlds[0]["panels"])
     response = engine.request(
         "window",
@@ -45,6 +45,7 @@ def window(engine, seed, base, worlds, slice_work=64, *, version=1, spacing=Fals
         worlds=worlds,
         channel_version=version,
         spacing=spacing,
+        **({"selection": selection} if selection is not None else {}),
     )
     for src, out in zip(worlds, response["worlds"], strict=True):
         check((src["id"], src["arm"]) == (out["id"], out["arm"]), "island identity")
@@ -77,8 +78,11 @@ def task_for(version, design=None):
     if version == 3:
         import association
 
-        check(design == association.KEY, "unknown association design")
-        return association
+        if design == association.KEY:
+            return association
+        from association_selection import policy_for
+
+        return policy_for(design)
     check(version == 2, "unknown discovery version")
     import zero_write
 
@@ -100,7 +104,15 @@ def evaluate(engine, batch):
         check(getattr(task, "panel_hash", cm.panel_hash)(p).hex() == seal, "training schedule")
         worlds.append(dict(id=i // 2, arm=i % 2, programs=programs(bank), panels=p))
     ready = perf_counter()
-    reply = window(engine, seed, g, worlds, version=version, spacing="ordering" in task.DESIGN)
+    reply = window(
+        engine,
+        seed,
+        g,
+        worlds,
+        version=version,
+        spacing="ordering" in task.DESIGN,
+        selection=getattr(task, "selection", None),
+    )
     returned = perf_counter()
     rows = [
         pack(i, g, bank, out) for (i, bank, _), out in zip(inputs, reply["worlds"], strict=True)
@@ -294,6 +306,10 @@ def search(
     version = pins.get("channel_version", 1)
     task = task_for(version, pins["design"])
     check(pins["design"] == task.KEY, "wrong discovery adapter")
+    check(pins.get("selection") == getattr(task, "selection", None), "selection policy")
+    if hasattr(task, "selection"):
+        check(store.get("freeze")["science"] == pins, "cross-policy restart")
+        task.validate(pins)
     # No more than one batch per island in flight, even on a partially filled
     # final batch or when resuming in the middle of a generation.
     check(
@@ -303,6 +319,8 @@ def search(
     check(cm.key(seals) == pins["schedules"], "schedule pins")
     start = perf_counter()
     store.founders(engine, pins)
+    if hasattr(task, "selection"):
+        task.validate_origins(pins, store.get("origins"))
     count, chain, totals = store.verify(pins, progress)
     profile["prefix_s"] += perf_counter() - start
 

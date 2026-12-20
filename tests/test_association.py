@@ -225,7 +225,7 @@ def closing_archive(path):
         yield store
 
 
-def recovery(root, cpu, vm, pins, seals, pools):
+def recovery(root, cpu, vm, pins, seals, pools, *, alternate=None):
     path = root / "data/history.sqlite"
     path.parent.mkdir()
     freeze = dict(science=pins)
@@ -243,6 +243,8 @@ def recovery(root, cpu, vm, pins, seals, pools):
             pass
         assert store.get("restart")["next_generation"] == [16, 0]
     with closing_archive(path) as store, closing_archive(root / "serial.sqlite") as serial:
+        if alternate is not None:
+            rejects(lambda: search(store, vm, alternate, seals, 1, noop, noop, Counter()))
         search(store, vm, pins, seals, 1, noop, noop, Counter(), workers=2)
         for k in ("pools", "freeze", "schedule"):
             serial.bind(k, store.get(k))
@@ -264,7 +266,9 @@ def recovery(root, cpu, vm, pins, seals, pools):
         assert "Opaque" in report.brief(dict(study=restored))
         out = root / "case.json"
         report.artifact(root, dict(freeze=dict(pins=freeze), study=original), 1, a.NEAR, out)
-        assert report.replay(out, cpu.exe)["births"] == 64
+        assert report.replay(out, cpu.exe, selection=pins.get("selection"))["births"] == 64
+        if alternate is not None:
+            rejects(lambda: report.replay(out, cpu.exe, selection=alternate["selection"]))
         store.db.execute("UPDATE cache SET result=x'00' WHERE pool='Opaque.screen'")
         rejects(lambda: report.verify_store(store, freeze, noop, noop))
         return a.cm.key(original)

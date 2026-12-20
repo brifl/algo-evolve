@@ -150,6 +150,35 @@ Json assessment_row(const World& w, Word s, Word count, const Program& p, Json c
     return result;
 }
 
+// Verify the actual elite, intermediate T2 and final T4 winners independently
+// of the device comparator. The window verifier also regenerates every draw.
+void verify_order(const Turn& turn, Ordering order, Word nonzero) {
+    require(nonzero && nonzero < 48, "selection denominators");
+    std::array<int, 7> keys[slots];
+    Word elite = 0;
+    for (Word s = 0; s < slots; ++s) {
+        const auto& r = turn.records[s];
+        int p = r.present, z = r.absent, n = nonzero;
+        int first = order == Ordering::TotalAccuracy ? p + z : std::min(p * (48 - n), z * n);
+        bool covered = p && z;
+        keys[s] = {-first, -p - z, -int(r.complete), !covered, covered ? int(r.expense) : 0,
+                   covered ? int(r.bytes) : 0, int(r.priority)};
+        if (keys[s] < keys[elite])
+            elite = s;
+    }
+    require(turn.records[0].parent == elite, "selection elite");
+    auto best = [&](Word x, Word y) {
+        require(x < slots && y < slots, "selection draw");
+        return keys[x] < keys[y] ? x : y;
+    };
+    for (Word s = 1; s < slots; ++s) {
+        const auto& r = turn.records[s];
+        auto first = best(r.left, r.right);
+        auto second = best(r.reserved & 63, (r.reserved >> 6) & 63);
+        require(first == (r.reserved >> 12) && r.parent == best(first, second), "selection winner");
+    }
+}
+
 // Independently regenerate every priority and birth from the recorded ranks,
 // reconstruct rank from the trial ledger and compare the complete live bank.
 Json verify_window(Contest& c, Settings cfg, Word n, std::span<const Program> start,
@@ -182,6 +211,8 @@ Json verify_window(Contest& c, Settings cfg, Word n, std::span<const Program> st
             Rank rank{};
             rank.bytes = lab::genome_bytes(bank[s]);
             rank.deferred = true;
+            rank.ordering = cfg.ordering;
+            rank.offered_nonzero = nonzero;
             Word used = 0, paid = 0;
             for (Word i = 0; i < selection; ++i) {
                 auto cost = c.ledger[g].slots[s].trials[i];
@@ -213,6 +244,8 @@ Json verify_window(Contest& c, Settings cfg, Word n, std::span<const Program> st
             bill += paid;
             perfect += r.present == nonzero && r.absent == 48 - nonzero && r.complete == 12;
         }
+        if (cfg.ordering != Ordering::Raw)
+            verify_order(t, cfg.ordering, nonzero);
         for (Word s = 0; s < slots; ++s) {
             lab::Scratch scratch{};
             breed(w, bank.data(), next[s], scratch, cfg, s, slots);
@@ -306,6 +339,12 @@ Json discovery_window(const Json& q, const Json& physical) {
     std::vector<gpu::Program> start(input.size() * slots), live(start.size());
     const Word version = channel_version(q);
     const bool zero = version >= 2, association = version == 3;
+    if (q.contains("selection")) {
+        const auto& rule = q.at("selection");
+        require(association && (rule == "minimum-rate-v1" || rule == "total-accuracy-v1"),
+                "unknown selection policy");
+        cfg.ordering = rule == "minimum-rate-v1" ? Ordering::MinimumRate : Ordering::TotalAccuracy;
+    }
     const bool spacing = q.value("spacing", false);
     require(!spacing || version == 2, "spacing requires channel v2");
     bool seen[1024]{};
