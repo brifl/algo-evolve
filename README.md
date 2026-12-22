@@ -2,7 +2,7 @@
 
 Could a population of small programs discover a perceptron if its world supplied only arithmetic, memory, and examples? The aim of **algo-evolve** is to discover algorithms and data structures through evolution on a single GPU. A useful discovery is something we can extract, run on fresh inputs, and explain well enough to tell what it does and what it costs.
 
-**[Current state](docs/current-state.md) · [Research rotation and backlogs](docs/research-roadmap.md) · [Checkpoint 30 — Engineering and Optimization](docs/checkpoint-30-run.md)**
+**[Current state](docs/current-state.md) · [Research rotation and backlogs](docs/research-roadmap.md) · [Checkpoint 30 — Engineering and Optimization](docs/checkpoint-30-review.md)**
 
 The first unseeded discovery campaign reached its milestone. In 64 matched pairs, seven independent starts produced a lineage that kept an earlier memory ability while gaining another at sampled generations. [One six-instruction program](docs/checkpoint-20-review.md#the-four-full-service-islands) handled two interleaved channels. The controlled laboratory now lets us test how that behavior arose.
 
@@ -64,7 +64,23 @@ Both GPUs reproduced the supplied learner's 7,539 correct answers out of 8,192 d
 
 **[Checkpoint 29.1 — Algorithm Discovery](docs/checkpoint-29-1-review.md)** tested minimum rates and total accuracy against that archived control. Each rule produced five verified Addressed successes. Both preserved repeated recall in Opaque 377, but neither produced a verified Opaque association. [Compact evidence](docs/results/checkpoint-29-1/review.json) · [Run record](docs/checkpoint-29-1-run.md#verified-completion)
 
-A [look inside the rereaders](docs/checkpoint-29-1-memory.md) found that ten of 14 selected programs still held the previous value after overwriting it. Another held the sum of the two values. The next answer depended on the current value in the tested histories. [Checkpoint 30](docs/checkpoint-30-handoff.md) targets screening time and recovery.
+A [look inside the rereaders](docs/checkpoint-29-1-memory.md) found that ten of 14 selected programs still held the previous value after overwriting it. Another held the sum of the two values. The next answer depended on the current value in the tested histories. [Checkpoint 30](docs/checkpoint-30-review.md) reduced screening time by 35.91% on engineering inputs.
+
+## Run an experiment
+
+From Ubuntu on robot1-x, use one command to launch a detached Docker job, follow an active one or print a completed report. This example reads the completed benchmark without running it again.
+
+```sh
+cd ~/src/algo-evolve && ./run 30
+```
+
+The monitor prints elapsed time, current phase, percentage and counts every 30 seconds. Percentages refer to the current phase. The benchmark also shows completed steps across trials. On success the runner verifies the receipt and prints the report. A missing or invalid receipt cannot produce a successful completion.
+
+- **Reconnect** by repeating the command. Ctrl+C disconnects the monitor and leaves Docker running.
+- **Resume** a stopped job by adding `--resume` with the same mode and machine, for example `./run 30 --resume`. The runner uses the original release and remaining budget. A failed job prints the resume command and a command for the last log lines.
+- **Choose a run** with `./run --help`. Checkpoints 20, 23, 26, 29 and 29.1 share discovery options, for example `./run 29.1 --engineering`. A fresh scientific run requires an operator-approved `--budget-seconds`. Checkpoint 30 uses a fixed engineering budget and supports `--smoke` for the restart fixture.
+
+For a new discovery protocol, register its launcher and task in [`DISCOVERY`](tools/run_experiment.py). For a different archive layout, adapt `Run` to the existing launcher and receipt reader. Exercise launch, reconnect, failure and resume in the [operator tests](tests/test_run_experiment.py) before handoff.
 
 ## Run the reference checks
 

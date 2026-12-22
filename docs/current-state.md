@@ -1,12 +1,12 @@
 # Current state
 
-**Last completed** · [Checkpoint 29.1 — Algorithm Discovery](checkpoint-29-1-review.md). Both alternative selection policies verified 5/512 Addressed and 0/512 Opaque. Neither met the Opaque recurrence milestone. The same 14 Opaque starts reached repeated recall under each alternative. Every designated near miss ignored the key. The measured run finished in one attempt and offline verification passed. [Run record](checkpoint-29-1-run.md#verified-completion) · [Compact result](results/checkpoint-29-1/review.json)
+**Last completed** · [Checkpoint 30 — Engineering and Optimization](checkpoint-30-review.md). Both paired comparisons passed. The adopted desktop association path cut screening time 35.91% and full post-search time 16.56% on engineering inputs. Study, replay and scoped verdict checks passed. [Operator receipt](results/checkpoint-30/result.json) · [Run record](checkpoint-30-run.md)
 
 **Discovery evidence** · [Checkpoint 26 — Algorithm Discovery](checkpoint-26-review.md). Four of 512 independent starts verified joint ABC. Two matched the direct-index control on work and bill. [Reference probes](../tests/test_spacing_paths.py) showed that 307 wrote on every request and restored the old word on reads. The two passing terminal populations were both Spaced. None of the 74 final screened carriers descended from the precise first nominated slot. The order contrast remains unresolved.
 
-**Active** · [Checkpoint 30 — Engineering and Optimization](checkpoint-30-run.md). Reliability checks passed. The 4090 profile attributed 60.4% of screening to VM exchange. Brian owns the [detached comparison](checkpoint-30-run.md#operator-commands) on release `b75e177`. Allow about 5–7 minutes under a one-hour cap. The candidate passed a detached accounting restart. No benchmark is running. Keep the production screen serial until the four timed trials, exact parity and recovery checks are reviewed. No discovery campaign is authorized.
+**Active** · Stopped for Brian’s design review before [Checkpoint 31 — Controlled Research](checkpoint-30-handoff.md#decision-after-engineering). Decide whether to freeze the proposed 14-start sample and key diagnostics. No job is running. The original raw-minimum ranking remains the default. No discovery run is authorized.
 
-**Operator preference** · Codex credits limit iteration speed. Start with compact receipts and targeted checks. Hand longer jobs to Brian with a tested detached command when that saves significant agent time.
+**Operator preference** · Codex credits limit iteration speed. Start with compact receipts and targeted checks. For unattended jobs give Brian one [./run command](../README.md#run-an-experiment) with automatic progress, report and standard `--resume`. Register new workflows with the wrapper when preparing the operator handoff.
 
 For the next archive reader, the discovery protocols use [`nomination_path`](../tools/discovery_lineage.py). A choice's `slots` encodes every generation from the founder onward. Its `samples` lists only the slots at 64-generation intervals. The [slot-switching fixture](../tests/test_zero_write.py) checks both against a hand-traced path.
 
@@ -14,14 +14,13 @@ Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands)
 
 | Next | Track | Decision to bring back |
 | --- | --- | --- |
-| 30 | Engineering and Optimization | [After Brian's run](checkpoint-30-run.md#reproduction-and-return), verify the sealed trial order, compare both timing pairs and apply all adoption gates. Stop for review. |
 | 31 | Controlled Research | [Proposed key test](checkpoint-30-handoff.md#decision-after-engineering). Separate stored key information, useful discrimination and access to reproduction. |
 
 [Strategy and separate backlogs](research-roadmap.md) · [Platform](platform-v1.md) · [Experiment index](evolution-experiments.md) · [Working agreement](../AGENTS.md)
 
 ## Evidence worth carrying forward
 
-- [Private-memory probe](checkpoint-29-1-memory.md). Ten of 14 selected Opaque rereaders retained a literal previous value and one retained a sum. Swapping the earlier value did not alter the next answer. The 12 matched terminal champions per policy gave the same answers on an engineering cycle at 29.05% lower combined cost.
+- [Checkpoint 29.1 — Algorithm Discovery](checkpoint-29-1-review.md) verified 5/512 Addressed and 0/512 Opaque per alternative. All 14 matched Opaque rereaders ignored the key. The [private-memory probe](checkpoint-29-1-memory.md) found ten retained an earlier payload and one held a sum. Changing the earlier payload did not change their next answer.
 - [Opaque 377](checkpoint-29-1-review.md#where-selection-changed-the-outcome) lost every one of four draws under raw minimum. Under both alternatives the same reader won all four and became ancestor of every final slot. [Addressed 298](checkpoint-29-1-review.md#a-label-boundary-in-island-298) passed every registered gate but failed a post hoc reread at key 0.
 - [Checkpoint 28 — Controlled Research](checkpoint-28-review.md) found that a spare argument changed whether a particular mutation repaired indexed storage. Its parent won three of eight [actual draws](checkpoint-28-review.md#read-the-actual-tournament).
 - A [five-cell circuit](recall-probe.md) retained two bits before learning to read both. Reverting an earlier score-neutral edit broke the later solution. Fixed input wiring helped.

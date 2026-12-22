@@ -1,12 +1,12 @@
 # Checkpoint 30 — Engineering and Optimization · Screening benchmark
 
-**Reliability checks passed. The speed decision awaits Brian's detached benchmark.** Keep serial screening in production. The measured comparison has not started. All inputs are from the two Checkpoint 29.1 engineering fixtures. No search, new discovery or access to the measured discovery archives is needed.
+**Completed in one attempt.** The [review](checkpoint-30-review.md) records the adopted change and the [sealed result](results/checkpoint-30/result.json). No discovery search was repeated.
 
 [Handoff](checkpoint-30-handoff.md) · [Frozen comparison](../configs/benchmarks/screen-v1.json) · [4090 profile](results/checkpoint-30/profile.json) · [4060 check](results/checkpoint-30/laptop.json) · [4090 restart](results/checkpoint-30/smoke.json)
 
 ## Operator commands
 
-Use Ubuntu on robot1-x with Docker Desktop running. The [tested release](https://github.com/brifl/algo-evolve/commit/b75e17706d57f175ea851d500e7dca821558639c) is already installed in the detached check's private checkout. Leave it, the stopped containers and the original fixtures in place. Start once.
+From Ubuntu on robot1-x use `cd ~/src/algo-evolve && ./run 30` to print the verified result. The following commands record the original operator workflow at [b75e177](https://github.com/brifl/algo-evolve/commit/b75e17706d57f175ea851d500e7dca821558639c). Keep the releases and results intact. Do not relaunch this completed comparison.
 
 ```sh
 cd ~/algo-evolve-runs/cp30-screen-check/source && python3 -B tools/screen_benchmark.py launch
@@ -77,7 +77,7 @@ Across post-search sampling the GPU averaged 17.9% activity over 218 samples, pe
 
 ## One candidate and the adoption gate
 
-Overlap two independent screen blocks to use otherwise idle host capacity while one VM handles a request. Each VM processes the same 512-key lookup block it would have seen in serial. Only the coordinator accesses SQLite, commits blocks and publishes plans in order. The peer cannot cross an island, policy, encoding or assessment scope. Classification, 16-trace stops, skipped zero tasks, first failures, proof format, nominations, grouped confirmation and replay are unchanged. The second VM closes before confirmation. Production continues to use one.
+Two independent VMs overlap classification of disjoint 512-key blocks from one scoped lookup. Only the coordinator accesses SQLite, commits blocks and publishes plans in order. The peer cannot cross an island, policy, encoding or assessment scope. Classification, 16-trace stops, skipped zero tasks, first failures, proof format, nominations, grouped confirmation and replay are unchanged. The second VM closes before confirmation. [Adoption scope](checkpoint-30-review.md#evidence-and-limits)
 
 The [benchmark](../tools/screen_benchmark.py) freezes the baseline, candidate, candidate, baseline order at [83c8fbb](https://github.com/brifl/algo-evolve/commit/83c8fbbe0c15a91b7632e6ff6d32ba16ed4482d1). The later watchdog correction leaves the candidate and intervals intact. Each step starts a fresh process per policy. The screen clock starts before assessment and ends at the transition to confirmation, including peer setup and shutdown. Post-search includes VM startup, screen, grouped confirmation, transfer, replay, verification, reduction, SQLite seal, archive hashing, durable study publication and readback. Additional cross-run cache checks, fixture copies, interruption and recovery are outside those intervals. Detailed inner phase instrumentation runs only for the profile.
 
@@ -88,4 +88,4 @@ Sum both policy durations per trial. Compare 1 against 2 and 4 against 3. Requir
 - The Linux release build passed all 37 tests with `ctest --test-dir ../ref30 --output-on-failure -j4`. The 4060 Docker fixture passed `python3 -B tests/test_screen_benchmark.py /tmp/vm cuda` and `python3 -B tests/test_selection.py /tmp/vm cuda` using the 29.1 engineering binary. The new classification test includes cache hits, a partial tail, faults, duplicate material, early exits and successful readers.
 - The profile command was `python3 -B tools/screen_benchmark.py profile` on the 4090 at `c2347c3`. The smaller 4060 fixture used the laptop engineering home from 29.1 and the same profile function. The [laptop receipt](results/checkpoint-30/laptop.json) is a compatibility check. It uses one pair and 64 transitions.
 - The desktop check used `launch --smoke`, `status --smoke`, `launch --smoke --resume` after exit, then `read --smoke`. It exercised both Docker attempts. A separate dry check constructed the full command without invoking Docker. No full comparison directory existed at handoff.
-- On return, read the sealed comparison first. Check the ordered trial receipts and adoption gates, publish the compact result and decide whether to enable the candidate. Keep [Checkpoint 31](checkpoint-30-handoff.md#decision-after-engineering) closed until review.
+- Brian's 266-second run passed both timing gates and parity. The [final review](checkpoint-30-review.md) gives the measured intervals and implementation decision. The desktop stores remain read-only.

@@ -1,6 +1,6 @@
 # Checkpoint 30 — Engineering and Optimization · Reduce screening time
 
-**Ready for Brian's [detached benchmark](checkpoint-30-run.md#operator-commands).** The [4090 profile](results/checkpoint-30/profile.json), [recovery check](results/checkpoint-30/smoke.json) and [timing contract](../configs/benchmarks/screen-v1.json) are published. The reliability checks passed. The speed decision awaits the full comparison. On return verify the receipt and report the decision before 31. Preserve all operator studies and releases read-only. No discovery campaign, ranking change or new scientific treatment is authorized.
+**Complete.** The [verified benchmark](checkpoint-30-review.md) qualified paired screening for grouped desktop associations. [Receipt](results/checkpoint-30/result.json) · [Run record](checkpoint-30-run.md). The original design follows. Preserve the archives and stop for review before 31.
 
 ## Why the target changed
 
