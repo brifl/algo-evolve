@@ -101,7 +101,9 @@ def exercise(root):
         else:
             raise AssertionError("resume started a new benchmark")
         args.resume = False
-        code, text = execute()
+        with patch.object(run.time, "monotonic", side_effect=[1000, 1000, 1030, 1060, 1062]):
+            code, text = execute()
+        assert "00:01:30" in text and "00:02:00" in text and "00:02:02 · 100%" in text
         assert not code and text.count("running") == 3
         assert "00:01:00" in text and "50.0% steps" in text and "screen 25.0%" in text
         assert "100% · complete" in text and "verified compact report" in text

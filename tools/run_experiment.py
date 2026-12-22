@@ -145,24 +145,29 @@ def follow(out, job):
     with subprocess.Popen(
         ["docker", "wait", job["container"]], stdout=subprocess.PIPE, text=True
     ) as child:
+        # Use wall time once to include work done before attachment. WSL can
+        # adjust its wall clock while the local Docker client is waiting.
+        began, attached = time.monotonic(), time.time()
         try:
             while True:
-                print(progress(out, job, time.time()), flush=True)
+                now = attached + (time.monotonic() - began)
+                print(progress(out, job, now), flush=True)
                 try:
                     code = child.wait(timeout=INTERVAL)
                 except subprocess.TimeoutExpired:
                     continue
                 check(code == 0, "Docker wait failed. Reconnect by repeating the command.")
-                return int(child.stdout.read().strip())
+                return int(child.stdout.read().strip()), attached + (time.monotonic() - began)
         finally:
             if child.poll() is None:
                 child.terminate()
 
 
-def finish(run, out, job, marker):
+def finish(run, out, job, marker, finished=None):
     report = subprocess.check_output(run.command("read"), text=True)
     # Receipt time avoids counting days since a previous successful run.
-    print(f"{elapsed(out, job, marker.stat().st_mtime)} · 100% · complete", flush=True)
+    stamp = marker.stat().st_mtime if finished is None else finished
+    print(f"{elapsed(out, job, stamp)} · 100% · complete", flush=True)
     print(report.rstrip())
     if run.benchmark and not job["smoke"]:
         decision = read(out / "result.json")["decision"]
@@ -204,10 +209,10 @@ def operate(args, run):
     job_path = run.job_path()
     check(job_path and job_path.is_file(), "The launcher did not publish its job metadata")
     out, job = job_path.parent, read(job_path)
-    exit_code = follow(out, job)
+    exit_code, finished = follow(out, job)
     marker = run.marker(out)
     if exit_code == 0 and marker.is_file():
-        return finish(run, out, job, marker)
+        return finish(run, out, job, marker, finished)
     return stopped(args, run, out, job, state(job["container"]))
 
 
