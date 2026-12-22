@@ -519,6 +519,8 @@ def run(job, live, base, store, log, task=cm, *, data=DATA, prior_rounds=0):
         split(phase)
     phase = "verify"
     study = report.verify_store(store, freeze, progress, admit)
+    if store.accounting_s is not None:
+        profile["accounting_s"] = store.accounting_s
     split("verify_and_reduce" if task is cm else phase)
     store.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     check(

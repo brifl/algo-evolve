@@ -25,6 +25,9 @@ def program(*rows):
 
 
 class Engine:
+    # Optional phase transitions for the engineering screen profiler only.
+    screen_meter = None
+
     def __init__(self, exe, preset, backend, *, device_log=None):
         self.exe = Path(exe).resolve()
         self.preset = preset
@@ -54,13 +57,25 @@ class Engine:
 
     def request(self, action, **fields):
         start = time.monotonic_ns()
-        self.process.stdin.write(canonical(dict(action=action, **fields)) + b"\n")
+        meter = self.screen_meter
+        if meter:
+            meter.request(fields["worlds"])
+        payload = canonical(dict(action=action, **fields)) + b"\n"
+        if meter:
+            meter("vm_exchange")
+        self.process.stdin.write(payload)
         self.process.stdin.flush()
         data = self.process.stdout.readline()
+        if meter:
+            meter("result_decode")
         check(data, "dictionary backend stopped")
         response = json.loads(data)
         if isinstance(response, dict) and "device" in response:
+            if meter:
+                meter("device_log")
             self.record_device(response.pop("device"))
+        if meter:
+            meter("classify")
         self.elapsed_ns += time.monotonic_ns() - start
         return response
 

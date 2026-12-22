@@ -126,6 +126,8 @@ def evaluate(engine, batch):
 
 
 class Archive:
+    accounting_s = None
+
     def __init__(self, path, readonly=False):
         if readonly:
             self.db = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)

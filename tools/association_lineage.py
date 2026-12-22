@@ -1,6 +1,7 @@
 """Seal a single ABF nominee per island. Reduce verified evidence with no VM."""
 
 from collections import Counter
+from time import perf_counter
 
 from bank_store import release_material
 import association as a
@@ -169,6 +170,7 @@ def summary(entries):
 def accounting(store, progress, admit):
     # Progress only after proof verification, decompression and charging. Never
     # report the completed island count as the denominator of this separate pass.
+    start = perf_counter()
     admit()
     total = store.db.execute("SELECT count(*) FROM cache").fetchone()[0]
     admit()
@@ -186,6 +188,7 @@ def accounting(store, progress, admit):
     }
     check(done == total, "unaccounted verdicts")
     admit()
+    store.accounting_s = perf_counter() - start
     return result
 
 

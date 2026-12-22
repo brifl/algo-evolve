@@ -152,6 +152,9 @@ def lookup(
     store, name, raws, engine=None, pools=None, width=1, admit=lambda: None, *, version=1, scope=""
 ):
     check(bool(scope) == (version == 3), "assessment pool scope")
+    meter = getattr(engine, "screen_meter", None)
+    if meter:
+        meter("hash")
     cache = scope + name
     unique = {}
     for raw in raws:
@@ -160,6 +163,8 @@ def lookup(
     keys = list(unique)
     found = {}
     for start in range(0, len(keys), 512):
+        if meter:
+            meter("cache_lookup")
         ids = keys[start : start + 512]
         query = (
             "SELECT h,raw,result,proof FROM cache WHERE pool=? AND h IN ("
@@ -175,6 +180,8 @@ def lookup(
         missing = [unique[h] for h in ids if unique[h] not in found]
         if missing:
             check(engine is not None and pools is not None, "missing sealed verdict")
+            if meter:
+                meter("classify")
             rows = classify(
                 engine,
                 missing,
@@ -186,12 +193,20 @@ def lookup(
             )
             with store.db:
                 for raw, result in zip(missing, rows, strict=True):
+                    if meter:
+                        meter("compress")
                     data = zlib.compress(canonical(result), 1)
+                    if meter:
+                        meter("insert")
                     store.db.execute(
                         "INSERT INTO cache VALUES(?,?,?,?,?)",
                         (cache, sha(raw), raw, data, sha(cache.encode() + raw + data)),
                     )
                     found[raw] = result
+                if meter:
+                    meter("commit")
+    if meter:
+        meter("other")
     return found
 
 
