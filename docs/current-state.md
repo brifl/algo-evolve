@@ -4,7 +4,7 @@
 
 **Discovery evidence** · [Checkpoint 26 — Algorithm Discovery](checkpoint-26-review.md). Four of 512 independent starts verified joint ABC. Two matched the direct-index control on work and bill. [Reference probes](../tests/test_spacing_paths.py) showed that 307 wrote on every request and restored the old word on reads. The two passing terminal populations were both Spaced. None of the 74 final screened carriers descended from the precise first nominated slot. The order contrast remains unresolved.
 
-**Active** · [Checkpoint 30 — Engineering and Optimization](checkpoint-30-handoff.md) is ready for Codex. Finish recovery checks for the verified progress added in 29.1. Profile screening, which took 29.8% of worker time, then compare one change on engineering keys. Keep the production ranking unchanged. No job is running. A new discovery campaign needs separate approval.
+**Active** · [Checkpoint 30 — Engineering and Optimization](checkpoint-30-run.md). Reliability checks passed. The 4090 profile attributed 60.4% of screening to VM exchange. Brian owns the [detached comparison](checkpoint-30-run.md#operator-commands) on release `b75e177`. Allow about 5–7 minutes under a one-hour cap. The candidate passed a detached accounting restart. No benchmark is running. Keep the production screen serial until the four timed trials, exact parity and recovery checks are reviewed. No discovery campaign is authorized.
 
 **Operator preference** · Codex credits limit iteration speed. Start with compact receipts and targeted checks. Hand longer jobs to Brian with a tested detached command when that saves significant agent time.
 
@@ -14,7 +14,7 @@ Keep the releases and archives from [20](checkpoint-20-run.md#operator-commands)
 
 | Next | Track | Decision to bring back |
 | --- | --- | --- |
-| 30 | Engineering and Optimization | [Screening and recovery](checkpoint-30-handoff.md). Report the benchmark decision separately from reliability. |
+| 30 | Engineering and Optimization | [After Brian's run](checkpoint-30-run.md#reproduction-and-return), verify the sealed trial order, compare both timing pairs and apply all adoption gates. Stop for review. |
 | 31 | Controlled Research | [Proposed key test](checkpoint-30-handoff.md#decision-after-engineering). Separate stored key information, useful discrimination and access to reproduction. |
 
 [Strategy and separate backlogs](research-roadmap.md) · [Platform](platform-v1.md) · [Experiment index](evolution-experiments.md) · [Working agreement](../AGENTS.md)

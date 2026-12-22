@@ -1,10 +1,10 @@
 # Checkpoint 30 — Engineering and Optimization · Reduce screening time
 
-**Ready for Codex.** Keep the verified progress work from [29.1](checkpoint-29-1-run.md#verified-completion). Close the remaining reliability checks and measure one improvement to screening on engineering inputs. No discovery campaign, ranking change or new scientific treatment is authorized. Preserve all operator studies and releases read-only.
+**Ready for Brian's [detached benchmark](checkpoint-30-run.md#operator-commands).** The [4090 profile](results/checkpoint-30/profile.json), [recovery check](results/checkpoint-30/smoke.json) and [timing contract](../configs/benchmarks/screen-v1.json) are published. The reliability checks passed. The speed decision awaits the full comparison. On return verify the receipt and report the decision before 31. Preserve all operator studies and releases read-only. No discovery campaign, ranking change or new scientific treatment is authorized.
 
 ## Why the target changed
 
-[29](checkpoint-29-run.md#verified-completion) stopped during a long silent verdict tally. [29.1](checkpoint-29-1-run.md#verified-completion) already counts verified rows, including partial chunks, and both tallies finished under the original watchdog. The 4090 job took 8,029.97 seconds. Screening used 1,131.4 + 1,264.0 seconds (29.8%). All reduction including accounting used 280.5 + 329.5 seconds (7.6%). Saving a quarter of screening would save about ten minutes at this workload. The specific bottleneck remains unknown.
+[29](checkpoint-29-run.md#verified-completion) stopped during a long silent verdict tally. [29.1](checkpoint-29-1-run.md#verified-completion) already counts verified rows, including partial chunks, and both tallies finished under the original watchdog. The 4090 job took 8,029.97 seconds. Screening used 1,131.4 + 1,264.0 seconds (29.8%). All reduction including accounting used 280.5 + 329.5 seconds (7.6%). Saving a quarter of screening would save about ten minutes at this workload. The [engineering profile](checkpoint-30-run.md#baseline-profile-and-target) identified VM exchange as the largest measured interval.
 
 Defer the [original single-scan proposal](https://github.com/brifl/algo-evolve/blob/d10eef32b16dbaac0a2156aa406e1e02b4cf8892/docs/checkpoint-30-handoff.md#one-speed-hypothesis). Measure accounting separately within reduction. Revisit the scan if verification becomes a significant limit or progress gaps recur. Do not build a separate multi-million-row benchmark this turn.
 
