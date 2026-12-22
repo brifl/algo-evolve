@@ -381,6 +381,10 @@ def report(out):
     print("Compact receipt", out / "result.json", digest(out / "result.json"))
 
 
+def destination(smoke=False):
+    return campaign.destination("cp30-screen-check" if smoke else "cp30-screen-v1")
+
+
 def main():
     p = argparse.ArgumentParser(description=TAG["title"])
     sub = p.add_subparsers(dest="action", required=True)
@@ -399,7 +403,7 @@ def main():
     if args.action == "profile":
         root = campaign.destination(f"cp30-{args.machine[0]}-profile")
         return profile(args.machine, root)
-    root = campaign.destination("cp30-screen-check" if args.smoke else "cp30-screen-v1")
+    root = destination(args.smoke)
     if args.action == "launch":
         return launch(root, args.smoke, args.resume)
     out = root / "results"
