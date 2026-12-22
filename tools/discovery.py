@@ -525,6 +525,7 @@ def run(job, live, base, store, log, task=cm, *, data=DATA, prior_rounds=0):
         store.db.execute("PRAGMA journal_mode=DELETE").fetchone()[0] == "delete", "unsealed journal"
     )
     path = data / "history.sqlite"
+    admit()
     live.step("publication", pairs, pairs, devices.bounds())
     result = dict(
         title=task.TITLE,
@@ -537,6 +538,7 @@ def run(job, live, base, store, log, task=cm, *, data=DATA, prior_rounds=0):
         store_bytes=path.stat().st_size,
         store_sha256=digest(path),
     )
+    admit()
     return result
 
 

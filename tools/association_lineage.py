@@ -169,7 +169,9 @@ def summary(entries):
 def accounting(store, progress, admit):
     # Progress only after proof verification, decompression and charging. Never
     # report the completed island count as the denominator of this separate pass.
+    admit()
     total = store.db.execute("SELECT count(*) FROM cache").fetchone()[0]
+    admit()
     done = 0
 
     def advance(batch):
@@ -183,6 +185,7 @@ def accounting(store, progress, admit):
         arm: zl.charges(store, admit, arm + ".", a.COUNTS, verified=advance) for arm in a.ARMS
     }
     check(done == total, "unaccounted verdicts")
+    admit()
     return result
 
 

@@ -261,6 +261,35 @@ def recovery(root, cpu, vm, pins, seals, pools, *, alternate=None):
         assert store.get("replay", 0) and store.get("replay", 1) is None
     with closing_archive(path) as store, Engine(vm.exe, vm.preset, vm.backend) as fresh:
         zl.assess(store, fresh, cpu, pins, pools, 2, noop, noop, grouped=True)
+        cursor = store.get("cursor")
+        if alternate is not None:
+
+            def pause_tally(stage, done, n):
+                if stage == "accounting" and 0 < done < n:
+                    raise InterruptedError
+
+            try:
+                report.verify_store(store, freeze, pause_tally, noop)
+            except InterruptedError:
+                pass
+            else:
+                raise AssertionError("accounting did not pause")
+            assert store.get("cursor") == cursor and not (root / "summary.sha256").exists()
+    if alternate is not None:
+        # Resume verification alone, in a new interpreter without a breeding VM.
+        subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                Path(__file__).with_name("test_accounting.py"),
+                path,
+                a.cm.key(original),
+                a.cm.key(cursor),
+                a.cm.key(original["validation"]),
+            ],
+            check=True,
+        )
+    with closing_archive(path) as store:
         restored = report.verify_store(store, freeze, noop, noop)
         assert canonical(original) == canonical(restored)
         assert "Opaque" in report.brief(dict(study=restored))
