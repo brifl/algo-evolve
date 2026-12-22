@@ -10,7 +10,7 @@ import time
 
 import association_selection as task
 import campaign
-from checkpoint5 import OUT, ROOT, capture, hardware, preflight
+from checkpoint5 import OUT, ROOT, capture, docker_gpu, hardware, preflight
 from checkpoint5_summary import GIB, check, read, save
 import discovery as d
 import discovery_benchmark as bench
@@ -55,8 +55,7 @@ def profile(machine, root):
             "run",
             "--rm",
             "--init",
-            "--gpus",
-            "all",
+            *docker_gpu(machine),
             "--memory",
             limit,
             "--memory-swap",

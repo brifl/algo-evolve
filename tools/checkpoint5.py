@@ -120,12 +120,8 @@ def pin_checkout(root, revision):
     return source
 
 
-def start_container(source, data, script, mounts=()):
-    job = read(data / "launch.json")
-    name, image, machine = job["container"], job["image_id"], job["machine"]
-    preset = read(source / f"configs/empty-{machine}.json")
-    ceiling = preset["physical"]["host_ceiling_bytes"]
-    device = (
+def docker_gpu(machine):
+    return (
         ["--gpus", "all"]
         if machine == "desktop"
         else [
@@ -136,6 +132,13 @@ def start_container(source, data, script, mounts=()):
             "LD_LIBRARY_PATH=/usr/lib/wsl/lib",
         ]
     )
+
+
+def start_container(source, data, script, mounts=()):
+    job = read(data / "launch.json")
+    name, image, machine = job["container"], job["image_id"], job["machine"]
+    preset = read(source / f"configs/empty-{machine}.json")
+    ceiling = preset["physical"]["host_ceiling_bytes"]
     cid = capture(
         "docker",
         "run",
@@ -147,7 +150,7 @@ def start_container(source, data, script, mounts=()):
         str(ceiling),
         "--memory-swap",
         str(ceiling),
-        *device,
+        *docker_gpu(machine),
         *mounts,
         "-v",
         f"{source}:/work:ro",
