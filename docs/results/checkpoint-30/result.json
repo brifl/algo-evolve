@@ -1,0 +1,2317 @@
+{
+  "decision": {
+    "parity": true,
+    "passed": true,
+    "post_s": [
+      55.167028688001665,
+      45.748628593999456,
+      45.9746694009973,
+      54.76221278699995
+    ],
+    "post_saved": 0.16561511055404643,
+    "screen_s": [
+      22.446144106997963,
+      14.525586235999072,
+      14.54319527700136,
+      22.906904581999697
+    ],
+    "screen_saved": 0.35905562352961906
+  },
+  "fixtures": {
+    "minimum-rate-v1": {
+      "expected": {
+        "caches": {
+          "Addressed.confirmation": "caa1e94b0eab1360cddce3c11f366edb8fb208cf5023cc0421c70f8c725ccc1f",
+          "Addressed.screen": "fbe58a30534f5dba9539e43723739d7f30d639c53515d70955ed1e4cb790d703",
+          "Addressed.transfer": "5f7eb8eeb878d7893be365c43ab9650cf3505a3967e5e3d65c49606df5770a36",
+          "Opaque.confirmation": "a39b0691874140465ae3e5ce43921987d8cadfd4f89d79f2b4ee229a951703a6",
+          "Opaque.screen": "20192f468a66cf7e3238eabe389ec2e49a8c91ed6d430da309e2d40a7db5a071",
+          "Opaque.transfer": "c3e8c21cfd9aff1113a11e53bf6d7b300b6f47fc0a925e772657af7f62822373"
+        },
+        "cursor": "9fe497b8ae26f4f908c31ac3e5c8275e8f8244bfdd55f52fccd1a106000ccea2",
+        "nominations": "c8c40eedbb966c77d44157b45c077197681f8ea0c8273772f7faf4e6073da36a",
+        "replay": "50cbcddfdc5c9e522d0734e9451d9f7c6709a95b73dd79b9b61f8dd329d5e04d"
+      },
+      "fixed": "80a3fd7458c632402cd3c715f076f373ac55f6a8442aba9f7a31de01c8ee7b99"
+    },
+    "total-accuracy-v1": {
+      "expected": {
+        "caches": {
+          "Addressed.confirmation": "caa1e94b0eab1360cddce3c11f366edb8fb208cf5023cc0421c70f8c725ccc1f",
+          "Addressed.screen": "108723f00c945903c07a9999a5e06975212408e3f61ebdda33bc72c21d69f5c9",
+          "Addressed.transfer": "5f7eb8eeb878d7893be365c43ab9650cf3505a3967e5e3d65c49606df5770a36",
+          "Opaque.confirmation": "a39b0691874140465ae3e5ce43921987d8cadfd4f89d79f2b4ee229a951703a6",
+          "Opaque.screen": "20192f468a66cf7e3238eabe389ec2e49a8c91ed6d430da309e2d40a7db5a071",
+          "Opaque.transfer": "c3e8c21cfd9aff1113a11e53bf6d7b300b6f47fc0a925e772657af7f62822373"
+        },
+        "cursor": "71e9987e84e292dad165769405f7884d17a1c919d6166bc8d6642334281da4ef",
+        "nominations": "a68e0e46cfa9d219daf11eeec82eb190a9832db6e3abda0bd0d8949d5b2b7a20",
+        "replay": "50cbcddfdc5c9e522d0734e9451d9f7c6709a95b73dd79b9b61f8dd329d5e04d"
+      },
+      "fixed": "cb4a001c36564212e347478eed71f5455d8cb40e1707451c13500aa8b6e50467"
+    }
+  },
+  "job": {
+    "attempt": 1,
+    "container": "ae-cp30-screen-v1-1",
+    "deadline": 1797918038.8925626,
+    "machine": "desktop",
+    "order": [
+      "baseline-1",
+      "candidate-1",
+      "candidate-2",
+      "baseline-2",
+      "pause",
+      "resume"
+    ],
+    "policies": [
+      "minimum-rate-v1",
+      "total-accuracy-v1"
+    ],
+    "protocol": "3ecd0fed297099fd652c9215ecd3dba9b7f4130103fa58af74ee5f42ed1e523c",
+    "revision": "b75e17706d57f175ea851d500e7dca821558639c",
+    "seconds": 3600,
+    "smoke": false,
+    "started": 1797914438.8925626,
+    "title": "Checkpoint 30 \u2014 Engineering and Optimization",
+    "track": "Engineering and Optimization"
+  },
+  "ledger": {
+    "minimum-rate-v1/baseline-1": {
+      "attempt": 1,
+      "disk_bytes": 507435431,
+      "memory": {
+        "cgroup_peak_bytes": 871550976,
+        "events": {
+          "high": 0,
+          "low": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "oom_kill": 0
+        },
+        "pressure_us": {
+          "full": 2706,
+          "some": 2706
+        },
+        "sampled_peak_bytes": {
+          "anon": 227323904,
+          "current": 848883712,
+          "file": 602062848
+        },
+        "temperature_c": [
+          36.2,
+          38.2
+        ]
+      },
+      "sha256": "f0d660e4f285c4748efdb147cefef636c672a0d45e8b7f00066a0983fa5bafea"
+    },
+    "minimum-rate-v1/baseline-2": {
+      "attempt": 1,
+      "disk_bytes": 1687708442,
+      "memory": {
+        "cgroup_peak_bytes": 2089439232,
+        "events": {
+          "high": 0,
+          "low": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "oom_kill": 0
+        },
+        "pressure_us": {
+          "full": 54077,
+          "some": 54077
+        },
+        "sampled_peak_bytes": {
+          "anon": 314974208,
+          "current": 2089439232,
+          "file": 1783996416
+        },
+        "temperature_c": [
+          36.2,
+          40.5
+        ]
+      },
+      "sha256": "6d1253b56f267eb0fad1acb045975d8e65f8a7eac5dacb53435b57de7e348b51"
+    },
+    "minimum-rate-v1/candidate-1": {
+      "attempt": 1,
+      "disk_bytes": 900859342,
+      "memory": {
+        "cgroup_peak_bytes": 1413140480,
+        "events": {
+          "high": 0,
+          "low": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "oom_kill": 0
+        },
+        "pressure_us": {
+          "full": 53031,
+          "some": 53031
+        },
+        "sampled_peak_bytes": {
+          "anon": 311902208,
+          "current": 1402449920,
+          "file": 1078132736
+        },
+        "temperature_c": [
+          36.2,
+          39.2
+        ]
+      },
+      "sha256": "9d00be6ecbe9a41dbfe794049e2b62efe2c799dedc2f90023bf8b1fb0105db2d"
+    },
+    "minimum-rate-v1/candidate-2": {
+      "attempt": 1,
+      "disk_bytes": 1294285540,
+      "memory": {
+        "cgroup_peak_bytes": 1825071104,
+        "events": {
+          "high": 0,
+          "low": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "oom_kill": 0
+        },
+        "pressure_us": {
+          "full": 53915,
+          "some": 53915
+        },
+        "sampled_peak_bytes": {
+          "anon": 314974208,
+          "current": 1824808960,
+          "file": 1471881216
+        },
+        "temperature_c": [
+          36.2,
+          39.9
+        ]
+      },
+      "sha256": "2ca5fd85c23f1a23ddc72f427625b9a049f76f4a24fbc0699245b9d8359f738c"
+    },
+    "minimum-rate-v1/pause": {
+      "attempt": 1,
+      "disk_bytes": 2079674376,
+      "memory": {
+        "cgroup_peak_bytes": 2628157440,
+        "events": {
+          "high": 0,
+          "low": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "oom_kill": 0
+        },
+        "pressure_us": {
+          "full": 54959,
+          "some": 54959
+        },
+        "sampled_peak_bytes": {
+          "anon": 314974208,
+          "current": 2617982976,
+          "file": 2257489920
+        },
+        "temperature_c": [
+          36.2,
+          41.1
+        ]
+      },
+      "sha256": "c024938a621d55ed91393eb4422efdbafa11019d79625c9619b02c4ce5125c76"
+    },
+    "minimum-rate-v1/resume": {
+      "attempt": 1,
+      "disk_bytes": 2276383826,
+      "memory": {
+        "cgroup_peak_bytes": 2832736256,
+        "events": {
+          "high": 0,
+          "low": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "oom_kill": 0
+        },
+        "pressure_us": {
+          "full": 54959,
+          "some": 54959
+        },
+        "sampled_peak_bytes": {
+          "anon": 314974208,
+          "current": 2817691648,
+          "file": 2452209664
+        },
+        "temperature_c": [
+          36.2,
+          41.4
+        ]
+      },
+      "sha256": "f9b483619080357bd45972618884dfecc89636d9d48107b2837a68c3479fca93"
+    },
+    "total-accuracy-v1/baseline-1": {
+      "attempt": 1,
+      "disk_bytes": 704142904,
+      "memory": {
+        "cgroup_peak_bytes": 1075159040,
+        "events": {
+          "high": 0,
+          "low": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "oom_kill": 0
+        },
+        "pressure_us": {
+          "full": 39595,
+          "some": 39595
+        },
+        "sampled_peak_bytes": {
+          "anon": 246738944,
+          "current": 1063780352,
+          "file": 798756864
+        },
+        "temperature_c": [
+          36.2,
+          38.7
+        ]
+      },
+      "sha256": "b34b3ec464a117faa538e42a905950e13c3c73976f3ac05c27863f1782e6aceb"
+    },
+    "total-accuracy-v1/baseline-2": {
+      "attempt": 1,
+      "disk_bytes": 1884415322,
+      "memory": {
+        "cgroup_peak_bytes": 2290982912,
+        "events": {
+          "high": 0,
+          "low": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "oom_kill": 0
+        },
+        "pressure_us": {
+          "full": 54959,
+          "some": 54959
+        },
+        "sampled_peak_bytes": {
+          "anon": 314974208,
+          "current": 2290720768,
+          "file": 1980227584
+        },
+        "temperature_c": [
+          36.2,
+          40.7
+        ]
+      },
+      "sha256": "f1856d996dad77eeb123bfb9e155811c4f23e7de9f0c1e4175704d2b7d63cfd4"
+    },
+    "total-accuracy-v1/candidate-1": {
+      "attempt": 1,
+      "disk_bytes": 1097567802,
+      "memory": {
+        "cgroup_peak_bytes": 1620418560,
+        "events": {
+          "high": 0,
+          "low": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "oom_kill": 0
+        },
+        "pressure_us": {
+          "full": 53915,
+          "some": 53915
+        },
+        "sampled_peak_bytes": {
+          "anon": 311902208,
+          "current": 1605668864,
+          "file": 1274511360
+        },
+        "temperature_c": [
+          36.2,
+          39.5
+        ]
+      },
+      "sha256": "28fc4e8d09e64ad300e0934f883efdc8bd8f3da7a2f900ca3563fdc92fb6729d"
+    },
+    "total-accuracy-v1/candidate-2": {
+      "attempt": 1,
+      "disk_bytes": 1490992647,
+      "memory": {
+        "cgroup_peak_bytes": 2023809024,
+        "events": {
+          "high": 0,
+          "low": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "oom_kill": 0
+        },
+        "pressure_us": {
+          "full": 54077,
+          "some": 54077
+        },
+        "sampled_peak_bytes": {
+          "anon": 314974208,
+          "current": 2010664960,
+          "file": 1667698688
+        },
+        "temperature_c": [
+          36.2,
+          40.2
+        ]
+      },
+      "sha256": "875e84a66679117fe8811fe12f6f8f938094299bd8b4090f9a5a387fca895b95"
+    },
+    "total-accuracy-v1/pause": {
+      "attempt": 1,
+      "disk_bytes": 2274927231,
+      "memory": {
+        "cgroup_peak_bytes": 2832736256,
+        "events": {
+          "high": 0,
+          "low": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "oom_kill": 0
+        },
+        "pressure_us": {
+          "full": 54959,
+          "some": 54959
+        },
+        "sampled_peak_bytes": {
+          "anon": 314974208,
+          "current": 2817691648,
+          "file": 2452209664
+        },
+        "temperature_c": [
+          36.2,
+          41.4
+        ]
+      },
+      "sha256": "bc306688632fb3fa52f5d4cfc1524045e56a54e367ad18f5d234ac47e3ad6cd0"
+    },
+    "total-accuracy-v1/resume": {
+      "attempt": 1,
+      "disk_bytes": 2277841053,
+      "memory": {
+        "cgroup_peak_bytes": 2832736256,
+        "events": {
+          "high": 0,
+          "low": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "oom_kill": 0
+        },
+        "pressure_us": {
+          "full": 54959,
+          "some": 54959
+        },
+        "sampled_peak_bytes": {
+          "anon": 314974208,
+          "current": 2817691648,
+          "file": 2452209664
+        },
+        "temperature_c": [
+          36.2,
+          41.4
+        ]
+      },
+      "sha256": "b6177af9ef2a7427052aa3b976c9f48abeeb18d25b7baba8f74e3b9561309015"
+    }
+  },
+  "memory": {
+    "cgroup_peak_bytes": 2832736256,
+    "events": {
+      "high": 0,
+      "low": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0
+    },
+    "pressure_us": {
+      "full": 54959,
+      "some": 54959
+    },
+    "sampled_peak_bytes": {
+      "anon": 314974208,
+      "current": 2817691648,
+      "file": 2452209664
+    },
+    "temperature_c": [
+      36.2,
+      41.4
+    ]
+  },
+  "pauses": {
+    "minimum-rate-v1": {
+      "cursor": "9fe497b8ae26f4f908c31ac3e5c8275e8f8244bfdd55f52fccd1a106000ccea2",
+      "device": {
+        "aggregate_bounds": {
+          "arena_request_bytes": 12251648,
+          "estimated_attributable_peak_bytes": 1140850688,
+          "live_payload_bytes": 10079688,
+          "peak_reserved_bytes": 67108864,
+          "pool_used_high_bytes": 12251648,
+          "reserved_bytes": 67108864,
+          "traffic_bytes": 14487808
+        },
+        "calls": 3200,
+        "nvcc": "13.5.79",
+        "peaks": {
+          "arena_request_bytes": 6125824,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 5039844,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 6125824,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 7243904
+        },
+        "totals": {
+          "blocking_copy_ns": 5323465787,
+          "collect_us": 650995,
+          "compute_and_breed_ns": 1280766912,
+          "download_bytes": 2086634320,
+          "upload_bytes": 2272495112,
+          "upload_us": 4673677
+        },
+        "workers": 2
+      },
+      "done": 4096,
+      "screen_calls": 576,
+      "title": "Checkpoint 30 \u2014 Engineering and Optimization",
+      "total": 48454,
+      "track": "Engineering and Optimization"
+    },
+    "total-accuracy-v1": {
+      "cursor": "71e9987e84e292dad165769405f7884d17a1c919d6166bc8d6642334281da4ef",
+      "device": {
+        "aggregate_bounds": {
+          "arena_request_bytes": 12251648,
+          "estimated_attributable_peak_bytes": 1140850688,
+          "live_payload_bytes": 10079688,
+          "peak_reserved_bytes": 67108864,
+          "pool_used_high_bytes": 12251648,
+          "reserved_bytes": 67108864,
+          "traffic_bytes": 14487808
+        },
+        "calls": 3200,
+        "nvcc": "13.5.79",
+        "peaks": {
+          "arena_request_bytes": 6125824,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 5039844,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 6125824,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 7243904
+        },
+        "totals": {
+          "blocking_copy_ns": 5107979426,
+          "collect_us": 621525,
+          "compute_and_breed_ns": 1226108320,
+          "download_bytes": 2086634320,
+          "upload_bytes": 2272500672,
+          "upload_us": 4487948
+        },
+        "workers": 2
+      },
+      "done": 4096,
+      "screen_calls": 576,
+      "title": "Checkpoint 30 \u2014 Engineering and Optimization",
+      "total": 48454,
+      "track": "Engineering and Optimization"
+    }
+  },
+  "samples": {
+    "gpu_peak_mib": 1625.0,
+    "gpu_peak_percent": 49.0,
+    "gpu_percent": 18.89760765550239,
+    "gpu_steady_percent": 19.028929604628736,
+    "gpu_used_mib": 1186.1263157894737,
+    "power_w": 36.6171004784689,
+    "samples": 1045,
+    "tree_peak_bytes": 562319360
+  },
+  "setup_s": 2.452743248999468,
+  "source": {
+    "binary": "927d7f53b3dc3d9828f583a50f4748347880d27854a6cc0aad1854fe9c619456",
+    "directed": "659ea148f4c284f5bc88ab7fe108b5a73776d326bd9a25c958a78e743bedb122",
+    "driver": "621.47",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "grouped": true,
+    "image_id": "sha256:a20954ab77315a31dfc06e94ca4006cca24f8dc9d453fcb1d016b9183d75eb2b",
+    "mode": "engineering",
+    "nvcc": "13.5.79",
+    "physical": {
+      "backend": "cuda",
+      "batch_cap": 8,
+      "disk_quota_bytes": 103079215104,
+      "external_headroom_bytes": 1073741824,
+      "host_ceiling_bytes": 8589934592,
+      "pinned_staging_bytes": 268435456,
+      "slice_work": 64,
+      "vram_ceiling_bytes": 21474836480
+    },
+    "revision": "39382c20e2080b4add52fd3f09b9e88d5a7b700c",
+    "schedule_workers": 6,
+    "science": {
+      "baseline": null,
+      "design": "ffa0ed9e2f711a2c44f5e61d97fb8c6ed9890ba1cee082b8506f2cdd946d16f3",
+      "policies": [
+        "minimum-rate-v1",
+        "total-accuracy-v1"
+      ],
+      "schedules": "197c71b5e537651bd5c78783bf6fba1fe6befd9b0b58d4d40fbaec13b01ff622",
+      "vectors": "a28c86b60ecc70768e6f8b75698dd84aa1003fe3fa6bfe8c33d7676c055ccbd7"
+    },
+    "search_workers": 5,
+    "title": "Checkpoint 29.1 \u2014 Algorithm Discovery",
+    "track": "Algorithm Discovery",
+    "width": 8,
+    "window": 16
+  },
+  "title": "Checkpoint 30 \u2014 Engineering and Optimization",
+  "track": "Engineering and Optimization",
+  "trials": [
+    {
+      "charges": {
+        "Addressed": {
+          "confirmation": {
+            "absent": 145488,
+            "bill": 5801472,
+            "complete": 87552,
+            "present": 8016,
+            "touches": 59136,
+            "traces": 87552,
+            "unique": 76,
+            "work": 3879552,
+            "zero_tasks_skipped": 0
+          },
+          "screen": {
+            "absent": 1111888,
+            "bill": 51324672,
+            "complete": 1175952,
+            "present": 81696,
+            "touches": 744820,
+            "traces": 1183456,
+            "unique": 24203,
+            "work": 49708940,
+            "zero_tasks_skipped": 72338
+          },
+          "transfer": {
+            "absent": 73296,
+            "bill": 3212160,
+            "complete": 46080,
+            "present": 5040,
+            "touches": 31488,
+            "traces": 46080,
+            "unique": 48,
+            "work": 2188800,
+            "zero_tasks_skipped": 0
+          }
+        },
+        "Opaque": {
+          "confirmation": {
+            "absent": 143136,
+            "bill": 5377536,
+            "complete": 86400,
+            "present": 11808,
+            "touches": 55296,
+            "traces": 86400,
+            "unique": 75,
+            "work": 3580416,
+            "zero_tasks_skipped": 0
+          },
+          "screen": {
+            "absent": 1123984,
+            "bill": 49455936,
+            "complete": 1182320,
+            "present": 144152,
+            "touches": 717088,
+            "traces": 1191152,
+            "unique": 24004,
+            "work": 47266160,
+            "zero_tasks_skipped": 71525
+          },
+          "transfer": {
+            "absent": 71712,
+            "bill": 2900160,
+            "complete": 46080,
+            "present": 6624,
+            "touches": 28800,
+            "traces": 46080,
+            "unique": 48,
+            "work": 1964160,
+            "zero_tasks_skipped": 0
+          }
+        }
+      },
+      "cpu_s": 25.051344999999998,
+      "device": {
+        "aggregate_bounds": {
+          "arena_request_bytes": 6125824,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 5039844,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 6125824,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 7243904
+        },
+        "calls": 3200,
+        "nvcc": "13.5.79",
+        "peaks": {
+          "arena_request_bytes": 6125824,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 5039844,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 6125824,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 7243904
+        },
+        "totals": {
+          "blocking_copy_ns": 5548570023,
+          "collect_us": 660937,
+          "compute_and_breed_ns": 1420045280,
+          "download_bytes": 2086634320,
+          "upload_bytes": 2272495112,
+          "upload_us": 4889000
+        },
+        "workers": 1
+      },
+      "io": {
+        "wbytes": 245014528,
+        "wios": 15278
+      },
+      "name": "baseline-1",
+      "parity": {
+        "caches": {
+          "Addressed.confirmation": "caa1e94b0eab1360cddce3c11f366edb8fb208cf5023cc0421c70f8c725ccc1f",
+          "Addressed.screen": "fbe58a30534f5dba9539e43723739d7f30d639c53515d70955ed1e4cb790d703",
+          "Addressed.transfer": "5f7eb8eeb878d7893be365c43ab9650cf3505a3967e5e3d65c49606df5770a36",
+          "Opaque.confirmation": "a39b0691874140465ae3e5ce43921987d8cadfd4f89d79f2b4ee229a951703a6",
+          "Opaque.screen": "20192f468a66cf7e3238eabe389ec2e49a8c91ed6d430da309e2d40a7db5a071",
+          "Opaque.transfer": "c3e8c21cfd9aff1113a11e53bf6d7b300b6f47fc0a925e772657af7f62822373"
+        },
+        "cursor": "9fe497b8ae26f4f908c31ac3e5c8275e8f8244bfdd55f52fccd1a106000ccea2",
+        "nominations": "c8c40eedbb966c77d44157b45c077197681f8ea0c8273772f7faf4e6073da36a",
+        "replay": "50cbcddfdc5c9e522d0734e9451d9f7c6709a95b73dd79b9b61f8dd329d5e04d"
+      },
+      "phases_s": {
+        "accounting": 0.9073027079994063,
+        "confirmation": 13.679725943000449,
+        "screen": 11.109675086998323,
+        "verify_reduce": 2.509981647999666
+      },
+      "policy": "minimum-rate-v1",
+      "post_s": 27.44984003100035,
+      "screen": {
+        "cpu_s": 10.673659,
+        "device": {
+          "aggregate_bounds": {
+            "arena_request_bytes": 6125824,
+            "estimated_attributable_peak_bytes": 570425344,
+            "live_payload_bytes": 5039844,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_high_bytes": 6125824,
+            "reserved_bytes": 33554432,
+            "traffic_bytes": 7243904
+          },
+          "calls": 576,
+          "nvcc": "13.5.79",
+          "peaks": {
+            "arena_request_bytes": 6125824,
+            "estimated_attributable_peak_bytes": 570425344,
+            "live_payload_bytes": 5039844,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_high_bytes": 6125824,
+            "reserved_bytes": 33554432,
+            "traffic_bytes": 7243904
+          },
+          "totals": {
+            "blocking_copy_ns": 1075074408,
+            "collect_us": 259332,
+            "compute_and_breed_ns": 339564896,
+            "download_bytes": 992006480,
+            "upload_bytes": 1157041736,
+            "upload_us": 817847
+          },
+          "workers": 1
+        },
+        "io": {
+          "wbytes": 240115712,
+          "wios": 14859
+        },
+        "traces": 2374608,
+        "traces_per_s": 213742.3445244595,
+        "unique": 48207,
+        "unique_per_s": 4339.190806436523
+      },
+      "title": "Checkpoint 30 \u2014 Engineering and Optimization",
+      "track": "Engineering and Optimization",
+      "verified": {
+        "nominations": "c8c40eedbb966c77d44157b45c077197681f8ea0c8273772f7faf4e6073da36a",
+        "search": "9ce971c2282744fb6ef80f3a9f0e77166db841fb045067995cb67b4fc8e9ed46",
+        "study": "643d996f28356a128bd2583702ac1d3a3f5a9d9253b4b557193650bdbc1393ca",
+        "verified": 49152
+      }
+    },
+    {
+      "charges": {
+        "Addressed": {
+          "confirmation": {
+            "absent": 145488,
+            "bill": 5801472,
+            "complete": 87552,
+            "present": 8016,
+            "touches": 59136,
+            "traces": 87552,
+            "unique": 76,
+            "work": 3879552,
+            "zero_tasks_skipped": 0
+          },
+          "screen": {
+            "absent": 1112008,
+            "bill": 51333664,
+            "complete": 1176032,
+            "present": 81992,
+            "touches": 744964,
+            "traces": 1183536,
+            "unique": 24203,
+            "work": 49711740,
+            "zero_tasks_skipped": 72337
+          },
+          "transfer": {
+            "absent": 73296,
+            "bill": 3212160,
+            "complete": 46080,
+            "present": 5040,
+            "touches": 31488,
+            "traces": 46080,
+            "unique": 48,
+            "work": 2188800,
+            "zero_tasks_skipped": 0
+          }
+        },
+        "Opaque": {
+          "confirmation": {
+            "absent": 143136,
+            "bill": 5377536,
+            "complete": 86400,
+            "present": 11808,
+            "touches": 55296,
+            "traces": 86400,
+            "unique": 75,
+            "work": 3580416,
+            "zero_tasks_skipped": 0
+          },
+          "screen": {
+            "absent": 1123984,
+            "bill": 49455936,
+            "complete": 1182320,
+            "present": 144152,
+            "touches": 717088,
+            "traces": 1191152,
+            "unique": 24004,
+            "work": 47266160,
+            "zero_tasks_skipped": 71525
+          },
+          "transfer": {
+            "absent": 71712,
+            "bill": 2900160,
+            "complete": 46080,
+            "present": 6624,
+            "touches": 28800,
+            "traces": 46080,
+            "unique": 48,
+            "work": 1964160,
+            "zero_tasks_skipped": 0
+          }
+        }
+      },
+      "cpu_s": 25.412187000000003,
+      "device": {
+        "aggregate_bounds": {
+          "arena_request_bytes": 6125824,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 5039844,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 6125824,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 7243904
+        },
+        "calls": 3200,
+        "nvcc": "13.5.79",
+        "peaks": {
+          "arena_request_bytes": 6125824,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 5039844,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 6125824,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 7243904
+        },
+        "totals": {
+          "blocking_copy_ns": 5703406787,
+          "collect_us": 747286,
+          "compute_and_breed_ns": 1485941824,
+          "download_bytes": 2086634320,
+          "upload_bytes": 2272500672,
+          "upload_us": 4958219
+        },
+        "workers": 1
+      },
+      "io": {
+        "wbytes": 249139200,
+        "wios": 15250
+      },
+      "name": "baseline-1",
+      "parity": {
+        "caches": {
+          "Addressed.confirmation": "caa1e94b0eab1360cddce3c11f366edb8fb208cf5023cc0421c70f8c725ccc1f",
+          "Addressed.screen": "108723f00c945903c07a9999a5e06975212408e3f61ebdda33bc72c21d69f5c9",
+          "Addressed.transfer": "5f7eb8eeb878d7893be365c43ab9650cf3505a3967e5e3d65c49606df5770a36",
+          "Opaque.confirmation": "a39b0691874140465ae3e5ce43921987d8cadfd4f89d79f2b4ee229a951703a6",
+          "Opaque.screen": "20192f468a66cf7e3238eabe389ec2e49a8c91ed6d430da309e2d40a7db5a071",
+          "Opaque.transfer": "c3e8c21cfd9aff1113a11e53bf6d7b300b6f47fc0a925e772657af7f62822373"
+        },
+        "cursor": "71e9987e84e292dad165769405f7884d17a1c919d6166bc8d6642334281da4ef",
+        "nominations": "a68e0e46cfa9d219daf11eeec82eb190a9832db6e3abda0bd0d8949d5b2b7a20",
+        "replay": "50cbcddfdc5c9e522d0734e9451d9f7c6709a95b73dd79b9b61f8dd329d5e04d"
+      },
+      "phases_s": {
+        "accounting": 0.9008013470011065,
+        "confirmation": 13.729898446999869,
+        "screen": 11.33646901999964,
+        "verify_reduce": 2.500731686001018
+      },
+      "policy": "total-accuracy-v1",
+      "post_s": 27.717188657001316,
+      "screen": {
+        "cpu_s": 10.926683000000004,
+        "device": {
+          "aggregate_bounds": {
+            "arena_request_bytes": 6125824,
+            "estimated_attributable_peak_bytes": 570425344,
+            "live_payload_bytes": 5039844,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_high_bytes": 6125824,
+            "reserved_bytes": 33554432,
+            "traffic_bytes": 7243904
+          },
+          "calls": 576,
+          "nvcc": "13.5.79",
+          "peaks": {
+            "arena_request_bytes": 6125824,
+            "estimated_attributable_peak_bytes": 570425344,
+            "live_payload_bytes": 5039844,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_high_bytes": 6125824,
+            "reserved_bytes": 33554432,
+            "traffic_bytes": 7243904
+          },
+          "totals": {
+            "blocking_copy_ns": 1218153521,
+            "collect_us": 311923,
+            "compute_and_breed_ns": 362389824,
+            "download_bytes": 992006480,
+            "upload_bytes": 1157047296,
+            "upload_us": 909003
+          },
+          "workers": 1
+        },
+        "io": {
+          "wbytes": 240402432,
+          "wios": 14829
+        },
+        "traces": 2374688,
+        "traces_per_s": 209473.33740431952,
+        "unique": 48207,
+        "unique_per_s": 4252.382281903993
+      },
+      "title": "Checkpoint 30 \u2014 Engineering and Optimization",
+      "track": "Engineering and Optimization",
+      "verified": {
+        "nominations": "a68e0e46cfa9d219daf11eeec82eb190a9832db6e3abda0bd0d8949d5b2b7a20",
+        "search": "c4e1762321b7f5b021b2979fc14c9086aa1041a8fe64f9c93cb24b909eaa3fdf",
+        "study": "2b700bc82a0d602e5febb0cc2776739f0618d41e34496298256074940d491b22",
+        "verified": 49152
+      }
+    },
+    {
+      "charges": {
+        "Addressed": {
+          "confirmation": {
+            "absent": 145488,
+            "bill": 5801472,
+            "complete": 87552,
+            "present": 8016,
+            "touches": 59136,
+            "traces": 87552,
+            "unique": 76,
+            "work": 3879552,
+            "zero_tasks_skipped": 0
+          },
+          "screen": {
+            "absent": 1111888,
+            "bill": 51324672,
+            "complete": 1175952,
+            "present": 81696,
+            "touches": 744820,
+            "traces": 1183456,
+            "unique": 24203,
+            "work": 49708940,
+            "zero_tasks_skipped": 72338
+          },
+          "transfer": {
+            "absent": 73296,
+            "bill": 3212160,
+            "complete": 46080,
+            "present": 5040,
+            "touches": 31488,
+            "traces": 46080,
+            "unique": 48,
+            "work": 2188800,
+            "zero_tasks_skipped": 0
+          }
+        },
+        "Opaque": {
+          "confirmation": {
+            "absent": 143136,
+            "bill": 5377536,
+            "complete": 86400,
+            "present": 11808,
+            "touches": 55296,
+            "traces": 86400,
+            "unique": 75,
+            "work": 3580416,
+            "zero_tasks_skipped": 0
+          },
+          "screen": {
+            "absent": 1123984,
+            "bill": 49455936,
+            "complete": 1182320,
+            "present": 144152,
+            "touches": 717088,
+            "traces": 1191152,
+            "unique": 24004,
+            "work": 47266160,
+            "zero_tasks_skipped": 71525
+          },
+          "transfer": {
+            "absent": 71712,
+            "bill": 2900160,
+            "complete": 46080,
+            "present": 6624,
+            "touches": 28800,
+            "traces": 46080,
+            "unique": 48,
+            "work": 1964160,
+            "zero_tasks_skipped": 0
+          }
+        }
+      },
+      "cpu_s": 24.351268000000005,
+      "device": {
+        "aggregate_bounds": {
+          "arena_request_bytes": 12251648,
+          "estimated_attributable_peak_bytes": 1140850688,
+          "live_payload_bytes": 10079688,
+          "peak_reserved_bytes": 67108864,
+          "pool_used_high_bytes": 12251648,
+          "reserved_bytes": 67108864,
+          "traffic_bytes": 14487808
+        },
+        "calls": 3200,
+        "nvcc": "13.5.79",
+        "peaks": {
+          "arena_request_bytes": 6125824,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 5039844,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 6125824,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 7243904
+        },
+        "totals": {
+          "blocking_copy_ns": 4692543910,
+          "collect_us": 512984,
+          "compute_and_breed_ns": 1203040352,
+          "download_bytes": 2086634320,
+          "upload_bytes": 2272495112,
+          "upload_us": 4181067
+        },
+        "workers": 2
+      },
+      "io": {
+        "wbytes": 245108736,
+        "wios": 15193
+      },
+      "name": "candidate-1",
+      "parity": {
+        "caches": {
+          "Addressed.confirmation": "caa1e94b0eab1360cddce3c11f366edb8fb208cf5023cc0421c70f8c725ccc1f",
+          "Addressed.screen": "fbe58a30534f5dba9539e43723739d7f30d639c53515d70955ed1e4cb790d703",
+          "Addressed.transfer": "5f7eb8eeb878d7893be365c43ab9650cf3505a3967e5e3d65c49606df5770a36",
+          "Opaque.confirmation": "a39b0691874140465ae3e5ce43921987d8cadfd4f89d79f2b4ee229a951703a6",
+          "Opaque.screen": "20192f468a66cf7e3238eabe389ec2e49a8c91ed6d430da309e2d40a7db5a071",
+          "Opaque.transfer": "c3e8c21cfd9aff1113a11e53bf6d7b300b6f47fc0a925e772657af7f62822373"
+        },
+        "cursor": "9fe497b8ae26f4f908c31ac3e5c8275e8f8244bfdd55f52fccd1a106000ccea2",
+        "nominations": "c8c40eedbb966c77d44157b45c077197681f8ea0c8273772f7faf4e6073da36a",
+        "replay": "50cbcddfdc5c9e522d0734e9451d9f7c6709a95b73dd79b9b61f8dd329d5e04d"
+      },
+      "phases_s": {
+        "accounting": 0.9152906620001886,
+        "confirmation": 12.505803361998915,
+        "screen": 7.1945147269998415,
+        "verify_reduce": 2.606128367000565
+      },
+      "policy": "minimum-rate-v1",
+      "post_s": 22.45261030599977,
+      "screen": {
+        "cpu_s": 10.639799000000004,
+        "device": {
+          "aggregate_bounds": {
+            "arena_request_bytes": 12251648,
+            "estimated_attributable_peak_bytes": 1140850688,
+            "live_payload_bytes": 10079688,
+            "peak_reserved_bytes": 67108864,
+            "pool_used_high_bytes": 12251648,
+            "reserved_bytes": 67108864,
+            "traffic_bytes": 14487808
+          },
+          "calls": 576,
+          "nvcc": "13.5.79",
+          "peaks": {
+            "arena_request_bytes": 6125824,
+            "estimated_attributable_peak_bytes": 570425344,
+            "live_payload_bytes": 5039844,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_high_bytes": 6125824,
+            "reserved_bytes": 33554432,
+            "traffic_bytes": 7243904
+          },
+          "totals": {
+            "blocking_copy_ns": 806067214,
+            "collect_us": 181752,
+            "compute_and_breed_ns": 231451552,
+            "download_bytes": 992006480,
+            "upload_bytes": 1157041736,
+            "upload_us": 626674
+          },
+          "workers": 2
+        },
+        "io": {
+          "wbytes": 240226304,
+          "wios": 14779
+        },
+        "traces": 2374608,
+        "traces_per_s": 330058.1192903092,
+        "unique": 48207,
+        "unique_per_s": 6700.5214151674445
+      },
+      "title": "Checkpoint 30 \u2014 Engineering and Optimization",
+      "track": "Engineering and Optimization",
+      "verified": {
+        "nominations": "c8c40eedbb966c77d44157b45c077197681f8ea0c8273772f7faf4e6073da36a",
+        "search": "9ce971c2282744fb6ef80f3a9f0e77166db841fb045067995cb67b4fc8e9ed46",
+        "study": "643d996f28356a128bd2583702ac1d3a3f5a9d9253b4b557193650bdbc1393ca",
+        "verified": 49152
+      }
+    },
+    {
+      "charges": {
+        "Addressed": {
+          "confirmation": {
+            "absent": 145488,
+            "bill": 5801472,
+            "complete": 87552,
+            "present": 8016,
+            "touches": 59136,
+            "traces": 87552,
+            "unique": 76,
+            "work": 3879552,
+            "zero_tasks_skipped": 0
+          },
+          "screen": {
+            "absent": 1112008,
+            "bill": 51333664,
+            "complete": 1176032,
+            "present": 81992,
+            "touches": 744964,
+            "traces": 1183536,
+            "unique": 24203,
+            "work": 49711740,
+            "zero_tasks_skipped": 72337
+          },
+          "transfer": {
+            "absent": 73296,
+            "bill": 3212160,
+            "complete": 46080,
+            "present": 5040,
+            "touches": 31488,
+            "traces": 46080,
+            "unique": 48,
+            "work": 2188800,
+            "zero_tasks_skipped": 0
+          }
+        },
+        "Opaque": {
+          "confirmation": {
+            "absent": 143136,
+            "bill": 5377536,
+            "complete": 86400,
+            "present": 11808,
+            "touches": 55296,
+            "traces": 86400,
+            "unique": 75,
+            "work": 3580416,
+            "zero_tasks_skipped": 0
+          },
+          "screen": {
+            "absent": 1123984,
+            "bill": 49455936,
+            "complete": 1182320,
+            "present": 144152,
+            "touches": 717088,
+            "traces": 1191152,
+            "unique": 24004,
+            "work": 47266160,
+            "zero_tasks_skipped": 71525
+          },
+          "transfer": {
+            "absent": 71712,
+            "bill": 2900160,
+            "complete": 46080,
+            "present": 6624,
+            "touches": 28800,
+            "traces": 46080,
+            "unique": 48,
+            "work": 1964160,
+            "zero_tasks_skipped": 0
+          }
+        }
+      },
+      "cpu_s": 25.272292000000007,
+      "device": {
+        "aggregate_bounds": {
+          "arena_request_bytes": 12251648,
+          "estimated_attributable_peak_bytes": 1140850688,
+          "live_payload_bytes": 10079688,
+          "peak_reserved_bytes": 67108864,
+          "pool_used_high_bytes": 12251648,
+          "reserved_bytes": 67108864,
+          "traffic_bytes": 14487808
+        },
+        "calls": 3200,
+        "nvcc": "13.5.79",
+        "peaks": {
+          "arena_request_bytes": 6125824,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 5039844,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 6125824,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 7243904
+        },
+        "totals": {
+          "blocking_copy_ns": 5234178676,
+          "collect_us": 629675,
+          "compute_and_breed_ns": 1325463072,
+          "download_bytes": 2086634320,
+          "upload_bytes": 2272500672,
+          "upload_us": 4605689
+        },
+        "workers": 2
+      },
+      "io": {
+        "wbytes": 245420032,
+        "wios": 15279
+      },
+      "name": "candidate-1",
+      "parity": {
+        "caches": {
+          "Addressed.confirmation": "caa1e94b0eab1360cddce3c11f366edb8fb208cf5023cc0421c70f8c725ccc1f",
+          "Addressed.screen": "108723f00c945903c07a9999a5e06975212408e3f61ebdda33bc72c21d69f5c9",
+          "Addressed.transfer": "5f7eb8eeb878d7893be365c43ab9650cf3505a3967e5e3d65c49606df5770a36",
+          "Opaque.confirmation": "a39b0691874140465ae3e5ce43921987d8cadfd4f89d79f2b4ee229a951703a6",
+          "Opaque.screen": "20192f468a66cf7e3238eabe389ec2e49a8c91ed6d430da309e2d40a7db5a071",
+          "Opaque.transfer": "c3e8c21cfd9aff1113a11e53bf6d7b300b6f47fc0a925e772657af7f62822373"
+        },
+        "cursor": "71e9987e84e292dad165769405f7884d17a1c919d6166bc8d6642334281da4ef",
+        "nominations": "a68e0e46cfa9d219daf11eeec82eb190a9832db6e3abda0bd0d8949d5b2b7a20",
+        "replay": "50cbcddfdc5c9e522d0734e9451d9f7c6709a95b73dd79b9b61f8dd329d5e04d"
+      },
+      "phases_s": {
+        "accounting": 0.9043523380005354,
+        "confirmation": 13.272851196001284,
+        "screen": 7.33107150899923,
+        "verify_reduce": 2.5453971259994432
+      },
+      "policy": "total-accuracy-v1",
+      "post_s": 23.296018287999686,
+      "screen": {
+        "cpu_s": 10.954831999999996,
+        "device": {
+          "aggregate_bounds": {
+            "arena_request_bytes": 12251648,
+            "estimated_attributable_peak_bytes": 1140850688,
+            "live_payload_bytes": 10079688,
+            "peak_reserved_bytes": 67108864,
+            "pool_used_high_bytes": 12251648,
+            "reserved_bytes": 67108864,
+            "traffic_bytes": 14487808
+          },
+          "calls": 576,
+          "nvcc": "13.5.79",
+          "peaks": {
+            "arena_request_bytes": 6125824,
+            "estimated_attributable_peak_bytes": 570425344,
+            "live_payload_bytes": 5039844,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_high_bytes": 6125824,
+            "reserved_bytes": 33554432,
+            "traffic_bytes": 7243904
+          },
+          "totals": {
+            "blocking_copy_ns": 876527832,
+            "collect_us": 208266,
+            "compute_and_breed_ns": 258063008,
+            "download_bytes": 992006480,
+            "upload_bytes": 1157047296,
+            "upload_us": 670565
+          },
+          "workers": 2
+        },
+        "io": {
+          "wbytes": 240508928,
+          "wios": 14861
+        },
+        "traces": 2374688,
+        "traces_per_s": 323920.99805396254,
+        "unique": 48207,
+        "unique_per_s": 6575.709968293676
+      },
+      "title": "Checkpoint 30 \u2014 Engineering and Optimization",
+      "track": "Engineering and Optimization",
+      "verified": {
+        "nominations": "a68e0e46cfa9d219daf11eeec82eb190a9832db6e3abda0bd0d8949d5b2b7a20",
+        "search": "c4e1762321b7f5b021b2979fc14c9086aa1041a8fe64f9c93cb24b909eaa3fdf",
+        "study": "2b700bc82a0d602e5febb0cc2776739f0618d41e34496298256074940d491b22",
+        "verified": 49152
+      }
+    },
+    {
+      "charges": {
+        "Addressed": {
+          "confirmation": {
+            "absent": 145488,
+            "bill": 5801472,
+            "complete": 87552,
+            "present": 8016,
+            "touches": 59136,
+            "traces": 87552,
+            "unique": 76,
+            "work": 3879552,
+            "zero_tasks_skipped": 0
+          },
+          "screen": {
+            "absent": 1111888,
+            "bill": 51324672,
+            "complete": 1175952,
+            "present": 81696,
+            "touches": 744820,
+            "traces": 1183456,
+            "unique": 24203,
+            "work": 49708940,
+            "zero_tasks_skipped": 72338
+          },
+          "transfer": {
+            "absent": 73296,
+            "bill": 3212160,
+            "complete": 46080,
+            "present": 5040,
+            "touches": 31488,
+            "traces": 46080,
+            "unique": 48,
+            "work": 2188800,
+            "zero_tasks_skipped": 0
+          }
+        },
+        "Opaque": {
+          "confirmation": {
+            "absent": 143136,
+            "bill": 5377536,
+            "complete": 86400,
+            "present": 11808,
+            "touches": 55296,
+            "traces": 86400,
+            "unique": 75,
+            "work": 3580416,
+            "zero_tasks_skipped": 0
+          },
+          "screen": {
+            "absent": 1123984,
+            "bill": 49455936,
+            "complete": 1182320,
+            "present": 144152,
+            "touches": 717088,
+            "traces": 1191152,
+            "unique": 24004,
+            "work": 47266160,
+            "zero_tasks_skipped": 71525
+          },
+          "transfer": {
+            "absent": 71712,
+            "bill": 2900160,
+            "complete": 46080,
+            "present": 6624,
+            "touches": 28800,
+            "traces": 46080,
+            "unique": 48,
+            "work": 1964160,
+            "zero_tasks_skipped": 0
+          }
+        }
+      },
+      "cpu_s": 25.055955999999995,
+      "device": {
+        "aggregate_bounds": {
+          "arena_request_bytes": 12251648,
+          "estimated_attributable_peak_bytes": 1140850688,
+          "live_payload_bytes": 10079688,
+          "peak_reserved_bytes": 67108864,
+          "pool_used_high_bytes": 12251648,
+          "reserved_bytes": 67108864,
+          "traffic_bytes": 14487808
+        },
+        "calls": 3200,
+        "nvcc": "13.5.79",
+        "peaks": {
+          "arena_request_bytes": 6125824,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 5039844,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 6125824,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 7243904
+        },
+        "totals": {
+          "blocking_copy_ns": 5010674720,
+          "collect_us": 580533,
+          "compute_and_breed_ns": 1291732160,
+          "download_bytes": 2086634320,
+          "upload_bytes": 2272495112,
+          "upload_us": 4431642
+        },
+        "workers": 2
+      },
+      "io": {
+        "rbytes": 131072,
+        "rios": 32,
+        "wbytes": 244936704,
+        "wios": 15194
+      },
+      "name": "candidate-2",
+      "parity": {
+        "caches": {
+          "Addressed.confirmation": "caa1e94b0eab1360cddce3c11f366edb8fb208cf5023cc0421c70f8c725ccc1f",
+          "Addressed.screen": "fbe58a30534f5dba9539e43723739d7f30d639c53515d70955ed1e4cb790d703",
+          "Addressed.transfer": "5f7eb8eeb878d7893be365c43ab9650cf3505a3967e5e3d65c49606df5770a36",
+          "Opaque.confirmation": "a39b0691874140465ae3e5ce43921987d8cadfd4f89d79f2b4ee229a951703a6",
+          "Opaque.screen": "20192f468a66cf7e3238eabe389ec2e49a8c91ed6d430da309e2d40a7db5a071",
+          "Opaque.transfer": "c3e8c21cfd9aff1113a11e53bf6d7b300b6f47fc0a925e772657af7f62822373"
+        },
+        "cursor": "9fe497b8ae26f4f908c31ac3e5c8275e8f8244bfdd55f52fccd1a106000ccea2",
+        "nominations": "c8c40eedbb966c77d44157b45c077197681f8ea0c8273772f7faf4e6073da36a",
+        "replay": "50cbcddfdc5c9e522d0734e9451d9f7c6709a95b73dd79b9b61f8dd329d5e04d"
+      },
+      "phases_s": {
+        "accounting": 0.9010835129993211,
+        "confirmation": 13.00764411000091,
+        "screen": 7.231422029000896,
+        "verify_reduce": 2.5168229150003754
+      },
+      "policy": "minimum-rate-v1",
+      "post_s": 22.909002499998678,
+      "screen": {
+        "cpu_s": 11.014317999999989,
+        "device": {
+          "aggregate_bounds": {
+            "arena_request_bytes": 12251648,
+            "estimated_attributable_peak_bytes": 1140850688,
+            "live_payload_bytes": 10079688,
+            "peak_reserved_bytes": 67108864,
+            "pool_used_high_bytes": 12251648,
+            "reserved_bytes": 67108864,
+            "traffic_bytes": 14487808
+          },
+          "calls": 576,
+          "nvcc": "13.5.79",
+          "peaks": {
+            "arena_request_bytes": 6125824,
+            "estimated_attributable_peak_bytes": 570425344,
+            "live_payload_bytes": 5039844,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_high_bytes": 6125824,
+            "reserved_bytes": 33554432,
+            "traffic_bytes": 7243904
+          },
+          "totals": {
+            "blocking_copy_ns": 859211785,
+            "collect_us": 193639,
+            "compute_and_breed_ns": 246691168,
+            "download_bytes": 992006480,
+            "upload_bytes": 1157041736,
+            "upload_us": 667999
+          },
+          "workers": 2
+        },
+        "io": {
+          "rbytes": 131072,
+          "rios": 32,
+          "wbytes": 240050176,
+          "wios": 14779
+        },
+        "traces": 2374608,
+        "traces_per_s": 328373.5882758428,
+        "unique": 48207,
+        "unique_per_s": 6666.323692168793
+      },
+      "title": "Checkpoint 30 \u2014 Engineering and Optimization",
+      "track": "Engineering and Optimization",
+      "verified": {
+        "nominations": "c8c40eedbb966c77d44157b45c077197681f8ea0c8273772f7faf4e6073da36a",
+        "search": "9ce971c2282744fb6ef80f3a9f0e77166db841fb045067995cb67b4fc8e9ed46",
+        "study": "643d996f28356a128bd2583702ac1d3a3f5a9d9253b4b557193650bdbc1393ca",
+        "verified": 49152
+      }
+    },
+    {
+      "charges": {
+        "Addressed": {
+          "confirmation": {
+            "absent": 145488,
+            "bill": 5801472,
+            "complete": 87552,
+            "present": 8016,
+            "touches": 59136,
+            "traces": 87552,
+            "unique": 76,
+            "work": 3879552,
+            "zero_tasks_skipped": 0
+          },
+          "screen": {
+            "absent": 1112008,
+            "bill": 51333664,
+            "complete": 1176032,
+            "present": 81992,
+            "touches": 744964,
+            "traces": 1183536,
+            "unique": 24203,
+            "work": 49711740,
+            "zero_tasks_skipped": 72337
+          },
+          "transfer": {
+            "absent": 73296,
+            "bill": 3212160,
+            "complete": 46080,
+            "present": 5040,
+            "touches": 31488,
+            "traces": 46080,
+            "unique": 48,
+            "work": 2188800,
+            "zero_tasks_skipped": 0
+          }
+        },
+        "Opaque": {
+          "confirmation": {
+            "absent": 143136,
+            "bill": 5377536,
+            "complete": 86400,
+            "present": 11808,
+            "touches": 55296,
+            "traces": 86400,
+            "unique": 75,
+            "work": 3580416,
+            "zero_tasks_skipped": 0
+          },
+          "screen": {
+            "absent": 1123984,
+            "bill": 49455936,
+            "complete": 1182320,
+            "present": 144152,
+            "touches": 717088,
+            "traces": 1191152,
+            "unique": 24004,
+            "work": 47266160,
+            "zero_tasks_skipped": 71525
+          },
+          "transfer": {
+            "absent": 71712,
+            "bill": 2900160,
+            "complete": 46080,
+            "present": 6624,
+            "touches": 28800,
+            "traces": 46080,
+            "unique": 48,
+            "work": 1964160,
+            "zero_tasks_skipped": 0
+          }
+        }
+      },
+      "cpu_s": 25.123039000000006,
+      "device": {
+        "aggregate_bounds": {
+          "arena_request_bytes": 12251648,
+          "estimated_attributable_peak_bytes": 1140850688,
+          "live_payload_bytes": 10079688,
+          "peak_reserved_bytes": 67108864,
+          "pool_used_high_bytes": 12251648,
+          "reserved_bytes": 67108864,
+          "traffic_bytes": 14487808
+        },
+        "calls": 3200,
+        "nvcc": "13.5.79",
+        "peaks": {
+          "arena_request_bytes": 6125824,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 5039844,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 6125824,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 7243904
+        },
+        "totals": {
+          "blocking_copy_ns": 5079483248,
+          "collect_us": 585094,
+          "compute_and_breed_ns": 1307340128,
+          "download_bytes": 2086634320,
+          "upload_bytes": 2272500672,
+          "upload_us": 4495757
+        },
+        "workers": 2
+      },
+      "io": {
+        "wbytes": 245526528,
+        "wios": 15227
+      },
+      "name": "candidate-2",
+      "parity": {
+        "caches": {
+          "Addressed.confirmation": "caa1e94b0eab1360cddce3c11f366edb8fb208cf5023cc0421c70f8c725ccc1f",
+          "Addressed.screen": "108723f00c945903c07a9999a5e06975212408e3f61ebdda33bc72c21d69f5c9",
+          "Addressed.transfer": "5f7eb8eeb878d7893be365c43ab9650cf3505a3967e5e3d65c49606df5770a36",
+          "Opaque.confirmation": "a39b0691874140465ae3e5ce43921987d8cadfd4f89d79f2b4ee229a951703a6",
+          "Opaque.screen": "20192f468a66cf7e3238eabe389ec2e49a8c91ed6d430da309e2d40a7db5a071",
+          "Opaque.transfer": "c3e8c21cfd9aff1113a11e53bf6d7b300b6f47fc0a925e772657af7f62822373"
+        },
+        "cursor": "71e9987e84e292dad165769405f7884d17a1c919d6166bc8d6642334281da4ef",
+        "nominations": "a68e0e46cfa9d219daf11eeec82eb190a9832db6e3abda0bd0d8949d5b2b7a20",
+        "replay": "50cbcddfdc5c9e522d0734e9451d9f7c6709a95b73dd79b9b61f8dd329d5e04d"
+      },
+      "phases_s": {
+        "accounting": 0.8816213869995408,
+        "confirmation": 13.110189589000584,
+        "screen": 7.311773248000463,
+        "verify_reduce": 2.4949087260010856
+      },
+      "policy": "total-accuracy-v1",
+      "post_s": 23.06566690099862,
+      "screen": {
+        "cpu_s": 11.013488999999993,
+        "device": {
+          "aggregate_bounds": {
+            "arena_request_bytes": 12251648,
+            "estimated_attributable_peak_bytes": 1140850688,
+            "live_payload_bytes": 10079688,
+            "peak_reserved_bytes": 67108864,
+            "pool_used_high_bytes": 12251648,
+            "reserved_bytes": 67108864,
+            "traffic_bytes": 14487808
+          },
+          "calls": 576,
+          "nvcc": "13.5.79",
+          "peaks": {
+            "arena_request_bytes": 6125824,
+            "estimated_attributable_peak_bytes": 570425344,
+            "live_payload_bytes": 5039844,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_high_bytes": 6125824,
+            "reserved_bytes": 33554432,
+            "traffic_bytes": 7243904
+          },
+          "totals": {
+            "blocking_copy_ns": 870036729,
+            "collect_us": 192906,
+            "compute_and_breed_ns": 249688224,
+            "download_bytes": 992006480,
+            "upload_bytes": 1157047296,
+            "upload_us": 679472
+          },
+          "workers": 2
+        },
+        "io": {
+          "wbytes": 240476160,
+          "wios": 14809
+        },
+        "traces": 2374688,
+        "traces_per_s": 324775.9359399447,
+        "unique": 48207,
+        "unique_per_s": 6593.065507492738
+      },
+      "title": "Checkpoint 30 \u2014 Engineering and Optimization",
+      "track": "Engineering and Optimization",
+      "verified": {
+        "nominations": "a68e0e46cfa9d219daf11eeec82eb190a9832db6e3abda0bd0d8949d5b2b7a20",
+        "search": "c4e1762321b7f5b021b2979fc14c9086aa1041a8fe64f9c93cb24b909eaa3fdf",
+        "study": "2b700bc82a0d602e5febb0cc2776739f0618d41e34496298256074940d491b22",
+        "verified": 49152
+      }
+    },
+    {
+      "charges": {
+        "Addressed": {
+          "confirmation": {
+            "absent": 145488,
+            "bill": 5801472,
+            "complete": 87552,
+            "present": 8016,
+            "touches": 59136,
+            "traces": 87552,
+            "unique": 76,
+            "work": 3879552,
+            "zero_tasks_skipped": 0
+          },
+          "screen": {
+            "absent": 1111888,
+            "bill": 51324672,
+            "complete": 1175952,
+            "present": 81696,
+            "touches": 744820,
+            "traces": 1183456,
+            "unique": 24203,
+            "work": 49708940,
+            "zero_tasks_skipped": 72338
+          },
+          "transfer": {
+            "absent": 73296,
+            "bill": 3212160,
+            "complete": 46080,
+            "present": 5040,
+            "touches": 31488,
+            "traces": 46080,
+            "unique": 48,
+            "work": 2188800,
+            "zero_tasks_skipped": 0
+          }
+        },
+        "Opaque": {
+          "confirmation": {
+            "absent": 143136,
+            "bill": 5377536,
+            "complete": 86400,
+            "present": 11808,
+            "touches": 55296,
+            "traces": 86400,
+            "unique": 75,
+            "work": 3580416,
+            "zero_tasks_skipped": 0
+          },
+          "screen": {
+            "absent": 1123984,
+            "bill": 49455936,
+            "complete": 1182320,
+            "present": 144152,
+            "touches": 717088,
+            "traces": 1191152,
+            "unique": 24004,
+            "work": 47266160,
+            "zero_tasks_skipped": 71525
+          },
+          "transfer": {
+            "absent": 71712,
+            "bill": 2900160,
+            "complete": 46080,
+            "present": 6624,
+            "touches": 28800,
+            "traces": 46080,
+            "unique": 48,
+            "work": 1964160,
+            "zero_tasks_skipped": 0
+          }
+        }
+      },
+      "cpu_s": 25.30416600000001,
+      "device": {
+        "aggregate_bounds": {
+          "arena_request_bytes": 6125824,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 5039844,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 6125824,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 7243904
+        },
+        "calls": 3200,
+        "nvcc": "13.5.79",
+        "peaks": {
+          "arena_request_bytes": 6125824,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 5039844,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 6125824,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 7243904
+        },
+        "totals": {
+          "blocking_copy_ns": 5349439016,
+          "collect_us": 672588,
+          "compute_and_breed_ns": 1448051200,
+          "download_bytes": 2086634320,
+          "upload_bytes": 2272495112,
+          "upload_us": 4678272
+        },
+        "workers": 1
+      },
+      "io": {
+        "wbytes": 245157888,
+        "wios": 15259
+      },
+      "name": "baseline-2",
+      "parity": {
+        "caches": {
+          "Addressed.confirmation": "caa1e94b0eab1360cddce3c11f366edb8fb208cf5023cc0421c70f8c725ccc1f",
+          "Addressed.screen": "fbe58a30534f5dba9539e43723739d7f30d639c53515d70955ed1e4cb790d703",
+          "Addressed.transfer": "5f7eb8eeb878d7893be365c43ab9650cf3505a3967e5e3d65c49606df5770a36",
+          "Opaque.confirmation": "a39b0691874140465ae3e5ce43921987d8cadfd4f89d79f2b4ee229a951703a6",
+          "Opaque.screen": "20192f468a66cf7e3238eabe389ec2e49a8c91ed6d430da309e2d40a7db5a071",
+          "Opaque.transfer": "c3e8c21cfd9aff1113a11e53bf6d7b300b6f47fc0a925e772657af7f62822373"
+        },
+        "cursor": "9fe497b8ae26f4f908c31ac3e5c8275e8f8244bfdd55f52fccd1a106000ccea2",
+        "nominations": "c8c40eedbb966c77d44157b45c077197681f8ea0c8273772f7faf4e6073da36a",
+        "replay": "50cbcddfdc5c9e522d0734e9451d9f7c6709a95b73dd79b9b61f8dd329d5e04d"
+      },
+      "phases_s": {
+        "accounting": 0.916520191998643,
+        "confirmation": 13.363829956999325,
+        "screen": 11.57584209199922,
+        "verify_reduce": 2.5929729090003093
+      },
+      "policy": "minimum-rate-v1",
+      "post_s": 27.677883164000377,
+      "screen": {
+        "cpu_s": 11.12867700000001,
+        "device": {
+          "aggregate_bounds": {
+            "arena_request_bytes": 6125824,
+            "estimated_attributable_peak_bytes": 570425344,
+            "live_payload_bytes": 5039844,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_high_bytes": 6125824,
+            "reserved_bytes": 33554432,
+            "traffic_bytes": 7243904
+          },
+          "calls": 576,
+          "nvcc": "13.5.79",
+          "peaks": {
+            "arena_request_bytes": 6125824,
+            "estimated_attributable_peak_bytes": 570425344,
+            "live_payload_bytes": 5039844,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_high_bytes": 6125824,
+            "reserved_bytes": 33554432,
+            "traffic_bytes": 7243904
+          },
+          "totals": {
+            "blocking_copy_ns": 1194533074,
+            "collect_us": 293154,
+            "compute_and_breed_ns": 370341472,
+            "download_bytes": 992006480,
+            "upload_bytes": 1157041736,
+            "upload_us": 903653
+          },
+          "workers": 1
+        },
+        "io": {
+          "wbytes": 240128000,
+          "wios": 14842
+        },
+        "traces": 2374608,
+        "traces_per_s": 205134.7954755912,
+        "unique": 48207,
+        "unique_per_s": 4164.448652363601
+      },
+      "title": "Checkpoint 30 \u2014 Engineering and Optimization",
+      "track": "Engineering and Optimization",
+      "verified": {
+        "nominations": "c8c40eedbb966c77d44157b45c077197681f8ea0c8273772f7faf4e6073da36a",
+        "search": "9ce971c2282744fb6ef80f3a9f0e77166db841fb045067995cb67b4fc8e9ed46",
+        "study": "643d996f28356a128bd2583702ac1d3a3f5a9d9253b4b557193650bdbc1393ca",
+        "verified": 49152
+      }
+    },
+    {
+      "charges": {
+        "Addressed": {
+          "confirmation": {
+            "absent": 145488,
+            "bill": 5801472,
+            "complete": 87552,
+            "present": 8016,
+            "touches": 59136,
+            "traces": 87552,
+            "unique": 76,
+            "work": 3879552,
+            "zero_tasks_skipped": 0
+          },
+          "screen": {
+            "absent": 1112008,
+            "bill": 51333664,
+            "complete": 1176032,
+            "present": 81992,
+            "touches": 744964,
+            "traces": 1183536,
+            "unique": 24203,
+            "work": 49711740,
+            "zero_tasks_skipped": 72337
+          },
+          "transfer": {
+            "absent": 73296,
+            "bill": 3212160,
+            "complete": 46080,
+            "present": 5040,
+            "touches": 31488,
+            "traces": 46080,
+            "unique": 48,
+            "work": 2188800,
+            "zero_tasks_skipped": 0
+          }
+        },
+        "Opaque": {
+          "confirmation": {
+            "absent": 143136,
+            "bill": 5377536,
+            "complete": 86400,
+            "present": 11808,
+            "touches": 55296,
+            "traces": 86400,
+            "unique": 75,
+            "work": 3580416,
+            "zero_tasks_skipped": 0
+          },
+          "screen": {
+            "absent": 1123984,
+            "bill": 49455936,
+            "complete": 1182320,
+            "present": 144152,
+            "touches": 717088,
+            "traces": 1191152,
+            "unique": 24004,
+            "work": 47266160,
+            "zero_tasks_skipped": 71525
+          },
+          "transfer": {
+            "absent": 71712,
+            "bill": 2900160,
+            "complete": 46080,
+            "present": 6624,
+            "touches": 28800,
+            "traces": 46080,
+            "unique": 48,
+            "work": 1964160,
+            "zero_tasks_skipped": 0
+          }
+        }
+      },
+      "cpu_s": 24.863805999999983,
+      "device": {
+        "aggregate_bounds": {
+          "arena_request_bytes": 6125824,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 5039844,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 6125824,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 7243904
+        },
+        "calls": 3200,
+        "nvcc": "13.5.79",
+        "peaks": {
+          "arena_request_bytes": 6125824,
+          "estimated_attributable_peak_bytes": 570425344,
+          "live_payload_bytes": 5039844,
+          "peak_reserved_bytes": 33554432,
+          "pool_used_high_bytes": 6125824,
+          "reserved_bytes": 33554432,
+          "traffic_bytes": 7243904
+        },
+        "totals": {
+          "blocking_copy_ns": 5165267683,
+          "collect_us": 634235,
+          "compute_and_breed_ns": 1390167680,
+          "download_bytes": 2086634320,
+          "upload_bytes": 2272500672,
+          "upload_us": 4532640
+        },
+        "workers": 1
+      },
+      "io": {
+        "wbytes": 245481472,
+        "wios": 15281
+      },
+      "name": "baseline-2",
+      "parity": {
+        "caches": {
+          "Addressed.confirmation": "caa1e94b0eab1360cddce3c11f366edb8fb208cf5023cc0421c70f8c725ccc1f",
+          "Addressed.screen": "108723f00c945903c07a9999a5e06975212408e3f61ebdda33bc72c21d69f5c9",
+          "Addressed.transfer": "5f7eb8eeb878d7893be365c43ab9650cf3505a3967e5e3d65c49606df5770a36",
+          "Opaque.confirmation": "a39b0691874140465ae3e5ce43921987d8cadfd4f89d79f2b4ee229a951703a6",
+          "Opaque.screen": "20192f468a66cf7e3238eabe389ec2e49a8c91ed6d430da309e2d40a7db5a071",
+          "Opaque.transfer": "c3e8c21cfd9aff1113a11e53bf6d7b300b6f47fc0a925e772657af7f62822373"
+        },
+        "cursor": "71e9987e84e292dad165769405f7884d17a1c919d6166bc8d6642334281da4ef",
+        "nominations": "a68e0e46cfa9d219daf11eeec82eb190a9832db6e3abda0bd0d8949d5b2b7a20",
+        "replay": "50cbcddfdc5c9e522d0734e9451d9f7c6709a95b73dd79b9b61f8dd329d5e04d"
+      },
+      "phases_s": {
+        "accounting": 0.9204668200000015,
+        "confirmation": 13.070688586998585,
+        "screen": 11.331062490000477,
+        "verify_reduce": 2.5356740209990676
+      },
+      "policy": "total-accuracy-v1",
+      "post_s": 27.084329622999576,
+      "screen": {
+        "cpu_s": 10.921322000000004,
+        "device": {
+          "aggregate_bounds": {
+            "arena_request_bytes": 6125824,
+            "estimated_attributable_peak_bytes": 570425344,
+            "live_payload_bytes": 5039844,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_high_bytes": 6125824,
+            "reserved_bytes": 33554432,
+            "traffic_bytes": 7243904
+          },
+          "calls": 576,
+          "nvcc": "13.5.79",
+          "peaks": {
+            "arena_request_bytes": 6125824,
+            "estimated_attributable_peak_bytes": 570425344,
+            "live_payload_bytes": 5039844,
+            "peak_reserved_bytes": 33554432,
+            "pool_used_high_bytes": 6125824,
+            "reserved_bytes": 33554432,
+            "traffic_bytes": 7243904
+          },
+          "totals": {
+            "blocking_copy_ns": 1117249439,
+            "collect_us": 263041,
+            "compute_and_breed_ns": 354918208,
+            "download_bytes": 992006480,
+            "upload_bytes": 1157047296,
+            "upload_us": 856543
+          },
+          "workers": 1
+        },
+        "io": {
+          "wbytes": 240574464,
+          "wios": 14865
+        },
+        "traces": 2374688,
+        "traces_per_s": 209573.2860087598,
+        "unique": 48207,
+        "unique_per_s": 4254.411273659649
+      },
+      "title": "Checkpoint 30 \u2014 Engineering and Optimization",
+      "track": "Engineering and Optimization",
+      "verified": {
+        "nominations": "a68e0e46cfa9d219daf11eeec82eb190a9832db6e3abda0bd0d8949d5b2b7a20",
+        "search": "c4e1762321b7f5b021b2979fc14c9086aa1041a8fe64f9c93cb24b909eaa3fdf",
+        "study": "2b700bc82a0d602e5febb0cc2776739f0618d41e34496298256074940d491b22",
+        "verified": 49152
+      }
+    },
+    {
+      "charges": {
+        "Addressed": {
+          "confirmation": {
+            "absent": 145488,
+            "bill": 5801472,
+            "complete": 87552,
+            "present": 8016,
+            "touches": 59136,
+            "traces": 87552,
+            "unique": 76,
+            "work": 3879552,
+            "zero_tasks_skipped": 0
+          },
+          "screen": {
+            "absent": 1111888,
+            "bill": 51324672,
+            "complete": 1175952,
+            "present": 81696,
+            "touches": 744820,
+            "traces": 1183456,
+            "unique": 24203,
+            "work": 49708940,
+            "zero_tasks_skipped": 72338
+          },
+          "transfer": {
+            "absent": 73296,
+            "bill": 3212160,
+            "complete": 46080,
+            "present": 5040,
+            "touches": 31488,
+            "traces": 46080,
+            "unique": 48,
+            "work": 2188800,
+            "zero_tasks_skipped": 0
+          }
+        },
+        "Opaque": {
+          "confirmation": {
+            "absent": 143136,
+            "bill": 5377536,
+            "complete": 86400,
+            "present": 11808,
+            "touches": 55296,
+            "traces": 86400,
+            "unique": 75,
+            "work": 3580416,
+            "zero_tasks_skipped": 0
+          },
+          "screen": {
+            "absent": 1123984,
+            "bill": 49455936,
+            "complete": 1182320,
+            "present": 144152,
+            "touches": 717088,
+            "traces": 1191152,
+            "unique": 24004,
+            "work": 47266160,
+            "zero_tasks_skipped": 71525
+          },
+          "transfer": {
+            "absent": 71712,
+            "bill": 2900160,
+            "complete": 46080,
+            "present": 6624,
+            "touches": 28800,
+            "traces": 46080,
+            "unique": 48,
+            "work": 1964160,
+            "zero_tasks_skipped": 0
+          }
+        }
+      },
+      "cpu_s": 3.713988000000029,
+      "device": {
+        "aggregate_bounds": {},
+        "calls": 0,
+        "nvcc": null,
+        "peaks": {},
+        "totals": {},
+        "workers": 2
+      },
+      "io": {
+        "wbytes": 2600960,
+        "wios": 282
+      },
+      "name": "resume",
+      "parity": {
+        "caches": {
+          "Addressed.confirmation": "caa1e94b0eab1360cddce3c11f366edb8fb208cf5023cc0421c70f8c725ccc1f",
+          "Addressed.screen": "fbe58a30534f5dba9539e43723739d7f30d639c53515d70955ed1e4cb790d703",
+          "Addressed.transfer": "5f7eb8eeb878d7893be365c43ab9650cf3505a3967e5e3d65c49606df5770a36",
+          "Opaque.confirmation": "a39b0691874140465ae3e5ce43921987d8cadfd4f89d79f2b4ee229a951703a6",
+          "Opaque.screen": "20192f468a66cf7e3238eabe389ec2e49a8c91ed6d430da309e2d40a7db5a071",
+          "Opaque.transfer": "c3e8c21cfd9aff1113a11e53bf6d7b300b6f47fc0a925e772657af7f62822373"
+        },
+        "cursor": "9fe497b8ae26f4f908c31ac3e5c8275e8f8244bfdd55f52fccd1a106000ccea2",
+        "nominations": "c8c40eedbb966c77d44157b45c077197681f8ea0c8273772f7faf4e6073da36a",
+        "replay": "50cbcddfdc5c9e522d0734e9451d9f7c6709a95b73dd79b9b61f8dd329d5e04d"
+      },
+      "phases_s": {
+        "accounting": 0.9162839719992917,
+        "confirmation": 0.1335387710005307,
+        "screen": 1.146789174999867,
+        "verify_reduce": 2.4881344089990307
+      },
+      "policy": "minimum-rate-v1",
+      "post_s": 3.9168072320007923,
+      "screen": {
+        "cpu_s": 1.1052010000000223,
+        "device": {
+          "aggregate_bounds": {},
+          "calls": 0,
+          "nvcc": null,
+          "peaks": {},
+          "totals": {},
+          "workers": 2
+        },
+        "io": {
+          "wbytes": 217088,
+          "wios": 53
+        },
+        "traces": 2374608,
+        "traces_per_s": 2070657.8434525903,
+        "unique": 48207,
+        "unique_per_s": 42036.497248943415
+      },
+      "title": "Checkpoint 30 \u2014 Engineering and Optimization",
+      "track": "Engineering and Optimization",
+      "verified": {
+        "nominations": "c8c40eedbb966c77d44157b45c077197681f8ea0c8273772f7faf4e6073da36a",
+        "search": "9ce971c2282744fb6ef80f3a9f0e77166db841fb045067995cb67b4fc8e9ed46",
+        "study": "643d996f28356a128bd2583702ac1d3a3f5a9d9253b4b557193650bdbc1393ca",
+        "verified": 49152
+      }
+    },
+    {
+      "charges": {
+        "Addressed": {
+          "confirmation": {
+            "absent": 145488,
+            "bill": 5801472,
+            "complete": 87552,
+            "present": 8016,
+            "touches": 59136,
+            "traces": 87552,
+            "unique": 76,
+            "work": 3879552,
+            "zero_tasks_skipped": 0
+          },
+          "screen": {
+            "absent": 1112008,
+            "bill": 51333664,
+            "complete": 1176032,
+            "present": 81992,
+            "touches": 744964,
+            "traces": 1183536,
+            "unique": 24203,
+            "work": 49711740,
+            "zero_tasks_skipped": 72337
+          },
+          "transfer": {
+            "absent": 73296,
+            "bill": 3212160,
+            "complete": 46080,
+            "present": 5040,
+            "touches": 31488,
+            "traces": 46080,
+            "unique": 48,
+            "work": 2188800,
+            "zero_tasks_skipped": 0
+          }
+        },
+        "Opaque": {
+          "confirmation": {
+            "absent": 143136,
+            "bill": 5377536,
+            "complete": 86400,
+            "present": 11808,
+            "touches": 55296,
+            "traces": 86400,
+            "unique": 75,
+            "work": 3580416,
+            "zero_tasks_skipped": 0
+          },
+          "screen": {
+            "absent": 1123984,
+            "bill": 49455936,
+            "complete": 1182320,
+            "present": 144152,
+            "touches": 717088,
+            "traces": 1191152,
+            "unique": 24004,
+            "work": 47266160,
+            "zero_tasks_skipped": 71525
+          },
+          "transfer": {
+            "absent": 71712,
+            "bill": 2900160,
+            "complete": 46080,
+            "present": 6624,
+            "touches": 28800,
+            "traces": 46080,
+            "unique": 48,
+            "work": 1964160,
+            "zero_tasks_skipped": 0
+          }
+        }
+      },
+      "cpu_s": 3.7202210000000377,
+      "device": {
+        "aggregate_bounds": {},
+        "calls": 0,
+        "nvcc": null,
+        "peaks": {},
+        "totals": {},
+        "workers": 2
+      },
+      "io": {
+        "wbytes": 2600960,
+        "wios": 282
+      },
+      "name": "resume",
+      "parity": {
+        "caches": {
+          "Addressed.confirmation": "caa1e94b0eab1360cddce3c11f366edb8fb208cf5023cc0421c70f8c725ccc1f",
+          "Addressed.screen": "108723f00c945903c07a9999a5e06975212408e3f61ebdda33bc72c21d69f5c9",
+          "Addressed.transfer": "5f7eb8eeb878d7893be365c43ab9650cf3505a3967e5e3d65c49606df5770a36",
+          "Opaque.confirmation": "a39b0691874140465ae3e5ce43921987d8cadfd4f89d79f2b4ee229a951703a6",
+          "Opaque.screen": "20192f468a66cf7e3238eabe389ec2e49a8c91ed6d430da309e2d40a7db5a071",
+          "Opaque.transfer": "c3e8c21cfd9aff1113a11e53bf6d7b300b6f47fc0a925e772657af7f62822373"
+        },
+        "cursor": "71e9987e84e292dad165769405f7884d17a1c919d6166bc8d6642334281da4ef",
+        "nominations": "a68e0e46cfa9d219daf11eeec82eb190a9832db6e3abda0bd0d8949d5b2b7a20",
+        "replay": "50cbcddfdc5c9e522d0734e9451d9f7c6709a95b73dd79b9b61f8dd329d5e04d"
+      },
+      "phases_s": {
+        "accounting": 0.9018064739993861,
+        "confirmation": 0.1435978999998042,
+        "screen": 1.1714757139998255,
+        "verify_reduce": 2.4927034829997865
+      },
+      "policy": "total-accuracy-v1",
+      "post_s": 3.9477608739998686,
+      "screen": {
+        "cpu_s": 1.126642000000004,
+        "device": {
+          "aggregate_bounds": {},
+          "calls": 0,
+          "nvcc": null,
+          "peaks": {},
+          "totals": {},
+          "workers": 2
+        },
+        "io": {
+          "wbytes": 217088,
+          "wios": 53
+        },
+        "traces": 2374688,
+        "traces_per_s": 2027091.1053648642,
+        "unique": 48207,
+        "unique_per_s": 41150.661020026215
+      },
+      "title": "Checkpoint 30 \u2014 Engineering and Optimization",
+      "track": "Engineering and Optimization",
+      "verified": {
+        "nominations": "a68e0e46cfa9d219daf11eeec82eb190a9832db6e3abda0bd0d8949d5b2b7a20",
+        "search": "c4e1762321b7f5b021b2979fc14c9086aa1041a8fe64f9c93cb24b909eaa3fdf",
+        "study": "2b700bc82a0d602e5febb0cc2776739f0618d41e34496298256074940d491b22",
+        "verified": 49152
+      }
+    }
+  ]
+}

@@ -515,6 +515,16 @@ def run(job, live, base, store, log, task=cm, *, data=DATA, prior_rounds=0):
         split("search")
         phase = "screen"
         options = {"grouped": True} if grouped else {}
+        # The coordinator and peer fit within the already admitted search contexts.
+        # Limit the new schedule to the grouped desktop association geometry.
+        if (
+            grouped
+            and pins.get("channel_version") == 3
+            and width == 8
+            and workers == DESKTOP_WORKERS
+        ):
+            options["parallel_screen"] = True
+            profile["screen_vms"] = 2
         analysis.assess(store, engine, cpu_vm, pins, pools, width, progress, admit, **options)
         split(phase)
     phase = "verify"

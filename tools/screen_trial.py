@@ -1,8 +1,7 @@
 """Checkpoint 30 — Engineering and Optimization. One post-search engineering trial."""
 
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
-from contextlib import closing, contextmanager, ExitStack
+from contextlib import closing
 import gzip
 from hashlib import sha256
 from pathlib import Path
@@ -153,31 +152,6 @@ def seal(store):
     check(store.db.execute("PRAGMA journal_mode=DELETE").fetchone()[0] == "delete", "open journal")
 
 
-@contextmanager
-def paired_blocks(vm):
-    """One outstanding peer block at most. Only the coordinator publishes plans."""
-    with Engine(vm.exe, vm.preset, vm.backend) as peer, ThreadPoolExecutor(1) as worker:
-
-        def ordered(blocks, evaluate):
-            for first in blocks:
-                second = next(blocks, None)
-                if second:
-                    pending = worker.submit(evaluate, peer, second)
-                yield first, evaluate(vm, first)
-                if second:
-                    result = pending.result()
-                    for plan in peer.plans:
-                        vm.record_device(plan)
-                    peer.plans.clear()
-                    yield second, result
-
-        vm.screen_blocks = ordered
-        try:
-            yield
-        finally:
-            del vm.screen_blocks
-
-
 def trial(name, policy):
     job = read(OUT / "job.json")
     ref = reference(job["machine"])
@@ -229,7 +203,6 @@ def trial(name, policy):
         def progress(stage, done, n):
             nonlocal phase, begin
             if stage == "confirmation" and phase == "screen":
-                screen.close()
                 if store.meter:
                     store.meter("other")
                     metrics["profile"] = store.meter.report(cfg["width"])
@@ -274,15 +247,23 @@ def trial(name, policy):
         with (
             Engine(ENGINE, OUT / "preset.json", "reference") as cpu,
             Engine(ENGINE, OUT / "preset.json", "cuda", device_log=devices) as vm,
-            ExitStack() as screen,
         ):
             screen_cpu, screen_io = cpu_time(), io()
             begin = perf_counter()
             if name == "profile":
                 store.meter = vm.screen_meter = Meter()
-            if candidate:
-                screen.enter_context(paired_blocks(vm))
-            lineage.assess(store, vm, cpu, pins, pools, cfg["width"], progress, admit, grouped=True)
+            lineage.assess(
+                store,
+                vm,
+                cpu,
+                pins,
+                pools,
+                cfg["width"],
+                progress,
+                admit,
+                grouped=True,
+                parallel_screen=candidate,
+            )
         phases["confirmation"] = perf_counter() - begin
         begin = perf_counter()
         try:

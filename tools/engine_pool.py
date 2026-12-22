@@ -1,8 +1,8 @@
 """Ordered, bounded work on independent batches, each with a persistent VM."""
 
 from collections import deque
-from concurrent.futures import ProcessPoolExecutor
-from contextlib import closing, ExitStack
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from contextlib import closing, contextmanager, ExitStack
 from multiprocessing import get_context
 from multiprocessing.util import Finalize
 
@@ -10,6 +10,31 @@ from checkpoint5_summary import check
 from dictionary_engine import Engine
 
 MAX_WORKERS = 6
+
+
+@contextmanager
+def paired_blocks(vm):
+    """One outstanding peer block at most. Only the coordinator publishes plans."""
+    with Engine(vm.exe, vm.preset, vm.backend) as peer, ThreadPoolExecutor(1) as worker:
+
+        def ordered(blocks, evaluate):
+            for first in blocks:
+                second = next(blocks, None)
+                if second:
+                    pending = worker.submit(evaluate, peer, second)
+                yield first, evaluate(vm, first)
+                if second:
+                    result = pending.result()
+                    for plan in peer.plans:
+                        vm.record_device(plan)
+                    peer.plans.clear()
+                    yield second, result
+
+        vm.screen_blocks = ordered
+        try:
+            yield
+        finally:
+            del vm.screen_blocks
 
 
 def initialize(exe, preset, backend, evaluate):

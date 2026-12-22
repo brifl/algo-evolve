@@ -255,12 +255,14 @@ def recovery(root, cpu, vm, pins, seals, pools, *, alternate=None):
         zl.assess(serial, vm, cpu, pins, pools, 2, noop, noop, grouped=False)
         original = report.verify_store(serial, freeze, noop, noop)
         try:
-            zl.assess(store, vm, cpu, pins, pools, 2, interrupt, noop, grouped=True)
+            zl.assess(
+                store, vm, cpu, pins, pools, 2, interrupt, noop, grouped=True, parallel_screen=True
+            )
         except InterruptedError:
             pass
         assert store.get("replay", 0) and store.get("replay", 1) is None
     with closing_archive(path) as store, Engine(vm.exe, vm.preset, vm.backend) as fresh:
-        zl.assess(store, fresh, cpu, pins, pools, 2, noop, noop, grouped=True)
+        zl.assess(store, fresh, cpu, pins, pools, 2, noop, noop, grouped=True, parallel_screen=True)
         cursor = store.get("cursor")
         if alternate is not None:
 

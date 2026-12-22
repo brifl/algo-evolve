@@ -15,11 +15,23 @@ import discovery_eval as ev
 from discovery_store import Archive
 from replacement_plan import material
 import screen_benchmark as bench
-from screen_trial import paired_blocks
+from engine_pool import paired_blocks
+from paired_results import digest
 from test_discovery import rejects
 
 
 def decisions():
+    published = bench.PROFILE.with_name("result.json")
+    assert digest(published) == "3ff1e82f1b22aa7103330b449241d09d639d2010ee6654ddc1425d09df8fbbb2"
+    r = read(published)
+    assert bench.decision(r["job"], r["trials"], r["fixtures"]) == r["decision"]
+    assert r["decision"]["passed"] and len(r["ledger"]) == 12
+    for policy in bench.task.POLICIES:
+        pause = r["pauses"][policy]
+        assert 0 < pause["done"] < pause["total"]
+        assert pause["cursor"] == r["fixtures"][policy]["expected"]["cursor"]
+    assert all(t["device"]["calls"] == 0 for t in r["trials"] if t["name"] == "resume")
+
     profile = read(bench.PROFILE)
     job = bench.recipe(False)
     rows = [

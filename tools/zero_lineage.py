@@ -1,6 +1,7 @@
 """Seal first hits before confirmation. Reduce from persisted evidence without a VM."""
 
 from collections import Counter
+from contextlib import nullcontext
 import json
 import zlib
 
@@ -9,6 +10,7 @@ from checkpoint5_summary import check, sha
 import discovery_eval as ev
 import discovery_lineage as dl
 from discovery_store import STRIDE, task_for
+from engine_pool import paired_blocks
 from history_store import decode
 from opportunity import ROW
 from replacement_plan import material
@@ -172,7 +174,9 @@ def replay(
     return checks
 
 
-def assess(store, engine, cpu, pins, pools, width, progress, admit, *, grouped=False):
+def assess(
+    store, engine, cpu, pins, pools, width, progress, admit, *, grouped=False, parallel_screen=False
+):
     search = store.get("search")
     check(
         search and {k: zw.cm.key(v) for k, v in pools.items()} == pins["pools"], "unsealed inputs"
@@ -190,14 +194,16 @@ def assess(store, engine, cpu, pins, pools, width, progress, admit, *, grouped=F
     store.bind("cache_identity", zw.cm.key([store.get("freeze"), pins["pools"], version]))
     n = 2 * pins["pairs"]
     plans = []
-    for i in range(n):
-        admit()
-        banks = store.observations(i, pins["rounds"])
-        plan, _, _ = select(store, i, banks, engine, pools, width, admit)
-        store.bind("choice", plan, i)
-        plans.append(plan)
-        progress("screen", i + 1, n)
-    store.bind("nominations", zw.cm.key([search, plans]))
+    check(not parallel_screen or version == 3, "parallel screening needs scoped association pools")
+    with paired_blocks(engine) if parallel_screen else nullcontext():
+        for i in range(n):
+            admit()
+            banks = store.observations(i, pins["rounds"])
+            plan, _, _ = select(store, i, banks, engine, pools, width, admit)
+            store.bind("choice", plan, i)
+            plans.append(plan)
+            progress("screen", i + 1, n)
+        store.bind("nominations", zw.cm.key([search, plans]))
     progress("confirmation", 0, n)
     done = 0
     for start in range(0, n, 16 * len(scopes)):
