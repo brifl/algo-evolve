@@ -162,49 +162,65 @@ def lookup(
         check(unique.setdefault(h, raw) == raw, "material collision")
     keys = list(unique)
     found = {}
-    for start in range(0, len(keys), 512):
-        if meter:
-            meter("cache_lookup")
-        ids = keys[start : start + 512]
-        query = (
-            "SELECT h,raw,result,proof FROM cache WHERE pool=? AND h IN ("
-            + ",".join("?" * len(ids))
-            + ")"
-        )
-        for h, raw, data, proof in store.db.execute(query, [cache, *ids]):
-            check(
-                unique[h] == raw and proof == sha(cache.encode() + raw + data),
-                "assessment cache integrity",
-            )
-            found[raw] = json.loads(zlib.decompress(data))
-        missing = [unique[h] for h in ids if unique[h] not in found]
-        if missing:
-            check(engine is not None and pools is not None, "missing sealed verdict")
+
+    def misses():
+        for start in range(0, len(keys), 512):
             if meter:
-                meter("classify")
-            rows = classify(
-                engine,
-                missing,
-                pools[name],
-                width,
-                admit=admit,
-                version=version,
-                exhaustive=version >= 2 and name != "screen",
+                meter("cache_lookup")
+            ids = keys[start : start + 512]
+            query = (
+                "SELECT h,raw,result,proof FROM cache WHERE pool=? AND h IN ("
+                + ",".join("?" * len(ids))
+                + ")"
             )
-            with store.db:
-                for raw, result in zip(missing, rows, strict=True):
-                    if meter:
-                        meter("compress")
-                    data = zlib.compress(canonical(result), 1)
-                    if meter:
-                        meter("insert")
-                    store.db.execute(
-                        "INSERT INTO cache VALUES(?,?,?,?,?)",
-                        (cache, sha(raw), raw, data, sha(cache.encode() + raw + data)),
-                    )
-                    found[raw] = result
+            for h, raw, data, proof in store.db.execute(query, [cache, *ids]):
+                check(
+                    unique[h] == raw and proof == sha(cache.encode() + raw + data),
+                    "assessment cache integrity",
+                )
+                found[raw] = json.loads(zlib.decompress(data))
+            missing = [unique[h] for h in ids if unique[h] not in found]
+            if missing:
+                check(engine is not None and pools is not None, "missing sealed verdict")
+                yield missing
+
+    def evaluate(vm, missing):
+        if meter:
+            meter("classify")
+        return classify(
+            vm,
+            missing,
+            pools[name],
+            width,
+            admit=admit,
+            version=version,
+            exhaustive=version >= 2 and name != "screen",
+        )
+
+    # An optional second VM may classify only disjoint blocks of this screen.
+    # SQLite stays on the coordinator, with one ordered transaction per block.
+    blocks = misses()
+    parallel = getattr(engine, "screen_blocks", None) if name == "screen" else None
+    if parallel:
+        check(version == 3 and meter is None, "unsupported parallel screen")
+        batches = parallel(blocks, evaluate)
+    else:
+        batches = ((block, evaluate(engine, block)) for block in blocks)
+    for missing, rows in batches:
+        with store.db:
+            for raw, result in zip(missing, rows, strict=True):
                 if meter:
-                    meter("commit")
+                    meter("compress")
+                data = zlib.compress(canonical(result), 1)
+                if meter:
+                    meter("insert")
+                store.db.execute(
+                    "INSERT INTO cache VALUES(?,?,?,?,?)",
+                    (cache, sha(raw), raw, data, sha(cache.encode() + raw + data)),
+                )
+                found[raw] = result
+            if meter:
+                meter("commit")
     if meter:
         meter("other")
     return found

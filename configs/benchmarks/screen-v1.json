@@ -1,0 +1,26 @@
+{
+  "title": "Checkpoint 30 — Engineering and Optimization",
+  "track": "Engineering and Optimization",
+  "schema": "algo-evolve.screen/1",
+  "profile_sha256": "bc7504ab1460117781da8aa9e4e0799144b88b5c36c95041a82f75294b4e0460",
+  "reference": "docs/results/checkpoint-29-1/desktop.json",
+  "seed": 290001,
+  "pairs": 24,
+  "rounds": 1024,
+  "width": 8,
+  "policies": ["minimum-rate-v1", "total-accuracy-v1"],
+  "order": ["baseline-1", "candidate-1", "candidate-2", "baseline-2"],
+  "candidate": "One peer VM classifies the next disjoint 512-key block within the same island lookup. Commit in original order on the coordinator.",
+  "screen": "Wall time immediately before assessment through nomination seal, including second VM setup and teardown when used.",
+  "post": "Wall time before VM startup through grouped confirmation, replay, verified reduction, SQLite seal, hashing, durable study publication and readback.",
+  "excluded": "Fixture preparation, trial copy, process setup, additional cache comparisons, interruption and recovery.",
+  "unit": "Sum the two policy times in each trial. Pair 1 with 2 and 4 with 3.",
+  "decision": {
+    "faster_in_both_pairs": true,
+    "minimum_pooled_screen_saving": 0.10,
+    "maximum_pooled_post_increase": 0,
+    "exact_parity_and_recovery": true
+  },
+  "seconds": 3600,
+  "scratch_gib": 4
+}

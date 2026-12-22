@@ -120,6 +120,8 @@ if(BUILD_TESTING)
       add_test(NAME selection_${backend} COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_selection.py"
         "$<TARGET_FILE:algo-evolve>" "${backend}")
       set_tests_properties(selection_${backend} PROPERTIES TIMEOUT 180)
+      add_test(NAME screen_benchmark_${backend} COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_screen_benchmark.py"
+        "$<TARGET_FILE:algo-evolve>" "${backend}")
       add_test(NAME search_window_${backend} COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_search_window.py"
         "$<TARGET_FILE:algo-evolve>" "${backend}")
       set_tests_properties(search_window_${backend} PROPERTIES TIMEOUT 120)

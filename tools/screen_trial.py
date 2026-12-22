@@ -1,7 +1,8 @@
 """Checkpoint 30 — Engineering and Optimization. One post-search engineering trial."""
 
 from collections import Counter
-from contextlib import closing
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing, contextmanager, ExitStack
 import gzip
 from hashlib import sha256
 from pathlib import Path
@@ -152,6 +153,31 @@ def seal(store):
     check(store.db.execute("PRAGMA journal_mode=DELETE").fetchone()[0] == "delete", "open journal")
 
 
+@contextmanager
+def paired_blocks(vm):
+    """One outstanding peer block at most. Only the coordinator publishes plans."""
+    with Engine(vm.exe, vm.preset, vm.backend) as peer, ThreadPoolExecutor(1) as worker:
+
+        def ordered(blocks, evaluate):
+            for first in blocks:
+                second = next(blocks, None)
+                if second:
+                    pending = worker.submit(evaluate, peer, second)
+                yield first, evaluate(vm, first)
+                if second:
+                    result = pending.result()
+                    for plan in peer.plans:
+                        vm.record_device(plan)
+                    peer.plans.clear()
+                    yield second, result
+
+        vm.screen_blocks = ordered
+        try:
+            yield
+        finally:
+            del vm.screen_blocks
+
+
 def trial(name, policy):
     job = read(OUT / "job.json")
     ref = reference(job["machine"])
@@ -185,7 +211,8 @@ def trial(name, policy):
                 and set(k for (k,) in store.db.execute("SELECT kind FROM evidence")) == set(KEEP),
                 "assessment evidence leaked",
             )
-        devices = PooledDeviceLog(cfg["physical"], log, 1)
+        candidate = name.startswith("candidate") or name in ("pause", "resume")
+        devices = PooledDeviceLog(cfg["physical"], log, 2 if candidate else 1)
         phases = {}
         metrics = {}
         phase = "screen"
@@ -201,6 +228,7 @@ def trial(name, policy):
         def progress(stage, done, n):
             nonlocal phase, begin
             if stage == "confirmation" and phase == "screen":
+                screen.close()
                 if store.meter:
                     store.meter("other")
                     metrics["profile"] = store.meter.report(cfg["width"])
@@ -221,13 +249,22 @@ def trial(name, policy):
                 done,
                 n,
                 devices.bounds(),
-                unit="verified verdicts" if stage == "accounting" else "islands",
+                unit={"accounting": "verified verdicts", "checking": "island rounds"}.get(
+                    stage, "islands"
+                ),
             )
             admit()
             if name == "pause" and stage == "accounting" and 0 < done < n:
                 save(
                     folder / "paused.json",
-                    dict(**TAG, done=done, total=n, cursor=task.a.cm.key(store.get("cursor"))),
+                    dict(
+                        **TAG,
+                        done=done,
+                        total=n,
+                        cursor=task.a.cm.key(store.get("cursor")),
+                        device=devices.summary(),
+                        screen_calls=metrics["device"]["calls"],
+                    ),
                 )
                 raise InterruptedError
 
@@ -236,11 +273,14 @@ def trial(name, policy):
         with (
             Engine(ENGINE, OUT / "preset.json", "reference") as cpu,
             Engine(ENGINE, OUT / "preset.json", "cuda", device_log=devices) as vm,
+            ExitStack() as screen,
         ):
             screen_cpu, screen_io = cpu_time(), io()
             begin = perf_counter()
             if name == "profile":
                 store.meter = vm.screen_meter = Meter()
+            if candidate:
+                screen.enter_context(paired_blocks(vm))
             lineage.assess(store, vm, cpu, pins, pools, cfg["width"], progress, admit, grouped=True)
         phases["confirmation"] = perf_counter() - begin
         begin = perf_counter()
@@ -254,7 +294,11 @@ def trial(name, policy):
         phases["accounting"] = store.accounting_s
         live.step("publication", 0, 1, devices.bounds())
         seal(store)
-        check(digest(ENGINE) == cfg["binary"] and devices.nvcc == cfg["nvcc"], "engine drift")
+        check(digest(ENGINE) == cfg["binary"], "engine drift")
+        if resume:
+            check(devices.calls == 0, "unexpected evaluation on accounting resume")
+        else:
+            check(devices.nvcc == cfg["nvcc"], "toolkit drift")
         actual = dict(
             study=task.a.cm.key(result),
             search=result["search"]["root"],
