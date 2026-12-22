@@ -14,7 +14,7 @@ import time
 import association_selection as task
 import campaign
 from checkpoint5 import OUT, ROOT, capture, docker_gpu, hardware, pin_checkout, preflight
-from campaign_progress import container_state, Monitor
+from campaign_progress import container_state, Live, Monitor
 from checkpoint5_summary import GIB, check, read, save
 import discovery as d
 import discovery_benchmark as bench
@@ -195,6 +195,11 @@ def step(job, name, policy, memory, ledger):
             shutil.rmtree(folder)
         check(storage() + GIB <= QUOTA, "benchmark disk reserve")
         print(name, policy, flush=True)
+        # A resume may follow hours of operator downtime. Start the watchdog
+        # on this process launch, before it can sample the prior attempt's pulse.
+        live = Live(OUT)
+        live.context = dict(trial=name, policy=policy)
+        live.step("opening", 0, 1, {})
         with subprocess.Popen(
             [sys.executable, "-B", "tools/screen_trial.py", name, policy]
         ) as child:
@@ -394,7 +399,7 @@ def main():
     if args.action == "profile":
         root = campaign.destination(f"cp30-{args.machine[0]}-profile")
         return profile(args.machine, root)
-    root = campaign.destination("cp30-screen-smoke" if args.smoke else "cp30-screen-v1")
+    root = campaign.destination("cp30-screen-check" if args.smoke else "cp30-screen-v1")
     if args.action == "launch":
         return launch(root, args.smoke, args.resume)
     out = root / "results"

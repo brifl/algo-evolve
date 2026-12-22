@@ -193,6 +193,7 @@ def trial(name, policy):
         check(digest(path) == source["fixed"], "changed trial input")
     live = Live(OUT)
     live.context = dict(trial=name, policy=policy)
+    live.step("opening", 0, 1, {})
     store = TrialStore(path)
     with closing(store.db), gzip.open(folder / "plans.gz", "wb", compresslevel=1) as log:
         freeze = store.get("freeze")

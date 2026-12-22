@@ -44,6 +44,24 @@ def decisions():
     rejects(lambda: bench.decision(job, damaged, profile["fixtures"]))
 
 
+def delayed_restart(root):
+    # The supervisor samples immediately, before the new process has run.
+    save(root / "pulse.json", dict(updated=0, phase="accounting", completed=4096))
+
+    def inspect_opening(*args, **kwargs):
+        pulse = read(root / "pulse.json")
+        assert pulse["updated"] > 0 and pulse["completed"] == 0
+        assert pulse["phase"] == "opening" and pulse["trial"] == "resume"
+        raise InterruptedError
+
+    with patch.object(bench, "OUT", root), patch.object(bench.subprocess, "Popen", inspect_opening):
+        try:
+            bench.step({}, "resume", bench.task.POLICIES[0], None, {})
+        except InterruptedError:
+            return
+        raise AssertionError("missing process launch")
+
+
 def check_blocks(root, vm):
     pools, _ = a.assessment(True)
     raws = [material(program(["IMM", 2, i], ["OUT", 2])) for i in range(1025)]
@@ -85,6 +103,7 @@ def check_blocks(root, vm):
 if __name__ == "__main__":
     decisions()
     with TemporaryDirectory() as tmp:
+        delayed_restart(Path(tmp))
         preset = Path(tmp) / "preset.json"
         cfg = read(ROOT / "configs/empty-laptop.json")
         cfg["physical"]["batch_cap"] = 2
